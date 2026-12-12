@@ -8,7 +8,7 @@ Utilization" (page 8-6), in
 that conversion is lossy on this two-column page, so this excerpt is the
 authoritative text, provided by the owner on 8 November 2026). The same section,
 verbatim the same, is in the Vision864 book (db008-b, section 8.2.7,
-[`datasheets/s3/pdf/db008-b-86c864-vision864-graphics-accelerator.pdf`](../../../../datasheets/s3/pdf/db008-b-86c864-vision864-graphics-accelerator.pdf)).
+[`datasheets/s3/pdf/DB008-B_86C864_Vision864_Graphics_Accelerator_199410.pdf`](../../../../datasheets/s3/pdf/DB008-B_86C864_Vision864_Graphics_Accelerator_199410.pdf)).
 Kept for milestone 5, the monitor sense (decisions M-SENSE).
 
 ## Verbatim excerpt

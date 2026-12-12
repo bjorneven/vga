@@ -1,13 +1,14 @@
 # Trio64V+ data book DB018-A: the serial port MMFF20 and the Trio64-type MMIO window (extract)
 
 Source: S3 Trio64V+ Integrated Graphics/Video Accelerator, DB018-A, July 1995,
-[`datasheets/s3/pdf/db018-a-trio64v-integrated-graphics-video-accelerator-jul95.pdf`](../../../../datasheets/s3/pdf/db018-a-trio64v-integrated-graphics-video-accelerator-jul95.pdf):
+[`datasheets/s3/pdf/DB018-A_Trio64V+_Integrated_Graphics_Video_Accelerator_Jul95.pdf`](../../../../datasheets/s3/pdf/DB018-A_Trio64V+_Integrated_Graphics_Video_Accelerator_Jul95.pdf):
 12.6 "Serial Communications Port" (page 12-11), 15.3.1 (pages 15-4, 15-5: table 15-1 and the
 Trio64-type MMIO window), CR53 bits 5-3 (page 19-3), CR6F bits 2-1 (page 19-16) and the Serial Port
 register MMFF20 (pages 22-9, 22-10). The Trio64V2/DX & GX book does not redefine any of these (its
 4.1 changes CR6F bits 0 and 3 only, and CR53 bits 4-3 only for the VL-Bus), so they hold on the
 Trio64V2 too ([`docs/cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) "Inheritance"). Used for chip-rules
-VP-DDC-1, V2-DDC-1 and part C VBE-121 to VBE-127 (4F15h on the Trio64V2/DX, milestone 7).
+VP-DDC-1, V2-DDC-1 and part C VBE-121 to VBE-127 (4F15h on the Trio64V2/DX, milestone 7), and for
+part B MODE-153 and part A open question 16 (MM81EC written through the window, never read there).
 
 ASCII transcription of the scan's text layer (OCR errors such as "12C" for I2C and "Tri064" for
 Trio64 corrected). Prefer the PDF on any conflict.
@@ -59,6 +60,10 @@ Trio64V+ is disabled."
 
 Table 15-1 gives each enhanced register's memory address as "MMIO = Axxxx", xxxx being its I/O
 address.
+
+"Accesses to the Enhanced command registers are made to particular locations in the A8000H to AFFFFH
+address range as shown in Table 15-1. Both 16-bit reads and writes are supported. Only 32-bit writes
+(bit 9 of BEE8H_E set to 1) are supported." (page 15-5)
 
 "The Trio64V+ supports the Trio64 MMIO scheme when bits 4-3 of CR53 are programmed to 10b and bit 5
 of CR53 is cleared to 0. In addition, the new LPB and Streams Processor registers are also accessible

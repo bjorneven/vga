@@ -31,10 +31,11 @@
 ;   decision X, A-n, M1-xxx       owner decisions as the rules above record them (spec A
 ;                                 "Open questions"; cleanroom/milestone-calls.md)
 ;   T32/64 n.n, T32/64 CRnn       S3 Trio32/Trio64 data book, March 1995, section or register
-;                                 (datasheets/s3/pdf/trio32-trio64-graphics-accelerators-mar1995.pdf)
+;                                 (datasheets/s3/pdf/DB014-B_Trio32_Trio64_Graphics_Accelerators_
+;                                 Mar1995.pdf)
 ;   V+ n.n, V+ CRnn, V+ MMFFnn    S3 Trio64V+ data book DB018-A, July 1995, section or register
-;                                 (datasheets/s3/pdf/db018-a-trio64v-integrated-graphics-video-
-;                                 accelerator-jul95.pdf; extract cleanroom-facts/s3/cleanroom/
+;                                 (datasheets/s3/pdf/DB018-A_Trio64V+_Integrated_Graphics_Video_
+;                                 Accelerator_Jul95.pdf; extract cleanroom-facts/s3/cleanroom/
 ;                                 primary-extracts/trio64vplus-serial-port-and-mmio-window.md)
 ;   I2C n.n                       NXP UM10204, the I2C-bus specification, section or table
 ;                                 (extract cleanroom-facts/s3/cleanroom/primary-extracts/

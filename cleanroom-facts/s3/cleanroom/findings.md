@@ -57,11 +57,55 @@ CR31-2, MODE-127), so the clean ROM of fd847a9a meets that rule as changed and t
 taken out. The same day the owner made the build skip the memory clocks from 55 to 57 MHz (decision
 MCLK-SKIP, POST-23): the 55.04 MHz of the POST-23 row lies in that range.
 
+Checked on 8 December 2026 on the two ROMs of the return export of clean commit
+`cefce1d837b33d763b50f3ac3baa60825663818e`, one image per chip: `86c764.vbi` (SHA-256
+`842d21e0f9b685bf557ca3bb74916c5e39966a924568c920b4421e4732089a64`, model 86C764-P) and `86c765.vbi`
+(SHA-256 `de62cacf85dfc2dbdea716a86ab6a1612fae63c8226256be09f5128caf6aa0dd`, model Trio64V+), 1 and
+2 MB. Both meet POST-23 (SR10 = 41h, SR11 = 2Ch: 54.89 MHz) and VBE-65 (the set with DX = 3000 in 101h
+is accepted with 1 and 2 MB, the start above FFFFFh is refused), so those rows are taken out. MODE-137
+(all modes) still fails with the 86c764 image, now in other modes than before. One finding added for the
+86c765 image: MODE-153. The same day the owner had the Trio64V+ display FIFO rule revisited (decision
+VP-FIFO-2): MODE-153 now gives one CR54, 30h, in every mode, and the row states the finding against
+that rule (the clean ROM fails it as it failed the rule before).
+
+Checked again on 11 December 2026 on the two ROMs of the return export of clean commit
+`4b2203f65e9e2cde3a4b078382925a255d8db43f`: `86c764.vbi` (SHA-256
+`9503cf9a84c0da8d0ddd1447dc5ec97e119ce83045112cb0a188c78f6b4f58e8`, model 86C764-P) and `86c765.vbi`
+(SHA-256 `edab816f18528150363fd611661ee139124985d0f25e491933fe8e9d7c0a1d25`, model Trio64V+), 1 and
+2 MB. Both rows hold for them with the same values; every other rule checked passes.
+
+Checked on the cards on 12 December 2026 (bench run #441: the two ROMs of 4b2203f6). The 86c764 image
+on two 86C764-P cards, one with 1 MB and one with 2 MB, and an 86C764X card with 2 MB: CR54 after
+every 4F02h of VBESHOW's mode list (13 modes with 1 MB, 18 with 2 MB) equals the emulator's run of the
+same image with the same memory, so MODE-137 (all modes) holds on the 1 MB card with the same values.
+VALIDATE /V /S gives no FAIL on any of the three. With both images, AX=1012h wraps past entry FFh on
+five cards of the two chips, as B1012-2 asks. MODE-153 was not checked on the cards: it waits for an
+image that meets it.
+
+Checked again on 12 December 2026 on the two ROMs of the return export of clean commit
+`ab80517ff748aae58bdb7a15b86e0742c2b5a435`: `86c764.vbi` (SHA-256
+`e462fead987fc4b172b16f97864fcdc094677932bb718da5e0543c34b49748b8`, model 86C764-P) and `86c765.vbi`
+(SHA-256 `c7ae53bc7e9fd0f2279ec9f92d48ed234efe5d5a2aa1278e32dc8b17e5faae0f`, model Trio64V+), 1 and
+2 MB. Both rows hold for them with the same values; every other rule checked passes.
+
+Checked on 12 December 2026 against the rules of the decisions VBE-PM, PM-STATES, PM-LASTS and
+PM-SYNC (part C VBE-92 and VBE-133 to VBE-136), the same two ROMs of `ab80517f`, the 86c764 image
+with model 86C764-P and the 86c765 image with model Trio64V+, 1 and 2 MB. Both meet VBE-92 (BX =
+0710h, nothing changed), VBE-133 (SR0D bits 7-4 = 0001b, 0100b and 0101b after POST and in modes
+03h, 12h, 101h, 103h and 105h, whatever MISC bits 7-6 hold; bits 3-0 kept; no other register
+changed), VBE-134 and VBE-136 (BH = 03h, 05h, 08h, 10h, 80h and FFh and BL = 03h, 04h, 80h and FFh
+give 014Fh and change nothing; CX = 0001h, 0002h, 00FFh and FFFFh give the result of CX = 0000h; the
+indexes and the locks as found). They meet VBE-135 for the 49 other INT 10h calls tried (AH=01h to 1Ch,
+4F00h, 4F01h, 4F03h to 4F0Ah and 4F15h; AH=12h BL=36h and AH=11h among them), for AX=1C02h, for a
+refused mode set (AH=00h with AL = 7Fh, 4F02h with 017Fh) and for a 4F04h restore. Two findings added, on one behaviour: a mode
+set clears SR0D bits 7-4, so it writes SRD (MODE-150) and the power state ends there (VBE-135).
+
 | Rule | Call and inputs | The clean ROM returned | A program must see |
 | --- | --- | --- | --- |
-| POST-23 | POST of the default build (no MCLK input given); read SR10 and SR11 | SR10 = 46h, SR11 = 79h: 55.04 MHz by POST-21, inside the range from 55 to 57 MHz that POST-23 skips | the setting POST-23 gives for the default input 54.9 MHz: 54.89 MHz by POST-21 |
-| MODE-137 (all modes) | 1 MB of video memory, both models; AX=4F02h with BX = 0113h or 0114h; read CR54 | CR54 = 10h (M = 2) | CR54 = 18h (M = 3): the bound of MODE-137 with F = 64, P = 40 MHz (800x600, MODE-119), B = 2 at the MCLK POST loaded (55.04 MHz; 54.89 MHz gives the same M) |
-| VBE-65 | 1 MB of video memory, both models; AX=4F02h with BX = 0101h, then AX=4F07h with BL = 00h, CX = 0000h, DX = 3000 (0BB8h), then AX=4F07h with BL = 01h | AX = 014Fh, and the get returns the start as before; with 1 MB every start whose offset is 1 MB or more is refused (DX = 1638 is accepted, DX = 1639 refused); with 2 MB the same call returns 004Fh | AX = 004Fh: the offset 3000 x 640 = 1,920,000 bytes, start 75300h, is inside the 20-bit register range, so the set is accepted although it lies beyond the installed memory (CR0C = 53h, CR0D = 00h, CR69 bits 3-0 = 7h), and the get returns CX = 0, DX = 3000 |
+| MODE-137 (all modes) | 1 MB of video memory, the 86c764 image, model 86C764-P; AX=4F02h with BX = 0111h or 0114h; read CR54 | 0111h: CR54 = 20h (M = 4); 0114h: CR54 = 10h (M = 2). The 15-bit modes of the same resolutions, 0110h and 0113h, give the M of the bound (30h, 18h), and so does every other packed and direct colour mode with 1 and 2 MB | 0111h: CR54 = 30h (M = 6), the bound with F = 64, P = 25.057 MHz (640x480 as programmed, MODE-119), B = 2 at the MCLK POST loaded (54.89 MHz); 0114h: CR54 = 18h (M = 3) with P = 40.091 MHz (800x600). The row gives M as the value of the bound, not as an upper limit |
+| MODE-153 | The 86c765 image, model Trio64V+ (LPB mode), 1 and 2 MB; AX=4F02h with BX = each packed and direct colour mode 4F00h lists, and AH=00h with 03h, 12h and 13h; read CR54 | CR54 other than 30h in all 27 VESA calls, with bit 2 = 1 in 26 of them. 2 MB: FCh (V+ M = 63) in 100h, 101h, 103h, 105h, 10Dh-111h, 113h, 114h; BCh (55) in 107h; ECh (61) in 112h; 14h (34) in 115h; 64h (44) in 116h and 117h. 1 MB: FCh (63) in 100h, 101h, 103h, 10Dh, 10Eh; ECh (61) in 10Fh, 110h; 64h (44) in 105h; 24h (36) in 111h; 14h (34) in 113h; 90h (18) in 114h. The VGA modes give F8h (31) | CR54 = 30h in every mode, VGA and VESA, with 1 and 2 MB: the 6-bit V+ M = 6 MCLKs, bit 2 = 0 (MODE-153 as changed by decision VP-FIFO-2, 8 December 2026) |
+| MODE-150 | Both images, models 86C764-P and Trio64V+, 1 and 2 MB; SR0D bits 7-4 = 0001b, 0100b or 0101b (set with AX=4F10h BL=01h and BH = 01h, 02h or 04h, or written with SR8 unlocked), then AH=00h with AL = 00h-07h, 0Dh-13h, 83h or 92h, or AX=4F02h with BX = each mode 4F00h lists, also with bit 15 set; read SR0D | SR0D bits 7-4 = 0000b after every one of these mode sets that succeeds; bits 3-0 as before (5Fh before gives 0Fh; 0Fh, 03h, 02h and 01h before stay as they were). A 4F02h refused with 014Fh leaves SR0D as it was | SR0D as it was before the mode set, all eight bits: a mode set does not write SRD (MODE-150) |
+| VBE-135 | Both images, models 86C764-P and Trio64V+, 1 and 2 MB; AX=4F10h BL=01h with BH = 01h, 02h or 04h, then one of the mode sets of the MODE-150 row, then AX=4F10h BL=02h | AX = 004Fh, BH = 00h (on), SR0D bits 7-4 = 0000b: the mode set ended the state | BH = the state set before the mode set (01h, 02h or 04h), with SR0D bits 7-4 unchanged: the state lasts through AH=00h and 4F02h, with or without bit 7 or bit 15 (VBE-135, should) |
 
 Written 23 November 2026; emptied with the export of 8d8adeb3 on 25 November 2026; five findings added
 on 26 November 2026; checked again with the export of 81c6ea15 on 28 November 2026; nine findings added on 28 November 2026
@@ -71,4 +115,8 @@ decisions M10F-1, DDC-NONE and VP-A3, which cross with them; eighteen taken out 
 2 December 2026 and two added (POST-23, MODE-127); M10F-1 taken out the same day with the decision
 M10F-2; POST-23 kept with the decision MCLK-55 (54.9 MHz), MODE-127 widened and MODE-137 (all modes)
 added the same day; checked on the cards with bench run #411 and VBE-65 added on 3 December 2026; MODE-127
-taken out with the decision CR31-2 on 4 December 2026.
+taken out with the decision CR31-2 on 4 December 2026; POST-23 and VBE-65 taken out, MODE-137 (all modes)
+changed and MODE-153 added with the export of cefce1d8 on 8 December 2026; the MODE-153 row restated the
+same day for the decision VP-FIFO-2; checked on the cards with bench run #441 on 12 December 2026, and
+with the export of ab80517f the same day; MODE-150 and VBE-135 added the same day for the rules of the
+decisions VBE-PM, PM-STATES, PM-LASTS and PM-SYNC, which cross with them.

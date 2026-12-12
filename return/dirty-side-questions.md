@@ -525,7 +525,7 @@ or a list of revisions), with what a program must do with a revision the rule do
 
 ## Q-2026-11-25-4
 
-**Status:** answered in part (export 7851ace, 28 November 2026) by POST-45 to POST-50 in [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md) ("The Trio64V+ (86C765): milestone 7") and VP-SYS-1, VP-CLK-1, VP-CLK-2, VP-MEM-1, VP-MEM-3 to VP-MEM-5, VP-MEM-7, REG-2, ENG-1 in [chip-rules.md](../cleanroom-facts/s3/chip-rules.md). Still open: the black picture after POST on the LPB-strapped board (open question 15, with the bench results of 28 November 2026) and the LPB and streams registers after a warm boot (open question 16). [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags POST-46 (3C3h) and POST-47 (1-cycle EDO in the sign-on).
+**Status:** answered in part (export 7851ace, 28 November 2026) by POST-45 to POST-50 in [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md) ("The Trio64V+ (86C765): milestone 7") and VP-SYS-1, VP-CLK-1, VP-CLK-2, VP-MEM-1, VP-MEM-3 to VP-MEM-5, VP-MEM-7, REG-2, ENG-1 in [chip-rules.md](../cleanroom-facts/s3/chip-rules.md). Since the cleanroom export 5bf2ef3 (12 December 2026): open question 15 (the black picture after POST on the LPB-strapped board) is answered by the owner with no dirty-side answer: a regression in this ROM, to be found by bisecting the clean ROM builds on the Hercules Terminator 64, a series of cold boots per build, best with that board as the only VGA card. Open question 16 is answered in part: MM81EC reads 00003000h after a warm boot as after a power-on (POST-49 holds); still open are MMFF00 after a warm boot and what MM81EC and MMFF00 read after POST with the boards' own BIOSes. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags POST-46 (3C3h) and POST-47 (1-cycle EDO in the sign-on).
 
 **Milestone:** later
 
@@ -1023,7 +1023,7 @@ statement that VBE-84's answers hold on it.
 
 ## Q-2026-11-29-1
 
-**Status:** still open after the cleanroom export 94d83ea (4 December 2026): the export names a part E for VBE 2.0 (`spec-e-vbe2.md`) and two primary extracts for it (the VBE 2.0 linear frame buffer, palette and protected-mode interface, and the Trio linear addressing window) in [primary-extracts/README.md](../cleanroom-facts/s3/cleanroom/primary-extracts/README.md), but held all three back, so no VBE 2.0 rule has crossed.
+**Status:** answered (cleanroom export 5bf2ef3, 12 December 2026) by part E, [spec-e-vbe2.md](../cleanroom-facts/s3/cleanroom/spec-e-vbe2.md) (V2E-1 to V2E-81, with "Rows of parts A, B and C that read differently with part E"), and the primary extracts [vbe-2.0-lfb-palette-pm-interface.md](../cleanroom-facts/s3/cleanroom/primary-extracts/vbe-2.0-lfb-palette-pm-interface.md) and [trio-linear-addressing-window.md](../cleanroom-facts/s3/cleanroom/primary-extracts/trio-linear-addressing-window.md). V2E-80 is the smallest set for VbeVersion 0200h; part C stays the contract until the ROM reports 0200h, and the owner schedules the milestone. Open in part E: its open questions 1 to 9 (owner decisions and card observations). The ROM is still a VBE 1.2 BIOS.
 
 **Milestone:** later
 
@@ -1078,7 +1078,7 @@ that a program may rely on for a BIOS to report VbeVersion 0200h.
 
 ## Q-2026-11-29-2
 
-**Status:** answered in part (cleanroom export 94d83ea, 4 December 2026) by POST-51 to POST-60 in [spec-a-post.md, "The Trio64V2/DX (86C775): milestone 7"](../cleanroom-facts/s3/cleanroom/spec-a-post.md#the-trio64v2dx-86c775-milestone-7) with ROM-11 to ROM-13 (an image of its own with device ID 8901h; subsystem IDs 5333h:8901h, owner decision SUBSYS-1, open questions 18 and 19 of part A), MODE-154 to MODE-161 in [spec-b-modeset.md, "The Trio64V2/DX (86C775): milestone 7"](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md#the-trio64v2dx-86c775-milestone-7), and VBE-121 to VBE-127 in [spec-c-vbe.md, "INT 10h AX=4F15h on a Trio64V2/DX: milestone 7"](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md#int-10h-ax4f15h-on-a-trio64v2dx-milestone-7). Still open: 4 MB on a Trio64V2/DX (open question 20 of part A) and the BX of 4F15h BL = 00h (open question 23 of part C). The ROM has no 86C775 image yet.
+**Status:** answered in part (cleanroom export 94d83ea, 4 December 2026) by POST-51 to POST-60 in [spec-a-post.md, "The Trio64V2/DX (86C775): milestone 7"](../cleanroom-facts/s3/cleanroom/spec-a-post.md#the-trio64v2dx-86c775-milestone-7) with ROM-11 to ROM-13 (an image of its own with device ID 8901h; subsystem IDs 5333h:8901h, owner decision SUBSYS-1, open questions 18 and 19 of part A), MODE-154 to MODE-161 in [spec-b-modeset.md, "The Trio64V2/DX (86C775): milestone 7"](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md#the-trio64v2dx-86c775-milestone-7), and VBE-121 to VBE-127 in [spec-c-vbe.md, "INT 10h AX=4F15h on a Trio64V2/DX: milestone 7"](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md#int-10h-ax4f15h-on-a-trio64v2dx-milestone-7). Still open: 4 MB on a Trio64V2/DX (open question 20 of part A) and the BX of 4F15h BL = 00h (open question 23 of part C). The cleanroom export 5bf2ef3 (12 December 2026) adds black-box observations to both (two Trio64V2/DX BIOSes allow for 4 MB in the emulator; on both project boards CR6A bit 5 and CR69 bit 3 hold a written value; 4F15h BL = 00h gives BX = 0102h with a DDC2 monitor), and both stay open. The ROM has no 86C775 image yet.
 
 **Milestone:** later
 
@@ -1214,80 +1214,9 @@ hold; Q-2026-11-29-2, which asks for the behaviour and points here for the rows.
 CLK-1 with the Trio64V2/DX in its chip column or V2-CLK-1 in its place; or, for any row that may not
 cross, the reason.
 
-## Q-2026-12-05-1
-
-**Milestone:** later
-
-**Rules:** S3M-7, VBE-48, VBE-43 to VBE-45, MODE-150, CONV-10
-
-**Question:** S3M-7 asks two things of 4F02h with BX = 0201h (and 0203h) that a program cannot see
-together. After the call, 4F03h must return BX = 0201h. Yet the registers, video memory, DAC and
-BIOS data must be those of 4F02h with 0101h (VBE-43 to VBE-45), and AH=0Fh must return what it
-returns after 0101h. With everything a program can read the same after the two calls, 4F03h has
-nothing that tells them apart. The only registers the data book gives the BIOS for its own use, CR41,
-CR52, CR6B and CR6C ("BIOS flag"), are among those MODE-150 says a mode set never writes.
-1. Must 4F03h return 0201h after 4F02h 0201h (and 0203h after 0203h), or may it return 0101h
-   (0103h), the mode's VESA number?
-2. If it must return 0201h: what may differ between the state after 0201h and after 0101h, as a
-   program reads it? For example, may a mode set write one bit of a BIOS flag register (an exception
-   to MODE-150), or may one BIOS data byte or bit differ from the 0101h set (which one)?
-3. What must 4F03h return after 0201h followed by a call that changes the mode without a mode set
-   through 4F02h, such as AH=00h 40h, or a program writing 0040:0049h?
-
-**Observed:** The clean ROM (0.9.7, issue #280, owner decision of 5 December 2026) takes 0201h and
-0203h in 4F01h and 4F02h as 0101h and 0103h, and 8201h and 8203h keep video memory. Every other
-02xxh is refused. After 4F02h 0201h the registers, video memory, DAC, BIOS data and AH=0Fh equal the
-state after 4F02h 0101h, and 4F03h returns 0101h (0103h after 0203h). The emulator check of
-S3M-7's 4F03h sentence is an expected failure. No program is known to the clean side that reads
-4F03h after setting 0201h or 0203h.
-
-**Tried:** S3M-7 and its sources: RBIL INTERRUP.A table 00084 (the S3 OEM mode numbers, no 4F03h
-behaviour) and the owner decision S3-2XX (4F03h returns the number set, project design choice);
-VBE12 6.5 ("current video mode"; the memory clear bit not returned) and 7 step 4; VBE-48 (the VESA
-number after a listed mode, 00xxh after a standard one); MODE-150; CONV-10 (own state storage where
-the public register descriptions permit it, which MODE-150 rules out during a mode set); the
-Trio32/64 data book CR41, CR52, CR6B and CR6C ("used by the video BIOS", "reserved for use by the
-S3 BIOS").
-
-**Wanted:** S3M-7 with 4F03h returning the VESA number (0101h or 0103h) after 0201h or 0203h; or,
-if 4F03h must return the number set, the state a program may see differ from the 0101h set, as a
-rule, and an exception to MODE-150 if that state is a BIOS flag register.
-
-## Q-2026-12-05-2
-
-**Milestone:** 7
-
-**Rules:** VBE-110, VBE-113, VBE-114, VBE-119, VP-SYS-1, POST-44
-
-**Question:** VBE-110 makes 4F15h's DDC path on the Trio64V+ depend on LPB mode, "CR6F bit 0 = 0,
-read after CR39 = A5h", and VBE-113 asks that 4F15h leave the S3 locks (CR38, CR39) as found. On
-both of our Trio64V+ boards a read of CR6F sets CR38 = CR39 = 10h, and no write clears them until
-the next POST (issue #267, DEBUG probes T38E-T38G on the STB Powergraph 64 and the Hercules
-Terminator 64). So a 4F15h that reads CR6F breaks VBE-113 on these boards.
-1. May 4F15h take a Trio64V+ (CR30 = E1h, CR2E = 11h, CR2F bit 6 = 1, POST-44) as in LPB mode
-   without reading CR6F, given VBE-119 (no project Trio64V+ runs in Trio64-compatible mode) and that
-   in that mode MMFF20 does not exist, so no device acknowledges and the answers are VBE-84's anyway?
-   Or may POST keep the CR6F bit 0 it read for 4F15h, and where (CONV-10, MODE-150)?
-2. VBE-114: on the Hercules Terminator 64 the switch setting is "a board input we do not have yet".
-   DDCREAD read the Dell 2001FP's EDID there with CR5C bits 1-0 at every value and with SR1C as POST
-   leaves it (runs 765_003 and 765_004). May the BIOS take "no setting needed" as that board's input,
-   and leave CR5C and SR1C untouched for 4F15h?
-
-**Observed:** The clean ROM 0.9.8 (issue #136) implements 4F15h BL = 00h and 01h on the Trio64V+
-through MMFF20 in the CR53 window, with vplus_id (CR30, CR2E, CR2F bit 6) and no CR6F read, and
-does not touch CR5C or SR1C. In the emulator (`vbe_ddc`) BL = 00h reports DDC2 and BL = 01h reads the
-128 bytes, with CR38, CR39, CR53, CR5C, CR6F, SR08, SR0D, SR1C and the indexes as found. Card runs
-are pending.
-
-**Tried:** VBE-110 to VBE-119, VBE-84, VP-SYS-1, POST-44, POST-45 (CR6F never written); issue #267
-and its probes; the V+ data book CR6F (bit 0 strapped from PD24); DDCREAD's passes 1, 6, 7 and 8
-on both boards.
-
-**Wanted:** VBE-110 with the LPB-mode test the BIOS may use at 4F15h time without a CR6F read (or
-the place POST may keep it), and VBE-114's board input for the Hercules Terminator 64 and the STB
-Powergraph 64.
-
 ## Q-2026-12-06-1
+
+**Status:** answered (cleanroom export 5bf2ef3, 12 December 2026) by POST-61 in [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md) (POST writes none of MM8180-MM81E8 and MM81F0-MM81FC), MODE-162 and MODE-153 in [spec-b-modeset.md](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md) (decision VP-FIFO-4: the mode set writes CR67 bits 3-2 = 00b and, of the streams registers, only MM81EC = 00003000h, through the Trio64-type window with the screen off; nothing else, no primary stream window or stride), open question 20 of part B and open question 16 of part A (warm boot). [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags MODE-153 for the 86c765 image.
 
 **Milestone:** later
 
@@ -1333,161 +1262,9 @@ warm boot resets them is still open there. VP-MEM-5 (the streams FIFO).
 register a program reads after POST (cold and warm) and after a mode set, or that the BIOS leaves
 it as found, with the order of the writes if any.
 
-## Q-2026-12-07-1
-
-**Milestone:** later
-
-**Rules:** MODE-152, CONV-15, CONV-3, POST-50, MODE-153
-
-**Question:** On the STB Powergraph 64 (Trio64V+, CR2F 41h, 1 MB) under Windows 98 with its
-built-in display driver, two faults of windowed video show with the clean ROM and not with the
-card's own BIOS. What must a program see after a mode set so that the driver's overlay works after a
-desktop mode change and a switch to full screen?
-1. After INT 10h 4F02h with a VESA mode and bit 15 set (8105h, 8111h, 8114h), called by the display
-   driver while it has the new MMIO on (CR53 bits 4-3 = 01b) and linear addressing on (CR58 bit 4 =
-   1): what must CR53 bits 4-3, CR58 bit 4 and CR67 bits 3-2 read? In particular, may or must CR53
-   bit 3 (the new MMIO at the linear base plus 16 MB, which does not touch A0000h-AFFFFh) stay as the
-   caller had it, with bit 4 = 0 as MODE-152 requires?
-2. Which INT 10h calls does this driver make at a desktop mode change (640x480 in 64K colours to
-   1024x768 in 256 colours) and at the switch of a video to full screen and back, and does it
-   program the overlay again after each of them? If the driver's calls depend on the BIOS, what in
-   the BIOS's answers a program can see (4F00h, 4F01h, 4F02h) makes the difference?
-3. Does this evidence change the answer to Q-2026-12-06-1 (MM8180-MM81FC after POST, after a warm
-   boot and after a mode set)?
-
-**Observed:** Owner, 7 December 2026, ROM 0.9.12, the same steps with the card's own BIOS and with
-the clean ROM:
-- Fault A (issue #313): change the desktop mode, switch a video to full screen and back. For a while
-  the windowed video is scaled for the old mode, then it is right again. Clean ROM: shows. Card's own
-  BIOS: does not show.
-- Fault B (issue #297): play a video in a window at 640x480 in 64K colours, change the desktop to
-  1024x768 in 256 colours, switch the video to full screen. A garbled bar shows at the bottom of the
-  screen. Clean ROM: shows. Card's own BIOS: does not show. Earlier it was not seen with S3's driver
-  4.10.01.2108-2.41.07 either. The Hercules Terminator 64 (CR2F 54h) has not been tried with these
-  steps.
-
-VGALOG with the clean ROM, loaded before Windows: the driver calls 4F02h 8114h at start, then
-4F00h; 8111h at the desktop change to 640x480, 8105h at the change to 1024x768. At 800x600 it calls
-8111h at every switch to full screen and 8114h on the way back. At 1024x768 in 256 colours the
-switch to full screen makes no INT 10h call, and fault B shows then. The driver calls neither 4F01h
-nor 4F03h. Before each of these calls CR58 reads 11h. The clean ROM's mode sets write CR53 = 00h,
-CR58 bit 4 = 0 (bits 1-0 kept), CR67 bits 3-2 = 00b and nothing in MM8180-MM81FC, the same way in
-every call. While the driver plays a video in full screen at 640x480 it sets SR15 bit 4 (divide DCLK
-by 2).
-
-MM8180-MM81FC read through the new MMIO (BAR0 plus 1008180h) with the clean ROM: after the driver
-played a video at 800x600 in 64K colours, MM8180 = 050000DFh (primary stream RGB-16), MM81F0 =
-00013001h and MM81F4 = 031F3258h (primary window 800x600 at 1,1), MM81F8 = 07FF37FFh and MM81FC =
-00003002h (secondary window 1x2 at 2047,2047). After a reset that followed it, the registers with a
-power-on value in section 21 read that value and the others kept these values. After a power-on
-they read the same values every time.
-
-**Tried:** The Trio64V+ data book 15.3.2 (the new MMIO, "the default for a PCI bus configuration";
-linear addressing and the window size needed with it), CR53, CR58, CR67 (bits 3-2, the Streams
-Processor), SR15, section 10 (the streams and their windows), 13 (basic software functions) and 21
-(power-on values). MODE-152 and CONV-15 (CR53 = 00h after a mode set, for bit 4: the MMIO window
-over A0000h-AFFFFh), POST-50 (a) (CR53 bits 4-3 cleared at POST), CONV-3 (the Trio32/64 driver,
-which programs CR53, CR58 and CR67 itself after the mode set), MODE-153 and POST-49 (MM81EC, MMFF00).
-Q-2026-12-06-1, still open.
-
-**Wanted:** A rule for CR53 bits 4-3, CR58 bit 4 and CR67 bits 3-2 after a VESA mode set made while
-a display driver has them on (a value, or "as found"), with MODE-152 and CONV-15 amended if CR53 bit 3
-may stay; the INT 10h calls of this driver at the two events, as CONV-3 gives them for the Trio32/64
-driver; yes or no for a change to the answer to Q-2026-12-06-1.
-
-## Q-2026-12-10-1
-
-**Milestone:** later
-
-**Rules:** POST-15, POST-16, POST-55, ROM-1, ROM-6, T64-MEM-3, T64-MEM-5
-
-**Question:** When POST finds that no memory size holds, not even the smallest one the chip takes
-(1 MB on a Trio64, a Trio64V+ or a Trio64V2/DX), what must the system and a program see once the ROM's
-initialisation entry has returned?
-1. Must the ROM stay installed (INT 10h, 1Fh and 43h hooked, the size byte at offset 02h unchanged)
-   with the 1 MB code in CR36 bits 7-5, as decision A-5b in POST-15 says now? Or must it take itself
-   out of the expansion ROM area by writing 00h to the size byte (PCI 2.3 6.3.3.1.2), leaving no
-   vector pointing into that area? Or is there another way to report the failure to the system BIOS?
-2. If the ROM stays installed, must it report the failure where a program or the user can see it?
-   For example, a line in the sign-on, a beep pattern, a VBE 4F00h TotalMemory of only the memory that
-   held (or 0), or a mode set of the modes that need more memory than held failing with AX = 014Fh.
-3. Does the answer change when some memory holds but less than 1 MB, for example 512 KB?
-   With 1 MB written, a program would reach memory that is not there.
-
-**Observed:** The clean ROM tries 4 MB (where T64-MEM-3 or the chip allows it), then 2 MB, then 1 MB.
-If none holds, it writes the 1 MB code (110b) and carries on as for a 1 MB card. It sets mode 03h,
-shows the sign-on with "1 MB", hooks the INT 10h, 1Fh and 43h vectors, keeps the size byte at 40h
-(ROM-6), and reports TotalMemory = 16 in 4F00h. Nothing tells the system BIOS, a program or the user
-that the memory test failed. None of the project's cards has less than 1 MB, so no card run has
-shown this case. A Trio32 (0.5 MB, T64-MEM-5) is not a target.
-
-**Tried:** PCI 2.3 6.3.3.1.1 and 6.3.3.1.2 (and the same text in PCI 2.2): the initialisation entry
-returns no status. After it returns, POST reads the size byte to find how much of the area the ROM
-keeps, and a size of 0 removes the ROM. These sections say nothing of what POST does next for a VGA
-device, whose ROM it must put at C0000h. The PCI BIOS 2.1 specification covers the INT 1Ah services
-only. T32/64 5.1, 7.1 and CR36 (the S3 BIOS sets the size, with no word on a failed test). V+ and
-V2 sections on CR36. VBE 2.0 and 3.0, 4F00h (TotalMemory). RBIL, INT 10h.
-
-**Wanted:** A rule for POST when no memory size holds: stay installed or remove itself through the
-size byte, with the vectors that go with that. Also what a program can see of the failure (sign-on,
-TotalMemory, the mode sets), and yes or no for a different rule when less than 1 MB holds. POST-15's
-fallback is to be amended if the answer changes it.
-
-## Q-2026-12-10-2
-
-**Milestone:** later
-
-**Rules:** B00-23, B00-22, B0F-1, B0F-6
-
-**Question:** INT 10h AH=00h with a mode number the BIOS does not have: 08h-0Ch, 14h-3Fh, and numbers
-other vendors use for their extended modes (54h-5Fh, for example) where the BIOS has no mode of that
-number. What must a program see afterwards?
-1. Nothing changed: the registers, the BIOS data area, video memory, the DAC and the font as before,
-   and AH=0Fh still the previous mode?
-2. Or a fallback mode set (mode 03h, or the previous mode again), with the clear?
-3. Are the returned registers (AX in particular) defined?
-
-**Observed:** The clean ROM returns at once and changes nothing: the standard and S3 registers, the
-BIOS data area 0040:0000h-00FFh, video memory and the DAC are as before the call, AX comes back as
-given, and AH=0Fh still reports the previous mode. The new emulator test `rom.int10_modeset` checks
-this for 08h-0Ch, 14h-3Fh and 54h-5Fh (the ROM's own extended numbers left out).
-
-**Tried:** RBIL INT 10/AH=00h (#00010: 08h-0Ch are not VGA modes; the note to verify a mode set
-with AH=0Fh); RBIL INT 10/AH=05h note; Ferraro 11.2.1 and Table 11.2 (the standard modes only);
-the IBM BIOS Interface Technical Reference (AH=00h lists the modes, not what an unknown number does);
-VGADOC VGABIOS.TXT.
-
-**Wanted:** a rule for AH=00h with a number the BIOS does not have: nothing changed, or the mode set
-it falls back to, and what AX holds on return.
-
-## Q-2026-12-10-3
-
-**Milestone:** later
-
-**Rules:** B1012-1, B1012-2, B10-9
-
-**Question:** INT 10h AX=1012h (set a block of DAC registers), BX = first entry, CX = count:
-1. CX = 0: must nothing change, or does a BIOS take it as 65536 or as 256 entries?
-2. CX above 256: must the BIOS write the triples in order with the DAC index wrapping past FFh to
-   00h (so the last triples land on the first entries again), stop at 256 entries, or stop at
-   entry FFh?
-3. A block that starts at BX and runs past entry FFh with CX at most 256 (BX = F0h, CX = 32): is
-   the wrap to entry 00h, which B1012-2 describes for a block written as one run, what a program
-   must see, also with grey summing on (B10-9)?
-
-**Observed:** The clean ROM returns at once for CX = 0. Any other count is written in order, the
-DAC index stepping past FFh to 00h: BX = F0h CX = 32 sets entries F0h-FFh then 00h-0Fh; BX = 0
-CX = 272 leaves entries 00h-0Fh with triples 256-271. With grey summing on the wrapped entries are
-grey as the others. The new emulator test `int10.edges` checks these cases.
-
-**Tried:** Ferraro 11.11.2 ("any number of registers, up to the maximum of 256 ... starting at an
-arbitrary register number"); RBIL INT 10/AX=1012h; VGADOC VGABIOS.TXT and VGAREGS.TXT (3C8h, the
-8-bit index that steps after each triple); the IBM BIOS Interface Technical Reference.
-
-**Wanted:** rules for CX = 0, for CX above 256, and confirmation (or not) of the wrap past entry FFh
-for AX=1012h, with grey summing on and off.
-
 ## Q-2026-12-12-1
+
+**Status:** answered (cleanroom export 5bf2ef3, 12 December 2026) by VBE-92 and VBE-133 to VBE-136 in [spec-c-vbe.md](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md) (decisions VBE-PM, PM-STATES, PM-LASTS, PM-SYNC): (1) BH = 07h; (2) each stopped sync held at 0 (01b) whatever MISC bits 7-6 hold, SR0D bits 3-0 kept, nothing but SR0D bits 7-4 changed; (3) the state lasts through AH=00h, 4F02h and AH=12h BL=36h, until 4F10h BL=01h, a 4F04h restore or POST; (4) CX other than 0 gives the result of CX = 0. CONV-16 and MODE-150 changed with it. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags MODE-150 and VBE-135: a mode set clears SR0D bits 7-4.
 
 **Milestone:** 6
 

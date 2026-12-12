@@ -118,7 +118,7 @@ Programs the hardware for a mode and resets the BIOS state that belongs to it.
 | B00-20 | BIOS data a mode set keeps: the cursor emulation flag (0040:0087h bit 0), the scan line choice, palette loading, grey summing and display switching bits of 0040:0089h, 0040:008Ah and 0040:00A8h. They are choices for later mode sets (AH=12h BL=30h-35h, AX=1A01h) | RBIL INT 10/AH=12h BL=30h-35h ("at next mode set"); RBIL MEM 0040:0087h-008Ah; Ferraro 11.13.3-11.13.7 | should | VALIDATE 'AH=12 BL=31 default palette loading', 'AH=12 BL=33 grey summing on mode set' (kept across mode 03h); emu t_mono (0040:008Ah) |
 | B00-21 | The mode set reads the parameter table and the overrides through the pointer at 0040:00A8h at each call, so a program can change a mode by pointing 0040:00A8h at a RAM copy of the tables | RBIL MEM 0040:00A8h (#M0037 note "copy to RAM to alter, then update 40h:A8h") | should | VALIDATE 'Video save pointer table 0040:00A8' (overrides through a RAM copy; the parameter table pointer is copied unchanged) |
 | B00-22 | For the same standard-mode input and documented control flags, the fields that B00-7 and B00-17 through B00-19 specify as initialized by AH=00h take their documented mode values after a preceding standard VGA mode or mode 101h. Preserve or override video memory, palettes, fonts and control state as B00-4 and B00-10 through B00-16 and B00-20 through B00-21 specify. This requirement does not erase state that those rules explicitly retain | AGENTS.md Hard rules (standard VGA compatibility) as a project postcondition; public sources cited by B00-4, B00-7 and B00-10 through B00-21 | must (project postcondition) | VALIDATE pass 2 mode-after-mode lines |
-| B00-23 | Mode numbers the BIOS does not support (08h-0Ch, and 14h-7Fh where no extended mode exists): no public source says what happens. A program sets the mode and checks it with AH=0Fh | RBIL #00010 (08h-0Ch not VGA modes); RBIL INT 10/AH=05h note (verify with AH=0Fh) | note | emu t_errors (AL = 14h-18h, 1Bh, 1Fh, 20h, 60h, 7Fh: the video state does not change) |
+| B00-23 | A mode number the BIOS has no mode for (AL bits 6-0 = 08h-0Ch, or 14h-7Fh where the BIOS has no extended mode of that number; AL bit 7 either value): nothing a program reads changes. The registers of the chip, the BIOS data area, video memory, the DAC and the fonts stay as before; every register comes back as given, AX included; AH=0Fh still reports the previous mode | RBIL #00010 (08h-0Ch not VGA modes); RBIL INT 10/AH=05h note (verify with AH=0Fh); black-box observation (14h-7Fh: ten vendor BIOSes for the Trio64 family, with AL bit 7 = 0 and 1); project design choice (08h-0Ch: those BIOSes do not produce a usable mode); decision B00-NONE | should | emu t_errors (AL = 14h-18h, 1Bh, 1Fh, 20h, 60h, 7Fh: the video state does not change); not checked: 08h-0Ch, AL bit 7 = 1, the registers returned |
 
 ### Sequencer, graphics and attribute controller values of the standard modes
 
@@ -228,9 +228,10 @@ mode set, and a program alters them by copying them to RAM and changing the poin
 Open questions about externally observable behaviour. These are not requirements. Any answer proposed
 for the clean specification must state its source and pass leak review.
 
-1. AH=00h with an unsupported mode number (08h-0Ch, 14h-7Fh, and with AL bit 7 set, 88h-8Ch,
-   94h-FFh): is it ignored with every register and the whole video state unchanged, or is it mapped to
-   another mode? Does it set 0040:0087h bit 7 or 0040:0049h before it gives up?
+1. **[Answered by B00-23: ignored, nothing changed; decision B00-NONE]** AH=00h with an unsupported mode
+   number (08h-0Ch, 14h-7Fh, and with AL bit 7 set, 88h-8Ch, 94h-FFh): is it ignored with every register
+   and the whole video state unchanged, or is it mapped to another mode? Does it set 0040:0087h bit 7 or
+   0040:0049h before it gives up?
 2. AH=00h: what does AL hold on return for each mode (unchanged, 20h/30h/3Fh, or something else)? Are
    bits 31-16 of the 32-bit registers kept?
 3. Mode 07h or 0Fh set while the equipment word (0040:0010h bits 5-4) says colour, and a colour mode
@@ -682,6 +683,9 @@ controller state they leave, the dynamic save area, and how grey summing and def
 | B10-10 | Grey summing acts on the DAC only: AL=00h-03h, 13h, 18h and AH=0Bh work the same with it on. AX=1015h and 1017h return what the DAC holds (the grey values after a summed write) | Ferraro 11.13.6 ("Registers affected: if enabled, all 256 Color Registers") | should | not checked |
 | B10-11 | AX=101Bh sums whether grey summing is on or off | Ferraro 11.11.7 (the summing "occurs automatically when this call is invoked") | must | VALIDATE 'AX=101B grey summing vs IBM' (summing off) |
 | B10-12 | Default palette loading (AH=12h BL=31h, 0040:0089h bit 3) concerns mode sets only: with it disabled, AH=0Bh and every AH=10h subfunction still write the registers | Ferraro 11.13.4 ("during following mode sets"); RBIL INT 10/AH=12h/BL=31h | should | VALIDATE 'AH=12 BL=31 default palette loading' fail 2 (AX=1010h with loading disabled, kept by mode 03h, read by AX=1015h) |
+| B10-13 | AX=1012h, AX=1017h and AX=101Bh with CX other than 0 turn the screen off (SR01 bit 5 = 1) for the whole block transfer, whatever the count, and afterwards put SR01 bit 5 back as the caller had it; the other SR01 bits are not changed. So a screen that AH=12h BL=36h AL=01h turned off stays off, and one that was on comes back on. With CX = 0 the three calls change nothing (B1012-2, B1017-2, B101B-3) and do not write SR01. AX=1010h and AX=1015h, one entry each, do not change SR01 | Ferraro 11.13.9 (the Screen Off field of the Clocking Mode Register); RBIL AH=12h/BL=36h; black-box observation (ten vendor BIOSes for the Trio64 family turn the screen off during these three calls for every count tried, 1 to 256 entries, and keep the other SR01 bits; AX=1010h and 1015h leave SR01 alone); project design choice (bit 5 as the caller had it: all ten clear it at the end, which turns on a screen the caller had turned off; CX = 0: no transfer, so the screen is not turned off, as decisions DAC-WRAP and DAC-WRAP-2 leave CX = 0 changing nothing); decision DAC-BLANK | should | not checked |
+| B10-14 | AX=1010h, 1012h, 1015h, 1017h and 101Bh take the entry, or the first entry, from BL alone and ignore BH: BX = 0105h or FF05h acts as BX = 0005h. BX comes back as given | RBIL INT 10/AX=1015h (BL, see "Sources disagree" 3); black-box observation (ten vendor BIOSes for the Trio64 family, BH = 01h and FFh); decision DAC-BH | should | not checked |
+| B10-15 | AX=1010h and AX=1012h also sum to grey when 0040:0089h bit 2 (monochrome display) is set and bit 1 is clear: each entry written gets the grey value of B101B-2 in all three components, as with grey summing on (B10-9). With bits 2 and 1 both clear, the given red, green and blue are stored | RBIL MEM 0040:0089h (#M0027: bit 2 monochrome display, bit 1 grey summing); black-box observation (ten vendor BIOSes for the Trio64 family: red 63, 0, 0 is stored as 19, 19, 19 with bit 2 set, as with bit 1 set); decision DAC-MONO | should | not checked |
 
 ### AX=1000h: set one palette register
 
@@ -744,7 +748,7 @@ Writes one attribute register; mostly used for the 16 palette registers.
 | ID | Rule | Source | Strength | Checked by |
 | --- | --- | --- | --- | --- |
 | B1012-1 | BX = first entry, CX = number of entries, ES:DX -> 3 x CX bytes, red, green, blue per entry (0-63 each). Entries BX to BX+CX-1 get the triples in order; the table, ES, DX, BX and CX are not changed. With grey summing on, see B10-9 | Ferraro 11.11.2 (Table 11.12); RBIL INT 10/AX=1012h | must | VALIDATE 'AX=1010/1015, 1012/1017 DAC' fail 2 (16 entries at 20h, read by AX=1017h), 4 (read back through 3C7h/3C9h) |
-| B1012-2 | Up to 256 entries from any start. A count that runs past entry FFh, CX = 0 and CX > 256 are not defined by a public source. The DAC write index (3C8h) is 8 bits wide and steps to the next entry after each triple, so a block written as one run continues at entry 00h after FFh | Ferraro 11.11.2 ("any number of registers, up to the maximum of 256 ... starting at an arbitrary register number"); VGADOC VGAREGS.TXT (3C8h) | note | not checked |
+| B1012-2 | Any start, and a block that runs past entry FFh wraps: entry (BX + k) AND FFh gets triple k, for k = 0 to CX - 1 in order, so with CX above 256 later triples replace earlier ones (BX = 0, CX = 272 leaves entries 00h-0Fh with triples 256-271; BX = F0h, CX = 32 sets F0h-FFh from triples 0-15 and 00h-0Fh from triples 16-31). With grey summing on, every entry written is grey (B10-9), the wrapped ones too. CX = 0: nothing changes | Ferraro 11.11.2 ("any number of registers, up to the maximum of 256 ... starting at an arbitrary register number"); VGADOC VGAREGS.TXT (3C8h: the write index is 8 bits wide and steps to the next entry after each triple); black-box observation (the wrap, CX above 256 and grey summing: ten vendor BIOSes for the Trio64 family; the wrap and CX = 257 on the project's seven boards of the three chips with their makers' BIOSes, 12 December 2026); project design choice (CX = 0: those BIOSes take it as 65536 entries, read from a table that wraps within ES, which no program can rely on); decision DAC-WRAP | should | on the cards: the clean ROM's wrap on five boards of two chips (bench run #441, 12 December 2026, findings.md); not checked in the emulator tests |
 
 ### AX=1013h: select the colour paging mode or the colour page
 
@@ -767,7 +771,7 @@ Writes one attribute register; mostly used for the 16 palette registers.
 | ID | Rule | Source | Strength | Checked by |
 | --- | --- | --- | --- | --- |
 | B1017-1 | BX = first entry, CX = number of entries, ES:DX -> buffer of 3 x CX bytes, which gets red, green, blue (0-63 each) of entries BX to BX+CX-1. Only those bytes are written; ES, DX, BX and CX are not changed | Ferraro 11.11.5; RBIL INT 10/AX=1017h | must | VALIDATE 'AX=1010/1015, 1012/1017 DAC' fail 2 |
-| B1017-2 | The range rules of B1012-2 apply (up to 256 entries from any start; past FFh, CX = 0, CX > 256 not defined) | Ferraro 11.11.5; VGADOC VGAREGS.TXT (3C7h: the read index steps after three reads) | note | not checked |
+| B1017-2 | Any start, and a block that runs past entry FFh wraps: triple k of the buffer gets entry (BX + k) AND FFh, for k = 0 to CX - 1 in order, so with CX above 256 the entries repeat (BX = F0h, CX = 32 gives F0h-FFh, then 00h-0Fh; BX = 0, CX = 257 gives 00h-FFh, then 00h again). CX = 0: nothing is written and nothing changes | Ferraro 11.11.5; VGADOC VGAREGS.TXT (3C7h: the read index is 8 bits wide and steps after three reads); black-box observation (the wrap and CX above 256: ten vendor BIOSes for the Trio64 family); project design choice (CX = 0: those BIOSes take it as 65536 entries, 196608 bytes written into the 64 KB segment of ES, which no program can rely on); decision DAC-WRAP-2 | should | not checked |
 
 ### AX=1018h, AX=1019h: PEL mask
 
@@ -792,7 +796,7 @@ Undocumented in IBM's references, but in RBIL and VGADOC and used by programs.
 | --- | --- | --- | --- | --- |
 | B101Bh-1 | BX = first entry, CX = number of entries: red, green and blue of each entry BX to BX+CX-1 are replaced by one grey value G. Other entries and all registers are not changed | Ferraro 11.11.7; RBIL INT 10/AX=101Bh | must | VALIDATE 'AX=101B grey summing vs IBM' (all 256 entries of the mode 13h table) |
 | B101B-2 | G = 0.30 x red + 0.59 x green + 0.11 x blue of the entry's 6-bit values, within 1 of (30 R + 59 G + 11 B + 50) / 100; G is 0-63, and an entry that is already grey keeps its value (the weights sum to 1) | Ferraro 11.11.7 (Equation 11.1), 11.13.6 (Equation 11.6); the tolerance of 1 is the project's permitted numerical tolerance | must | VALIDATE 'AX=101B grey summing vs IBM' fail 1 (every entry within 1 of the formula applied to IBM's default table; wrong once only: warn 2/4) |
-| B101B-3 | The range rules of B1012-2 apply (up to 256 entries from any start; past FFh, CX = 0, CX > 256 not defined) | Ferraro 11.11.7 ("any number of Color Registers, up to the maximum of 256 ... beginning at any Color Register index") | note | not checked |
+| B101B-3 | Any start, and a block that runs past entry FFh wraps: entries (BX + k) AND FFh are summed for k = 0 to CX - 1 (BX = F0h, CX = 32 sums F0h-FFh and 00h-0Fh). With CX above 256 an entry is summed again, which keeps the grey value it got (B101B-2). CX = 0: nothing changes | Ferraro 11.11.7 ("any number of Color Registers, up to the maximum of 256 ... beginning at any Color Register index"); black-box observation (the wrap and CX above 256: ten vendor BIOSes for the Trio64 family); project design choice (CX = 0: those BIOSes take it as 65536 entries, which sums every entry); decision DAC-WRAP-2 | should | not checked |
 
 ### Open questions
 
@@ -824,20 +828,24 @@ AH=10h:
     does each subfunction leave, and does software rely on any of it?
 11. Do AH=0Bh and AX=1000h-1003h wait for the vertical retrace before writing (up to one frame per
     call)?
-12. Do AX=1012h, 1017h and 101Bh blank the screen while they run, and if so, do they leave SR01 bit 5
-    (screen off) as the caller had it, or always cleared (turning on a screen that AH=12h BL=36h
-    AL=01h had turned off)?
+12. **[Answered by B10-13: the screen off during the transfer, SR01 bit 5 then as the caller had it;
+    decision DAC-BLANK]** Do AX=1012h, 1017h and 101Bh blank the screen while they run, and if so,
+    do they leave SR01 bit 5 (screen off) as the caller had it, or always cleared (turning on a
+    screen that AH=12h BL=36h AL=01h had turned off)?
 13. AX=1000h and AX=1002h in mode 13h: refused, or carried out?
 14. AX=1000h with BL=10h-14h: is the dynamic save area written, and at which offset (BL=10h at offset
     10h would overwrite the saved overscan)? BL=11h: offset 10h or 11h?
 15. AX=1000h and AX=1007h with BL = 15h-FFh: what is written or returned?
 16. AX=1003h with BL other than 00h/01h: only bit 0 used? Does it update 0040:0065h bit 5? Does it
     act in graphics modes too?
-17. AX=1010h, 1012h, 1015h, 1017h, 101Bh with BH not zero (BX > FFh): is BH ignored?
-18. AX=1012h, 1017h, 101Bh with CX = 0: nothing, or 65536 entries (the whole table 256 times)? With
-    CX > 256, or BX+CX > 256: does the transfer continue at entry 00h?
-19. AX=1010h and AX=1012h with 0040:0089h bit 2 (monochrome display) set and bit 1 clear: are the
-    values summed to grey?
+17. **[Answered by B10-14: BH is ignored; decision DAC-BH]** AX=1010h, 1012h, 1015h, 1017h, 101Bh
+    with BH not zero (BX > FFh): is BH ignored?
+18. **[Answered by B1012-2, B1017-2 and B101B-3: CX = 0 changes nothing, the transfer wraps to entry
+    00h; decisions DAC-WRAP and DAC-WRAP-2]** AX=1012h, 1017h, 101Bh with CX = 0: nothing, or 65536
+    entries (the whole table 256 times)? With CX > 256, or BX+CX > 256: does the transfer continue
+    at entry 00h?
+19. **[Answered by B10-15: summed to grey; decision DAC-MONO]** AX=1010h and AX=1012h with
+    0040:0089h bit 2 (monochrome display) set and bit 1 clear: are the values summed to grey?
 20. AX=1019h: is BH returned as given, or as 00h?
 21. AX=1013h with BL other than 00h/01h; with BL=00h and BH above 01h (only bit 0 used?); with BL=01h
     and a page above 3 in four-page mode (masked to 2 bits?); and in mode 13h: what happens?
@@ -846,7 +854,9 @@ AH=10h:
 23. A mode set with default palette loading disabled (AH=12h BL=31h AL=01h): is the dynamic save area
     still filled, and is the PEL mask still set to FFh?
 24. AH=10h with 0040:0087h bit 3 set (video system inactive): does any subfunction act?
-25. Do all subfunctions keep AX (AX=1015h in particular, see B1015-2)?
+25. **[Answered by B10-2: every subfunction keeps AX; black-box observation, ten vendor BIOSes for
+    the Trio64 family, all 16 supported subfunctions; decision DAC-AX]** Do all subfunctions keep AX
+    (AX=1015h in particular, see B1015-2)?
 
 ### Sources disagree
 

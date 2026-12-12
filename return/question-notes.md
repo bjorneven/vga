@@ -109,6 +109,40 @@ MODE-150 keeps the BIOS flag registers out of a mode set; asked back as Q-2026-1
 export (DDCREAD, the MMFF20 DDC monitor model, the /O overrides and the DDC wiring probe) are
 issue #282.
 
+### Answers in the cleanroom export of 12 December 2026 (5bf2ef3)
+
+The export (dirty-side commit 6020022) answered Q-2026-11-29-1 (VBE 2.0: part E,
+[spec-e-vbe2.md](../cleanroom-facts/s3/cleanroom/spec-e-vbe2.md), now crosses with its two primary extracts),
+Q-2026-12-05-1, Q-2026-12-05-2, Q-2026-12-06-1, Q-2026-12-07-1, Q-2026-12-10-1, Q-2026-12-10-2,
+Q-2026-12-10-3 and Q-2026-12-12-1. It also answered Q-2026-11-25-4 further: open question 15 of part A
+was answered by the owner, and open question 16 in part. Q-2026-11-29-2 gained black-box observations,
+and its two open points stay open. Its [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) is the dirty
+side's check of the ROMs of cefce1d8, 4b2203f6 and ab80517f, in the emulator and on the cards (bench
+run #441). The ROM column is the clean side's reading of src/rom at main ab80517 (ROM 0.9.16). The six
+questions whose rules the ROM meets are taken out of
+[dirty-side-questions.md](dirty-side-questions.md); their text stays in its history. Issue #369 lists
+the work each answer leaves.
+
+| Question | Rule | ROM |
+| --- | --- | --- |
+| Q-2026-11-25-4 | spec A open question 15 (owner: a regression in this ROM, to find by bisecting the builds on the Hercules Terminator 64), open question 16 (MM81EC reads 00003000h after a warm boot; MMFF00 still open) | bench plan or close (issue #369) |
+| Q-2026-11-29-1 | part E, V2E-1 to V2E-81 (V2E-80 the smallest set for VbeVersion 0200h) | VBE 1.2; the milestone is the owner's to schedule (issue #224) |
+| Q-2026-12-05-1 | S3M-7 amended (decision S3-2XX-2): 4F03h returns 0101h or 0103h after 0201h or 0203h | meets it; the emulator check s3m7_4f03 and S3TESTS still expect the old rule (issue #369); question taken out |
+| Q-2026-12-05-2 | VBE-110 (DDC-LPB-1), VBE-113 (LOCK-READ), VBE-114 (DDC-BOARD-1) | meets them: no CR6F read, CR5C and SR1C untouched; question taken out |
+| Q-2026-12-06-1 | POST-61, MODE-162, MODE-153 (VP-FIFO-4), spec A open question 16 | meets POST-61 and MODE-162; MODE-153 to change: CR54 = 30h in every mode and MM81EC written back to 00003000h in each mode set (findings, issue #364) |
+| Q-2026-12-07-1 | spec B open question 20: MODE-152 and CONV-15 stand; no change to the answer to Q-2026-12-06-1 | meets them; question taken out |
+| Q-2026-12-10-1 | POST-62 (decision A-5c; A-5b stands): stay installed, report nothing, also below 1 MB | meets it; question taken out |
+| Q-2026-12-10-2 | B00-23 (decision B00-NONE): nothing changes, every register back as given | meets it; question taken out |
+| Q-2026-12-10-3 | B1012-2 (DAC-WRAP), B1017-2 and B101B-3 (DAC-WRAP-2) | meets them; question taken out |
+| Q-2026-12-12-1 | VBE-92, VBE-133 to VBE-136 (VBE-PM, PM-STATES, PM-LASTS, PM-SYNC); CONV-16 | meets all but VBE-135: a mode set clears SR0D bits 7-4 (findings MODE-150, VBE-135; issue #365) |
+
+The findings rows the ROM does not meet yet:
+- MODE-137 (all modes): 111h and 114h with 1 MB on the 86c764 image, the owner's choices of #284 and #305 (issue #366).
+- MODE-153: the 86c765 image (issue #364).
+- MODE-150 and VBE-135: issue #365.
+
+Besides the findings, the export's new rows VBE-132 (a second FFFFh after the mode list, issue #367), B10-13 and B10-15 (the screen off during DAC block transfers, grey with a monochrome display, issue #368) are not met. ROM-14, B10-14, POST-61 and POST-62 are. The export changes no tool source (only version.inc, 1.0.6 to 1.1.0), so there is nothing to port this time.
+
 ### 1. The full vgaref.inc, with the sequencer, attribute and graphics values (open, 22 November 2026)
 
 **Asked:** the version of VALIDATE's `vgaref.inc` that holds every register of the standard modes,
