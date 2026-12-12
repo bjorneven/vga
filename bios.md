@@ -200,9 +200,28 @@ Every mode is checked in the emulator (`bios.vbe.modes` in [src/emu/tests_bios_v
 1, 2 and 4 MB, and VALIDATE's line per mode), and on the test cards by VALIDATE, S3TESTS and
 `VBESHOW /R` in RUNTESTS.BAT ([tools.md](tools.md)).
 
-VBE/PM (4F10h, monitor power management) is held off, for the free space of the 32 KB image.
-4F10h answers AX = 0100h, not supported, like every function the ROM does not have
-([src/rom/vbe/vbe.inc](src/rom/vbe/vbe.inc)), and X-VESA reports "VBE/PM standard not supported".
+### VBE/PM (4F10h)
+
+VBE/PM 1.0 ([standards/vesa/VBEPM10.pdf](standards/vesa/VBEPM10.pdf), section 3.2), by the owner's decision of 12 December 2026,
+past spec C VBE-92 (which refused it), in [src/rom/vbe/pm.inc](src/rom/vbe/pm.inc). The aim is a safe
+answer to a power manager, so that no call leaves a screen only a reset brings back:
+
+- BL=00h reports VBE/PM 1.0 (BL = 10h) and standby, suspend and off (BH = 07h). Reduced On is for
+  flat panels and is not offered.
+- BL=01h sets the state in BH through SR0D bits 7-4 (T32/64 10.2 and SR0D; V+ SRD; the V2 book
+  keeps those bits): standby holds HSYNC, suspend VSYNC, off both (the DPMS sync table,
+  [standards/vesa/DPMS monitor specification.html](<standards/vesa/DPMS monitor specification.html>)). A stopped sync is held at 0; the book gives no
+  preference and a monitor reads a missing pulse at either level. On (00h) runs both again. Any
+  other BH, and BL 03h-FFh, fail with AX = 014Fh and change nothing. SR0D bits 3-0 (the feature
+  connector, the LPB) are kept, and so are the S3 keys and the index registers.
+- BL=02h reads the state back from SR0D, so a state a program wrote there itself reads back too.
+- Every mode set (AH=00h and 4F02h) clears SR0D bits 7-4 ([src/rom/mode/s3regs.inc](src/rom/mode/s3regs.inc)): a program that leaves
+  the monitor in a low power state and exits through a mode set, or `MODE CO80`, gets the picture
+  back. A 4F04h restore puts back the SR0D it saved, with the syncs as they were then.
+
+CX (the controller number) and ES:DI are not read. Tests: `bios.vbe.pm` in the emulator ([src/emu/tests_bios_vbe.py](src/emu/tests_bios_vbe.py)); on the
+cards VALIDATE '4F10 power management (DPMS)' and S3TESTS '4F10 DPMS sync control (SR0D)', which
+stop the syncs for a moment (the monitor may show its power-saving message).
 
 
 ### VBE/DDC (4F15h)

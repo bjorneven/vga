@@ -84,9 +84,11 @@ Any other function returns with every register unchanged.
 | 4F06h | Logical scan line length |
 | 4F07h | Display start anywhere in the 20-bit start address, past the installed memory too |
 | 4F08h | DAC width, always 6 bits |
+| 4F10h | VBE/PM 1.0: standby, suspend and off by stopping the sync signals (SR0D); every mode set runs them again |
 | 4F15h | VBE/DDC: with `86c765.vbi` on a Trio64V+, the monitor's EDID over DDC2B (BL=00h reports DDC2, BL=01h reads block 0); on a Trio64, whose boards have no DDC lines, answers as a board without them |
 
-Not supported: VBE 2.0 and later (no linear frame buffer, no 4F09h or 4F0Ah), and VBE/PM (4F10h).
+Not supported: VBE 2.0 and later (no linear frame buffer, no 4F09h or 4F0Ah), and Reduced On in
+VBE/PM (a flat panel state).
 
 ### VESA modes
 

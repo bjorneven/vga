@@ -96,14 +96,16 @@ Ferraro's "Programmer's Guide to the EGA, VGA and Super VGA Cards" (a copyrighte
 here; a readable copy is at the Internet Archive:
 [archive.org/details/programmersguidetotheegavgaandsupervgacardsbyrichardf.ferraro19943rdedition](https://archive.org/details/programmersguidetotheegavgaandsupervgacardsbyrichardf.ferraro19943rdedition)).
 VBE/PM 1.0 (4F10h) is summarised
-in VBE 2.0 and 3.0, VBE/DDC (4F15h) is described in VBE 3.0, and VBE 1.1 and the Mode 6Ah standard are
+in VBE 2.0 and 3.0, and the standard itself (February 1994) is in hand as
+`standards/vesa/VBEPM10.pdf` (readings.md row 5a); VBE/DDC (4F15h) is described in VBE 3.0, and VBE 1.1 and the Mode 6Ah standard are
 restated in VBE 1.2 and 2.0, so none of them is needed on its own. E-DDC 1.2 (2007) describes DDC2B;
 it drops DDC1, for which DDC 1.0 or 2.0 is still missing; hardwarebook.info's "VGA (VESA DDC)" page
 gives the connector pins, and Joe Miseli's Xorg talk of 2007 the history of EDID and DDC. VESA's DPM
 Standard Release A (2003, https://web.archive.org/web/20100628042359/http://www.vesa.org/summary/sumdpm.mht)
 replaces DPMS 1.0 and keeps only On and Off; for Standby and Suspend, which 4F10h sets, the X Window
 System's DPMS extension (https://xorg.freedesktop.org/docs/Xext/DPMS.pdf) stands in for DPMS 1.0.
-A link collection for that subject, not itself a standard, is
+The charter.net DPMS page gives the same table (copy in `standards/vesa/DPMS monitor specification.html`,
+readings.md row 15). A link collection for that subject, not itself a standard, is
 https://grokipedia.com/page/VESA_Display_Power_Management_Signaling . Its sync table cites the
 X.Org extension: On both active, Standby horizontal inactive and vertical pulsed, Suspend horizontal
 pulsed and vertical inactive, Off both inactive. The reading order is

@@ -172,6 +172,8 @@ mode_vga_sr:
         db 0x18, 0x80, 0x00     ; SR18 bit 7 = 0: no clock doubling (MODE-145)
         db 0x0B, 0xF8, 0x00     ; SRB bits 7-3 = 0 (MODE-145)
         db 0x0A, 0x80, MCLK_SRA ; SRA bit 7: 2-MCLK CPU writes below 57 MHz MCLK (above)
+        db 0x0D, 0xF0, 0x00     ; SR0D bits 7-4 = 0: both syncs run, whatever 4F10h set (project
+                                ;   choice: a mode set brings the picture back; vbe/pm.inc)
         db 0xFF
 
 ; The S3 registers every packed and direct colour VESA mode shares (spec B MODE-104 to MODE-136;
@@ -212,5 +214,6 @@ mode_enh_sr:
         db 0x18, 0x80, 0x00     ; SR18 bit 7 = 0: no clock doubling (MODE-122; 107h sets it again)
         db 0x0B, 0xFF, 0x00     ; SRB = 00h (MODE-123)
         db 0x0A, 0x80, MCLK_SRA ; SRA bit 7: 2-MCLK CPU writes, as in the VGA table above
+        db 0x0D, 0xF0, 0x00     ; SR0D bits 7-4 = 0: both syncs run, as in the VGA table above
         db 0xFF
 section .text
