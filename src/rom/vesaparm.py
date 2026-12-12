@@ -79,7 +79,10 @@ The rules each value follows (spec B unless named):
   project decision (owner, 5 December 2026, issue #284) that gives up CPU write speed in that mode
   for a clean picture. 113h (15 bpp) keeps the bound. 111h (640x480x16) streaked on the 1 MB VI-940
   at the bound's M = 6 and at 5 and takes 4, the same project decision (owner, 5 December 2026, issue #305);
-  110h (15 bpp) keeps the bound. The fill bandwidth
+  110h (15 bpp) keeps the bound. These two are the only exceptions to MODE-137, a must rule, and
+  they stand as a project decision (owner, 12 December 2026, issue #366): every other mode and
+  memory size takes the bound. The dirty side's findings flag them (MODE-137, all modes), and
+  Q-2026-12-12-3 gives back the card evidence. The fill bandwidth
   (120 MB/s with 1 MB, 240 MB/s with 2 MB) is checked to exceed the drain.
   The 86c765.vbi image (the Trio64V+ in LPB mode, the only mode db018 describes and the strapping
   of both our V+ boards, #208) writes one M in every mode, VGA and VESA, with every memory size:
@@ -149,7 +152,8 @@ CLK_LIMIT = {0: 80.0, 1: 135.0, 3: 80.0, 5: 80.0, 13: 50.0}     # CR67 colour mo
 # 1 MB FIFO M below the bound, from the cards: 114h (80 MB/s, the highest pixel rate a 1 MB board
 # offers) streaked at the bound's M = 3 during video playback in Windows 98 on the VI-940, M = 2 was
 # acceptable (issue #254); 111h (50 MB/s) streaked at the bound's M = 6 and at 5 there, so 4 (issue #305).
-# Below MODE-137's bound: project decisions (owner, issues #284 and #305), these modes only
+# Below MODE-137's bound: project decisions (owner, issues #284 and #305), these modes only, kept as the
+# only exceptions to MODE-137 (owner, 12 December 2026, issue #366; Q-2026-12-12-3)
 FIFO_M1_CARD: dict[int, int] = {0x111: 4, 0x114: 2}
 FIFO_M1_ISSUE: dict[int, int] = {0x111: 305, 0x114: 284}            # the decision of each, for vesaparm.inc
 ENTRY = 9                               # MCLKs of an entry cycle, the slowest of T32/64 7.4 ("6-9 MCLKs")
@@ -590,7 +594,8 @@ def generate(vgaref: str, mclk: float = MCLK_DEFAULT, chip: str = '764') -> str:
         out.append('        dd %d' % (0 if m.text else m.image))
         out.append('        db 0x%02X                 ; CR54 with 1 MB: FIFO M = %d (%s)'
                    % (cr54(m.fifo_m1), m.fifo_m1, 'MODE-153' if chip == '765' else
-                      'issue #%d' % FIFO_M1_ISSUE[m.number] if m.number in FIFO_M1_CARD else 'issue #156'))
+                      'project decision, issues #%d, #366' % FIFO_M1_ISSUE[m.number] if m.number in FIFO_M1_CARD
+                      else 'issue #156'))
         blocks.append((names, (info, parms, cr, sr), m))
     out += ['VESA_MODES equ ($ - vesa_modes) / VM_ROW', '%if ($ - vesa_modes) % VM_ROW', '%error "vesa_modes: rows of VM_ROW bytes"', '%endif']
     done = set()

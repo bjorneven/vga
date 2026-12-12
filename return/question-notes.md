@@ -137,7 +137,7 @@ the work each answer leaves.
 | Q-2026-12-12-1 | VBE-92, VBE-133 to VBE-136 (VBE-PM, PM-STATES, PM-LASTS, PM-SYNC); CONV-16 | meets them since #365 (ROM 0.9.18): no mode set writes SR0D, so the state lasts; question taken out |
 
 The findings rows the ROM does not meet yet:
-- MODE-137 (all modes): 111h and 114h with 1 MB on the 86c764 image, the owner's choices of #284 and #305 (issue #366).
+- MODE-137 (all modes): 111h and 114h with 1 MB on the 86c764 image, the owner's choices of #284 and #305, kept as a project decision (owner, 12 December 2026, issue #366); the card evidence goes back as Q-2026-12-12-3.
 - MODE-153: the 86c765 image; met since #364 (ROM 0.9.18).
 - MODE-150 and VBE-135: met since #365 (ROM 0.9.18); no mode set writes SRA either.
 

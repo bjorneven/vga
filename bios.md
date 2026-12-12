@@ -79,7 +79,13 @@ that range the data book asks for SR15 bit 7 with SRA bit 7 when linear addressi
 
 The display FIFO M of the VESA modes follows this clock (spec B MODE-137): the build writes [src/rom/vbe/vesaparm.inc](src/rom/vbe/vesaparm.inc)
 for its `MCLK`. The 86c764.vbi image writes the Trio64's M, the 8-byte cycles other processes get,
-less one (T32/64 CR54, 7.4). The 86c765.vbi image writes one value in every mode, VGA and VESA,
+less one (T32/64 CR54, 7.4), at MODE-137's bound in every packed and direct colour mode but two. With
+1 MB, 111h takes M = 4 (CR54 = 20h, the bound is 6) and 114h M = 2 (10h, the bound is 3): a project
+decision against MODE-137, a must rule (owner, 12 December 2026, issue #366). On the 1 MB VI-940 both
+modes streaked under Windows 98 at the bound, 114h during video playback (#254, #284) and 111h at M
+= 6 and 5 (#305), and both were clean at these values; the cost is CPU write speed in those two modes
+with 1 MB. The dirty side's findings flag the row (MODE-137, all modes), and Q-2026-12-12-3 gives
+back the card evidence. The 86c765.vbi image writes one value in every mode, VGA and VESA,
 whatever the memory and the MCLK: CR54 = 30h (spec B MODE-153, decision VP-FIFO-2; issue #364). db018
 CR54 and section 7.5 make bits 2 and 7-3 one 6-bit count of MCLKs (bit 2 the high bit), for the LPB
 mode, the only mode db018 describes and the strapping of both our V+ boards, so 30h is M = 6 MCLKs.

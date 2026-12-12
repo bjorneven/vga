@@ -1120,7 +1120,7 @@ def fonts(m: Recorder) -> None:
 # the default build's 54.89 MHz (MODE-137; issue #156: at the bound the cards were clean, above it
 # they streaked; MODE-136's old M = 31 streaked); 111h and 114h with 1 MB below it, M = 4 and 2
 # (vesaparm.py FIFO_M1_CARD: they streaked at 6 and 5, and at 3, on the VI-940, issues #305, #254 and #284;
-# below MODE-137's bound by project decision, #284 and #305). The planar
+# below MODE-137's bound by project decision, #284 and #305, kept as the only exceptions, #366). The planar
 # and text modes keep the VGA modes' 31 (MODE-148). None: the mode needs more than 1 MB. Other MCLKs: tests.py rom.image.mclk_build.
 FIFO_M: dict[int, tuple[int | None, int]] = {0x100: (14, 30), 0x101: (14, 30), 0x102: (31, 31), 0x103: (8, 18), 0x104: (31, 31),
           0x105: (4, 10), 0x107: (None, 6), 0x108: (31, 31), 0x10D: (14, 30), 0x10E: (14, 30),

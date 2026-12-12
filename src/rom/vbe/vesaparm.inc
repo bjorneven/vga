@@ -176,7 +176,7 @@ vesa_modes:
         db 0x4F, 0, 0, 0, 0x1E, 0x3F, TM_256 | TM_VESA | TM_BANKED, ST_MONO | ST_480 | ST_PAGES1
         dw 0x0111, vesa_info_16, vesa_parms_14, vesa_cr_10, vesa_sr_0
         dd 614400
-        db 0x20                 ; CR54 with 1 MB: FIFO M = 4 (issue #305)
+        db 0x20                 ; CR54 with 1 MB: FIFO M = 4 (project decision, issues #305, #366)
         db 0x50, 0, 0, 0, 0x1E, 0x3F, TM_256 | TM_VESA | TM_BANKED, ST_MONO | ST_480 | ST_PAGES1
         dw 0x0112, vesa_info_17, vesa_parms_15, vesa_cr_11, vesa_sr_0
         dd 1228800
@@ -188,7 +188,7 @@ vesa_modes:
         db 0x52, 0, 0, 0, 0x1E, 0x3F, TM_256 | TM_VESA | TM_BANKED, ST_MONO | ST_480 | ST_PAGES1
         dw 0x0114, vesa_info_19, vesa_parms_16, vesa_cr_13, vesa_sr_2
         dd 960000
-        db 0x10                 ; CR54 with 1 MB: FIFO M = 2 (issue #284)
+        db 0x10                 ; CR54 with 1 MB: FIFO M = 2 (project decision, issues #284, #366)
         db 0x53, 0, 0, 0, 0x1E, 0x3F, TM_256 | TM_VESA | TM_BANKED, ST_MONO | ST_480 | ST_PAGES1
         dw 0x0115, vesa_info_20, vesa_parms_17, vesa_cr_14, vesa_sr_2
         dd 1920000

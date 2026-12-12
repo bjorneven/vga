@@ -1238,3 +1238,34 @@ MM81F0-MM81FC are not written. After POST, CR53 = 00h and MM81EC = 00003000h.
 power-on values) and 15.3.1 (the A8000h window: 32-bit writes only).
 
 **Wanted:** POST-49 or MODE-153 saying whether POST's mode 03h set writes MM81EC.
+
+## Q-2026-12-12-3
+
+**Milestone:** later
+
+**Rules:** MODE-137 (all modes), MODE-136, T64-MEM-1
+
+**Question:** The owner keeps two display FIFO values below the MODE-137 bound in the 86c764 image
+with 1 MB of video memory, as a project decision: M = 4 (CR54 = 20h) in 111h, where the bound is 6,
+and M = 2 (CR54 = 10h) in 114h, where it is 3. Every other packed and direct colour mode, and every
+mode with 2 MB, takes the bound. Can MODE-137 record these two as a project design choice (an
+exception with 1 MB in 111h and 114h, or M below the bound allowed where a card shows streaks at
+it), so that the findings no longer flag them? If not, what may a ROM do within the rules when a
+card streaks at the bound?
+
+**Observed:** ECS VI-940 (86C764-P, 1 MB fast page memory, MCLK 54.89 MHz), Windows 98 SE with its
+S3 Trio32/64 display driver:
+- 800x600 in 64K colours (114h): windowed MPEG playback in Windows Media Player streaked heavily at
+  M = 3, AVI playback less; at M = 2 both were acceptable. In the same run 1024x768 in 256 colours
+  showed minor white pixel noise and 640x480 in 64K colours none. Not reproduced under Windows ME;
+  under a reduced Windows 98 install not on every run.
+- 640x480 in 64K colours (111h): streaks at M = 6 and at M = 5, none at M = 4.
+- At the bound VALIDATE, S3TESTS and VBESHOW pass in both modes (bench run 764p_005); the streaks
+  show only under Windows load. The 2 MB cards (VI-941B, DSP-3364P) are clean at the bound.
+
+**Tried:** MODE-137's bound in every other mode (clean); T32/64 7.4 (the 6-9 MCLK entry cycle the
+bound takes at 9). Not tried yet: the bound with CR31 bit 2 = 0 or SRA bit 7 = 0 in these two modes
+with 1 MB.
+
+**Wanted:** MODE-137 amended to allow these two values with 1 MB, or a rule for what a ROM does when
+a card streaks at the bound.

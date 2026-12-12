@@ -217,7 +217,9 @@ What the cards showed that the data book and the emulators do not; each comes wi
   (`FIFO_M1_CARD` in [vesaparm.py](vesaparm.py)), one below MODE-137's bound: a project decision
   (owner, issue #284) that trades CPU write speed in that mode for a clean picture; 113h keeps 3.
   111h (640x480x16) streaked on the 1 MB VI-940 at the bound's M = 6 and at 5 and takes 4 with 1 MB, the
-  same project decision (owner, issue #305); 110h keeps 6.
+  same project decision (owner, issue #305); 110h keeps 6. These two stay the only exceptions to
+  MODE-137 (owner, 12 December 2026, issue #366): every other mode takes the bound, the dirty
+  side's findings flag them, and Q-2026-12-12-3 gives back the card evidence.
   The 86c765.vbi image writes one value in every mode, VGA and VESA, with every memory size:
   CR54 = 30h, M = 6 MCLKs in the Trio64V+'s units (CR54 bit 2 the sixth bit, db018 CR54, 7.5;
   MODE-153, decision VP-FIFO-2; issue #364), the value both V+ boards read with their own BIOSes.
