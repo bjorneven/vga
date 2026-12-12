@@ -183,10 +183,10 @@ NEG_CONTROLS: list[tuple[str, str, str, str, str, str]] = [
     ('s3tests', 'bench', 'AX=4F07 ok', r'4F07 start near the end', r'FAIL.*', ''),
     ('s3tests', 'bench', 'AX=4F05', r'Planar 102h pages: CR6A', r'WARN 01', ''),
     # the chip groups (/O CR54, issue #331): on the Trio64 M = 31 is above the bound of every mode; on
-    # the Trio64V+ M = 63 (bit 2 the high bit) above the bound of the modes that read the most, and
-    # CR54 bits 1-0 (byte swap) fail every mode
+    # the Trio64V+ M = 63 (bit 2 the high bit) is not MODE-153's 30h in any mode (#364), and CR54 bits
+    # 1-0 (byte swap) fail every mode
     ('s3tests', '764', '/O CR54=F8', r'FIFO M 01', r'WARN 01', 'trio64'),
-    ('s3tests', '765', '/O CR54=FC', r'FIFO M 01(07|12|15|16|17)', r'WARN 01', 'vplus'),
+    ('s3tests', '765', '/O CR54=FC', r'FIFO M 01', r'WARN 04', 'vplus'),
     ('s3tests', '765', '/O CR54+03', r'FIFO M 01', r'FAIL 0002', 'vplus'),
 ]
 

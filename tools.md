@@ -217,16 +217,20 @@ In the emulator (`tool.s3tests.engine_fill`) both lines read the same: the model
 Display FIFO M (issue #293): groups `764` (on the Trio64) and `765` (on the Trio64V+), one line
 `FIFO M mmmm` for every packed and direct colour VESA mode, after a 4F02h of that mode, and one
 SKIP line for the planar and text modes, which read through the VGA path. The line gives M (CR54),
-its bound, the FIFO, the memory (4F00h), the bytes a second the mode reads (the predicted refresh
-times the total pixels and lines times the bytes a pixel), the MCLK (SR10/SR11) and N (CR60). The
-FIFO is 64 bytes with 1 MB and 128 with 2 or 4 MB, and an entry cycle may take 9 MCLKs (T32/64
-7.4); B = the MCLKs the FIFO lasts. On the Trio64 M is the 8-byte cycles less one (CR54 bits 7-3),
-bound floor(B / 9) - 1, at most 31; on the Trio64V+ M is a count of MCLKs with bit 2 as its sixth
-bit (db018 CR54, 7.5), bound floor(B) - 9, at most 63, the LPB mode taken (a tool may not read CR6F,
-#267). WARN 01: M above the bound, the FIFO may run empty while the CPU or the engine draws (the
-764 cards streaked under Windows 98, #156); a WARN, as the bound takes the slowest entry cycle.
-WARN 02 (Trio64): the reserved bits 2-0 set and written by the mode set; FAIL 02 (Trio64V+): bits
-1-0 swap the bytes of CPU accesses. When bits 2-0 read set on the Trio64, S3TESTS writes CR54 again
+its bound (`max`, Trio64) or the one value of MODE-153 (`want 6`, Trio64V+), the FIFO, the memory
+(4F00h), the bytes a second the mode reads (the predicted refresh times the total pixels and lines
+times the bytes a pixel), the MCLK (SR10/SR11) and N (CR60). The FIFO is 64 bytes with 1 MB and
+128 with 2 or 4 MB, and an entry cycle may take 9 MCLKs (T32/64 7.4); B = the MCLKs the FIFO lasts.
+On the Trio64 M is the 8-byte cycles less one (CR54 bits 7-3), bound floor(B / 9) - 1, at most 31.
+On the Trio64V+ M is a count of MCLKs with bit 2 as its sixth bit (db018 CR54, 7.5), the LPB mode
+taken (a tool may not read CR6F, #267), and MODE-153 gives one CR54 in every mode, 30h (M = 6;
+decision VP-FIFO-2, issue #364): there the streams FIFO thresholds of MM81EC, not M, keep the
+display from running dry (V+ 7.5). From #293 to #364 the V+ line had a bound of floor(B) - 9, at
+most 63. WARN 01 (Trio64): M above the bound, the FIFO may run empty while the CPU or the engine
+draws (the 764 cards streaked under Windows 98, #156); a WARN, as the bound takes the slowest entry
+cycle. WARN 02 (Trio64): the reserved bits 2-0 set and written by the mode set. WARN 04 (Trio64V+):
+CR54 bits 7-2 not 30h (MODE-153 is a should rule; both V+ boards read 30h with their own BIOSes).
+FAIL 02 (Trio64V+): bits 1-0 swap the bytes of CPU accesses. When bits 2-0 read set on the Trio64, S3TESTS writes CR54 again
 with them 0, reads it, and puts the value found back: bits that read 0 then were stored, so the mode
 set wrote them (WARN 02); bits still set are shown by the chip whatever is written, and the line is
 INFO with `chip sets bits 2-0` (WARN 01 still comes first). INFO also for a mode the BIOS does not
@@ -235,7 +239,7 @@ ROM writes 30h once in that mode set (VGALOG /T), as in 112h, which reads back 3
 31h with 30h written after the mode set (`/O CR54=30`), with clock doubling off (`/O SR18-80`) and
 with 3 refreshes a line (`/O CR3A=17`) (764x_005, CR54TEST.BAT on the share). The chip shows bit 0
 in some state of 107h not yet found; the ROM writes no reserved bit. On the current ROM every line
-passes on both chips in the emulator and on the Trio64V+ cards (1 MB 765_011, 2 MB 765_012), and on the
+passes on both chips in the emulator, as on the Trio64V+ cards before #364 (1 MB 765_011, 2 MB 765_012), and on the
 2 MB Trio64 cards every line but 107h, which is INFO. With /V a D:FIF record a mode, its `cr54w=` the
 read after that write (`--` when not made). Routine blocks of `s3_fifo` and `fifo_res`.
 
@@ -244,13 +248,14 @@ the 22 registers of MM8180-MM81FC as VGAREGS `/M` does (below), through the new 
 AH=87h in a mode with the enhanced functions on; the code is shared
 ([src/tools/common/streams.inc](src/tools/common/streams.inc)). It only reads them. The first line,
 `Streams as found, in 101h`, reads them after 4F02h 8101h, as the run before left them, and WARN 01
-when MM81EC is not 3000h, its power-on value, which POST leaves (POST-49; a WARN, as whether a warm
-boot resets it is open question 16). Then one line per mode set, `Streams after mode 03h`, `12h`,
+when MM81EC is not 3000h, its power-on value, which POST leaves (POST-49) and every mode set writes
+back (MODE-153, since the cleanroom export of 12 December 2026, issue #364; a WARN, as both are should
+rules). Then one line per mode set, `Streams after mode 03h`, `12h`,
 `13h` (AH=00h, then 4F02h 8101h for the read: in mode 03h a read hung the STB) and `Streams after 4F02
 0101h`, `8111h`, `8114h` (the two a display driver sets at a switch to full screen and back), each
 against the first read: FAIL 01 when MM81EC changed (MODE-153), WARN 02 when another register with a
-power-on value changed. That is a WARN because no rule names the other registers yet (question
-Q-2026-12-06-1); our ROM writes none of them, by POST or by a mode set ([bios.md](bios.md)). Each
+power-on value changed. A mode set writes none of the other registers (MODE-162, a should rule, so a
+WARN); our ROM writes none of them, by POST or by a mode set ([bios.md](bios.md)). Each
 register is compared in the fields the data book defines (section 21): the reserved bits read 1 after
 a power-on but not always later. The mode lines judge only the fields with a power-on value: MM8180
 to MM81A0 and MM81E0 to MM81EC, MM81CC bits 7-0 and MM81DC bits 31-30. The book leaves the others
@@ -266,9 +271,10 @@ after an INFO first line, one SKIP line for the mode lines. With /V a D:SPR reco
 values. Expected on the current ROM: PASS on every line and the INFO line. Routine block of
 `s3_streams`. In the
 emulator the registers start as the STB read them after a power-on (`s3tests.765`), and
-`chip.streams_untouched` checks the ROM alone: a pattern in the registers before POST is still there after
-POST and after each of these mode sets, nothing is written through the Trio64-type window either, and
-CR53 is 00h after each. `tool.s3tests.streams_drift` changes a register between the reads with no write:
+`chip.streams_kept` checks the ROM alone: a pattern in the registers before POST is still there after
+POST and after each of these mode sets but in MM81EC, which each mode set (POST's mode 03h too) writes
+back to 00003000h by one 32-bit write through the Trio64-type window, with the screen off and CR40
+bit 0 = 1 (MODE-153); nothing is read there, and CR53 is 00h after each. `tool.s3tests.streams_drift` changes a register between the reads with no write:
 MM81C0 bit 4 as on the STB (every line PASS, the INFO line 5 of 6) and MM8180 bit 24 (WARN 02).
 
 ### VBESHOW

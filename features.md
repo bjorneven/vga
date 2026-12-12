@@ -114,8 +114,10 @@ for 132 columns:
 | 116h, 117h | 1024x768 | 32K, 64K | 2 MB |
 
 Not offered: 106h and 118h-11Bh, whose pixel clocks are above the chip's limit. A mode that needs
-2 MB is listed on a 1 MB card, marked as not supported, and cannot be set. The display FIFO is set
-for each mode and the build's memory clock.
+2 MB is listed on a 1 MB card, marked as not supported, and cannot be set. On the Trio64 the display
+FIFO is set for each mode and the build's memory clock. The Trio64V+ uses one display FIFO setting
+in every mode, and each mode set puts its streams FIFO back as after power-on, whatever a display
+driver left there.
 
 Each mode also has an AH=00h number of its own; 49h and 4Bh set 101h and 103h, as some games' S3
 drivers expect. 4F02h takes these numbers too, and the S3 numbers 0201h and 0203h as 0101h and

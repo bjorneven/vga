@@ -114,7 +114,7 @@ from typing import Any, Callable
 from dmt113 import DMT
 from unicorn.x86_const import UC_X86_REG_AX
 from vgaemu import CHIPS, Machine, chip_ids
-from testkit import (Ctx, FIFO_M, IMAGE, REPO, Recorder, RomCtx, RomTest, Skip, TestFn, VBE12_MODES, check,
+from testkit import (Ctx, FIFO_M, FIFO_M_VPLUS, IMAGE, REPO, Recorder, RomCtx, RomTest, Skip, TestFn, VBE12_MODES, check,
                      fifo_cr54, need_nasm)
 
 
@@ -181,12 +181,12 @@ def _mclk_build_runs(c: Ctx, nasm: str, fonts: str, build: str, table: tuple[tup
             cr54 = m.r['crtc'].get(0x54, 0)
             check(cr54 == fifo_m << 3, '--mclk %s: CR54 = %02Xh after 4F02h 105h, expected %02Xh (FIFO M %d,'
                   ' MODE-137)' % (mhz, cr54, fifo_m << 3, fifo_m))
-        # the Trio64V+ image (--chip 765) counts M in MCLKs (issue #293): 117h with 2 MB, M =
-        # floor(128 x MCLK / 130.30 MB/s) - 9, from 40 at 50.11 MHz to 59 at 70 MHz
+        # the Trio64V+ image (--chip 765) writes M = 6 MCLKs in every mode whatever the MCLK (MODE-153;
+        # issue #364): 117h with 2 MB at 50.11 and 70 MHz
         saved = Machine.chip
         Machine.chip = 'vplus'      # vplus: the S3 86C765; trio64: the 86C764 (vgaemu.CHIPS)
         try:
-            for mhz, fifo_m in ((50, 40), (70, 59)):
+            for mhz, fifo_m in ((50, FIFO_M_VPLUS), (70, FIFO_M_VPLUS)):
                 subprocess.run([sys.executable, build, '--nasm', nasm, '--fonts', fonts, '-o', out, '--chip', '765',
                                 '--sha', '00000000', '--mclk', str(mhz)], check=True, capture_output=True)
                 m = Recorder(open(out, 'rb').read())
@@ -194,7 +194,7 @@ def _mclk_build_runs(c: Ctx, nasm: str, fonts: str, build: str, table: tuple[tup
                 m.far_call(b'\xB8\x02\x4F\xBB\x17\x01\xCD\x10\xF4')
                 cr54, want = m.r['crtc'].get(0x54, 0), fifo_cr54(fifo_m)
                 check(cr54 == want, '--chip 765 --mclk %s: CR54 = %02Xh after 4F02h 117h, expected %02Xh (FIFO M %d'
-                      ' MCLKs, issue #293)' % (mhz, cr54, want, fifo_m))
+                      ' MCLKs, MODE-153)' % (mhz, cr54, want, fifo_m))
         finally:
             Machine.chip = saved
         for mhz, rule in ((49.9, 'POST-22'), (70.1, 'POST-22'), (55, 'POST-23'), (56, 'POST-23'), (57, 'POST-23')):
@@ -210,8 +210,9 @@ def t_mclk_build(c: Ctx) -> str:
     so are 55, 56 and 57 MHz (POST-23, decision MCLK-SKIP).
     SRA bit 7 (2-MCLK CPU writes) after POST (mode 03h) and after mode 12h is 1 below 57 MHz and 0
     from there on (T32/64 SRA; POST-20; mode/s3regs.inc; issue #186). The display FIFO M after 4F02h
-    105h with 2 MB follows the MCLK (MODE-137: floor(128 x MCLK / (9 x 65.15 MHz)) - 1), and in the
-    Trio64V+ image (--chip 765, on that model) the M of 117h in MCLKs (issue #293). The model has 2 MB
+    105h with 2 MB follows the MCLK (MODE-137: floor(128 x MCLK / (9 x 65.15 MHz)) - 1); in the
+    Trio64V+ image (--chip 765, on that model) the M of 117h does not: 6 MCLKs at every MCLK
+    (MODE-153, issue #364). The model has 2 MB
     whatever --vram says: the M values are the 2 MB ones (issue #331)."""
     nasm = need_nasm()
     fonts = os.path.join(c.build, 'fonts')

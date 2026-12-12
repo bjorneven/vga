@@ -3,8 +3,8 @@
 ; (spec B MODE-104 to MODE-149; T32/64 sections 12 "VGA Compatibility" and 15-17 for the
 ; registers). The order of the mode set is in mode/modeset.inc.
 ;
-; Routines: load_engine, load_dclk, load_s3; the tables mode_vga_cr, mode_vga_sr, mode_enh_cr,
-; mode_enh_sr.
+; Routines: load_engine, streams_fifo (86c765.vbi), load_dclk, load_s3; the tables mode_vga_cr,
+; mode_vga_sr, mode_enh_cr, mode_enh_sr.
 
 ; load_engine: the graphics engine's mode register 4AE8h, written only while CR40 bit 0 opens the
 ; engine registers (T32/64 11.2.2, 4AE8h; MODE-132, MODE-146). The mode set calls it first, before
@@ -20,12 +20,16 @@
 ;              MODE-149; MQ-7: a text mode set closes it), as POST leaves it (engine_close). The
 ;              planar VESA modes run on the VGA's 4-bit path: the graphics engine does not draw
 ;              in them (T32/64 12.2)
-; In: DS = 0040h, the S3 registers unlocked. Clobbers: AX, BL, CX, DX, DI.
+; The 86c765.vbi image writes the streams FIFO register while CR40 bit 0 is 1 (streams_fifo).
+; In: DS = 0040h, the S3 registers unlocked, the screen off. Clobbers: AX, BL, CX, DX, DI.
 load_engine:
         call current_mode_row
         mov cl, [cs:di+TM_FLAGS]
         and cl, TM_VESA | TM_256
         MOD_CR 0x40, 0x00, 0x01 ; the engine registers open
+%ifdef CHIP_765
+        call streams_fifo       ; MM81EC = 00003000h (MODE-153)
+%endif
         mov dx, S3_ADV_FUNC
         xor ax, ax
         cmp cl, TM_VESA | TM_256
@@ -35,6 +39,32 @@ load_engine:
         ret
 .vga:   out dx, ax              ; 0000h: VGA (MODE-146)
         jmp engine_close        ; MODE-149 (post/s3state.inc)
+
+%ifdef CHIP_765
+; streams_fifo (86c765.vbi): the Trio64V+ streams FIFO register MM81EC back to 00003000h, its
+; power-on value, which POST leaves (all 24 slots to the primary stream, its threshold 12, none of
+; the timing overrides; V+ MM81EC, POST-49), so that an allocation a display driver left does not
+; stay (MODE-153, MODE-152; decision VP-FIFO-4; issue #364). On the V+ these thresholds, not the
+; display FIFO M of CR54, keep the display from running dry (V+ 7.5). One 32-bit write at
+; A000:81ECh through the Trio64-type MMIO window, CR53 = 10h (VBE-111 (a); V+ 15.3.1: the enhanced
+; registers there take 32-bit writes but no 32-bit reads, and a dword read there stopped both
+; project boards, decision MMIO-OLD), with CR40 bit 0 = 1 and the screen off (load_engine,
+; MODE-138); then CR53 = 00h (MODE-152). The register is never read, and no other streams
+; register is written (MODE-162). On a chip that is not a Trio64V+ (vplus_id, post/chip.inc; the
+; image may boot on a Trio64, which shares its PCI ID) nothing is written.
+; In: the S3 registers unlocked (CR38 = 48h), CR40 bit 0 = 1. Clobbers: AX.
+streams_fifo:
+        call vplus_id
+        jnz .done
+        push es
+        SET_CR 0x53, 0x10       ; the Trio64-type MMIO window at A8000h-AFFFFh (CR53 bits 5-3 = 010b)
+        mov ax, 0xA000
+        mov es, ax
+        mov dword [es:0x81EC], 0x00003000
+        SET_CR 0x53, 0x00       ; video memory at A0000h again (MODE-152)
+        pop es
+.done:  ret
+%endif
 
 ; load_dclk: a VESA mode's pixel clock in SR12 and SR13 before MISC (MODE-121: SR12 and SR13 are
 ; written, then MISC bits 3-2 = 11b, then the load). With SR15 bit 1 = 1 (POST-25, MODE-121) the
@@ -156,7 +186,12 @@ mode_vga_cr:
                                 ;   1-0 = 0, as POST leaves them (they count only with bit 2 = 1,
                                 ;   which the enhanced VESA modes set): the same state as from
                                 ;   power-on (MODE-144)
+%ifdef CHIP_765
+        db 0x54, 0xFF, 0x30     ; CR54 = 30h: M = 6 MCLKs, one value in every mode on the Trio64V+
+                                ;   (MODE-153, decision VP-FIFO-2, screen off; issue #364)
+%else
         db 0x54, 0xFF, 0xF8     ; CR54 = F8h: M = 31 (MODE-148, screen off)
+%endif
         db 0x60, 0xFF, 0xFF     ; CR60 = FFh (MODE-148)
         db 0x45, 0xFF, 0x00     ; CR45 = 00h: hardware cursor off, as POST leaves it (project
                                 ;   choice: a driver's cursor must not outlive our mode set; the

@@ -1128,6 +1128,12 @@ FIFO_M: dict[int, tuple[int | None, int]] = {0x100: (14, 30), 0x101: (14, 30), 0
           0x114: (2, 8), 0x115: (None, 3), 0x116: (None, 4), 0x117: (None, 4)}
 
 
+# The Trio64V+ image (86c765.vbi) writes one M in every mode, VGA and VESA, with every memory size and
+# MCLK: 6 MCLKs, CR54 = 30h (MODE-153, decision VP-FIFO-2; issue #364). ROM 0.9.10 to 0.9.17 wrote the
+# Trio64's bound in MCLKs there (issue #293).
+FIFO_M_VPLUS = 6
+
+
 def fifo_cr54(m: int) -> int:
     """CR54 for a FIFO M: bits 7-3 its low 5 bits, bit 2 the sixth (db018 CR54; T32/64 CR54 below 32)."""
     return (m & 0x1F) << 3 | (m >> 5) << 2

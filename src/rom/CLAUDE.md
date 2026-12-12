@@ -218,12 +218,14 @@ What the cards showed that the data book and the emulators do not; each comes wi
   (owner, issue #284) that trades CPU write speed in that mode for a clean picture; 113h keeps 3.
   111h (640x480x16) streaked on the 1 MB VI-940 at the bound's M = 6 and at 5 and takes 4 with 1 MB, the
   same project decision (owner, issue #305); 110h keeps 6.
-  The 86c765.vbi image writes M in the Trio64V+'s own units, MCLKs with CR54 bit 2 as the sixth
-  bit (db018 CR54, 7.5; issue #293): the same time bound, M + 9 MCLKs within the FIFO's time, at
-  most 63 (vesaparm.py --chip, from build.py --chip). The Windows 98 test of #209 on the V+ boards
-  ran with the Trio64 numbers there, so these larger values wait for their card run under
-  Windows (#308). S3TESTS reads them back on the cards: with 2 MB on both boards, and with 1 MB
-  on the STB, kept at 1 MB from run 765_011 on (111h M = 36, 114h M = 18, 113h at the bound 34).
+  The 86c765.vbi image writes one value in every mode, VGA and VESA, with every memory size:
+  CR54 = 30h, M = 6 MCLKs in the Trio64V+'s units (CR54 bit 2 the sixth bit, db018 CR54, 7.5;
+  MODE-153, decision VP-FIFO-2; issue #364), the value both V+ boards read with their own BIOSes.
+  On the V+ the streams FIFO thresholds, not M, keep the display from running dry (V+ 7.5), so
+  every mode set also writes MM81EC back to POST's 00003000h (`streams_fifo` in
+  [mode/s3regs.inc](mode/s3regs.inc)). From 0.9.10 to 0.9.17 the image wrote the Trio64's bound
+  in MCLKs, up to 63 (issue #293); the Windows 98 run under load on the V+ boards (#308) is
+  still to be done, now with 30h.
 - POST restarts the pixel clock PLL. On the Hercules Terminator 64 (86C765) the DCLK PLL does not
   run after some power-ons, on every ROM up to 0.8.0: the picture stays black with sync, 3DAh does
   not change (VALIDATE measures 0.0 Hz in every mode), AR00-AR0F read 00h and the DAC reads 3Fh

@@ -63,10 +63,11 @@
 ;                window B and 4F05h-4F07h in standard modes, DPMS sync, 4F14h, the DCLK VCO
 ;     bench      the 4F07 start near the end of memory in the CRTC, the planar 102h pages in CR6A
 ;     764, 765   the chip groups (issue #293): the display FIFO M (CR54) of every packed and direct
-;                colour VESA mode against the most the FIFO allows, in the Trio64's units (764, on a
-;                Trio64) or the Trio64V+'s (765, on a Trio64V+, the LPB mode taken); on any other
-;                chip one SKIP line each. Expected on the current ROM: PASS (s3_fifo), but INFO for
-;                107h on the 2 MB Trio64 cards, whose chip shows CR54 bit 0 there (issue #311). 765 also reads
+;                colour VESA mode: against the most the FIFO allows, in the Trio64's units (764, on a
+;                Trio64), or CR54 = 30h, the one value of MODE-153 (765, on a Trio64V+, the LPB mode
+;                taken; issue #364); on any other chip one SKIP line each. Expected on the current
+;                ROM: PASS (s3_fifo), but INFO for 107h on the 2 MB Trio64 cards, whose chip shows
+;                CR54 bit 0 there (issue #311). 765 also reads
 ;                the Streams Processor registers MM8180-MM81FC (issue #314) as found and after the
 ;                mode sets 03h, 12h, 13h, 101h, 8111h and 8114h: MM81EC 3000h and kept, the others
 ;                with a power-on value kept; those without one (undefined, V+ 21) on an INFO line
@@ -3184,30 +3185,34 @@ svga_one:
         ret
 
 ; ======================================================================
-; The display FIFO M (CR54) of every packed and direct colour VESA mode, against the most the FIFO
-; allows (issue #293; the Trio64 rule of #156). Groups 764 (on the Trio64) and 765 (on the Trio64V+):
-; each is one SKIP line on another chip, as the units of M differ.
+; The display FIFO M (CR54) of every packed and direct colour VESA mode (issue #293): on the Trio64
+; against the most the FIFO allows (the rule of #156), on the Trio64V+ against MODE-153's one value
+; (issue #364). Groups 764 (on the Trio64) and 765 (on the Trio64V+): each is one SKIP line on another
+; chip, as the units of M and the rules differ.
 ;   764: T32/64 7.4 and CR54: bits 7-3 = the 8-byte cycles other processes get, less one; bits
 ;        2-0 reserved. The FIFO is 16 positions of 4 bytes with 1 MB, 8 bytes with 2 or 4 MB, and
 ;        each cycle may take an entry cycle of up to 9 MCLKs ("6-9 MCLKs"), so the M + 1 cycles must
 ;        end within the time the FIFO lasts: (M + 1) x 9 <= B, B = FIFO bytes x MCLK / the bytes a
 ;        second the mode reads; the bound is floor(B / 9) - 1, at most 31.
 ;   765: db018 CR54 and 7.5: bits 2 and 7-3 are one 6-bit M (bit 2 the high bit), the MCLKs the LPB,
-;        CPU and Graphics Engine may use; bits 1-0 swap the bytes of CPU accesses (big endian). M
-;        MCLKs and one more 9-MCLK cycle begun on the last of them within the same B: the bound is
-;        floor(B) - 9, at most 63. The FIFO depths are the Trio64's: db018 gives none for the
-;        display path with the Streams Processor off. db018 describes only the LPB mode, and a tool
-;        may not read CR6F to tell (#267), so the LPB mode is taken.
+;        CPU and Graphics Engine may use; bits 1-0 swap the bytes of CPU accesses (big endian). MODE-153
+;        (decision VP-FIFO-2) gives one CR54 in every mode, memory type and size, 30h: M = 6 MCLKs. It
+;        follows no FIFO bound: on the V+ the streams FIFO thresholds of MM81EC keep the display from
+;        running dry (V+ 7.5). Printed as 'want 6' where the 764 line has 'max'. db018 describes only
+;        the LPB mode, and a tool may not read CR6F to tell (#267), so the LPB mode is taken.
 ; The bytes a second: the pixel clock (the predicted refresh, from the CRTC and clock registers, x
 ; the total pixels and lines, linecalc) x the bytes a pixel (BitsPerPixel rounded up to bytes). The
 ; memory size: 4F00h's TotalMemory (64 KB blocks), 1 MB or less the 4-byte FIFO. The MCLK: SR10/SR11
 ; (mclkrd). The entry cycle is the slowest the data book gives, not one measured (#157).
-; Printed: M, its bound, the FIFO, the memory, the bytes a second, the MCLK and N (CR60).
-;   warn 01  M is above the bound: the FIFO may run empty while the CPU or the engine draws (on the
-;            764 cards: streaks under Windows 98, issue #156); a WARN, as the bound takes the
+; Printed: M, its bound ('max', 764) or MODE-153's 6 ('want', 765), the FIFO, the memory, the bytes a
+; second, the MCLK and N (CR60).
+;   warn 01  764: M is above the bound: the FIFO may run empty while the CPU or the engine draws (on
+;            the 764 cards: streaks under Windows 98, issue #156); a WARN, as the bound takes the
 ;            slowest entry cycle and the card's may be faster
 ;   warn 02  764: CR54 bits 2-0 (reserved) not 0 and stored: written back with them 0 (fifo_res),
 ;            CR54 reads them 0, so the mode set wrote them
+;   warn 04  765: CR54 bits 7-2 not 30h (M not 6, MODE-153, a should rule; the BIOSes of both V+
+;            boards leave 30h)
 ;   fail 02  765: CR54 bits 1-0 not 0: CPU accesses byte-swapped in a VESA mode on a PC
 ; INFO when 4F01h fails, the mode is not supported, 4F02h refuses it, or no refresh is predicted;
 ; INFO too on the Trio64 when CR54 bits 2-0 read set even after they were written 0, the chip shows
@@ -3358,17 +3363,23 @@ fifo_one:
         jmp .bd
 .chp:   mov byte [fresc],1              ; the chip shows them: INFO below
         jmp .bd
-.vp:    mov ax,bx                       ; 765: M = bits 2, 7-3, bound = B - 9, at most 63
+.vp:    mov ax,bx                       ; 765: M = bits 2, 7-3, CR54 = 30h (MODE-153)
         shr bx,3
         and ax,4
         shl ax,3
         or bx,ax
-        mov eax,[fb]
-        sub eax,9
-        mov ecx,63
+        movzx ebx,bx
+        mov [fm],ebx
+        mov dword [fbound],6            ; 'want 6'
         test byte [fcr54],3
-        jz .bd
+        jz .vm
         FAILB 2
+.vm:    mov al,[fcr54]
+        and al,0xFC
+        cmp al,0x30
+        je .ok
+        WARNB 4
+        jmp .ok
 .bd:    cmp eax,ecx                     ; signed: a negative bound fits no M
         jle .b1
         mov eax,ecx
@@ -3381,8 +3392,12 @@ fifo_one:
 .ok:    PS 'M='
         mov eax,[fm]
         call pdec
+        cmp byte [fifo5],1
+        je .wnt
         PS ' max '
-        mov eax,[fbound]
+        jmp .bnd
+.wnt:   PS ' want '
+.bnd:   mov eax,[fbound]
         or eax,eax
         jns .bp
         mov al,'-'
@@ -3502,10 +3517,11 @@ s_tbf   db 'FIFO M 0000',0              ; fifo_one's name
 ; The Trio64V+ Streams Processor registers MM8180-MM81FC (group 765, after its FIFO M lines; issue
 ; #314), read through the new MMIO by INT 15h AH=87h copies (mmsread, src/tools/common/streams.inc,
 ; which says why not the Trio64-type window) in a mode with the enhanced functions on. Only read:
-; nothing is written there. The rules give two expectations: after POST MM81EC holds its power-on
-; value 00003000h, all 24 FIFO slots to the primary stream (POST-49; V+ 21), and a mode set does not
-; write MM81EC (MODE-153). For the other 21 registers no rule says what a BIOS leaves there
-; (Q-2026-12-06-1, open); our ROM writes none of them, by POST or by a mode set (bios.md). The first
+; nothing is written there. The rules: after POST MM81EC holds its power-on value 00003000h, all 24
+; FIFO slots to the primary stream (POST-49; V+ 21), and every mode set writes that value back
+; (MODE-153, since the cleanroom export of 12 December 2026; issue #364); a mode set writes none of
+; the other 21 registers (MODE-162), and our ROM writes none of them, by POST or by a mode set
+; (bios.md). The first
 ; line reads them in VESA mode 101h (4F02h 8101h), as the run before left them; each other line
 ; after one mode set of spmodes, against that first read. After a mode set below 100h (AH=00h) the
 ; read takes 4F02h 8101h too: in a VGA mode the enhanced functions are off, and on the STB
@@ -3516,13 +3532,13 @@ s_tbf   db 'FIFO M 0000',0              ; fifo_one's name
 ; (MM81C0-MM81C8, MM81D0-MM81D8, MM81F0-MM81FC, MM81CC bits 31-8, MM81DC bits 29-0) can change
 ; with no write: on the STB MM81C0 bit 4 read 0, 1 and 0 again over the seven reads of one run
 ; (765_016, issue #325). Those fields get one INFO line after the mode lines.
-;   Streams as found, in 101h   warn 01  MM81EC (bits 18, 16-0) not 3000h, the power-on value
-;                               (POST-49; a WARN: whether a warm boot resets it is open question 16)
+;   Streams as found, in 101h   warn 01  MM81EC (bits 18, 16-0) not 3000h, the power-on value POST
+;                               leaves (POST-49) and the 4F02h 8101h before the read writes back
+;                               (MODE-153); a WARN, as both are should rules
 ;   Streams after mode xxh, Streams after 4F02 xxxxh
 ;                               fail 01  MM81EC changed (MODE-153)
-;                               warn 02  another register with a power-on value changed: our ROM
-;                                        writes none (bios.md); a WARN, as no rule names them yet
-;                                        (Q-2026-12-06-1)
+;                               warn 02  another register with a power-on value changed: a mode set
+;                                        writes none (MODE-162, a should rule; our ROM, bios.md)
 ;   Streams without a power-on value
 ;                               INFO     in how many of the mode lines' reads a field without a
 ;                                        power-on value differs from the first read, and the first

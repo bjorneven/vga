@@ -20,10 +20,12 @@ Tests
   chip.engine_init
       (emulator only, Trio64V+/UV+/V2 models) a BIOS that uses the graphics engine writes
       BEE8h index D and E before its first command (ENG-1); skipped when it uses none
-  chip.streams_untouched
-      (emulator only, Trio64V+/V2/UV+ models) the Streams Processor registers (#314) as
-      found after POST and after AH=00h 03h, 12h, 13h and 4F02h 101h, 8111h, 8114h: none
-      written (also not through the Trio64-type window), CR53 = 00h after each
+  chip.streams_kept
+      (emulator only, Trio64V+/V2/UV+ models) the Streams Processor registers (#314, #364)
+      after POST and after AH=00h 03h, 12h, 13h and 4F02h 101h, 8111h, 8114h: MM81EC back to
+      00003000h by one 32-bit write through the A8000h window with the screen off and CR40
+      bit 0 = 1 (MODE-153), the others as found (MODE-162), no read there, CR53 = 00h after
+      each; on the Trio64 model the image never opens the window
 """
 from __future__ import annotations
 import struct
@@ -168,30 +170,57 @@ def t_engine_init(c: Ctx) -> str:
 
 def t_streams_kept(c: Ctx) -> str:
     """(emulator only) The Trio64V+ Streams Processor registers MM8180-MM81FC after POST and after the
-    mode sets of DOS and of a display driver (issue #314). POST-49 and MODE-153 have POST and a mode set
-    leave MM81EC unwritten; for the others no rule yet (Q-2026-12-06-1), and our ROM writes none
-    (bios.md). The model holds a pattern unlike any power-on value from before POST (attach_streams,
-    which also sees writes through the Trio64-type window); after POST and after AH=00h 03h, 12h, 13h,
-    4F02h 101h, 8111h, 8114h and AH=00h 03h again every register holds it, no byte went through the
-    window, and CR53 = 00h (POST-50 (a), MODE-152: the MMIO window and the new MMIO off)."""
+    mode sets of DOS and of a display driver (issues #314, #364). Every mode set writes MM81EC back to
+    00003000h, its power-on value (MODE-153), and none of the others (MODE-162); POST itself writes
+    none (POST-49), so after POST MM81EC holds 00003000h from POST's mode 03h set (POST-34). The model
+    holds a pattern unlike any power-on value from before POST (attach_streams, which also sees writes
+    and reads through the Trio64-type window), and before each mode set a driver's MM81EC. After POST
+    and after AH=00h 03h, 12h, 13h, 4F02h 101h, 8111h, 8114h and AH=00h 03h again: every other register
+    holds the pattern; MM81EC = 00003000h from one 32-bit write at 81ECh made with CR53 = 10h (the
+    A8000h window, VBE-111 (a)), CR40 bit 0 = 1 and the screen off (SR01 bit 5, MODE-138); no read
+    through the window (decision MMIO-OLD); CR53 = 00h after (POST-50 (a), MODE-152). The image on the
+    Trio64 model, which has no such register (it may boot on a Trio64, the same PCI ID), never opens
+    the window (vplus_id)."""
     if not CHIPS[Machine.chip]['mmff20']:
         raise Skip('no Streams Processor on the %s model' % CHIPS[Machine.chip]['name'])
     want = {o: 0x1000_0000 * (o >> 2 & 7) + 0x0101_0101 * (o >> 2 & 0x1F) + o for o in range(0x8180, 0x8200, 4)}
     m = Machine(c.rom)
     st = m.attach_streams(want)
     m.post()
-    steps = [('POST', 0, 0)] + [('AH=00h %02Xh' % a, a, 0) for a in (3, 0x12, 0x13)] + [
+    calls = [('AH=00h %02Xh' % a, a, 0) for a in (3, 0x12, 0x13)] + [
         ('4F02h %04Xh' % b, 0x4F02, b) for b in (0x101, 0x8111, 0x8114)] + [('AH=00h 03h again', 3, 0)]
-    for name, ax, bx in steps:
+    for name, ax, bx in [('POST', 0, 0)] + calls:
         if ax:
+            st[0x81EC] = want[0x81EC]                   # a display driver's allocation (MODE-152)
+            del m.streams_win_log[:]
             r = m.int10(ax, bx)
             check(ax != 0x4F02 or r['ax'] & 0xFFFF == 0x004F, '%s returned AX = %04Xh' % (name, r['ax'] & 0xFFFF))
-        diff = ['MM%04X=%08X(%08X)' % (o, st[o], v) for o, v in want.items() if st[o] != v]
+        diff = ['MM%04X=%08X(%08X)' % (o, st[o], v) for o, v in want.items() if o != 0x81EC and st[o] != v]
         check(not diff, 'after %s the Streams Processor registers changed: %s' % (name, ' '.join(diff[:4])))
-        check(m.streams_win_writes == 0, 'after %s %d bytes written through the Trio64-type window at 8180h-81FFh'
-              % (name, m.streams_win_writes))
+        check(st[0x81EC] == 0x3000, 'after %s MM81EC = %08Xh, expected 00003000h (MODE-153)' % (name, st[0x81EC]))
+        log = m.streams_win_log
+        check(len(log) == 1 and log[0][:3] == (0x81EC, 4, 0x3000), 'after %s the writes through the window'
+              ' (offset, size, value): %s, expected one 32-bit 00003000h at 81ECh (MODE-153)'
+              % (name, [w[:3] for w in log]))
+        sr01, cr40, cr53 = log[0][3:]
+        check(sr01 & 0x20 and cr40 & 1 and cr53 == 0x10, 'after %s MM81EC written with SR01 %02Xh, CR40 %02Xh,'
+              ' CR53 %02Xh: expected the screen off, CR40 bit 0 = 1, CR53 = 10h (MODE-153)' % (name, sr01, cr40, cr53))
+        check(m.streams_win_reads == 0, 'after %s %d reads through the Trio64-type window at 8180h-81FFh'
+              % (name, m.streams_win_reads))
         check(m.r['crtc'].get(0x53, 0) == 0, 'after %s CR53 = %02Xh' % (name, m.r['crtc'].get(0x53, 0)))
-    return 'MM8180-MM81FC as found after POST and %d mode sets, none written, CR53 = 00h' % (len(steps) - 1)
+    saved = Machine.chip
+    try:
+        Machine.chip = 'trio64'
+        t = Machine(c.rom)
+        t.wlog = []
+        t.post()
+        for _, ax, bx in calls:
+            t.int10(ax, bx)
+        opened = sum(1 for w in t.wlog if w[:2] == ('CR', 0x53) and w[2] & 0x18)
+        check(not opened, 'on the Trio64 model POST and the mode sets opened the MMIO window %d times' % opened)
+    finally:
+        Machine.chip = saved
+    return 'MM81EC 00003000h by one dword after POST and %d mode sets, the others as found, CR53 = 00h' % len(calls)
 
 
 # the tests of this module: name, test, categories (tests.py TAGS)
@@ -199,5 +228,5 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('chip.v2_write_rules', t_v2_writes, 's3 emu vram cleanroom clean'),
     ('chip.v2_subsystem_id', t_v2_subsys, 's3 emu'),
     ('chip.engine_init', t_engine_init, 's3 emu cleanroom clean'),
-    ('chip.streams_untouched', t_streams_kept, 'rom s3 emu cleanroom clean'),
+    ('chip.streams_kept', t_streams_kept, 'rom s3 emu cleanroom clean'),
 ]

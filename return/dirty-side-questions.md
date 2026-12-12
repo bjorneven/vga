@@ -1302,3 +1302,28 @@ not its level). VESA DPMS 1.0 (August 1993) is not in hand.
 states, the held sync level and SR0D bits 7-4 of each state, the power state after a mode set and
 after AH=12h BL=36h, and CX other than 0. If DPMS 1.0 can be cleared to cross, saying so answers
 item 2.
+
+## Q-2026-12-12-2
+
+**Milestone:** later
+
+**Rules:** POST-49, POST-34, MODE-153, MODE-162
+
+**Question:** POST-49 says that POST writes neither MMFF00 nor MM81EC on a Trio64V+, as both hold
+their power-on values. POST-34 has POST end in mode 03h, set as by INT 10h AH=00h AL=03h, and MODE-153
+(cleanroom export 5bf2ef3) has every mode set write MM81EC = 00003000h, its power-on value. On a
+Trio64V+ in LPB mode, may POST's own mode 03h set make that write, so that a program reads MM81EC =
+00003000h after POST whether or not POST wrote it? Or must POST's mode set leave MM81EC unwritten?
+After a warm boot from a display driver that changed MM81EC, which value must a program read after
+POST (open question 16)?
+
+**Observed:** The clean ROM (86c765 image, after the export 5bf2ef3) in the emulator, Trio64V+ model,
+1 and 2 MB: during POST there is one 32-bit write of 00003000h at A000:81ECh, with CR53 = 10h, CR40
+bit 0 = 1 and SR01 bit 5 = 1, made by the mode 03h set POST ends with. There is none before it, and no
+read there. Every AH=00h and 4F02h after POST makes the same single write. MMFF00 and MM8180-MM81E8,
+MM81F0-MM81FC are not written. After POST, CR53 = 00h and MM81EC = 00003000h.
+
+**Tried:** POST-49, POST-61, MODE-153, MODE-162 and open question 16 in spec A; V+ section 21 (the
+power-on values) and 15.3.1 (the A8000h window: 32-bit writes only).
+
+**Wanted:** POST-49 or MODE-153 saying whether POST's mode 03h set writes MM81EC.

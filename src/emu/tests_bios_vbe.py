@@ -74,8 +74,8 @@ Tests
   bios.vbe.fifo_m
       4F02h sets the display FIFO M of FIFO_M for the installed memory (issue #156), and a
       VGA mode set after it M = 31 again (MODE-148); on the Trio64V+ model (86c765.vbi)
-      FIFO_M_VPLUS, the M in MCLKs with CR54 bit 2 (issue #293), with CR6F bit 0 = 0 and 1,
-      and no mode set reads CR6F (#267)
+      CR54 = 30h in every mode and memory size (FIFO_M_VPLUS, MODE-153, issue #364), with
+      CR6F bit 0 = 0 and 1, and no mode set reads CR6F (#267)
   bios.vbe.tty
       Issues #74 and #77: AH=0Eh draws in the VESA packed modes 100h, 101h, 103h, 105h, 107h and the
       direct colour modes 10Dh-117h, so DOS output is seen there (gfx/vesa.inc). In each mode that
@@ -125,7 +125,7 @@ from unicorn.x86_const import (UC_X86_REG_AX, UC_X86_REG_BP, UC_X86_REG_BX, UC_X
                                UC_X86_REG_EFLAGS, UC_X86_REG_ES, UC_X86_REG_ESI, UC_X86_REG_IP, UC_X86_REG_SI,
                                UC_X86_REG_SP, UC_X86_REG_SS)
 from vgaemu import CHIPS, DdcMonitor, Machine, REGNAMES, budget_msg
-from testkit import (Ctx, FIFO_M, Recorder, RomCtx, RomTest, Skip, TTY_MODES, TestFn, VBE12_HELD,
+from testkit import (Ctx, FIFO_M, FIFO_M_VPLUS, Recorder, RomCtx, RomTest, Skip, TTY_MODES, TestFn, VBE12_HELD,
                      VBE12_LISTED, VBE12_MASKS, VBE12_MODES, bda, check, ddc_edid, fifo_cr54, tty_bytes,
                      tty_cell, tty_pixel, vesa_listed)
 
@@ -279,18 +279,6 @@ def _vbe_refused(m: Machine, winfunc: tuple[int, int]) -> None:
     m.int10(0x0003)
 
 
-# The same on the Trio64V+ (86c765.vbi, issue #293): M counted in MCLKs, CR54 bits 2 and 7-3 (db018
-# CR54, 7.5), M and one more 9-MCLK entry cycle within the time the FIFO lasts, at most 63: M =
-# floor(FIFO bytes x 54.89 / MB/s) - 9. 111h and 114h with 1 MB the time of the Trio64's 4 and 2,
-# 9 x 4 = 36 and 9 x 2 = 18 (#305, #284);
-# the planar and text modes 31 as on the Trio64 (MODE-148).
-FIFO_M_VPLUS: dict[int, tuple[int | None, int]] = {
-    0x100: (63, 63), 0x101: (63, 63), 0x102: (31, 31), 0x103: (63, 63), 0x104: (31, 31), 0x105: (44, 63),
-    0x107: (None, 55), 0x108: (31, 31), 0x10D: (63, 63), 0x10E: (63, 63), 0x10F: (61, 63), 0x110: (61, 63),
-    0x111: (36, 63), 0x112: (None, 61), 0x113: (34, 63), 0x114: (18, 63), 0x115: (None, 34),
-    0x116: (None, 44), 0x117: (None, 44)}
-
-
 def vbe_bank(m: Machine) -> int:
     """The effective 64 KB bank in the window: CR6A bits 5-0, else CR35 bits 3-0 and CR51 bits 3-2
     (T32/64 CR31/35/51/6A; spec C VBE-55)."""
@@ -317,9 +305,9 @@ def _vbe_set_101(c: Ctx, m: Machine) -> None:
     check(not left, 'VBE-43: %d of %d bytes of video memory not cleared' % (left, len(m.vram)))
     cr, sr = m.r['crtc'], m.r['seq']
     # CR54: MODE-136's D8h (M = 27) is for 50.11 MHz; by MODE-137 the default build's 54.89 MHz gives M = 30
-    # with 2 MB and 14 with 1 MB (FIFO_M; issue #331); the Trio64V+ image counts M in MCLKs
-    # (FIFO_M_VPLUS, issue #293): 63 with 1 or 2 MB, CR54 FCh
-    fifo_m = (FIFO_M_VPLUS if Machine.chip == 'vplus' else FIFO_M)[0x101][0 if Machine.vram == 1 else 1]
+    # with 2 MB and 14 with 1 MB (FIFO_M; issue #331); the Trio64V+ image 6 MCLKs in every mode, CR54 =
+    # 30h (FIFO_M_VPLUS, MODE-153; issue #364)
+    fifo_m = FIFO_M_VPLUS if Machine.chip == 'vplus' else FIFO_M[0x101][0 if Machine.vram == 1 else 1]
     cr54 = fifo_cr54(fifo_m or 0)
     # CR31: MODE-127's 09h with bit 2, the 16-bit path (decision CR31-2, Q-2026-12-01-3, issue #186)
     want = {0x31: 0x0D, 0x32: 0x00, 0x13: 0x50, 0x0C: 0, 0x0D: 0, 0x69: 0, 0x6A: 0, 0x50: 0x40, 0x43: 0, 0x67: 0, 0x54: cr54,
@@ -1408,12 +1396,13 @@ def t_vbe_ddc_more(c: Ctx) -> str:
 
 
 def t_vbe_fifo_m(c: RomCtx) -> None:
-    """4F02h sets the display FIFO M of FIFO_M for the installed memory (issue #156), FIFO_M_VPLUS on
-    the Trio64V+ model (86c765.vbi, --chip 765; issue #293), and a VGA mode set after it M = 31 again
-    (MODE-148). On the Trio64V+ with CR6F bit 0 = 0 (LPB) and 1 (compatible): the same values, and no
-    mode set reads CR6F (#267: the image is for the LPB mode and never asks)."""
+    """4F02h sets the display FIFO M of FIFO_M for the installed memory (issue #156), and a VGA mode set
+    after it (03h, 12h, 13h) M = 31 again (MODE-148). On the Trio64V+ model (86c765.vbi, --chip 765) FIFO_M_VPLUS in
+    every mode, VESA and VGA, with every memory size: CR54 = 30h (MODE-153; issue #364); there with
+    CR6F bit 0 = 0 (LPB) and 1 (compatible): the same values, and no mode set reads CR6F (#267: the
+    image is for the LPB mode and never asks)."""
     vp = Machine.chip == 'vplus'
-    table = FIFO_M_VPLUS if vp else FIFO_M
+    vga = fifo_cr54(FIFO_M_VPLUS) if vp else 0xF8
     for mb, col, cr6f in ((1, 0, 0), (2, 1, 0), (4, 1, 0)) + (((2, 1, 1),) if vp else ()):
         saved = Machine.vram, Machine.fast_page
         Machine.vram, Machine.fast_page = mb, True
@@ -1424,17 +1413,19 @@ def t_vbe_fifo_m(c: RomCtx) -> None:
                 raise Skip('the ROM has no INT 10h handler yet')
             m.r['cr6f_reads'] = 0
             bad = []
-            for mode, ms in table.items():
+            for mode, ms in FIFO_M.items():
                 want = ms[col]
                 if want is None:
                     continue
+                want = FIFO_M_VPLUS if vp else want
                 m.far_call(b'\xB8\x02\x4F\xBB' + mode.to_bytes(2, 'little') + b'\xCD\x10\xF4')
                 got = m.r['crtc'].get(0x54, 0)
                 if got != fifo_cr54(want):
                     bad.append('%03Xh CR54 %02Xh, expected %02Xh' % (mode, got, fifo_cr54(want)))
-            m.far_call(b'\xB8\x03\x00\xCD\x10\xF4')
-            if m.r['crtc'].get(0x54, 0) != 0xF8:
-                bad.append('mode 03h after them: CR54 %02Xh, expected F8h' % m.r['crtc'].get(0x54, 0))
+            for mode in (0x03, 0x12, 0x13):
+                m.far_call(b'\xB8' + bytes((mode, 0)) + b'\xCD\x10\xF4')
+                if m.r['crtc'].get(0x54, 0) != vga:
+                    bad.append('mode %02Xh after them: CR54 %02Xh, expected %02Xh' % (mode, m.r['crtc'].get(0x54, 0), vga))
             if m.r['cr6f_reads']:
                 bad.append('the mode sets read CR6F %d times (#267)' % m.r['cr6f_reads'])
         finally:

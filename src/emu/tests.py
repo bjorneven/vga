@@ -162,7 +162,7 @@ EXPECTED_SKIP = {
     'tool.s3tests.cr54_reserved: group 764 is the Trio64 FIFO M (--chip 764, 764x or 764p)': 'the Trio64 rules',
     'tool.s3tests.chip_id: the * model is no PCI device 8811h': 'S3TESTS without the chip it knows needs a model '
                                                                 'with the Trio64 PCI ID',
-    'chip.streams_untouched: no Streams Processor on the * model': 'the Streams Processor is the Trio64V+ family\'s',
+    'chip.streams_kept: no Streams Processor on the * model': 'the Streams Processor is the Trio64V+ family\'s',
     'tool.s3tests.streams_drift: no Streams Processor lines on the * model (group 765)': 'group 765 is the Trio64V+\'s',
     'tool.s3tests.streams_none: no Streams Processor lines on the * model (group 765)': 'group 765 is the Trio64V+\'s',
     'bios.vbe.ddc: no serial port register MMFF20 on the * model *': 'DDC through MMFF20 is the Trio64V+ family\'s; '
