@@ -1,7 +1,7 @@
 # Trio64V+ data book DB018-A, section 16.2: the SR8 lock on the extended sequencer registers (extract)
 
 Source: S3 Trio64V+ Integrated Graphics/Video Accelerator, DB018-A, July 1995,
-[`datasheets/s3/pdf/db018-a-trio64v-integrated-graphics-video-accelerator-jul95.pdf`](../../../../datasheets/s3/pdf/db018-a-trio64v-integrated-graphics-video-accelerator-jul95.pdf)
+[`datasheets/s3/pdf/DB018-A_Trio64V+_Integrated_Graphics_Video_Accelerator_Jul95.pdf`](../../../../datasheets/s3/pdf/DB018-A_Trio64V+_Integrated_Graphics_Video_Accelerator_Jul95.pdf)
 (section 16.2, "Unlock Extended Sequencer Register (SR8)", page 16-9). The Trio64V2 book
 describes only its differences from the Trio64V+, and the Trio64UV+ (Aurora64V+) book states
 the wider range SR9 - SR6F for the same register, so the rule applies to all three. Used for

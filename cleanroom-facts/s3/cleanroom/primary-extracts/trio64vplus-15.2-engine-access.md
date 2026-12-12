@@ -1,7 +1,7 @@
 # Trio64V+ data book DB018-A, section 15.2: video memory access through the Graphics Engine (extract)
 
 Source: S3 Trio64V+ Integrated Graphics/Video Accelerator, DB018-A, July 1995,
-[`datasheets/s3/pdf/db018-a-trio64v-integrated-graphics-video-accelerator-jul95.pdf`](../../../../datasheets/s3/pdf/db018-a-trio64v-integrated-graphics-video-accelerator-jul95.pdf)
+[`datasheets/s3/pdf/DB018-A_Trio64V+_Integrated_Graphics_Video_Accelerator_Jul95.pdf`](../../../../datasheets/s3/pdf/DB018-A_Trio64V+_Integrated_Graphics_Video_Accelerator_Jul95.pdf)
 (section 15.2). The Trio64V2 and Trio64UV+ books describe only their differences from the
 Trio64V+, so this section applies to them too. Used for
 [`docs/cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) ENG-2, ENG-4 and

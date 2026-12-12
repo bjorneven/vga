@@ -7,13 +7,13 @@ Sources:
   section 3 (pins GD[7:0], SD[15:8], SD[7:0], STWR, STRD), 10.3 and 10.4 (pages 10-3 to 10-6, figures
   10-4 to 10-9), the RAMDAC Write Index register 3C8H (page 14-50), CR55 (page 17-4), CR5C (page 17-8).
 - S3 Trio64V+, DB018-A, July 1995,
-  [`datasheets/s3/pdf/db018-a-trio64v-integrated-graphics-video-accelerator-jul95.pdf`](../../../../datasheets/s3/pdf/db018-a-trio64v-integrated-graphics-video-accelerator-jul95.pdf):
+  [`datasheets/s3/pdf/DB018-A_Trio64V+_Integrated_Graphics_Video_Accelerator_Jul95.pdf`](../../../../datasheets/s3/pdf/DB018-A_Trio64V+_Integrated_Graphics_Video_Accelerator_Jul95.pdf):
   1.4, table 3-1 (pins STWR, GOP[1:0], GPIOSTR), 12.3, 12.4, SR1C (page 16-20), MMFF1C.
 - S3 Trio64V2/DX & GX,
   [`datasheets/s3/pdf/trio64v2-dx-gx.pdf`](../../../../datasheets/s3/pdf/trio64v2-dx-gx.pdf): table 2-1
   (GOP[1:0], STWR), 4.1 (SR1C, CR52).
 - S3 Trio64UV+, DB024-A, March 1996,
-  [`datasheets/s3/pdf/86c767_trio64uvplus_databook.pdf`](../../../../datasheets/s3/pdf/86c767_trio64uvplus_databook.pdf):
+  [`datasheets/s3/pdf/DB024-A_Trio64UV+_UMA_Graphics_Video_Accelerator_Mar1996.pdf`](../../../../datasheets/s3/pdf/DB024-A_Trio64UV+_UMA_Graphics_Video_Accelerator_Mar1996.pdf):
   1 (feature list), table 2-1 (GOP[1:0], STWR, SPCLK, SPD), 4.1 (SR1C, CR6F).
 
 Used for [`docs/cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) T64-GOP-1, T64-GIP-1, T64-DDC-2, VP-GOP-1,

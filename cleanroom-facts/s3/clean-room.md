@@ -545,10 +545,9 @@ What the clean ROM has to do besides the standard VGA functions (INT 10h AH=00h-
 6. **The PCI option ROM header and the sign-on** (part A).
 
 Scope of the first version: the standard VGA functions; VBE 1.2 for the packed modes 100h-117h that
-the card can show at 60 Hz or more, never interlaced, banked through a 64 KB window at A0000h; no VBE 2.0, no 4F10h
-(power management), no 4F15h (DDC); a 32 KB image, built twice into the 64 KB EEPROM image (the board
-maps the upper half, #78). Optional later: a 64 KB linear window for the banked modes (milestone 11 since 29 November 2026), VBE 2.0, 4F15h,
-4F10h.
+the card can show at 60 Hz or more, never interlaced, banked through a 64 KB window at A0000h; no VBE 2.0, no 4F15h (DDC); 4F10h
+(power management, VBE/PM 1.0) since 12 December 2026 (owner decision VBE-PM); a 32 KB image, built twice into the 64 KB EEPROM image (the board
+maps the upper half, #78). Optional later: a 64 KB linear window for the banked modes (milestone 11 since 29 November 2026), VBE 2.0, 4F15h.
 
 ## Secondary sources (31 October and 1 November 2026)
 
