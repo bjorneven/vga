@@ -1214,54 +1214,6 @@ hold; Q-2026-11-29-2, which asks for the behaviour and points here for the rows.
 CLK-1 with the Trio64V2/DX in its chip column or V2-CLK-1 in its place; or, for any row that may not
 cross, the reason.
 
-## Q-2026-12-06-1
-
-**Status:** answered (cleanroom export 5bf2ef3, 12 December 2026) by POST-61 in [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md) (POST writes none of MM8180-MM81E8 and MM81F0-MM81FC), MODE-162 and MODE-153 in [spec-b-modeset.md](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md) (decision VP-FIFO-4: the mode set writes CR67 bits 3-2 = 00b and, of the streams registers, only MM81EC = 00003000h, through the Trio64-type window with the screen off; nothing else, no primary stream window or stride), open question 20 of part B and open question 16 of part A (warm boot). [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags MODE-153 for the 86c765 image.
-
-**Milestone:** later
-
-**Rules:** POST-49, MODE-153, VP-MEM-5, VBE-111, VBE-125
-
-**Question:** What must a program read in the Trio64V+ Streams Processor registers MM8180-MM81FC
-(LPB mode, read through the Trio64-type MMIO window, CR53 bits 5-3 = 010b, VBE-111 (a)) at these
-points?
-1. After POST from a power-on.
-2. After POST from a warm boot that follows a session in which a driver had the secondary stream on
-   (CR67 bits 3-2 = 11b, MM8190, MM81D0-MM81D8, MM81F8, MM81FC set).
-3. After a mode set by INT 10h (AH=00h 03h, 12h, 13h; 4F02h 101h, 111h, 114h, also with bit 15
-   set, as a display driver calls 8111h and 8114h), made while the secondary stream is on.
-4. After such a 4F02h: must CR53 (MMIO select), CR58 bit 4 (linear addressing) and CR67 bits 3-2
-   read as the mode set leaves them in a standard mode set, or as the caller had them?
-For each register: a value, "as found" (the BIOS does not write it), or "any". If the BIOS writes
-some of them, in which order relative to CR67 bits 3-2 and the screen off (SR01 bit 5)? Does a
-mode set that leaves the Streams Processor off (CR67 bits 3-2 = 00b) need to set the primary
-stream window (MM81F0, MM81F4) and stride (MM81C8) for the new mode, for a driver that turns the
-streams on again afterwards?
-
-**Observed:** The clean ROM (0.9.12) never writes MM8180-MM81FC, nor MMFF00 (POST-49, MODE-153).
-Its mode set writes CR67 (colour mode, bits 3-2 = 00b). On the STB Powergraph 64 (CR2F 41h) under
-Windows 98, video in a window shows only part of the frame after the player switches to full
-screen and back, with AVI and MPEG files, on 1 MB and earlier on 2 MB, on ROMs from about 0.7 on
-(issues #313, #218). The Hercules Terminator 64 (CR2F 54h) with the same ROM, player and files
-never shows it. Windowed video on this chip goes through the secondary stream. A VGALOG /T log
-of a Windows session on the STB (6 December 2026) shows the display driver calling INT 10h 4F02h
-8111h (640x480x16, memory kept) at each switch to full screen and 4F02h 8114h on the way back.
-In each of them the clean ROM writes CR53 = 00h (the driver had the new MMIO on), CR58 = 01h
-(linear addressing off; 11h before), CR67 = 50h (Streams Processor off), CR54 and CR60, and
-nothing in MM8180-MM81FC. The register contents after POST and after a mode set are not yet
-read on either board (issue #314).
-
-**Tried:** The Trio64V+ data book section 21: power-on values of 00000000h for MM8180-MM81A0 and
-MM81E0-MM81E8, 00003000h for MM81EC, xxxxxx00h for MM81CC, and "undefined" for MM81C0-MM81C8,
-MM81D0-MM81DC (MM81DC bits 31-30 = 00b) and MM81F0-MM81FC; section 10 (the streams and their
-windows), 13 (basic software functions) and 15.3.1 (the MMIO window). None of them says what a
-BIOS sets after POST or a mode set. POST-49 and MODE-153 cover MMFF00 and MM81EC only; whether a
-warm boot resets them is still open there. VP-MEM-5 (the streams FIFO).
-
-**Wanted:** A POST rule and a mode-set rule for MM8180-MM81FC on the Trio64V+: the value of each
-register a program reads after POST (cold and warm) and after a mode set, or that the BIOS leaves
-it as found, with the order of the writes if any.
-
 ## Q-2026-12-12-1
 
 **Status:** answered (cleanroom export 5bf2ef3, 12 December 2026) by VBE-92 and VBE-133 to VBE-136 in [spec-c-vbe.md](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md) (decisions VBE-PM, PM-STATES, PM-LASTS, PM-SYNC): (1) BH = 07h; (2) each stopped sync held at 0 (01b) whatever MISC bits 7-6 hold, SR0D bits 3-0 kept, nothing but SR0D bits 7-4 changed; (3) the state lasts through AH=00h, 4F02h and AH=12h BL=36h, until 4F10h BL=01h, a 4F04h restore or POST; (4) CX other than 0 gives the result of CX = 0. CONV-16 and MODE-150 changed with it. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags MODE-150 and VBE-135: a mode set clears SR0D bits 7-4.
