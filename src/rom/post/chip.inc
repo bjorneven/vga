@@ -164,7 +164,7 @@ DCLK_POST_SR13 equ 0x28         ; SR13: M = 40: 25.057 MHz, VCO 200.5 MHz (MODE-
 %endif
 %ifndef MCLK_SRA
 %define MCLK_SRA 0x80           ; SRA bit 7, 2-MCLK CPU writes below 57 MHz (build.py mclk_sra;
-                                ;   the mode set writes it, mode/s3regs.inc)
+                                ;   POST writes it, post_sr in post/s3state.inc)
 %endif
 post_mclk:
         mov dx, MISC_READ

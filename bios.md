@@ -218,9 +218,13 @@ answer to a power manager, so that no call leaves a screen only a reset brings b
   other BH, and BL 03h-FFh, fail with AX = 014Fh and change nothing. SR0D bits 3-0 (the feature
   connector, the LPB) are kept, and so are the S3 keys and the index registers.
 - BL=02h reads the state back from SR0D, so a state a program wrote there itself reads back too.
-- Every mode set (AH=00h and 4F02h) clears SR0D bits 7-4 ([src/rom/mode/s3regs.inc](src/rom/mode/s3regs.inc)): a program that leaves
-  the monitor in a low power state and exits through a mode set, or `MODE CO80`, gets the picture
-  back. A 4F04h restore puts back the SR0D it saved, with the syncs as they were then.
+- The state lasts until 4F10h BL=01h sets another, a 4F04h restore puts back the SR0D it saved, or
+  POST (spec C VBE-135, decision PM-LASTS): no mode set writes SR0D (spec B MODE-150), and neither do
+  AH=12h BL=36h, AH=11h or AX=1C02h. A program that wants the picture back after a mode set calls
+  4F10h BL=01h with BH = 00h. In ROM 0.9.16 and 0.9.17 every mode set (AH=00h and 4F02h) cleared SR0D
+  bits 7-4 instead, which the dirty side's findings flagged (issue #365). For the same rule no mode
+  set writes SRA either: POST sets its bit 7, the 2-MCLK CPU writes ([src/rom/post/s3state.inc](src/rom/post/s3state.inc)), and a
+  value a display driver leaves there stays.
 
 CX (the controller number) and ES:DI are not read. Tests: `bios.vbe.pm` in the emulator ([src/emu/tests_bios_vbe.py](src/emu/tests_bios_vbe.py)); on the
 cards VALIDATE '4F10 power management (DPMS)' and S3TESTS '4F10 DPMS sync control (SR0D)', which

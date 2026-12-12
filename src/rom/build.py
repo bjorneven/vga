@@ -115,9 +115,9 @@ def pll_mhz(m: int, n: int, r: int) -> float:
 
 
 def mclk_sra(mhz: float) -> int:
-    """SRA bit 7 every mode set writes, for an MCLK of mhz: 2-MCLK CPU writes below 57 MHz, where
-    the data book says the bit "improves performance" (T32/64 SRA; V+ SRA), 3-MCLK writes at 57 MHz
-    and above; spec A POST-20 and its open question 5 (the bit passed the VRAM test on the VI-940);
+    """SRA bit 7 POST writes (post_sr; no mode set writes SRA, MODE-150), for an MCLK of mhz: 2-MCLK
+    CPU writes below 57 MHz, where the data book says the bit "improves performance" (T32/64 SRA; V+
+    SRA), 3-MCLK writes at 57 MHz and above; spec A POST-20 and its open question 5 (the bit passed the VRAM test on the VI-940);
     mode/s3regs.inc has the card measurements (issue #186)."""
     return 0x80 if mhz < 57.0 else 0x00
 

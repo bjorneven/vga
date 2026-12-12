@@ -158,8 +158,9 @@ load_s3:
 ;     MCLK less than 57 MHz" (T32/64 SRA; V+ SRA; spec A POST-20 and its open question 5: the
 ;     VRAM test passed with it on the VI-940 at 50.1, 60 and 69.8 MHz). It made 16- and 32-bit
 ;     writes 31-45 % faster in every mode, also on top of CR31 bit 2 (32-bit writes in text and
-;     13h +39-44 %). Set by every mode set, in this table and mode_enh_sr, so a driver's value
-;     does not stay; MCLK_SRA is 80h below 57 MHz and 00h from there on (build.py mclk_sra).
+;     13h +39-44 %). POST sets it (post_sr, post/s3state.inc); MCLK_SRA is 80h below 57 MHz and
+;     00h from there on (build.py mclk_sra). A mode set never writes SRA (MODE-150, issue #365;
+;     from ROM 0.8.9 to 0.9.17 both tables wrote bit 7), so a value a driver left there stays.
 ;     SR15 bit 7, its pair for linear addressing, stays 0 (POST-25): the ROM has no linear window.
 ;   Both on: 16- and 32-bit writes at or above the stock ROM's in every standard mode (32-bit
 ;   writes in text +17 %, 13h +8 %, 12h +7 %); 8-bit writes the same, at the bus limit.
@@ -206,10 +207,8 @@ mode_vga_sr:
         db 0x15, 0x71, 0x02     ; SR15 bits 6, 5, 4, 0 = 0, bit 1 = 1 (MODE-145)
         db 0x18, 0x80, 0x00     ; SR18 bit 7 = 0: no clock doubling (MODE-145)
         db 0x0B, 0xF8, 0x00     ; SRB bits 7-3 = 0 (MODE-145)
-        db 0x0A, 0x80, MCLK_SRA ; SRA bit 7: 2-MCLK CPU writes below 57 MHz MCLK (above)
-        db 0x0D, 0xF0, 0x00     ; SR0D bits 7-4 = 0: both syncs run, whatever 4F10h set (project
-                                ;   choice: a mode set brings the picture back; vbe/pm.inc)
-        db 0xFF
+        db 0xFF                 ; not SRA or SRD (MODE-150): POST's values, a driver's, or the
+                                ;   power state 4F10h set stay (VBE-135; issue #365)
 
 ; The S3 registers every packed and direct colour VESA mode shares (spec B MODE-104 to MODE-136;
 ; part C VBE-44): with each mode's own list (vbe/vesaparm.inc: CR67, CR51, CR50, CR5D, CR5E, CR3B,
@@ -248,7 +247,5 @@ mode_enh_cr:
 mode_enh_sr:
         db 0x18, 0x80, 0x00     ; SR18 bit 7 = 0: no clock doubling (MODE-122; 107h sets it again)
         db 0x0B, 0xFF, 0x00     ; SRB = 00h (MODE-123)
-        db 0x0A, 0x80, MCLK_SRA ; SRA bit 7: 2-MCLK CPU writes, as in the VGA table above
-        db 0x0D, 0xF0, 0x00     ; SR0D bits 7-4 = 0: both syncs run, as in the VGA table above
-        db 0xFF
+        db 0xFF                 ; not SRA or SRD, as in the VGA table above (MODE-150)
 section .text

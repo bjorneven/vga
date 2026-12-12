@@ -58,8 +58,10 @@ Tests
       AX 004Fh, BL 10h, BH 07h; BL=01h with BH 00h, 01h, 02h and 04h sets SR0D bits 7-4 (VSYNC and
       HSYNC held at 0, T32/64 SR0D) with bits 3-0 kept, and BL=02h reads each state back, also one a
       program wrote to SR0D; BH 03h, 08h (reduced on), 10h, FFh and BL 03h, 80h, FFh refused (AX
-      014Fh) with SR0D unchanged; the other registers, the S3 keys and the indexes as found; AH=00h
-      and 4F02h after Off run both syncs again (SR0D bits 7-4 = 0, mode/s3regs.inc)
+      014Fh) with SR0D unchanged; the other registers, the S3 keys and the indexes as found; each
+      state lasts through AH=00h, 4F02h (every VESA mode with Off, a refused one too), AH=12h
+      BL=36h, AX=1114h and AX=1C02h: SR0D as before and BL=02h the state (VBE-135, MODE-150,
+      issue #365)
   bios.vbe.ddc
       (emulator only, Trio64V+/V2/UV+ models) 4F15h with the same model: with a monitor BL=00h
       reports DDC2 and BL=01h returns the monitor's 128 bytes (A0h, then A1h); without one
@@ -1773,7 +1775,10 @@ def t_engine_clear(c: Ctx) -> str:
 def t_vbe_pm(c: Ctx) -> str:
     """4F10h, VBE/PM 1.0 (VBEPM 3.2; vbe/pm.inc): the capabilities, set and get of each state through
     SR0D bits 7-4 (T32/64 SR0D: bits 5-4 HSYNC, 7-6 VSYNC, 01b held at 0), the refusals, the keys and
-    indexes as found, and the picture back after a mode set from Off."""
+    indexes as found. The state lasts (VBE-135, MODE-150; issue #365): after Standby, Suspend and Off,
+    AH=00h 03h, 83h, 12h, 13h, 4F02h 0101h and 8103h (with Off every VESA mode too), AH=12h BL=36h
+    AL=01h and 00h, AX=1114h and AX=1C02h leave SR0D as it was, all eight bits, and BL=02h returns the
+    state; a refused 4F02h 017Fh too."""
     m = c.machine()
     seq = m.r['seq']
     regs = dict(cx=0x1234, dx=0x5678, si=0x9ABC, di=0x0010, bp=0xDEF0, es=0x0900)
@@ -1811,14 +1816,27 @@ def t_vbe_pm(c: Ctx) -> str:
         check((r['ax'], r['bx']) == (0x014F, bx), 'BX=%04X: AX %04X BX %04X, expected 014Fh' % (bx, r['ax'], r['bx']))
         check(seq.get(0x0D, 0) == 0x13, 'BX=%04X refused: SR0D %02X, not 13h' % (bx, seq.get(0x0D, 0)))
     seq[0x0D] = 0x03
-    res = []
-    for name, ax, bx in (('AH=00h 03h', 0x0003, 0), ('4F02h 101h', 0x4F02, 0x0101), ('AH=00h 12h', 0x0012, 0)):
-        call(0x0401)
-        m.int10(ax, bx=bx)
-        check(seq.get(0x0D, 0) & 0xF0 == 0, '%s after Off: SR0D %02X, the syncs still held' % (name, seq.get(0x0D, 0)))
-        check(seq.get(0x0D, 0) & 0x0F == 0x03, '%s: SR0D bits 3-0 %X, not kept' % (name, seq.get(0x0D, 0) & 0x0F))
-        res.append(name)
-    return 'states 07h set and read back, refusals, the syncs back after %s' % ', '.join(res)
+    m.int10(0x1C01, cx=7, es=0x3000)                    # a state to restore with AX=1C02h
+    vesa = sorted(set(FIFO_M) | {0x109, 0x10A, 0x10B, 0x10C})
+    short = [('AH=00h %02Xh' % a, a, 0, 0) for a in (0x03, 0x83, 0x12, 0x13)] + [
+        ('4F02h %04Xh' % b, 0x4F02, b, 0) for b in (0x0101, 0x8103, 0x017F)] + [
+        ('AH=12h BL=36h AL=%02Xh' % a, 0x1200 | a, 0x36, 0) for a in (1, 0)] + [
+        ('AX=1114h', 0x1114, 0, 0), ('AX=1C02h', 0x1C02, 0, 7)]
+    n = 0
+    for bh, sync in ((0x01, 0x10), (0x02, 0x40), (0x04, 0x50)):
+        call(bh << 8 | 1)
+        steps = short + ([('4F02h %04Xh' % v, 0x4F02, v, 0) for v in vesa] if bh == 4 else [])
+        for name, ax, bx, cx in steps:
+            r = m.int10(ax, bx=bx, cx=cx, es=0x3000 if ax == 0x1C02 else 0)
+            check(bx != 0x017F or r['ax'] & 0xFFFF != 0x004F, '4F02h 017Fh accepted')
+            check(seq.get(0x0D, 0) == sync | 0x03, '%s after state %02Xh: SR0D %02X, expected %02X as before'
+                  ' (MODE-150, VBE-135)' % (name, bh, seq.get(0x0D, 0), sync | 0x03))
+            r = call(0xFF02)
+            check(r['bx'] >> 8 == bh, '%s: BL=02h returns BH %02X, expected %02X (VBE-135)' % (name, r['bx'] >> 8, bh))
+            n += 1
+    call(0x0001)
+    m.int10(0x0003)
+    return 'states 07h set and read back, refusals, each state through %d calls' % n
 
 
 # the tests of this module: name, test, categories (tests.py TAGS)
