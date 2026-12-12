@@ -1486,3 +1486,42 @@ arbitrary register number"); RBIL INT 10/AX=1012h; VGADOC VGABIOS.TXT and VGAREG
 
 **Wanted:** rules for CX = 0, for CX above 256, and confirmation (or not) of the wrap past entry FFh
 for AX=1012h, with grey summing on and off.
+
+## Q-2026-12-12-1
+
+**Milestone:** 6
+
+**Rules:** VBE-91, VBE-92, VBE-1, VBE-2, VBE-131
+
+**Question:** The owner has decided (12 December 2026) that the clean ROM offers INT 10h AX=4F10h,
+VBE/PM 1.0, which VBE-92 refuses. What must a program and a DPMS monitor see?
+1. BL=00h: is BH = 07h (standby, suspend, off; no reduced on) right for a Trio64, Trio64V+ or
+   Trio64V2 board that cannot tell which states the attached monitor takes (VBE/PM 1.0 3.2.1, its
+   note on the controller and the display)?
+2. BL=01h: after BH = 01h, 02h or 04h, at which level must each stopped sync be held: 0, 1, or the
+   level between pulses that the polarity bits of the Miscellaneous Output register (3C2h bits 7-6)
+   give? What must a program read back in SR0D bits 7-4 for each state? Does DPMS 1.0 say anything
+   on this?
+3. After INT 10h AH=00h, 4F02h, or AH=12h BL=36h with the video on, must the syncs run again (BL=02h
+   returns 00h), or must the power state set by 4F10h last until a 4F10h BL=01h with BH = 00h?
+4. CX other than 0 (another controller, VBE/PM 1.0 3.2): refused with AX = 014Fh, or ignored on a
+   board with one controller?
+
+**Observed:** ROM 0.9.16 on the VI-940 (764p_018) and the STB Powergraph 64 (765_021): BL=00h returns
+AX = 004Fh, BX = 0710h. BL=01h with BH = 01h, 02h and 04h sets SR0D bits 5-4 and 7-6 to 01b (held
+at 0) and BL=02h reads each state back; BH = 00h clears them; SR0D bits 3-0 are kept. Any other BH,
+BL = 03h-FFh, return AX = 014Fh with SR0D unchanged. CX is not read. AH=00h and 4F02h clear SR0D
+bits 7-4. VALIDATE '4F10 power management (DPMS)' and S3TESTS '4F10 DPMS sync control (SR0D)' pass
+on both cards; SR0D reads 00h after the runs.
+
+**Tried:** VBE/PM 1.0, February 1994 (standards/vesa/VBEPM10.pdf, section 3.2: the subfunctions, the
+states, 014Fh for a state not available, "All other registers may be destroyed"); VBE 2.0 5.7.1 and
+appendix 3; RBIL INT 10h AX=4F10h; VGADOC VESA.TXT; T32/64 10.2 and SR0D, V+ SRD (01b = sync 0,
+10b = sync 1, with no preference given); the V2 book (SRD bit 1 is its only change); the charter.net
+DPMS page and the X.Org DPMS extension (readings.md rows 14 and 15: which sync stops in each state,
+not its level). VESA DPMS 1.0 (August 1993) is not in hand.
+
+**Wanted:** VBE-91 and VBE-92 revised for a BIOS that offers 4F10h, with rules for the BL=00h
+states, the held sync level and SR0D bits 7-4 of each state, the power state after a mode set and
+after AH=12h BL=36h, and CX other than 0. If DPMS 1.0 can be cleared to cross, saying so answers
+item 2.
