@@ -124,7 +124,10 @@ post_cr:
         db 0xFF
 post_sr:
         db 0x09, 0xFF, 0x00     ; SR09 = 00h (36b)
-        db 0x0A, 0x3F, 0x00     ; SRA bits 5-0 = 0; bit 6 as mem_size left it, 1 for 4 MB (36c)
+        db 0x0A, 0xBF, MCLK_SRA ; SRA bits 5-0 = 0; bit 6 as mem_size left it, 1 for 4 MB (36c);
+                                ;   bit 7, open in POST-20 (its open question 5): 2-MCLK CPU writes
+                                ;   below 57 MHz MCLK (project choice, issue #186; mode/s3regs.inc
+                                ;   says why), here since the mode set writes no SRA (#365)
         db 0x0B, 0xFF, 0x00     ; SRB = 00h (36d)
         db 0x0D, 0xFF, 0x00     ; SRD = 00h: syncs normal, feature connector off (36e)
         db 0x14, 0xFF, 0x00     ; SR14 = 00h: both PLLs on (36g)

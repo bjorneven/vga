@@ -69,17 +69,18 @@ REST_PARTS = {
 # commands are a Trio64V+ family rule, it SKIPs on a Trio64) and bios.vbe.ddc_faults (86c765.vbi's DDC paths) alone; also the code each tool reports
 # (NEXTNAME), the SR8 lock, the S3 locks a viewer leaves (tool.common.locks_kept) and the CR6F reads of the tools (tool.common.no_cr6f_read), the extra PCI devices (VGAREGS), the Trio64V+ CR66 rules of S3TESTS's
 # VESA modes (VALIDATE's VESA modes, chip-free, as a cross-check), the sign-on and the memory sizing (1-cycle EDO, POST-44, POST-47),
-# the display FIFO M in the Trio64V+'s MCLKs (bios.vbe.fifo_m, S3TESTS's group 765, issue #293), and the
-# Streams Processor registers left alone by POST and the mode sets (chip.streams_untouched, issue #314), and
+# the display FIFO M of the Trio64V+ (bios.vbe.fifo_m, S3TESTS's group 765, issues #293, #364), and the
+# Streams Processor registers after POST and the mode sets (chip.streams_kept, issues #314, #364), and
 # S3TESTS's lines when one of them changes between reads (tool.s3tests.streams_drift, #325) or nothing
-# answers at the new MMIO (tool.s3tests.streams_none, #316), and the negative controls of group 765 (the
+# answers at the new MMIO (tool.s3tests.streams_none, #316), VGAREGS /M and /N on them (tool.vgaregs.streams,
+# tool.vgaregs.streams_as_found), and the negative controls of group 765 (the
 # Trio64V+ FIFO M, negctl.s3tests.765, and VALIDATE's 4F15h line, negctl.validate.vesafn).
 CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # group: (chip, only, also)
     '764': ('764p', ('model.sr8_readback', 'tool.s3tests.mclk_board', 'tool.s3tests.cr54_reserved'), ()),
     '765': ('765', ('chip.engine_init', 'bios.vbe.ddc_faults'),
             ('tool.nextname.run', 'model.sr8_lock', 'tool.common.locks_kept', 'tool.common.no_cr6f_read', 'tool.ddcread.run', 'bios.vbe.ddc', 'tool.s3tests.ddc_probe', 'tool.vgaregs.pci_devices', 'validate.vesamodes', 's3tests.vesamodes',
-             'rom.post.signon', 'rom.post.memsize', 'bios.vbe.fifo_m', 's3tests.765', 's3tests.765_1mb', 'chip.streams_untouched', 'tool.s3tests.streams_drift',
-             'tool.s3tests.streams_none', 'negctl.s3tests.765', 'negctl.validate.vesafn', 's3tests.whole', 'rom.post.memsize_bank')),
+             'rom.post.signon', 'rom.post.memsize', 'bios.vbe.fifo_m', 's3tests.765', 's3tests.765_1mb', 'chip.streams_kept', 'tool.s3tests.streams_drift',
+             'tool.s3tests.streams_none', 'tool.vgaregs.streams', 'tool.vgaregs.streams_as_found', 'negctl.s3tests.765', 'negctl.validate.vesafn', 's3tests.whole', 'rom.post.memsize_bank')),
     # the 86C764X (CR2F 20h, the DSP-3364P) on 86c764.vbi: the tests whose result depends on the chip
     # model (issue #331: CI ran no 764X before; the whole suite on it gave the 764p results)
     '764x': ('764x', (), ('rom.post.signon', 'rom.post.memsize', 'rom.post.warm_boot_state', 'bios.vbe.fifo_m', 's3tests.post', 's3tests.764',

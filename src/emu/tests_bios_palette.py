@@ -22,9 +22,19 @@ Tests
       mode 04h and the same in 05h (B0B-13), the foreground in 06h, mode 0Dh, BH=02h
   bios.palette.dac_block_wrap
       AX=1012h with a count past entry FFh (issue #331: a path no other test ran)
+  bios.palette.dac_screen_off
+      B10-13 (issue #368): AX=1012h, 1017h and 101Bh with CX = 1 and 256 make every DAC port
+      access with the screen off (SR01 bit 5 = 1), screen on or off before, and leave SR01
+      and the sequencer index as found; CX = 0, AX=1010h and 1015h write no SR01
+  bios.palette.dac_mono_grey
+      B10-15 (issue #368): with 0040:0089h bit 2 (monochrome display) AX=1010h and 1012h
+      store 63, 0, 0 as 19, 19, 19, with bits 2 and 1 clear as given, and a mode set's
+      palette does not follow bit 2; the wrap of AX=1017h and 101Bh past FFh (B1017-2,
+      B101B-3): BX = F0h CX = 32 and BX = 0 CX = 257
 """
 from __future__ import annotations
 import functools, struct
+from typing import Any
 
 from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDI,
                                UC_X86_REG_EDX, UC_X86_REG_ES, UC_X86_REG_ESI)
@@ -334,10 +344,118 @@ def t_dac_block_wrap(c: Ctx) -> str:
     return 'AX=1012h past FFh'
 
 
+DAC_PORTS = (0x3C7, 0x3C8, 0x3C9)
+
+
+class DacPorts(Machine):
+    """Machine that logs each access to the DAC ports with SR01 at that moment (dlog: port, SR01), for
+    B10-13. The unicorn hooks hold the bound methods from __init__, so the logging is in overrides."""
+
+    def __init__(self, rom: bytes) -> None:
+        self.dlog: list[tuple[int, int]] = []
+        super().__init__(rom)
+
+    def _in(self, uc: Any, port: int, size: int, ud: Any) -> int:
+        if port in DAC_PORTS:
+            self.dlog.append((port, self.r['seq'].get(1, 0)))
+        return super()._in(uc, port, size, ud)
+
+    def _out(self, uc: Any, port: int, size: int, val: int, ud: Any) -> None:
+        if port in DAC_PORTS:
+            self.dlog.append((port, self.r['seq'].get(1, 0)))
+        super()._out(uc, port, size, val, ud)
+
+
+def sr01_writes(m: Machine) -> int:
+    """The SR01 writes in m's write log."""
+    return sum(1 for w in m.wlog or [] if w[:2] == ('SR', 1))
+
+
+def t_dac_screen_off(c: Ctx) -> str:
+    """B10-13 (decision DAC-BLANK, issue #368): AX=1012h, 1017h and 101Bh with CX = 1 and 256 make every
+    access to 3C7h, 3C8h and 3C9h with the screen off (SR01 bit 5 = 1), with the screen on and off before
+    (AH=12h BL=36h AL=00h, 01h), and leave SR01 and the sequencer index as found (CONV-9). With CX = 0
+    the three, and AX=1010h and 1015h, write no SR01."""
+    m = DacPorts(c.rom)
+    m.post()
+    m.int10(0x0003)
+    m.mu.mem_write(0x21000, bytes((i * 7 + k) & 0x3F for i in range(256) for k in range(3)))
+    seq, n = m.r['seq'], 0
+    for screen in (0, 1):
+        m.int10(0x1200 | screen, bx=0x36)
+        for ax in (0x1012, 0x1017, 0x101B):
+            for cx in (1, 256, 0):
+                m.r['si'] = 0x03                        # a program's sequencer index
+                before = seq.get(1, 0)
+                m.dlog, m.wlog = [], []
+                m.int10(ax, bx=0x10, cx=cx, es=0x2000, dx=0x1000)
+                on = sum(1 for _, s in m.dlog if not s & 0x20)
+                what = 'AX=%04Xh CX=%d, screen %s' % (ax, cx, 'off' if screen else 'on')
+                if cx:
+                    check(m.dlog and not on, '%s: %d of %d DAC accesses with the screen on (B10-13)'
+                          % (what, on, len(m.dlog)))
+                else:
+                    check(not sr01_writes(m), '%s: SR01 written (B10-13: CX = 0 changes nothing)' % what)
+                check(seq.get(1, 0) == before and m.r['si'] == 0x03, '%s: SR01 %02Xh (was %02Xh), sequencer'
+                      ' index %02Xh (was 03h)' % (what, seq.get(1, 0), before, m.r['si']))
+                n += 1
+        for ax, bx, cx, dx in ((0x1010, 0x05, 0x0102, 0x0300), (0x1015, 0x05, 0, 0)):
+            m.wlog = []
+            m.int10(ax, bx=bx, cx=cx, dx=dx)
+            check(not sr01_writes(m), 'AX=%04Xh wrote SR01 (B10-13)' % ax)
+    m.wlog = None
+    m.int10(0x1200, bx=0x36)
+    m.int10(0x0003)
+    return '%d block calls, screen on and off before' % n
+
+
+def t_dac_mono_grey(c: Ctx) -> str:
+    """B10-15 (decision DAC-MONO, issue #368): with 0040:0089h bit 2 (monochrome display) set and bit 1
+    clear, AX=1010h and 1012h (CX = 1 and 2, the block and the entry path) store red 63, 0, 0 as 19,
+    19, 19, as with bit 1; with both clear as given. A mode set's palette (03h: entry 04h red 2Ah)
+    does not follow bit 2. The wrap past FFh of AX=1017h and 101Bh (B1017-2, B101B-3): BX = F0h CX = 32
+    reads and greys F0h-FFh, then 00h-0Fh; BX = 0 CX = 257 reads 00h again last."""
+    m = c.machine()
+    m.int10(0x0003)
+    flags = bda(m, 0x89)
+    m.mu.mem_write(0x21000, bytes((63, 0, 0, 63, 0, 0)))
+    for bits, want in ((0x04, [19] * 3), (0x00, [63, 0, 0]), (0x02, [19] * 3), (0x06, [19] * 3)):
+        m.mu.mem_write(0x489, bytes((flags & ~0x06 | bits,)))
+        m.int10(0x1010, bx=0x20, cx=0x0000, dx=0x3F00)
+        got = [m.dac[0x20]] + [None]
+        for cx in (1, 2):
+            m.int10(0x1012, bx=0x21, cx=cx, es=0x2000, dx=0x1000)
+            got.append(m.dac[0x21 + cx - 1])
+        bad = [g for g in got if g is not None and g != want]
+        check(not bad, '0089h bits 2-1 = %d%d: AX=1010h/1012h stored %s, expected %s (B10-15)'
+              % (bits >> 2 & 1, bits >> 1 & 1, bad[0] if bad else '', want))
+    m.mu.mem_write(0x489, bytes((flags & ~0x06 | 0x04,)))
+    m.int10(0x0003)
+    check(m.dac[4] == [0x2A, 0, 0], 'mode 03h with 0089h bit 2: entry 04h %s, expected 2A 00 00' % m.dac[4])
+    m.mu.mem_write(0x489, bytes((flags,)))
+    m.mu.mem_write(0x21000, bytes((i * 7 + k * 20) & 0x3F for i in range(256) for k in range(3)))
+    m.int10(0x1012, bx=0, cx=256, es=0x2000, dx=0x1000)
+    dac = [list(e) for e in m.dac[:256]]
+    m.int10(0x1017, bx=0xF0, cx=32, es=0x2000, dx=0x2000)
+    check(m.mem(0x22000, 96) == bytes(v for i in range(32) for v in dac[(0xF0 + i) & 0xFF]),
+          'AX=1017h BX=F0h CX=32: not entries F0h-FFh, 00h-0Fh (B1017-2)')
+    m.int10(0x1017, bx=0, cx=257, es=0x2000, dx=0x2000)
+    check(m.mem(0x22000 + 768, 3) == bytes(dac[0]), 'AX=1017h BX=0 CX=257: the last triple is not entry 00h')
+    m.int10(0x101B, bx=0xF0, cx=32)
+    grey = [e for e in list(range(0xF0, 0x100)) + list(range(0x10)) if len(set(m.dac[e])) != 1]
+    kept = [e for e in range(0x10, 0xF0) if list(m.dac[e]) != dac[e]]
+    check(not grey and not kept, 'AX=101Bh BX=F0h CX=32: entries %s not grey, %s changed (B101B-3)'
+          % (grey[:4], kept[:4]))
+    m.int10(0x0003)
+    return '1010h and 1012h grey with bit 2; 1017h and 101Bh past FFh'
+
+
 # the tests of this module: name, test, categories (tests.py TAGS)
 TESTS: list[tuple[str, TestFn, str]] = [
     ('bios.palette.mode_defaults', t_vga_palettes, 'cga ega vga emu cleanroom clean'),
     ('bios.palette.ah10', RomTest(t_int10_palette), 'rom emu cleanroom clean'),
     ('bios.palette.cga_ah0b', t_int10_cga_palette, 'vga emu cleanroom clean'),
     ('bios.palette.dac_block_wrap', t_dac_block_wrap, 'vga emu cleanroom clean'),
+    ('bios.palette.dac_screen_off', t_dac_screen_off, 'vga emu cleanroom clean'),
+    ('bios.palette.dac_mono_grey', t_dac_mono_grey, 'vga emu cleanroom clean'),
 ]

@@ -98,6 +98,7 @@ VIDEO_CTL_NO_EMUL  equ 0x01     ; 0087h bit 0: cursor emulation off (B01-3)
 VGA_FLAGS_200      equ 0x80     ; 0089h bit 7: 200 scan lines for the text modes (B12.30-1)
 VGA_FLAGS_400      equ 0x10     ; 0089h bit 4: 400 scan lines (bits 7, 4 = 00b: 350)
 VGA_FLAGS_NO_PAL   equ 0x08     ; 0089h bit 3: default palette loading off (B12.31-1)
+VGA_FLAGS_MONO     equ 0x04     ; 0089h bit 2: monochrome display (RBIL #M0027; B10-15)
 VGA_FLAGS_GREY     equ 0x02     ; 0089h bit 1: grey summing on (B12.33-1)
 
 ; ---------------------------------------------------------------------------

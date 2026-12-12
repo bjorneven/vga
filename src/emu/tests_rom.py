@@ -15,6 +15,10 @@ Tests
   rom.image.unchanged_by_post
       the image sum is still 00h after POST (the ROM is not written,
       ROM-6)
+  rom.image.driver_reads
+      what the Windows 98 SE S3 driver reads (issue #367): the mode list at 4F00h's
+      VideoModePtr ends in FFFFh twice and its 200 bytes lie in the image (VBE-132); no
+      text of 3 or more characters in the first 320 bytes but the PCIR structure (ROM-14)
   rom.image.mclk_build
       build.py --mclk (make MCLK=): the POST-23 examples 50, 54.9, 60, 69.8 and 70 MHz each
       build an image whose POST loads the SR10/SR11 of that table and signs on with the
@@ -114,7 +118,7 @@ from typing import Any, Callable
 from dmt113 import DMT
 from unicorn.x86_const import UC_X86_REG_AX
 from vgaemu import CHIPS, Machine, chip_ids
-from testkit import (Ctx, FIFO_M, IMAGE, REPO, Recorder, RomCtx, RomTest, Skip, TestFn, VBE12_MODES, check,
+from testkit import (Ctx, FIFO_M, FIFO_M_VPLUS, IMAGE, REPO, Recorder, RomCtx, RomTest, Skip, TestFn, VBE12_MODES, check,
                      fifo_cr54, need_nasm)
 
 
@@ -150,6 +154,31 @@ def t_header(c: RomCtx) -> None:
            % (len(c.data) // 1024, p, *struct.unpack_from('<HH', rom, p + 4)))
 
 
+def t_driver_reads(c: RomCtx) -> str:
+    """What the Windows 98 SE S3 Trio32/64 display driver reads in the image (issue #367). VBE-132: after
+    4F00h the FFFFh that ends the list at VideoModePtr is followed at once by a second FFFFh, and the
+    200 bytes from VideoModePtr lie inside the 32 KB image (the driver copies 200 bytes and takes the
+    words between the first and the second FFFFh as its mode list). ROM-14: the first 320 bytes name no
+    board maker or board: no run of 3 or more printable characters there outside the PCI data
+    structure (whose 'PCIR' and vendor ID 5333h read 'PCIR3S')."""
+    m, _ = c.hooked()
+    m.mu.mem_write(0x30000, bytes(512))
+    r = m.int10(0x4F00, es=0x3000)
+    check(r['ax'] & 0xFFFF == 0x004F, '4F00h returned AX = %04Xh' % (r['ax'] & 0xFFFF))
+    off, seg = struct.unpack_from('<HH', m.mem(0x3000E, 4))
+    check(seg == 0xC000 and off + 200 <= IMAGE, 'VideoModePtr %04X:%04X: the 200 bytes from it are not all in '
+          'the image (VBE-132)' % (seg, off))
+    words = struct.unpack_from('<100H', c.rom, off)
+    end = words.index(0xFFFF)
+    check(words[end + 1] == 0xFFFF, "the word after the list's FFFFh is %04Xh, not FFFFh (VBE-132)" % words[end + 1])
+    p = pcir(c.rom)
+    runs = [(t.start(), t.group().decode()) for t in re.finditer(rb'[\x20-\x7E]{3,}', c.rom[:320])
+            if not p <= t.start() < t.end() <= p + 0x18]
+    check(not runs, 'text in the first 320 bytes outside the PCI data structure (ROM-14): %s'
+          % ', '.join('%r at %03Xh' % (s, o) for o, s in runs[:4]))
+    return '%d modes at %04Xh, FFFFh twice; no text in the first 320 bytes but the PCIR structure' % (end, off)
+
+
 def t_image(c: RomCtx) -> None:
     """The image sum is still 00h after POST (the ROM is not written, ROM-6)."""
     m, _ = c.posted()
@@ -181,12 +210,12 @@ def _mclk_build_runs(c: Ctx, nasm: str, fonts: str, build: str, table: tuple[tup
             cr54 = m.r['crtc'].get(0x54, 0)
             check(cr54 == fifo_m << 3, '--mclk %s: CR54 = %02Xh after 4F02h 105h, expected %02Xh (FIFO M %d,'
                   ' MODE-137)' % (mhz, cr54, fifo_m << 3, fifo_m))
-        # the Trio64V+ image (--chip 765) counts M in MCLKs (issue #293): 117h with 2 MB, M =
-        # floor(128 x MCLK / 130.30 MB/s) - 9, from 40 at 50.11 MHz to 59 at 70 MHz
+        # the Trio64V+ image (--chip 765) writes M = 6 MCLKs in every mode whatever the MCLK (MODE-153;
+        # issue #364): 117h with 2 MB at 50.11 and 70 MHz
         saved = Machine.chip
         Machine.chip = 'vplus'      # vplus: the S3 86C765; trio64: the 86C764 (vgaemu.CHIPS)
         try:
-            for mhz, fifo_m in ((50, 40), (70, 59)):
+            for mhz, fifo_m in ((50, FIFO_M_VPLUS), (70, FIFO_M_VPLUS)):
                 subprocess.run([sys.executable, build, '--nasm', nasm, '--fonts', fonts, '-o', out, '--chip', '765',
                                 '--sha', '00000000', '--mclk', str(mhz)], check=True, capture_output=True)
                 m = Recorder(open(out, 'rb').read())
@@ -194,7 +223,7 @@ def _mclk_build_runs(c: Ctx, nasm: str, fonts: str, build: str, table: tuple[tup
                 m.far_call(b'\xB8\x02\x4F\xBB\x17\x01\xCD\x10\xF4')
                 cr54, want = m.r['crtc'].get(0x54, 0), fifo_cr54(fifo_m)
                 check(cr54 == want, '--chip 765 --mclk %s: CR54 = %02Xh after 4F02h 117h, expected %02Xh (FIFO M %d'
-                      ' MCLKs, issue #293)' % (mhz, cr54, want, fifo_m))
+                      ' MCLKs, MODE-153)' % (mhz, cr54, want, fifo_m))
         finally:
             Machine.chip = saved
         for mhz, rule in ((49.9, 'POST-22'), (70.1, 'POST-22'), (55, 'POST-23'), (56, 'POST-23'), (57, 'POST-23')):
@@ -210,8 +239,9 @@ def t_mclk_build(c: Ctx) -> str:
     so are 55, 56 and 57 MHz (POST-23, decision MCLK-SKIP).
     SRA bit 7 (2-MCLK CPU writes) after POST (mode 03h) and after mode 12h is 1 below 57 MHz and 0
     from there on (T32/64 SRA; POST-20; mode/s3regs.inc; issue #186). The display FIFO M after 4F02h
-    105h with 2 MB follows the MCLK (MODE-137: floor(128 x MCLK / (9 x 65.15 MHz)) - 1), and in the
-    Trio64V+ image (--chip 765, on that model) the M of 117h in MCLKs (issue #293). The model has 2 MB
+    105h with 2 MB follows the MCLK (MODE-137: floor(128 x MCLK / (9 x 65.15 MHz)) - 1); in the
+    Trio64V+ image (--chip 765, on that model) the M of 117h does not: 6 MCLKs at every MCLK
+    (MODE-153, issue #364). The model has 2 MB
     whatever --vram says: the M values are the 2 MB ones (issue #331)."""
     nasm = need_nasm()
     fonts = os.path.join(c.build, 'fonts')
@@ -941,6 +971,7 @@ def t_once(c: RomCtx) -> None:
 TESTS: list[tuple[str, TestFn, str]] = [
     ('rom.image.header', RomTest(t_header), 'rom emu cleanroom clean'),
     ('rom.image.unchanged_by_post', RomTest(t_image), 'rom emu cleanroom clean'),
+    ('rom.image.driver_reads', RomTest(t_driver_reads), 'rom vbe emu cleanroom clean'),
     ('rom.image.mclk_build', t_mclk_build, 'rom s3 emu cleanroom clean'),
     ('rom.image.dmt_timings', t_dmt_timings, 'vbe emu cleanroom clean'),
     ('rom.post.wake_and_return', RomTest(t_wake_and_return), 'rom emu cleanroom clean'),

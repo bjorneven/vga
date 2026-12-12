@@ -649,7 +649,8 @@ def t_s3tests_streams_none(c: Ctx) -> str:
     if Machine.chip != 'vplus':
         raise Skip('no Streams Processor lines on the %s model (group 765)' % CHIPS[Machine.chip]['name'])
     m = c.machine()
-    m.attach_streams({o: 0xFFFF_FFFF for o in range(0x8180, 0x8200, 4)})
+    m.attach_streams(STREAMS_STB_POWER_ON)
+    m.streams_mute = True               # every copy reads FFh; the ROM's MM81EC write still lands (#364)
     r = m.run_com(c.tool('S3TESTS.COM'), '/S /G 765', max_insn=6_000_000_000)
     c.save('S3TESTS-NONE', r)
     check(r.exit is not None and r.exit[0] == 'exit', 'S3TESTS did not end: %s' % (r.exit,))

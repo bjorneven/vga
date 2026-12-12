@@ -445,7 +445,10 @@ class Machine:
         self.streams: dict[int, int] | None = None           # MM8180-MM81FC, None until attach_streams()
         self.streams_undef = 0                               # reads between them (STREAMS_REGS)
         self.streams_win_writes = 0                          # bytes written through the Trio64-type window
+        self.streams_win_log: list[tuple[int, int, int, int, int, int]] = []  # each such write (attach_streams)
+        self.streams_win_reads = 0                           # reads there (attach_streams)
         self.streams_on_copy: Callable[[int], None] | None = None  # after each Streams copy: its first offset
+        self.streams_mute = False                            # nothing answers at the new MMIO: copies read FFh (#316)
         # bits a chip shows in a CRTC read whatever was written, by index, from the register state
         # (the 2 MB Trio64 cards show CR54 bit 0 in 107h, issue #311); empty: every CR reads as written
         self.cr_shown: dict[int, Callable[[dict[str, Any]], int]] = {}
@@ -491,9 +494,12 @@ class Machine:
         32 dwords of plain storage, keyed by their offset (8180h-81FCh): regs, the others 0. Reached
         only through the new MMIO by INT 15h AH=87h (_streams_move), as VGAREGS /M and S3TESTS read
         them; reads through the Trio64-type window are not modelled (on the STB it hung in mode 03h and
-        gave wrong bytes in mode 101h, 6 December 2026). Writes through it are seen: a write to the
-        window's base + 8180h-81FFh while it is open (CR53, _mmio_base) counts each byte in
-        streams_win_writes and lands in the register, so a BIOS that wrote them that way shows (a
+        gave wrong bytes in mode 101h, 6 December 2026), but each read there while it is open counts in
+        streams_win_reads (a dword read there stopped both V+ boards, decision MMIO-OLD). Writes
+        through it are seen: a write to the window's base + 8180h-81FFh while it is open (CR53,
+        _mmio_base) counts each byte in streams_win_writes, lands in the register and is logged in
+        streams_win_log as (offset, size, value, SR01, CR40, CR53) at the write, so a BIOS that wrote
+        them that way shows, and how (MODE-153: one dword at 81ECh, the screen off, CR40 bit 0 = 1; a
         write through 32-bit addressing is not modelled). Called before post(), it sees POST's
         writes too. Nothing here acts on the picture. Only on a chip with MMFF20 (the V+ family);
         else ValueError."""
@@ -506,14 +512,25 @@ class Machine:
             base = self._mmio_base()
             if base is None:
                 return
+            hit = False
             for a in range(addr, addr + size):
                 o = a - base
                 if 0x8180 <= o < 0x8200:
+                    hit = True
                     self.streams_win_writes += 1
                     sh = 8 * (o & 3)
                     st[o & ~3] = st[o & ~3] & ~(0xFF << sh) | (val >> 8 * (a - addr) & 0xFF) << sh
+            if hit:
+                self.streams_win_log.append((addr - base, size, val, self.r['seq'].get(1, 0),
+                                             self.r['crtc'].get(0x40, 0), self.r['crtc'].get(0x53, 0)))
+
+        def rd(uc: Any, acc: int, addr: int, size: int, val: int, ud: Any) -> None:
+            base = self._mmio_base()
+            if base is not None and addr < base + 0x8200 and base + 0x8180 < addr + size:
+                self.streams_win_reads += 1
         for b in (0xA8180, 0xB8180):
             self.mu.hook_add(UC_HOOK_MEM_WRITE, wr, None, b - 3, b + 0x7F)
+            self.mu.hook_add(UC_HOOK_MEM_READ, rd, None, b - 3, b + 0x7F)
         return st
 
     def _mmio_base(self) -> int | None:
@@ -1431,7 +1448,10 @@ class Machine:
         False for anything else, which stays "not supported" (no linear frame buffer in the model).
         Reads between the registers of table A-6 count in streams_undef. After the copy streams_on_copy,
         when set, gets the offset it started at (8180h-81FCh), so a test can change a register between
-        reads, as a register without a power-on value does on the STB (#325)."""
+        reads, as a register without a power-on value does on the STB (#325). With streams_mute every
+        copy works but reads FFh, whatever the registers hold: nothing answers at the address, as on the
+        STB after "Restart in MS-DOS mode" from Windows 98 (#316), while writes through the Trio64-type
+        window still reach the registers."""
         st = self.streams
         if st is None or (self.r['crtc'].get(0x53, 0) >> 3 & 3) not in (1, 3):
             return False
@@ -1447,7 +1467,7 @@ class Machine:
         for a in range(src - mm, src - mm + n):
             if a & ~3 not in STREAMS_REGS:
                 self.streams_undef += 1
-            out.append(st[a & ~3] >> 8 * (a & 3) & 0xFF)
+            out.append(0xFF if self.streams_mute else st[a & ~3] >> 8 * (a & 3) & 0xFF)
         uc.mem_write(dst, bytes(out))
         self._ret_cf(uc, 0, ax=self._reg(UC_X86_REG_AX) & 0x00FF)
         if self.streams_on_copy is not None:

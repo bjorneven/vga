@@ -1214,91 +1214,58 @@ hold; Q-2026-11-29-2, which asks for the behaviour and points here for the rows.
 CLK-1 with the Trio64V2/DX in its chip column or V2-CLK-1 in its place; or, for any row that may not
 cross, the reason.
 
-## Q-2026-12-06-1
-
-**Status:** answered (cleanroom export 5bf2ef3, 12 December 2026) by POST-61 in [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md) (POST writes none of MM8180-MM81E8 and MM81F0-MM81FC), MODE-162 and MODE-153 in [spec-b-modeset.md](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md) (decision VP-FIFO-4: the mode set writes CR67 bits 3-2 = 00b and, of the streams registers, only MM81EC = 00003000h, through the Trio64-type window with the screen off; nothing else, no primary stream window or stride), open question 20 of part B and open question 16 of part A (warm boot). [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags MODE-153 for the 86c765 image.
+## Q-2026-12-12-2
 
 **Milestone:** later
 
-**Rules:** POST-49, MODE-153, VP-MEM-5, VBE-111, VBE-125
+**Rules:** POST-49, POST-34, MODE-153, MODE-162
 
-**Question:** What must a program read in the Trio64V+ Streams Processor registers MM8180-MM81FC
-(LPB mode, read through the Trio64-type MMIO window, CR53 bits 5-3 = 010b, VBE-111 (a)) at these
-points?
-1. After POST from a power-on.
-2. After POST from a warm boot that follows a session in which a driver had the secondary stream on
-   (CR67 bits 3-2 = 11b, MM8190, MM81D0-MM81D8, MM81F8, MM81FC set).
-3. After a mode set by INT 10h (AH=00h 03h, 12h, 13h; 4F02h 101h, 111h, 114h, also with bit 15
-   set, as a display driver calls 8111h and 8114h), made while the secondary stream is on.
-4. After such a 4F02h: must CR53 (MMIO select), CR58 bit 4 (linear addressing) and CR67 bits 3-2
-   read as the mode set leaves them in a standard mode set, or as the caller had them?
-For each register: a value, "as found" (the BIOS does not write it), or "any". If the BIOS writes
-some of them, in which order relative to CR67 bits 3-2 and the screen off (SR01 bit 5)? Does a
-mode set that leaves the Streams Processor off (CR67 bits 3-2 = 00b) need to set the primary
-stream window (MM81F0, MM81F4) and stride (MM81C8) for the new mode, for a driver that turns the
-streams on again afterwards?
+**Question:** POST-49 says that POST writes neither MMFF00 nor MM81EC on a Trio64V+, as both hold
+their power-on values. POST-34 has POST end in mode 03h, set as by INT 10h AH=00h AL=03h, and MODE-153
+(cleanroom export 5bf2ef3) has every mode set write MM81EC = 00003000h, its power-on value. On a
+Trio64V+ in LPB mode, may POST's own mode 03h set make that write, so that a program reads MM81EC =
+00003000h after POST whether or not POST wrote it? Or must POST's mode set leave MM81EC unwritten?
+After a warm boot from a display driver that changed MM81EC, which value must a program read after
+POST (open question 16)?
 
-**Observed:** The clean ROM (0.9.12) never writes MM8180-MM81FC, nor MMFF00 (POST-49, MODE-153).
-Its mode set writes CR67 (colour mode, bits 3-2 = 00b). On the STB Powergraph 64 (CR2F 41h) under
-Windows 98, video in a window shows only part of the frame after the player switches to full
-screen and back, with AVI and MPEG files, on 1 MB and earlier on 2 MB, on ROMs from about 0.7 on
-(issues #313, #218). The Hercules Terminator 64 (CR2F 54h) with the same ROM, player and files
-never shows it. Windowed video on this chip goes through the secondary stream. A VGALOG /T log
-of a Windows session on the STB (6 December 2026) shows the display driver calling INT 10h 4F02h
-8111h (640x480x16, memory kept) at each switch to full screen and 4F02h 8114h on the way back.
-In each of them the clean ROM writes CR53 = 00h (the driver had the new MMIO on), CR58 = 01h
-(linear addressing off; 11h before), CR67 = 50h (Streams Processor off), CR54 and CR60, and
-nothing in MM8180-MM81FC. The register contents after POST and after a mode set are not yet
-read on either board (issue #314).
+**Observed:** The clean ROM (86c765 image, after the export 5bf2ef3) in the emulator, Trio64V+ model,
+1 and 2 MB: during POST there is one 32-bit write of 00003000h at A000:81ECh, with CR53 = 10h, CR40
+bit 0 = 1 and SR01 bit 5 = 1, made by the mode 03h set POST ends with. There is none before it, and no
+read there. Every AH=00h and 4F02h after POST makes the same single write. MMFF00 and MM8180-MM81E8,
+MM81F0-MM81FC are not written. After POST, CR53 = 00h and MM81EC = 00003000h.
 
-**Tried:** The Trio64V+ data book section 21: power-on values of 00000000h for MM8180-MM81A0 and
-MM81E0-MM81E8, 00003000h for MM81EC, xxxxxx00h for MM81CC, and "undefined" for MM81C0-MM81C8,
-MM81D0-MM81DC (MM81DC bits 31-30 = 00b) and MM81F0-MM81FC; section 10 (the streams and their
-windows), 13 (basic software functions) and 15.3.1 (the MMIO window). None of them says what a
-BIOS sets after POST or a mode set. POST-49 and MODE-153 cover MMFF00 and MM81EC only; whether a
-warm boot resets them is still open there. VP-MEM-5 (the streams FIFO).
+**Tried:** POST-49, POST-61, MODE-153, MODE-162 and open question 16 in spec A; V+ section 21 (the
+power-on values) and 15.3.1 (the A8000h window: 32-bit writes only).
 
-**Wanted:** A POST rule and a mode-set rule for MM8180-MM81FC on the Trio64V+: the value of each
-register a program reads after POST (cold and warm) and after a mode set, or that the BIOS leaves
-it as found, with the order of the writes if any.
+**Wanted:** POST-49 or MODE-153 saying whether POST's mode 03h set writes MM81EC.
 
-## Q-2026-12-12-1
+## Q-2026-12-12-3
 
-**Status:** answered (cleanroom export 5bf2ef3, 12 December 2026) by VBE-92 and VBE-133 to VBE-136 in [spec-c-vbe.md](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md) (decisions VBE-PM, PM-STATES, PM-LASTS, PM-SYNC): (1) BH = 07h; (2) each stopped sync held at 0 (01b) whatever MISC bits 7-6 hold, SR0D bits 3-0 kept, nothing but SR0D bits 7-4 changed; (3) the state lasts through AH=00h, 4F02h and AH=12h BL=36h, until 4F10h BL=01h, a 4F04h restore or POST; (4) CX other than 0 gives the result of CX = 0. CONV-16 and MODE-150 changed with it. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags MODE-150 and VBE-135: a mode set clears SR0D bits 7-4.
+**Milestone:** later
 
-**Milestone:** 6
+**Rules:** MODE-137 (all modes), MODE-136, T64-MEM-1
 
-**Rules:** VBE-91, VBE-92, VBE-1, VBE-2, VBE-131
+**Question:** The owner keeps two display FIFO values below the MODE-137 bound in the 86c764 image
+with 1 MB of video memory, as a project decision: M = 4 (CR54 = 20h) in 111h, where the bound is 6,
+and M = 2 (CR54 = 10h) in 114h, where it is 3. Every other packed and direct colour mode, and every
+mode with 2 MB, takes the bound. Can MODE-137 record these two as a project design choice (an
+exception with 1 MB in 111h and 114h, or M below the bound allowed where a card shows streaks at
+it), so that the findings no longer flag them? If not, what may a ROM do within the rules when a
+card streaks at the bound?
 
-**Question:** The owner has decided (12 December 2026) that the clean ROM offers INT 10h AX=4F10h,
-VBE/PM 1.0, which VBE-92 refuses. What must a program and a DPMS monitor see?
-1. BL=00h: is BH = 07h (standby, suspend, off; no reduced on) right for a Trio64, Trio64V+ or
-   Trio64V2 board that cannot tell which states the attached monitor takes (VBE/PM 1.0 3.2.1, its
-   note on the controller and the display)?
-2. BL=01h: after BH = 01h, 02h or 04h, at which level must each stopped sync be held: 0, 1, or the
-   level between pulses that the polarity bits of the Miscellaneous Output register (3C2h bits 7-6)
-   give? What must a program read back in SR0D bits 7-4 for each state? Does DPMS 1.0 say anything
-   on this?
-3. After INT 10h AH=00h, 4F02h, or AH=12h BL=36h with the video on, must the syncs run again (BL=02h
-   returns 00h), or must the power state set by 4F10h last until a 4F10h BL=01h with BH = 00h?
-4. CX other than 0 (another controller, VBE/PM 1.0 3.2): refused with AX = 014Fh, or ignored on a
-   board with one controller?
+**Observed:** ECS VI-940 (86C764-P, 1 MB fast page memory, MCLK 54.89 MHz), Windows 98 SE with its
+S3 Trio32/64 display driver:
+- 800x600 in 64K colours (114h): windowed MPEG playback in Windows Media Player streaked heavily at
+  M = 3, AVI playback less; at M = 2 both were acceptable. In the same run 1024x768 in 256 colours
+  showed minor white pixel noise and 640x480 in 64K colours none. Not reproduced under Windows ME;
+  under a reduced Windows 98 install not on every run.
+- 640x480 in 64K colours (111h): streaks at M = 6 and at M = 5, none at M = 4.
+- At the bound VALIDATE, S3TESTS and VBESHOW pass in both modes (bench run 764p_005); the streaks
+  show only under Windows load. The 2 MB cards (VI-941B, DSP-3364P) are clean at the bound.
 
-**Observed:** ROM 0.9.16 on the VI-940 (764p_018) and the STB Powergraph 64 (765_021): BL=00h returns
-AX = 004Fh, BX = 0710h. BL=01h with BH = 01h, 02h and 04h sets SR0D bits 5-4 and 7-6 to 01b (held
-at 0) and BL=02h reads each state back; BH = 00h clears them; SR0D bits 3-0 are kept. Any other BH,
-BL = 03h-FFh, return AX = 014Fh with SR0D unchanged. CX is not read. AH=00h and 4F02h clear SR0D
-bits 7-4. VALIDATE '4F10 power management (DPMS)' and S3TESTS '4F10 DPMS sync control (SR0D)' pass
-on both cards; SR0D reads 00h after the runs.
+**Tried:** MODE-137's bound in every other mode (clean); T32/64 7.4 (the 6-9 MCLK entry cycle the
+bound takes at 9). Not tried yet: the bound with CR31 bit 2 = 0 or SRA bit 7 = 0 in these two modes
+with 1 MB.
 
-**Tried:** VBE/PM 1.0, February 1994 (standards/vesa/VBEPM10.pdf, section 3.2: the subfunctions, the
-states, 014Fh for a state not available, "All other registers may be destroyed"); VBE 2.0 5.7.1 and
-appendix 3; RBIL INT 10h AX=4F10h; VGADOC VESA.TXT; T32/64 10.2 and SR0D, V+ SRD (01b = sync 0,
-10b = sync 1, with no preference given); the V2 book (SRD bit 1 is its only change); the charter.net
-DPMS page and the X.Org DPMS extension (readings.md rows 14 and 15: which sync stops in each state,
-not its level). VESA DPMS 1.0 (August 1993) is not in hand.
-
-**Wanted:** VBE-91 and VBE-92 revised for a BIOS that offers 4F10h, with rules for the BL=00h
-states, the held sync level and SR0D bits 7-4 of each state, the power state after a mode set and
-after AH=12h BL=36h, and CX other than 0. If DPMS 1.0 can be cleared to cross, saying so answers
-item 2.
+**Wanted:** MODE-137 amended to allow these two values with 1 MB, or a rule for what a ROM does when
+a card streaks at the bound.

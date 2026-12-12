@@ -61,7 +61,7 @@ EGA 0Dh-10h, and 11h, 12h and 13h. AH=11h gives 43 and 50 line text.
 | 0Bh | CGA palette | |
 | 0Ch, 0Dh | Write and read pixel | |
 | 0Eh, 13h | Teletype, write string | Text and graphics modes |
-| 10h | Palette registers and DAC | |
+| 10h | Palette registers and DAC | The block transfers of the DAC (AL=12h, 17h, 1Bh) turn the screen off while they run; AL=10h and 12h store grey with a monochrome display too |
 | 11h | Fonts | 8x8, 8x14 and 8x16 fonts, 9-dot alternates |
 | 12h | Alternate select | BL=10h, 20h (print screen), 30h-36h; BL=35h switches the display through 46E8h and 3C3h |
 | 1Ah | Display combination | Get and set, IBM's 16-entry table |
@@ -114,8 +114,10 @@ for 132 columns:
 | 116h, 117h | 1024x768 | 32K, 64K | 2 MB |
 
 Not offered: 106h and 118h-11Bh, whose pixel clocks are above the chip's limit. A mode that needs
-2 MB is listed on a 1 MB card, marked as not supported, and cannot be set. The display FIFO is set
-for each mode and the build's memory clock.
+2 MB is listed on a 1 MB card, marked as not supported, and cannot be set. On the Trio64 the display
+FIFO is set for each mode and the build's memory clock. The Trio64V+ uses one display FIFO setting
+in every mode, and each mode set puts its streams FIFO back as after power-on, whatever a display
+driver left there.
 
 Each mode also has an AH=00h number of its own; 49h and 4Bh set 101h and 103h, as some games' S3
 drivers expect. 4F02h takes these numbers too, and the S3 numbers 0201h and 0203h as 0101h and

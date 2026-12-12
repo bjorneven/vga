@@ -68,7 +68,7 @@ dac_start:
 
 ; dac_ega: DAC entries 00h-3Fh = the EGA palette (B00-11, a formula, so no table): for entry i,
 ; red = 2Ah if bit 2 + 15h if bit 5, green = 2Ah if bit 1 + 15h if bit 4, blue = 2Ah if bit 0 +
-; 15h if bit 3; grey with grey summing on (dac_rgb). In: DS = 0040h. Clobbers: AX, BL, CH, DX.
+; 15h if bit 3; grey with grey summing on (dac_rgb). In: DS = 0040h. Clobbers: AX, BL, CX, DX.
 ; EGA_LEVEL low, high: AL = 2Ah if BL has the bit "low", + 15h if it has the bit "high". A TEST
 ; with a constant mask is 1 clock where BT is 3 (i486 PRM). Kept: everything but AL.
 %macro EGA_LEVEL 2
@@ -98,7 +98,7 @@ dac_ega:
 ; dac_cga: DAC entries 00h-3Fh = the CGA palette (B00-11, a formula): for entry i, n = 15h if
 ; bit 4, else 0; red = 2Ah if bit 2 + n, green = 2Ah if bit 1 + n, blue = 2Ah if bit 0 + n; but
 ; green = 15h when bits 4 and 2-0 are 0 and 110b (brown, Ferraro Table 8.14 entry 6). Grey with
-; grey summing on (dac_rgb). In: DS = 0040h. Clobbers: AX, BX, CH, DX.
+; grey summing on (dac_rgb). In: DS = 0040h. Clobbers: AX, BX, CX, DX.
 ; CGA_LEVEL bit: AL = BH + 2Ah if BL has the bit (BH = n). Kept: everything but AL.
 %macro CGA_LEVEL 1
         mov al, bh
@@ -132,9 +132,12 @@ dac_cga:
 
 ; dac_rgb: one DAC entry at the data port DX: red AL, green AH, blue CH (6 bits each). With grey
 ; summing on (0040:0089h bit 1, B12.33-2, B10-9; Ferraro 11.13.6) all three get the grey value of
-; dac_grey. In: DS = 0040h. Clobbers: AX, CH.
+; dac_grey. dac_rgb_if: grey when 0040:0089h has any bit of CL set (AX=1010h: bit 1 or bit 2, the
+; monochrome display, B10-15). In: DS = 0040h. Clobbers: AX, CH; dac_rgb CL as well.
 dac_rgb:
-        test byte [BDA_VGA_FLAGS], VGA_FLAGS_GREY
+        mov cl, VGA_FLAGS_GREY
+dac_rgb_if:
+        test [BDA_VGA_FLAGS], cl
         jz .out
         call dac_grey
 .out:   out dx, al
@@ -211,10 +214,14 @@ dac_mono:
 ; (AX=1012h, the user palette profile). With grey summing off and at most 256 entries (the DAC's
 ; size: a whole palette or part of one) the table goes out as it is, one REP OUTSB of 3 x CX bytes
 ; (src/assembly.md "Port I/O": a block, not a call per entry); with grey summing on, or a longer
-; count, entry by entry through dac_rgb (the DAC's index steps on past FFh to 00h, B1012-2).
-; In: DS = 0040h. Out: SI after the table. Clobbers: AX, CX.
+; count, entry by entry through dac_rgb_if (the DAC's index steps on past FFh to 00h, B1012-2).
+; dac_table_if: grey when 0040:0089h has any bit of BL set (AX=1012h: bit 1 or bit 2, the
+; monochrome display, B10-15); the mode set and the user palette profile take bit 1 alone.
+; In: DS = 0040h. Out: SI after the table. Clobbers: AX, BL, CX.
 dac_table:
-        test byte [BDA_VGA_FLAGS], VGA_FLAGS_GREY
+        mov bl, VGA_FLAGS_GREY
+dac_table_if:
+        test [BDA_VGA_FLAGS], bl
         jnz .entry
         cmp cx, 256
         ja .entry
@@ -231,7 +238,8 @@ dac_table:
         mov al, [fs:si]         ; red
         mov ah, [fs:si+1]       ; green
         mov ch, [fs:si+2]       ; blue
-        call dac_rgb
+        mov cl, bl
+        call dac_rgb_if
         add si, 3
         pop cx
         dec cx

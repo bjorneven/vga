@@ -59,8 +59,13 @@ Tests
       driver left there, so the font load reaches plane 2 (Windows 98's S3 driver leaves
       CR53 = 10h; project choice, issue #153)
   bios.mode.sra_2mclk_writes
-      a mode set at the default 54.89 MHz MCLK leaves SRA bit 7 (2-MCLK CPU writes) 1 in every
-      standard mode and in twelve VESA modes, also when a driver cleared it (issue #186)
+      POST at the default 54.89 MHz MCLK sets SRA bit 7 (2-MCLK CPU writes, issue #186) and
+      it stays 1 in every standard mode and twelve VESA modes; after a driver's SRA = 00h
+      each mode set leaves it 00h (MODE-150, issue #365)
+  bios.mode.never_written
+      no mode set (AH=00h 00h-13h and 4F02h every VESA mode, with and without the keep
+      bit) writes a register of MODE-150: SR10/SR11, CR36, CR37, CR68, CR59/CR5A, CR41,
+      CR52, CR6B, CR6C, CR66, SRA, SRD (issue #365)
   bios.mode.cr31_memory_path
       every standard mode set leaves CR31 bit 2 = 1 (the 16-bit VGA memory path) and bit 3
       = 0, also right after 101h; 102h and 104h CR31 = 05h; the packed and direct colour
@@ -697,23 +702,60 @@ def t_int10_cr53(c: RomCtx) -> None:
 
 
 def t_int10_sra(c: RomCtx) -> None:
-    """A mode set at the default 54.89 MHz MCLK leaves SRA bit 7 (2-MCLK CPU writes to video memory,
-    T32/64 SRA) 1 in every standard mode and in twelve VESA modes, each set after a driver's
-    SRA = 00h (written through the ports); the bit made 16- and 32-bit writes 31-45 % faster in
-    every mode on the VI-940 (VIDSPEED, issue #186)."""
+    """POST at the default 54.89 MHz MCLK sets SRA bit 7 (2-MCLK CPU writes to video memory, T32/64
+    SRA; post_sr), which made 16- and 32-bit writes 31-45 % faster in every mode on the VI-940
+    (VIDSPEED, issue #186), and no mode set writes SRA (MODE-150, issue #365): the bit stays 1 through
+    every standard mode and twelve VESA modes, and after a driver's SRA = 00h (written through the
+    ports) each of them leaves SRA = 00h."""
     m, _ = c.hooked()
+    check(m.r['seq'].get(0x0A, 0) & 0x80, 'after POST: SRA = %02Xh, expected bit 7 = 1' % m.r['seq'].get(0x0A, 0))
     std = [n for n in range(0x14) if n not in (8, 9, 10, 11, 12)]
     sets = [('mode %02Xh' % n, bytes([0xB8, n, 0x00, 0xCD, 0x10, 0xF4])) for n in std]
     sets += [('VBE %03Xh' % n, b'\xB8\x02\x4F\xBB' + struct.pack('<H', n) + b'\xCD\x10\xF4')
              for n in (0x100, 0x101, 0x102, 0x103, 0x104, 0x105, 0x10D, 0x10E, 0x110, 0x111, 0x113, 0x114)]
-    # mov dx,3C4h ; mov ax,0608h ; out dx,ax ; mov ax,000Ah ; out dx,ax: SR08 = 06h, SRA = 00h
-    clear = b'\xBA\xC4\x03\xB8\x08\x06\xEF\xB8\x0A\x00\xEF\xF4'
     for name, code in sets:
-        m.far_call(clear)
         m.far_call(code)
         sra = m.r['seq'].get(0x0A, 0)
-        check(sra & 0x80, '%s: SRA = %02Xh, expected bit 7 = 1' % (name, sra))
+        check(sra & 0x80, '%s: SRA = %02Xh, expected bit 7 = 1 as POST left it' % (name, sra))
+    # mov dx,3C4h ; mov ax,0608h ; out dx,ax ; mov ax,xx0Ah ; out dx,ax: SR08 = 06h, SRA = xx
+    def sra_code(v: int) -> bytes:
+        return b'\xBA\xC4\x03\xB8\x08\x06\xEF\xB8\x0A' + bytes((v,)) + b'\xEF\xF4'
+    for name, code in sets:
+        m.far_call(sra_code(0x00))
+        m.far_call(code)
+        sra = m.r['seq'].get(0x0A, 0)
+        check(sra == 0, "%s after a driver's SRA = 00h: SRA = %02Xh, expected 00h (MODE-150)" % (name, sra))
+    m.far_call(sra_code(0x80))
     m.far_call(b'\xB8\x03\x00\xCD\x10\xF4')
+
+
+# The registers no mode set writes (spec B MODE-150): SR10/SR11 (MCLK), CR36, CR37, CR68 (strapping),
+# CR59/CR5A (the linear base, the PCI BAR), CR41, CR52, CR6B, CR6C (BIOS flag registers), CR66, SRA, SRD
+MODE150 = {('SR', i) for i in (0x0A, 0x0D, 0x10, 0x11)} | {
+    ('CR', i) for i in (0x36, 0x37, 0x68, 0x59, 0x5A, 0x41, 0x52, 0x6B, 0x6C, 0x66)}
+
+
+def t_int10_never_written(c: RomCtx) -> str:
+    """No mode set writes a register of MODE-150 (issue #365: SRA and SRD were written): AH=00h with
+    every standard mode, with and without AL bit 7, and 4F02h with every VESA mode, with and without
+    bit 15, through the model's port write log."""
+    m, _ = c.hooked()
+    std = [n for n in range(0x14) if n not in (8, 9, 10, 11, 12)]
+    vesa = sorted(set(FIFO_M) | {0x109, 0x10A, 0x10B, 0x10C})
+    calls = [('AH=00h %02Xh' % (n | b), n | b, 0) for n in std for b in (0, 0x80)]
+    calls += [('4F02h %04Xh' % (n | b), 0x4F02, n | b) for n in vesa for b in (0, 0x8000)]
+    bad: dict[str, set[str]] = {}
+    for name, ax, bx in calls:
+        m.wlog = []
+        m.int10(ax, bx=bx)
+        for w in m.wlog:
+            if (w[0], w[1]) in MODE150:
+                bad.setdefault('%s%02X' % (w[0], w[1]), set()).add(name)
+        m.wlog = None
+    m.int10(0x0003)
+    check(not bad, 'MODE-150 registers written: %s' % '; '.join(
+        '%s by %s' % (r, ', '.join(sorted(n)[:3])) for r, n in sorted(bad.items())))
+    return '%d mode sets, none of the %d registers written' % (len(calls), len(MODE150))
 
 
 def t_int10_cr31(c: RomCtx) -> None:
@@ -826,6 +868,7 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('bios.mode.cr45_hw_cursor_off', RomTest(t_int10_cr45), 'rom emu cleanroom clean'),
     ('bios.mode.cr53_mmio_off', RomTest(t_int10_cr53), 'rom emu cleanroom clean'),
     ('bios.mode.sra_2mclk_writes', RomTest(t_int10_sra), 'rom emu cleanroom clean'),
+    ('bios.mode.never_written', RomTest(t_int10_never_written), 'rom s3 emu cleanroom clean'),
     ('bios.mode.cr31_memory_path', RomTest(t_int10_cr31), 'rom emu cleanroom clean'),
     ('bios.mode.driver_putback', t_driver_putback, 's3 emu cleanroom clean'),
 ]

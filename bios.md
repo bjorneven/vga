@@ -78,18 +78,27 @@ that range the data book asks for SR15 bit 7 with SRA bit 7 when linear addressi
 (T64-MEM-4, VP-MEM-2), and the Windows display driver uses linear addressing. 
 
 The display FIFO M of the VESA modes follows this clock (spec B MODE-137): the build writes [src/rom/vbe/vesaparm.inc](src/rom/vbe/vesaparm.inc)
-for its `MCLK`, and in the units of the image's chip. The 86c764.vbi image writes the Trio64's M,
-the 8-byte cycles other processes get, less one (T32/64 CR54, 7.4). The 86c765.vbi image writes the
-Trio64V+'s (issue #293): db018 CR54 and section 7.5 make bits 2 and 7-3 one 6-bit count of MCLKs (bit
-2 the high bit), for the LPB mode, the only mode db018 describes and the strapping of both our V+
-boards. Its bound is the same time as the Trio64's, counted in MCLKs: the M MCLKs and one more 9-MCLK
-entry cycle within the time the FIFO lasts, at most 63 (117h: 44 MCLKs where the Trio64 image has 4
-cycles; 101h: 63). The image does not read CR6F to tell the compatible mode (on the STB a CR6F read
-sets CR38 and CR39, #267); a Trio64V+ strapped for the compatible mode takes the 86c764.vbi image
-([getting-started.md](getting-started.md)). N (CR60) stays FFh on both: the V+ stops filling when
-the FIFO is full (db018 7.5), so the largest N never holds the memory longer than the fill. The
-derivation is in the header of [src/rom/vesaparm.py](src/rom/vesaparm.py); S3TESTS checks every
-packed and direct colour mode against the bound (groups `764` and `765`, [tools.md](tools.md)). The data book limit is 60 MHz:
+for its `MCLK`. The 86c764.vbi image writes the Trio64's M, the 8-byte cycles other processes get,
+less one (T32/64 CR54, 7.4), at MODE-137's bound in every packed and direct colour mode but two. With
+1 MB, 111h takes M = 4 (CR54 = 20h, the bound is 6) and 114h M = 2 (10h, the bound is 3): a project
+decision against MODE-137, a must rule (owner, 12 December 2026, issue #366). On the 1 MB VI-940 both
+modes streaked under Windows 98 at the bound, 114h during video playback (#254, #284) and 111h at M
+= 6 and 5 (#305), and both were clean at these values; the cost is CPU write speed in those two modes
+with 1 MB. The dirty side's findings flag the row (MODE-137, all modes), and Q-2026-12-12-3 gives
+back the card evidence. The 86c765.vbi image writes one value in every mode, VGA and VESA,
+whatever the memory and the MCLK: CR54 = 30h (spec B MODE-153, decision VP-FIFO-2; issue #364). db018
+CR54 and section 7.5 make bits 2 and 7-3 one 6-bit count of MCLKs (bit 2 the high bit), for the LPB
+mode, the only mode db018 describes and the strapping of both our V+ boards, so 30h is M = 6 MCLKs.
+On the V+ the streams FIFO thresholds in MM81EC, not M, keep the display from running dry (V+ 7.5),
+and every mode set writes MM81EC back to its power-on value (below, "Registers left"). Both V+ boards
+read CR54 = 30h after POST and in 101h with their own BIOSes. From ROM 0.9.10 to 0.9.17 the image
+wrote the Trio64's bound converted to MCLKs, up to 63 (issue #293), which the dirty side's findings
+flagged. The image does not read CR6F to tell the compatible mode (on the STB a CR6F read sets CR38
+and CR39, #267); a Trio64V+ strapped for the compatible mode takes the 86c764.vbi image
+([getting-started.md](getting-started.md)). N (CR60) stays FFh on both. The derivation is in the
+header of [src/rom/vesaparm.py](src/rom/vesaparm.py); S3TESTS checks every packed and direct colour
+mode, against the bound on the Trio64 and against 30h on the Trio64V+ (groups `764` and `765`,
+[tools.md](tools.md)). The data book limit is 60 MHz:
 above it is an overclock of the board (POST-22), and VALIDATE reports it as WARN 02 on its MCLK line.
 A change of `MCLK` builds the ROM again (`build/mclk.txt`); `make return-export` needs the same `MCLK`.
 
@@ -109,6 +118,11 @@ differ. The four DMT timings it uses (`DMT_*`: pixel clock, porches, sync, polar
 emulator tests' own copy (`VBE12_MODES`) are checked against [src/emu/dmt113.py](src/emu/dmt113.py),
 the values of DMT 1.13 pages 21, 26, 33 and 53 typed in with the borders apart, by the test
 `rom.image.dmt_timings`.
+The mode list that 4F00h points to (VideoModePtr) ends in FFFFh twice (spec C VBE-132, issue #367):
+the Windows 98 SE S3 Trio32/64 display driver copies 200 bytes from VideoModePtr, whatever the
+list's length, and takes the words between the first and the second FFFFh as its list of modes, so
+with one FFFFh it read words of the mode table as mode numbers. A program that stops at the first
+FFFFh sees no change. Checked by `rom.image.driver_reads`.
 
 | Mode | Picture | Colours | Timing | Memory | AH=00h |
 | --- | --- | --- | --- | --- | --- |
@@ -215,9 +229,13 @@ answer to a power manager, so that no call leaves a screen only a reset brings b
   other BH, and BL 03h-FFh, fail with AX = 014Fh and change nothing. SR0D bits 3-0 (the feature
   connector, the LPB) are kept, and so are the S3 keys and the index registers.
 - BL=02h reads the state back from SR0D, so a state a program wrote there itself reads back too.
-- Every mode set (AH=00h and 4F02h) clears SR0D bits 7-4 ([src/rom/mode/s3regs.inc](src/rom/mode/s3regs.inc)): a program that leaves
-  the monitor in a low power state and exits through a mode set, or `MODE CO80`, gets the picture
-  back. A 4F04h restore puts back the SR0D it saved, with the syncs as they were then.
+- The state lasts until 4F10h BL=01h sets another, a 4F04h restore puts back the SR0D it saved, or
+  POST (spec C VBE-135, decision PM-LASTS): no mode set writes SR0D (spec B MODE-150), and neither do
+  AH=12h BL=36h, AH=11h or AX=1C02h. A program that wants the picture back after a mode set calls
+  4F10h BL=01h with BH = 00h. In ROM 0.9.16 and 0.9.17 every mode set (AH=00h and 4F02h) cleared SR0D
+  bits 7-4 instead, which the dirty side's findings flagged (issue #365). For the same rule no mode
+  set writes SRA either: POST sets its bit 7, the 2-MCLK CPU writes ([src/rom/post/s3state.inc](src/rom/post/s3state.inc)), and a
+  value a display driver leaves there stays.
 
 CX (the controller number) and ES:DI are not read. Tests: `bios.vbe.pm` in the emulator ([src/emu/tests_bios_vbe.py](src/emu/tests_bios_vbe.py)); on the
 cards VALIDATE '4F10 power management (DPMS)' and S3TESTS '4F10 DPMS sync control (SR0D)', which
@@ -263,6 +281,9 @@ AX = 004Fh.
 
 - A 32 KB PCI option ROM, stored twice in a 64 KB file, so a board may map either half of its
   EEPROM. The VGA cards themselves have a 64KB EEPROM or EPROM from the factory, so this size fits them well.
+- The first 320 bytes hold no text but the PCI data structure's "PCIR" (spec A ROM-14): the Windows
+  98 SE S3 display driver searches them for board makers' names when Windows starts and sets the
+  card up for that maker's boards on a match. Checked by `rom.image.driver_reads` (issue #367).
 
 ## Power-on (POST)
 
@@ -275,7 +296,7 @@ AX = 004Fh.
 | Memory size | Finds 1, 2 or 4 MB, within each chip's data book limits. Memory-mapped I/O is turned off first (CR53 = 00h, 4AE8h = 0000h): a warm boot after the Windows 98 S3 driver finds CR53 = 10h, and with it A0000h-A7FFFh reaches the graphics engine, not video memory, so a 2 MB card was sized as 1 MB (#330). The old bank fields (CR35 bits 3-0, CR51 bits 3-2) are cleared too: while CR6A is 0 the chip takes the page from them, and a bank a program left there before a warm boot made a 2 MB card read as 1 MB and a 4 MB card as 2 MB (#355) |
 | Sign-on | Two lines: the ROM name, version and commit; then the chip, its revision, the memory size and type, and the memory clock. Held on screen for about 2 s |
 | Mode 03h | Sets 80x25 text. Every init call, a warm reset too, runs the whole POST |
-| Registers left | The S3 registers locked again; on the Trio64V+ its extra registers set up as well. The Trio64V+ Streams Processor registers (MM8180-MM81FC), the streams FIFO (MM81EC) and the LPB (MMFF00) are not written, by POST or by a mode set (POST-49, MODE-153): after a power-on they hold the chip's own values, several of them undefined, and after a warm boot what the last program left (on the STB a reset puts back those that have a power-on value, V+ 21, and keeps the others). A known state for them is issue #314 (question Q-2026-12-06-1, open: no ROM change before its answer, owner, 7 December 2026), after the windowed video crop on the STB Powergraph 64 (#313). Checked: S3TESTS group `765` (MM81EC 3000h, and no register with a power-on value changed by AH=00h 03h, 12h, 13h or 4F02h 101h, 8111h, 8114h; the undefined ones, which drift by themselves on the STB, on an INFO line, #325) and the emulator test `chip.streams_untouched` |
+| Registers left | The S3 registers locked again; on the Trio64V+ its extra registers set up as well. Every mode set on the Trio64V+ (86c765.vbi) writes the streams FIFO register MM81EC back to 00003000h, its power-on value: all 24 slots to the primary stream, threshold 12 (MODE-153, decision VP-FIFO-4; issue #364), so that an allocation a display driver left does not stay. That is one 32-bit write at A000:81ECh through the Trio64-type MMIO window (CR53 = 10h), with CR40 bit 0 = 1 and the screen off, then CR53 = 00h (`streams_fifo`, [src/rom/mode/s3regs.inc](src/rom/mode/s3regs.inc)); the register is never read (a dword read there stopped both V+ boards). POST writes it only through its mode 03h set (POST-34), with the value POST-49 gives; whether POST-49's "POST writes neither register" allows that is asked back as Q-2026-12-12-2. On a chip that is not a Trio64V+ (`vplus_id`) the image writes nothing there. The other Streams Processor registers (MM8180-MM81FC) and the LPB (MMFF00) are not written, by POST or by a mode set (POST-49, MODE-162): after a power-on they hold the chip's own values, several of them undefined, and after a warm boot what the last program left (on the STB a reset puts back those that have a power-on value, V+ 21, and keeps the others). Issue #314, after the windowed video crop on the STB Powergraph 64 (#313); question Q-2026-12-06-1, answered by MODE-153 and MODE-162. Checked: S3TESTS group `765` (MM81EC 3000h, and no register with a power-on value changed by AH=00h 03h, 12h, 13h or 4F02h 101h, 8111h, 8114h; the undefined ones, which drift by themselves on the STB, on an INFO line, #325) and the emulator test `chip.streams_kept` |
 | BIOS data | Display combination code 0Bh at 0040:008Ah; the inter-application area 0040:00F0h-00FFh left alone |
 
 

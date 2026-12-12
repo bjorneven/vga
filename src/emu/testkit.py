@@ -1120,12 +1120,18 @@ def fonts(m: Recorder) -> None:
 # the default build's 54.89 MHz (MODE-137; issue #156: at the bound the cards were clean, above it
 # they streaked; MODE-136's old M = 31 streaked); 111h and 114h with 1 MB below it, M = 4 and 2
 # (vesaparm.py FIFO_M1_CARD: they streaked at 6 and 5, and at 3, on the VI-940, issues #305, #254 and #284;
-# below MODE-137's bound by project decision, #284 and #305). The planar
+# below MODE-137's bound by project decision, #284 and #305, kept as the only exceptions, #366). The planar
 # and text modes keep the VGA modes' 31 (MODE-148). None: the mode needs more than 1 MB. Other MCLKs: tests.py rom.image.mclk_build.
 FIFO_M: dict[int, tuple[int | None, int]] = {0x100: (14, 30), 0x101: (14, 30), 0x102: (31, 31), 0x103: (8, 18), 0x104: (31, 31),
           0x105: (4, 10), 0x107: (None, 6), 0x108: (31, 31), 0x10D: (14, 30), 0x10E: (14, 30),
           0x10F: (6, 14), 0x110: (6, 14), 0x111: (4, 14), 0x112: (None, 6), 0x113: (3, 8),
           0x114: (2, 8), 0x115: (None, 3), 0x116: (None, 4), 0x117: (None, 4)}
+
+
+# The Trio64V+ image (86c765.vbi) writes one M in every mode, VGA and VESA, with every memory size and
+# MCLK: 6 MCLKs, CR54 = 30h (MODE-153, decision VP-FIFO-2; issue #364). ROM 0.9.10 to 0.9.17 wrote the
+# Trio64's bound in MCLKs there (issue #293).
+FIFO_M_VPLUS = 6
 
 
 def fifo_cr54(m: int) -> int:
