@@ -16,6 +16,9 @@
 ;   VGAREGS /M [label]     the same, and on a Trio64V+ the Streams Processor registers MM8180-MM81FC
 ;                          through the new MMIO (below; issue #314). It sets VESA mode 101h for the
 ;                          reads and mode 03h after them, so the screen is cleared
+;   VGAREGS /N [label]     the Streams Processor registers as a display driver left them (issue #313): no
+;                          mode set, no lock and no CR53/CR58 written for them; for a windowed DOS box
+;                          on the Windows 9x desktop while the driver has an overlay on (below)
 ;   VGAREGS /H, /?, /HELP  parameter list
 ;   The snapshot is committed (INT 21h AH=68h) and the disk reset (AH=0Dh) before VGAREGS exits.
 ;   Useful places: plain DOS after boot; after "Restart in MS-DOS mode" or exiting Windows (what the
@@ -50,6 +53,14 @@
 ;               power-on values. Issue #314: what POST, a mode set or a driver leaves there. Only in
 ;               plain DOS. In Trio64-compatible mode (CR6F bit 0 = 1, not read here, #267) the chip
 ;               has no Streams Processor and the values mean nothing
+;               With /N instead (issue #313) the same copies without the mode sets and without CR53 and
+;               CR58 (mmskeep): the registers as the Windows display driver holds them, read from a
+;               windowed DOS box while its new MMIO and linear addressing are on (CR53 = 08h, CR58 =
+;               11h on the STB Powergraph 64 under the Windows 98 driver, VGAREGSW). In such a box
+;               Windows may show virtual VGA registers, so CR2F may not name the Trio64V+: /N reads on
+;               a Trio64V+ or on any PCI 8811h that chipfind could not classify. Whether Windows 98
+;               carries out INT 15h AH=87h for a DOS box is not known yet; a failed copy shows as
+;               ", error xx", MMIO that is off as ", no answer"
 ;   The attribute controller is not read: reading AR00-0F needs the palette address source bit
 ;   cleared, which blanks the screen, and it touches the 3C0h flip-flop a driver may be using.
 ;   The 3C4h, 3CEh and 3D4h index registers are put back.
@@ -65,7 +76,8 @@
 ;   CR00: 16 bytes ... CRF0: 16 bytes                  CR38 and CR39 as found; "--" for registers not read
 ;   GR00: GR00 to GR08, 9 bytes
 ;   PCI00: 16 dwords, configuration 00h-3Ch            " n/a" when no Trio64-family card is found
-;   MMSRC: new MMIO <address> by INT 15h AH=87h        /M on a Trio64V+ only (", error xx" when a copy
+;   MMSRC: new MMIO <address> by INT 15h AH=87h        /M on a Trio64V+ only, /N (", as found" follows
+;                                                      the address with /N; ", error xx" when a copy
 ;                                                      failed: AH of INT 15h; ", no answer (MM81EC
 ;                                                      FFFFFFFFh)" when every copy worked but nothing
 ;                                                      answered, every MM81xx then "--------", #316),
@@ -98,9 +110,13 @@ start:  cld
         je help
         cmp al,'?'
         je help
-        cmp al,'m'
+        mov ah,1
+        cmp al,'m'                      ; /M: the Streams Processor registers too (#314)
+        je .opt
+        mov ah,2
+        cmp al,'n'                      ; /N: the same as a driver left them, no mode set (#313)
         jne .lab
-        mov byte [mflag],1              ; /M: the Streams Processor registers too (#314)
+.opt:   mov [mflag],ah
         add si,2
         jmp .sk
 .lab:   mov di,label                    ; copy the label up to CR, 60 characters
@@ -409,7 +425,11 @@ snapshot:
         call hex8
         mov si,s_i15
         call str
-        cmp byte [mmserr],0
+        cmp byte [mflag],2              ; /N: no mode set, CR53 and CR58 as found
+        jne .sf
+        mov si,s_asf
+        call str
+.sf:    cmp byte [mmserr],0
         je .se
         mov si,s_i15e
         call str
@@ -457,19 +477,32 @@ snapshot:
 ; streams - with /M on a Trio64V+, the Streams Processor registers of the data book (mmstab: 22 of
 ; the 32 dwords from MM8180 to MM81FC, V+ table A-6) into mmsbuf, [mmshave] = 1 for each, [mmok] =
 ; 1: VESA mode 101h, the copies (mmsread, src/tools/common/streams.inc), mode 03h; [mmshave] all 0
-; when nothing answered ([mmsnone], #316), so no failed read prints as a value. The header says
-; why the new MMIO and not the Trio64-type window. Called by snapshot after its reads, while the S3
-; registers are unlocked, before it puts the locks and the indexes back. Keeps DI.
+; when nothing answered ([mmsnone], #316), so no failed read prints as a value. With /N the copies
+; only, CR53 and CR58 untouched ([mmskeep]), on a Trio64V+ or an unclassified PCI 8811h (virtual
+; registers in a DOS box, #313). The header says why the new MMIO and not the Trio64-type window.
+; Called by snapshot after its reads, while the S3 registers are unlocked, before it puts the locks
+; and the indexes back. Keeps DI.
 streams:
         cmp byte [mflag],0
         je .x
         cmp byte [chip],CHIP_T64VP
+        je .v
+        cmp byte [mflag],2              ; /N: an 8811h chipfind could not classify as well
         jne .x
-        push di
+        cmp byte [chip],CHIP_NONE
+        jne .x
+        cmp word [chipdev],0x8811
+        jne .x
+.v:     push di
+        cmp byte [mflag],2              ; /N: no mode set
+        je .n
         mov ax,0x4F02                   ; VESA mode 101h, memory kept: the enhanced functions on
         mov bx,0x8101
         int 0x10
         call unlockx                    ; a mode set leaves the locks as found; open them again
+.n:     mov al,[mflag]                  ; /N (2): CR53 and CR58 as found ([mmskeep] = 1)
+        shr al,1
+        mov [mmskeep],al
         call mmsread                    ; streams.inc
         mov byte [mmok],1
         cmp byte [mmsnone],0            ; nothing answered: no register values (#316)
@@ -478,10 +511,12 @@ streams:
         mov cx,32
         xor al,al
         rep stosb
-.t:     mov ax,0x0003                   ; back to text
+.t:     cmp byte [mflag],2
+        je .p
+        mov ax,0x0003                   ; back to text
         int 0x10
         call unlockx
-        pop di
+.p:     pop di
 .x:     ret
 
 ; unlockx - CR38 = 48h, CR39 = A5h, SR08 = 06h again after the mode sets of streams (snapshot
@@ -563,6 +598,7 @@ s_mmno  db '--------',0
 s_mmsrc db 'MMSRC: new MMIO ',0
 s_i15   db ' by INT 15h AH=87h',0
 s_i15e  db ', error ',0
+s_asf   db ', as found',0
 s_none  db ', no answer (MM81EC FFFFFFFFh)',0
 s_rdmm  db 'VGAREGS ',VERSION,': reading MM8180-MM81FC',13,10,'$'
 s_ok    db 'VGAREGS ',VERSION,': snapshot appended to VGAREGS.TXT',13,10,'$'
@@ -571,6 +607,8 @@ s_use   db 'VGAREGS ',VERSION,' - Trio64-family register snapshot, appended to V
         db '  VGAREGS [label]      one snapshot with an optional label (up to 60 characters)',13,10
         db '  VGAREGS /M [label]   the same, with the Trio64V+ Streams Processor registers',13,10
         db '                       (new MMIO, INT 15h AH=87h; sets mode 101h, then mode 03h)',13,10
+        db '  VGAREGS /N [label]   the same registers as the display driver left them: no mode',13,10
+        db '                       set (for a windowed DOS box on the Windows desktop)',13,10
         db '  VGAREGS /H, /?, /HELP  this help',13,10
         db 'For the Windows 9x desktop use VGAREGSW.EXE (same format).',13,10,'$'
 misc    db 0

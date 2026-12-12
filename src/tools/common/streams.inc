@@ -18,7 +18,9 @@
 ; mmsread - on a Trio64V+ in a mode with the enhanced functions on, with the S3 registers unlocked:
 ; the registers of mmstab into mmsbuf (one dword per offset from 8180h, 32 in all), [mmshave] = 1 for
 ; each one read. For the copies CR53 bits 4-3 = 01b (new MMIO) and CR58 bit 4 = 1 (linear
-; addressing), the chip's PCI power-on state (POST-50 (a), (b)); then both as found. Out: [mmsbase]
+; addressing), the chip's PCI power-on state (POST-50 (a), (b)); then both as found. With [mmskeep]
+; = 1 neither is read or written: the registers are read as a display driver left them (VGAREGS /N
+; in a Windows DOS box, issue #313), with whatever MMIO it has on. Out: [mmsbase]
 ; = BAR0 + 01000000h; [mmserr] = AH of a failed copy (FFh when the call gave none; the registers
 ; after it are not read), 0 when every copy worked; [mmsnone] = 1 when every copy worked but MM81EC
 ; read FFFFFFFFh: nothing answered at the address (issue #316), and mmsbuf holds no register values;
@@ -43,6 +45,8 @@ mmsread:
         and ecx,0xFFFFFFF0
         add ecx,0x01000000
         mov [mmsbase],ecx
+        cmp byte [mmskeep],0            ; /N: CR53 and CR58 as found, not touched
+        jne .rd
         mov dx,0x3D4
         mov al,0x53
         out dx,al
@@ -65,7 +69,7 @@ mmsread:
         or ah,0x10                      ; linear addressing on
         mov al,0x58
         out dx,ax
-        mov si,mmstab
+.rd:    mov si,mmstab
 .r:     lodsw
         or ax,ax
         jz .d
@@ -94,14 +98,16 @@ mmsread:
         jnz .es
         mov ah,0xFF
 .es:    mov [mmserr],ah
-.d:     mov dx,0x3D4
+.d:     cmp byte [mmskeep],0
+        jne .dk
+        mov dx,0x3D4
         mov ah,[mmscr58]
         mov al,0x58
         out dx,ax
         mov ah,[mmscr53]
         mov al,0x53
         out dx,ax
-        pop di
+.dk:    pop di
         cmp byte [mmserr],0
         jne .f                          ; a copy failed
         cmp dword [mmsbuf+0x81EC-0x8180],0xFFFFFFFF
@@ -152,6 +158,7 @@ mmstab   dw 0x8180,0x8184,0x8190,0x8194,0x8198,0x81A0
         dw 0x81C0,0x81C4,0x81C8,0x81CC,0x81D0,0x81D4,0x81D8,0x81DC
         dw 0x81E0,0x81E4,0x81E8,0x81EC,0x81F0,0x81F4,0x81F8,0x81FC,0
 mmserr   db 0
+mmskeep  db 0                           ; 1: CR53 and CR58 not touched (VGAREGS /N)
 mmsnone  db 0
 mmscr53  db 0
 mmscr58  db 0

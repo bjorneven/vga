@@ -24,6 +24,11 @@ Tests
       AH=87h, an MMSRC line and four MM81xx lines as the model holds them; mode 03h and
       the locks as found after; without /M, and on the other chips, no MM line; all
       registers FFFFFFFFh (nothing answers, #316): ", no answer" on MMSRC, no values
+  tool.vgaregs.streams_as_found
+      VGAREGS /N on the Trio64V+ (#313): the same MM81xx lines as /M, ", as found" on MMSRC,
+      but no mode set and no CR53/CR58 write, as a display driver left the card; also with a
+      virtual CR2F (a windowed DOS box) on the 8811h; MMIO off: a failed copy, no values;
+      the other chips: no MM line
   tool.vgaregsw.engine
       VGAREGSW /E (#342): GP_STAT, SUBSYS_STAT, SR09 and the eleven BEE8h read-back registers
       as the model holds them, with SR09 = 80h (MMIO only) cleared for the reads and put back;
@@ -249,6 +254,73 @@ def t_vgaregs_streams(c: Ctx) -> str:
     return 'MMSRC and 4 MM81xx lines as the model holds them, mode 03h after; no answer: no values'
 
 
+def t_vgaregs_streams_as_found(c: Ctx) -> str:
+    """VGAREGS /N (issue #313) reads the Streams Processor registers as a display driver left them,
+    from a windowed DOS box on the Windows desktop: the copies of /M (INT 15h AH=87h, new MMIO) with no
+    mode set and no write of CR53 or CR58. The card is set up as the Windows 98 driver leaves the STB
+    Powergraph 64 (VGAREGSW, 11 December 2026): mode 101h, CR53 = 08h (new MMIO), CR58 = 11h. Expected:
+    the model's values, an MMSRC line ending in ', as found', the BIOS mode, CR53 and CR58 unchanged, no
+    CR53 or CR58 write. In a windowed DOS box Windows may show virtual registers; with CR2F reading
+    A8h (bit 6 clear: chipfind does not classify the 8811h) /N still reads. With the new MMIO off
+    (CR53 = 00h) the copy fails: ', as found, error xx' and no values. On the chips without the
+    Streams Processor no MM line."""
+    com = c.tool('VGAREGS.COM')
+    m = c.machine()
+    vplus = Machine.chip == 'vplus'
+    want = {o: 0x2000_0000 + 0x0001_0001 * (o >> 2 & 0x1F) + o for o in range(0x8180, 0x8200, 4)}
+    if vplus:
+        m.attach_streams(want)
+    m.int10(0x4F02, bx=0x0101)
+    m.r['crtc'][0x53], m.r['crtc'][0x58] = 0x08, 0x11
+
+    def run(label: str) -> list[str]:
+        mode = m.mem(0x449, 1)
+        m.wlog = []
+        r = m.run_com(com, '/N ' + label)
+        check(r.exit == ('exit', 0), 'VGAREGS /N %s ended with %s' % (label, r.exit))
+        bad = [w[:3] for w in m.wlog if w[0] == 'CR' and w[1] & 0x7F in (0x53, 0x58)]
+        check(not bad, 'VGAREGS /N %s wrote CR53 or CR58: %s' % (label, bad))
+        check(m.mem(0x449, 1) == mode and m.r['crtc'][0x53] == 0x08 and m.r['crtc'][0x58] == 0x11,
+              'VGAREGS /N %s: mode %s (was %s), CR53 %02Xh, CR58 %02Xh' % (
+                  label, m.mem(0x449, 1).hex(), mode.hex(), m.r['crtc'][0x53], m.r['crtc'][0x58]))
+        m.wlog = None
+        return r.files.pop('VGAREGS.TXT').decode('latin1').split('\r\n')
+    lines = run('driver')
+    mm = [l for l in lines if l.startswith('MM')]
+    if not vplus:
+        check(not mm, 'MM lines on the %s: %s' % (Machine.chip, mm[:1]))
+        return 'no MM line on the %s' % CHIPS[Machine.chip]['name']
+    exp = ['MM81%02X: ' % (0x80 + 0x20 * k) + ' '.join('%08X' % want[o] if o in STREAMS_REGS else '--------'
+           for o in range(0x8180 + 0x20 * k, 0x81A0 + 0x20 * k, 4)) for k in range(4)]
+    src = 'MMSRC: new MMIO %08X by INT 15h AH=87h, as found' % ((m._pci_read(0x10) & 0xFFFFFFF0) + 0x01008180)
+    pci = next(i for i, l in enumerate(lines) if l.startswith('PCI00:'))
+    check(lines[pci + 1:pci + 6] == [src] + exp, 'VGAREGS /N lines after PCI00:\n%s\nexpected\n%s' % (
+        '\n'.join(lines[pci + 1:pci + 6]), '\n'.join([src] + exp)))
+    check(m.streams == want, 'VGAREGS /N wrote a Streams Processor register')
+    old = Machine.cr2f
+    try:
+        Machine.cr2f = 0xA8                     # a virtual CRTC register of a windowed DOS box
+        lines = run('virtual')
+    finally:
+        Machine.cr2f = old
+    check('PCI00: n/a' in lines and lines[lines.index('PCI00: n/a') + 1:][:5] == [src] + exp,
+          'VGAREGS /N with CR2F A8h: %s' % lines[-8:])
+    m.r['crtc'][0x53] = 0x00                    # the new MMIO off: INT 15h AH=87h finds nothing
+    mode = m.mem(0x449, 1)
+    m.wlog = []
+    r = m.run_com(com, '/N off')
+    check(r.exit == ('exit', 0) and m.mem(0x449, 1) == mode and m.r['crtc'][0x53] == 0x00
+          and not [w for w in m.wlog if w[0] == 'CR' and w[1] & 0x7F in (0x53, 0x58)],
+          'VGAREGS /N with MMIO off: exit %s, mode or CR53/CR58 touched' % (r.exit,))
+    m.wlog = None
+    lines = r.files['VGAREGS.TXT'].decode('latin1').split('\r\n')
+    pci = next(i for i, l in enumerate(lines) if l.startswith('PCI00:'))
+    check(lines[pci + 1].startswith(src + ', error ') and lines[pci + 2:pci + 6] == [
+          'MM81%02X: ' % (0x80 + 0x20 * k) + ' '.join(['--------'] * 8) for k in range(4)],
+          'VGAREGS /N with MMIO off:\n%s' % '\n'.join(lines[pci + 1:pci + 6]))
+    return 'MM81xx as found, no mode set, no CR53/CR58 write; virtual CR2F read too; MMIO off: error'
+
+
 def t_vgaregsw_engine(c: Ctx) -> str:
     """VGAREGSW /E (issue #342): an ENGINE line with GP_STAT, SUBSYS_STAT and SR09 as found, and a BEE8RD
     line with the eleven READ_SEL reads of BEE8h (index 0-4, A, E, 9AE8h, 42E8h, 46E8h, D; T32/64 and V+
@@ -352,6 +424,7 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('tool.vgaregs.append', t_vgaregs_append, 'tools card cleanroom clean'),
     ('tool.vgaregs.no_s3_device', t_vgaregs_plain, 'tools cleanroom clean'),
     ('tool.vgaregs.streams', t_vgaregs_streams, 'tools s3 card cleanroom clean'),
+    ('tool.vgaregs.streams_as_found', t_vgaregs_streams_as_found, 'tools s3 card cleanroom clean'),
     ('tool.vgaregsw.engine', t_vgaregsw_engine, 'tools s3 cleanroom clean'),
     ('tool.vgaregsw.index_race', t_vgaregsw_index_race, 'tools s3 cleanroom clean'),
 ]

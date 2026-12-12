@@ -453,6 +453,16 @@ S3TESTS gives an INFO line for this case. The values are what POST, a mode set o
 there; after a power-on several are undefined. They are only meaningful in plain DOS: after boot, after leaving Windows or "Restart in
 MS-DOS mode". VGAREGSW does not print these lines.
 
+With `/N` instead (issue #313) VGAREGS reads the same registers as the Windows display driver holds
+them, from a windowed DOS box on the Windows 9x desktop while a video overlay is on: the same copies,
+but no mode set and no write of CR53 or CR58. The driver keeps the new MMIO and linear addressing on
+(CR53 = 08h, CR58 = 11h on the STB Powergraph 64 under the Windows 98 driver, VGAREGSW of 11 December
+2026). The `MMSRC:` line then has `, as found` after the address. Windows may show a DOS box virtual
+VGA registers, so CR2F may not name the Trio64V+ there: `/N` reads on a Trio64V+ and on any PCI 8811h
+whose CR2F chipfind cannot classify (the `PCI00:` line then reads ` n/a`). Whether Windows 98 carries
+out INT 15h AH=87h for a DOS box was not known when `/N` was added: a failed copy shows as `, error xx`,
+the new MMIO off as `, no answer`. The emulator test `tool.vgaregs.streams_as_found` checks it.
+
 Why not the Trio64-type window (CR53 bits 4-3 = 10b, the registers at A8000h + offset, data book
 15.3.1), which DDCREAD uses for MMFF20. On the STB (6 December 2026), in mode 03h it read MMFF20 but
 hung the machine at the first read of MM8180. In mode 101h it read them, but 16-bit reads repeated the
@@ -464,9 +474,10 @@ MMIO gave the data book's power-on values: MM8180-MM8194 0, K1, K2 and the DDA a
 | --- | --- |
 | `label` | an optional label for the snapshot, up to 60 characters |
 | `/M` | on a Trio64V+, the Streams Processor registers as well, through the new MMIO (before the label); sets mode 101h, then mode 03h |
+| `/N` | the same registers as the display driver left them, for a windowed DOS box on the Windows desktop: no mode set, CR53 and CR58 not written (before the label) |
 | `/H`, `/?`, `/HELP` | the help |
 
-Examples: `VGAREGS before VALIDATE`, `VGAREGS /M after windows`
+Examples: `VGAREGS before VALIDATE`, `VGAREGS /M after windows`, `VGAREGS /N video zoomed`
 
 ### VGAREGSW
 
