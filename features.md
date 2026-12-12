@@ -61,7 +61,7 @@ EGA 0Dh-10h, and 11h, 12h and 13h. AH=11h gives 43 and 50 line text.
 | 0Bh | CGA palette | |
 | 0Ch, 0Dh | Write and read pixel | |
 | 0Eh, 13h | Teletype, write string | Text and graphics modes |
-| 10h | Palette registers and DAC | |
+| 10h | Palette registers and DAC | The block transfers of the DAC (AL=12h, 17h, 1Bh) turn the screen off while they run; AL=10h and 12h store grey with a monochrome display too |
 | 11h | Fonts | 8x8, 8x14 and 8x16 fonts, 9-dot alternates |
 | 12h | Alternate select | BL=10h, 20h (print screen), 30h-36h; BL=35h switches the display through 46E8h and 3C3h |
 | 1Ah | Display combination | Get and set, IBM's 16-entry table |
