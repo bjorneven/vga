@@ -48,6 +48,11 @@
 ;   IBM                           IBM PS/2 and PC BIOS Interface Technical Reference, April 1987
 ;   VBE12 n, VBE20 n.n            VESA BIOS Extension 1.2 (standards/vesa/vbe12.txt), and 2.0
 ;                                 (standards/vesa/vbe20.pdf) for the definitions 1.2 shares
+;   VBEPM n.n.n                   VESA BIOS Extensions / Power Management 1.0, February 1994
+;                                 (standards/vesa/VBEPM10.pdf), section
+;   DPMS page                     "PC Monitor DPMS specification explanation" (standards/vesa/
+;                                 DPMS monitor specification.html; readings.md row 15): the sync
+;                                 lines of each power state
 ;   DMT                           VESA Display Monitor Timing 1.0 rev. 13 (standards/vesa/
 ;                                 VESA-DMT-1.13.pdf; public copy at glenwing.github.io/docs)
 ;   VGATEST                       PC Tech Journal's VGA Compatibility Test, November 1988
@@ -140,8 +145,9 @@
 ;     state.inc         the function, the buffer, the BIOS data and DAC classes
 ;     hwstate.inc       the hardware class and the latches
 ;     svga.inc          the S3 class of 4F04h
-;   vbe/                AH=4Fh: the VESA BIOS Extension 1.2
+;   vbe/                AH=4Fh: the VESA BIOS Extension 1.2, VBE/PM (pm.inc) and VBE/DDC
 ;     vbe.inc           the functions 4F00h-4F08h and the dispatch
+;     pm.inc            4F10h, VBE/PM: the display power state through the syncs (SR0D)
 ;     ddc.inc           4F15h, VBE/DDC: the monitor's EDID through the Trio64V+ serial port
 ;                       (86c765.vbi only: build.py --chip 765 defines CHIP_765)
 ; and at the end of the image, below 8000h:
@@ -405,6 +411,7 @@ set_vector:
 %include "state/hwstate.inc"
 %include "state/svga.inc"
 %include "vbe/vbe.inc"
+%include "vbe/pm.inc"
 %ifdef CHIP_765
 %include "vbe/ddc.inc"
 %endif

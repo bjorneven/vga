@@ -144,6 +144,7 @@ NEG_CONTROLS: list[tuple[str, str, str, str, str, str]] = [
     ('validate', 'vesafn', 'AX=4F07', r'4F07 start set/get', r'FAIL.*', ''),
     ('validate', 'vesafn', 'AX=4F08 ok', r'4F00 capabilities vs 4F08', r'FAIL.*', ''),
     ('validate', 'vesafn', 'AX=4F05 BH=02 ok', r'VBE invalid subfunctions', r'FAIL.*', ''),
+    ('validate', 'vesafn', 'AX=4F10 BL=01 ok', r'4F10 power management', r'FAIL 0001', ''),
     ('validate', 'vesafn', 'AX=4F15', r'4F15 DDC EDID', r'WARN 02', 'vplus'),
     ('validate', 'vesafn', 'AH=0E', r'AH=0Eh text in mode', r'FAIL.*', ''),
     ('validate', 'vesafn', 'AH=08', r'BIOS output in mode', r'FAIL.*', ''),
@@ -177,6 +178,7 @@ NEG_CONTROLS: list[tuple[str, str, str, str, str, str]] = [
     # 4F07h computes from the pitch the mode set left
     ('s3tests', 'vesafn', '/O CR13=10', r'4F07 start in CR0C', r'FAIL 0001', ''),
     ('s3tests', 'vesafn', 'AX=4F08', r'4F08 DAC 6 bit only', r'FAIL.*', ''),
+    ('s3tests', 'vesafn', 'AX=4F10 BL=01 ok', r'4F10 DPMS sync control', r'FAIL 0002', ''),
     ('s3tests', 'vesafn', 'AX=4F05', r'VRAM all banks', r'FAIL.*', ''),
     ('s3tests', 'bench', 'AX=4F07 ok', r'4F07 start near the end', r'FAIL.*', ''),
     ('s3tests', 'bench', 'AX=4F05', r'Planar 102h pages: CR6A', r'WARN 01', ''),
@@ -199,7 +201,8 @@ NEG_NOOP_OK = {
                        "VALIDATE's 'AH=14-19 no action' line is shown to fail by @ah14" for ah in range(0x14, 0x1A)},
     'AX=4F09': 'VBE 2.0, not offered by our ROM (4F00h VBE 1.2): unsupported, as a no-op answers',
     'AX=4F0A': 'VBE 2.0, not offered by our ROM (4F00h VBE 1.2): unsupported, as a no-op answers',
-    'AX=4F10': 'VBE/PM, not offered by our ROM: unsupported, as a no-op answers',
+    'AX=4F10': 'VBE/PM is optional (VBEPM 1.0): a no-op answers AL = 10h, "not offered", an INFO by '
+               "design; 'AX=4F10 BL=01 ok' shows the lines fail when a set does nothing",
 }
 
 

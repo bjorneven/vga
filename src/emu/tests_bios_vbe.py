@@ -53,6 +53,13 @@ Tests
       102h, 03h, 107h and the direct colour 10Dh, 112h, 117h (those that fit) over another
       mode (VGA and S3 registers with CR67, SR15, SR18, 4AE8h, DAC, BIOS data, timing,
       the S3 keys as found, SR15 bit 5 pulsed), CX=08h restoring the S3 registers alone
+  bios.vbe.pm
+      4F10h, VBE/PM 1.0 (the owner's decision of 12 December 2026, past VBE-92; vbe/pm.inc): BL=00h
+      AX 004Fh, BL 10h, BH 07h; BL=01h with BH 00h, 01h, 02h and 04h sets SR0D bits 7-4 (VSYNC and
+      HSYNC held at 0, T32/64 SR0D) with bits 3-0 kept, and BL=02h reads each state back, also one a
+      program wrote to SR0D; BH 03h, 08h (reduced on), 10h, FFh and BL 03h, 80h, FFh refused (AX
+      014Fh) with SR0D unchanged; the other registers, the S3 keys and the indexes as found; AH=00h
+      and 4F02h after Off run both syncs again (SR0D bits 7-4 = 0, mode/s3regs.inc)
   bios.vbe.ddc
       (emulator only, Trio64V+/V2/UV+ models) 4F15h with the same model: with a monitor BL=00h
       reports DDC2 and BL=01h returns the monitor's 128 bytes (A0h, then A1h); without one
@@ -229,9 +236,9 @@ def vbe_far(m: Machine, ptr: tuple[int, int], bx: int, dx: int, ds: int = 0x1234
 def _vbe_refused(m: Machine, winfunc: tuple[int, int]) -> None:
     """VBE-1, VBE-2, VBE-3, VBE-41, VBE-6 and VBE-57 for t_vbe: the calls refused in modes 03h and 13h change nothing."""
     # VBE-1, VBE-3: functions outside 00h-08h (4F03h, 4F04h, 4F06h and 4F07h by the owner's decisions
-    # of 24 November 2026, 4F08h by that of 25 November 2026)
+    # of 24 November 2026, 4F08h by that of 25 November 2026; 4F10h, VBE/PM, t_vbe_pm)
     before = vga_state(m)
-    for ax in (0x4F09, 0x4F0A, 0x4F10, 0x4F14, 0x4F16, 0x4F4F, 0x4FFF):
+    for ax in (0x4F09, 0x4F0A, 0x4F14, 0x4F16, 0x4F4F, 0x4FFF):
         r = m.int10(ax, bx=0x0101, cx=0, dx=0)
         check(r['ax'] & 0xFF != 0x4F, 'VBE-3: AX=%04Xh returned AX %04X (AL 4Fh: supported)' % (ax, r['ax']))
     check(vga_state(m) == before, 'VBE-3: an unsupported function changed the video state')
@@ -1772,6 +1779,57 @@ def t_engine_clear(c: Ctx) -> str:
     return '%d mode sets, each one fill; stuck engine: the CPU clear in %d' % (sets, stuck)
 
 
+def t_vbe_pm(c: Ctx) -> str:
+    """4F10h, VBE/PM 1.0 (VBEPM 3.2; vbe/pm.inc): the capabilities, set and get of each state through
+    SR0D bits 7-4 (T32/64 SR0D: bits 5-4 HSYNC, 7-6 VSYNC, 01b held at 0), the refusals, the keys and
+    indexes as found, and the picture back after a mode set from Off."""
+    m = c.machine()
+    seq = m.r['seq']
+    regs = dict(cx=0x1234, dx=0x5678, si=0x9ABC, di=0x0010, bp=0xDEF0, es=0x0900)
+
+    def keys() -> tuple[int, ...]:                      # SR08 bits 7-4 are reserved (the Trio64 model reads 4h)
+        k = s3_keys(m)
+        return (k[0] & 0x0F, *k[1:])
+
+    def call(bx: int) -> dict[str, int]:
+        before = keys()
+        r = int10x(m, 0x4F10, bx=bx, cx=regs['cx'], dx=regs['dx'], si=regs['si'], di=regs['di'], bp=regs['bp'],
+                   es=regs['es'])
+        wrong = ['%s %04X' % (k, r[k]) for k, v in regs.items() if r[k] != v]
+        check(not wrong, '4F10h BX=%04X changed %s' % (bx, ', '.join(wrong)))
+        check(keys() == before, '4F10h BX=%04X: the S3 keys or indexes %s, not %s' % (bx, keys(), before))
+        return r
+
+    r = call(0x0000)
+    check((r['ax'], r['bx']) == (0x004F, 0x0710), 'BL=00h: AX %04X BX %04X, expected 004Fh 0710h' % (r['ax'], r['bx']))
+    seq[0x0D] = 0x03                                    # bits 3-0 (feature connector, LPB) must be kept
+    for bh, sync in ((0x01, 0x10), (0x02, 0x40), (0x04, 0x50), (0x00, 0x00)):
+        r = call(bh << 8 | 1)
+        check((r['ax'], r['bx']) == (0x004F, bh << 8 | 1), 'BL=01h BH=%02X: AX %04X BX %04X' % (bh, r['ax'], r['bx']))
+        check(seq.get(0x0D, 0) == sync | 0x03, 'BL=01h BH=%02X: SR0D %02X, expected %02X'
+              % (bh, seq.get(0x0D, 0), sync | 0x03))
+        r = call(0xFF02)
+        check((r['ax'], r['bx']) == (0x004F, bh << 8 | 2), 'BL=02h after BH=%02X: AX %04X BX %04X' % (bh, r['ax'], r['bx']))
+    for sr, bh in ((0x23, 0x01), (0x83, 0x02), (0xA3, 0x04)):    # what a program wrote itself, HSYNC or VSYNC = 1
+        seq[0x0D] = sr
+        r = call(0xFF02)
+        check(r['bx'] >> 8 == bh, 'BL=02h with SR0D %02X: BH %02X, expected %02X' % (sr, r['bx'] >> 8, bh))
+    seq[0x0D] = 0x13
+    for bx in (0x0301, 0x0801, 0x1001, 0xFF01, 0x0003, 0x0080, 0x00FF):
+        r = call(bx)
+        check((r['ax'], r['bx']) == (0x014F, bx), 'BX=%04X: AX %04X BX %04X, expected 014Fh' % (bx, r['ax'], r['bx']))
+        check(seq.get(0x0D, 0) == 0x13, 'BX=%04X refused: SR0D %02X, not 13h' % (bx, seq.get(0x0D, 0)))
+    seq[0x0D] = 0x03
+    res = []
+    for name, ax, bx in (('AH=00h 03h', 0x0003, 0), ('4F02h 101h', 0x4F02, 0x0101), ('AH=00h 12h', 0x0012, 0)):
+        call(0x0401)
+        m.int10(ax, bx=bx)
+        check(seq.get(0x0D, 0) & 0xF0 == 0, '%s after Off: SR0D %02X, the syncs still held' % (name, seq.get(0x0D, 0)))
+        check(seq.get(0x0D, 0) & 0x0F == 0x03, '%s: SR0D bits 3-0 %X, not kept' % (name, seq.get(0x0D, 0) & 0x0F))
+        res.append(name)
+    return 'states 07h set and read back, refusals, the syncs back after %s' % ', '.join(res)
+
+
 # the tests of this module: name, test, categories (tests.py TAGS)
 TESTS: list[tuple[str, TestFn, str]] = [
     ('bios.vbe.functions', t_vbe, 'vbe emu vram cleanroom clean'),
@@ -1779,6 +1837,7 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('bios.vbe.s3_mode_numbers', t_vbe_s3_numbers, 'vbe emu vram cleanroom clean'),
     ('bios.vbe.window_function', t_vbe_winfunc, 'vbe emu vram cleanroom clean'),
     ('bios.vbe.state', t_vbe_state, 'vbe s3 emu cleanroom clean'),
+    ('bios.vbe.pm', t_vbe_pm, 'vbe s3 emu cleanroom clean'),
     ('bios.vbe.ddc', t_vbe_ddc, 'vbe s3 call emu cleanroom clean'),
     ('bios.vbe.ddc_faults', t_vbe_ddc_more, 'vbe s3 765 call emu cleanroom clean'),
     ('bios.vbe.fifo_m', RomTest(t_vbe_fifo_m), 'rom emu cleanroom clean'),
