@@ -19,8 +19,9 @@ commit message names the export commit it took, `cleanroom-facts: the cleanroom 
 
 - Read [AGENTS.md](../../../AGENTS.md) first. We are the clean side: never read dirty-side material
   beyond what the export carries.
-- `MANIFEST.txt` at the top of this repository and the crossing allowlist are the dirty side's. Never
-  edit `MANIFEST.txt`; the allowlist only changes through the merge of the export's own copy.
+- `MANIFEST.txt` at the top of this repository and the crossing allowlist are the dirty side's.
+  `MANIFEST.txt` is the export's latest, copied in unmodified at each import (owner, 12 December
+  2026), never edited here. The allowlist changes only through the merge of the export's own copy.
 - Issues and the questions file name no clean ROM source or design in what goes back to the dirty
   side; issues may cite our source (they stay here).
 - Generated text: no long dashes, no emoji, no accented letters (AGENTS.md "Documentation").
@@ -70,9 +71,10 @@ The script ([import_export.py](import_export.py)) does the mechanical part:
   written converted.
 - **Datasheets.** A PDF the export renamed is `git mv`ed to the new name when ours has the old name
   and the same bytes, and a new one is copied in. The owner wants the export's file names. The
-  markdown copies under `datasheets/s3/markdown/` keep the names the export gives them. PDFs that
-  were in earlier exports but never taken (the ViRGE books, the db018 `.pdf.html`) stay out unless
-  the owner asks.
+  markdown copies under `datasheets/s3/markdown/` keep the names the export gives them. The ViRGE
+  books and the HTML conversion of the Trio64V+ book (`db018-...-jul95.pdf.html`) are ignored by
+  the owner's decision (`IGNORED_DATASHEET` in the script).
+- **Manifest.** `MANIFEST.txt` is replaced by the export's, byte for byte.
 - **Report.** The lines that still name a renamed datasheet, the export's `src/` and `standards/`
   changes, links in cleanroom-facts/ and return/ that do not resolve, and conflicts.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The mechanical part of a cleanroom import (SKILL.md in this folder): bring the docs/ of a new
-cleanroom export into cleanroom-facts/s3, take its datasheets under their new names, check the links
-and list what else changed.
+cleanroom export into cleanroom-facts/s3, take its datasheets under their new names and its
+MANIFEST.txt as it is, check the links and list what else changed.
 
 Usage, at the top of the import worktree:
     python3 .claude/skills/cleanroom-import/import_export.py [--export ../cleanroom-export]
@@ -30,6 +30,9 @@ SPECIAL: dict[str, str | None] = {
 }
 DISPLAY = ('clean-room.md', 'chip-rules.md', 'bios-rules.md', 'poc-rom.md', 'cleanroom/')
 MAIN_CHECKOUT = os.path.expanduser('~/devel/rein/vga')    # standards/ files not tracked in git
+# datasheets of the export we never take (owner, 12 December 2026): the ViRGE books, and the HTML
+# conversion of the Trio64V+ book (its markdown copy is the one we read)
+IGNORED_DATASHEET = re.compile(r'(?i)virge|/db019-|/vx-integrated-|/db018-a-.*\.pdf\.html$')
 
 
 def git(repo: str, *args: str) -> str:
@@ -118,8 +121,13 @@ def take_datasheets(export: str, base: str, new: str, dry: bool) -> list[tuple[s
     bytes, a new file is copied in. Returns the (old, new) names renamed, for the reference check."""
     renamed = []
     for status, old, path in changed(export, base, new, 'datasheets'):
+        if IGNORED_DATASHEET.search(path):
+            print('ignored datasheet: %s' % path)
+            continue
         src = os.path.join(export, path)
-        if status == 'R' and os.path.exists(old) and filecmp.cmp(old, src, shallow=False):
+        if status != 'D' and os.path.exists(path) and filecmp.cmp(path, src, shallow=False):
+            print('already here: %s' % path)
+        elif status == 'R' and os.path.exists(old) and filecmp.cmp(old, src, shallow=False):
             print('rename %s -> %s' % (old, path))
             renamed.append((old, path))
             if not dry:
@@ -132,6 +140,17 @@ def take_datasheets(export: str, base: str, new: str, dry: bool) -> list[tuple[s
         else:
             print('datasheet left to do by hand: %s %s -> %s' % (status, old, path))
     return renamed
+
+
+def take_manifest(export: str, new: str, dry: bool) -> None:
+    """MANIFEST.txt at the top: the export's latest, unmodified (owner, 12 December 2026)."""
+    text = show(export, new, 'MANIFEST.txt')
+    with open('MANIFEST.txt', encoding='utf-8') as f:
+        same = f.read() == text
+    print('MANIFEST.txt %s' % ('unchanged' if same else 'replaced by the export\'s'))
+    if not dry and not same:
+        with open('MANIFEST.txt', 'w', encoding='utf-8') as f:
+            f.write(text)
 
 
 def old_name_refs(renamed: list[tuple[str, str]]) -> None:
@@ -181,6 +200,7 @@ def main() -> int:
         return 2
     conflicts = merge_docs(a.export, a.base, a.new, a.dry_run)
     renamed = take_datasheets(a.export, a.base, a.new, a.dry_run)
+    take_manifest(a.export, a.new, a.dry_run)
     old_name_refs(renamed)
     for status, _, path in changed(a.export, a.base, a.new, 'src'):
         print('src changed in the export (tool port?): %s %s' % (status, path))
