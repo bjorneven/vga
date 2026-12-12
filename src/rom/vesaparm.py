@@ -131,6 +131,10 @@ The rules each value follows (spec B unless named):
   spec C open question 18): the common list's CR31 = 04h (bit 6 = 0) and CR3A bits 5-2 = 0 stay.
   The rule stays in the code for any text mode above 40 MHz, but none is defined.
 
+The mode list (4F00h's VideoModePtr) ends in FFFFh (VBE-25) followed at once by a second FFFFh
+(VBE-132): the Windows 98 SE S3 Trio32/64 display driver copies 200 bytes from VideoModePtr and
+takes the words between the first and the second FFFFh as its list of modes (issue #367).
+
 The ROM's own AH=00h numbers (VBE12 3: "it is up to the OEM to define this number"): 40h for 101h
 (spec C VBE-45), 6Ah for 102h (VBE12 4: VESA's 7-bit number), 4Bh for 103h (spec C S3M-2: Pinball
 Illusions' S3 driver sets 800x600x256 with it), the others 41h-56h in list order but for 49h, which
@@ -571,7 +575,10 @@ def generate(vgaref: str, mclk: float = MCLK_DEFAULT, chip: str = '764') -> str:
     out += [';']
     for m in ms:
         out += ['; ' + l for l in m.summary()]
-    out += ['', 'vesa_mode_list:', '        dw ' + ', '.join('0x%04X' % m.number for m in ms) + ', VBE_LIST_END',
+    out += ['', '; The list ends in FFFFh (VBE-25), and a second FFFFh follows at once (VBE-132, decision DRV-LIST): the',
+            '; Windows 98 SE S3 Trio32/64 display driver copies 200 bytes from VideoModePtr and takes the words',
+            '; between the first and the second FFFFh as its mode list (issue #367).',
+            'vesa_mode_list:', '        dw ' + ', '.join('0x%04X' % m.number for m in ms) + ', VBE_LIST_END, VBE_LIST_END',
             '', 'vesa_modes:']
     labels: dict[tuple[str, tuple[str, ...]], str] = {}
 

@@ -15,6 +15,10 @@ Tests
   rom.image.unchanged_by_post
       the image sum is still 00h after POST (the ROM is not written,
       ROM-6)
+  rom.image.driver_reads
+      what the Windows 98 SE S3 driver reads (issue #367): the mode list at 4F00h's
+      VideoModePtr ends in FFFFh twice and its 200 bytes lie in the image (VBE-132); no
+      text of 3 or more characters in the first 320 bytes but the PCIR structure (ROM-14)
   rom.image.mclk_build
       build.py --mclk (make MCLK=): the POST-23 examples 50, 54.9, 60, 69.8 and 70 MHz each
       build an image whose POST loads the SR10/SR11 of that table and signs on with the
@@ -148,6 +152,31 @@ def t_header(c: RomCtx) -> None:
           % (len(c.data) // 1024, [i for i, b in enumerate(blocks) if b != rom]))
     c.note('%d KB file, PCIR at %04Xh, IDs %04X:%04X'
            % (len(c.data) // 1024, p, *struct.unpack_from('<HH', rom, p + 4)))
+
+
+def t_driver_reads(c: RomCtx) -> str:
+    """What the Windows 98 SE S3 Trio32/64 display driver reads in the image (issue #367). VBE-132: after
+    4F00h the FFFFh that ends the list at VideoModePtr is followed at once by a second FFFFh, and the
+    200 bytes from VideoModePtr lie inside the 32 KB image (the driver copies 200 bytes and takes the
+    words between the first and the second FFFFh as its mode list). ROM-14: the first 320 bytes name no
+    board maker or board: no run of 3 or more printable characters there outside the PCI data
+    structure (whose 'PCIR' and vendor ID 5333h read 'PCIR3S')."""
+    m, _ = c.hooked()
+    m.mu.mem_write(0x30000, bytes(512))
+    r = m.int10(0x4F00, es=0x3000)
+    check(r['ax'] & 0xFFFF == 0x004F, '4F00h returned AX = %04Xh' % (r['ax'] & 0xFFFF))
+    off, seg = struct.unpack_from('<HH', m.mem(0x3000E, 4))
+    check(seg == 0xC000 and off + 200 <= IMAGE, 'VideoModePtr %04X:%04X: the 200 bytes from it are not all in '
+          'the image (VBE-132)' % (seg, off))
+    words = struct.unpack_from('<100H', c.rom, off)
+    end = words.index(0xFFFF)
+    check(words[end + 1] == 0xFFFF, "the word after the list's FFFFh is %04Xh, not FFFFh (VBE-132)" % words[end + 1])
+    p = pcir(c.rom)
+    runs = [(t.start(), t.group().decode()) for t in re.finditer(rb'[\x20-\x7E]{3,}', c.rom[:320])
+            if not p <= t.start() < t.end() <= p + 0x18]
+    check(not runs, 'text in the first 320 bytes outside the PCI data structure (ROM-14): %s'
+          % ', '.join('%r at %03Xh' % (s, o) for o, s in runs[:4]))
+    return '%d modes at %04Xh, FFFFh twice; no text in the first 320 bytes but the PCIR structure' % (end, off)
 
 
 def t_image(c: RomCtx) -> None:
@@ -942,6 +971,7 @@ def t_once(c: RomCtx) -> None:
 TESTS: list[tuple[str, TestFn, str]] = [
     ('rom.image.header', RomTest(t_header), 'rom emu cleanroom clean'),
     ('rom.image.unchanged_by_post', RomTest(t_image), 'rom emu cleanroom clean'),
+    ('rom.image.driver_reads', RomTest(t_driver_reads), 'rom vbe emu cleanroom clean'),
     ('rom.image.mclk_build', t_mclk_build, 'rom s3 emu cleanroom clean'),
     ('rom.image.dmt_timings', t_dmt_timings, 'vbe emu cleanroom clean'),
     ('rom.post.wake_and_return', RomTest(t_wake_and_return), 'rom emu cleanroom clean'),

@@ -118,6 +118,11 @@ differ. The four DMT timings it uses (`DMT_*`: pixel clock, porches, sync, polar
 emulator tests' own copy (`VBE12_MODES`) are checked against [src/emu/dmt113.py](src/emu/dmt113.py),
 the values of DMT 1.13 pages 21, 26, 33 and 53 typed in with the borders apart, by the test
 `rom.image.dmt_timings`.
+The mode list that 4F00h points to (VideoModePtr) ends in FFFFh twice (spec C VBE-132, issue #367):
+the Windows 98 SE S3 Trio32/64 display driver copies 200 bytes from VideoModePtr, whatever the
+list's length, and takes the words between the first and the second FFFFh as its list of modes, so
+with one FFFFh it read words of the mode table as mode numbers. A program that stops at the first
+FFFFh sees no change. Checked by `rom.image.driver_reads`.
 
 | Mode | Picture | Colours | Timing | Memory | AH=00h |
 | --- | --- | --- | --- | --- | --- |
@@ -276,6 +281,9 @@ AX = 004Fh.
 
 - A 32 KB PCI option ROM, stored twice in a 64 KB file, so a board may map either half of its
   EEPROM. The VGA cards themselves have a 64KB EEPROM or EPROM from the factory, so this size fits them well.
+- The first 320 bytes hold no text but the PCI data structure's "PCIR" (spec A ROM-14): the Windows
+  98 SE S3 display driver searches them for board makers' names when Windows starts and sets the
+  card up for that maker's boards on a match. Checked by `rom.image.driver_reads` (issue #367).
 
 ## Power-on (POST)
 

@@ -68,7 +68,7 @@
 ; vbe_state, vbe_window, vbe_window_far (the window function), window_ctl, vbe_line_len, vbe_start,
 ; vbe_dac, vbe_geometry, line_bytes, vram_blocks, vbe_block.
 
-VBE_LIST_END equ 0xFFFF         ; ends the mode list (VBE-25)
+VBE_LIST_END equ 0xFFFF         ; ends the mode list (VBE-25), twice (VBE-132; vbe/vesaparm.inc)
 VBE_DDC equ 0x15                ; 4F15h, VBE/DDC (RBIL INT 10h AX=4F15h)
 
 ; ---------------------------------------------------------------------------
