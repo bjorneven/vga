@@ -62,11 +62,9 @@ load_dclk:
         je .set
         cmp al, 0x13
         jne .row
-.set:   call sr_get             ; AH = the register
-        not bl
-        and ah, bl
-        or ah, bh
-        call sr_set
+.set:   mov ah, bl              ; the bits to clear ...
+        mov bl, bh              ; ... and to set, as sr_mod takes them
+        call sr_mod
         jmp .row
 .end:   pop si
 .done:  ret
