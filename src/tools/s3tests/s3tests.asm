@@ -1078,9 +1078,9 @@ plst6a: dw 0x0601, 0x0E00, 0x0000, 0x2463, 0,  99, 0,  36, 1
 ; 9AE8h bit 3 = 0, T32/64 18 GP_STAT), so only the first one's and the last idle read are not
 ; hidden. The run is in mode 101h with the screen off (SR01 bit 5, T32/64 SR1), so no display
 ; fetch takes memory cycles (#157 step 1), and interrupts off.
-; Engine programming as the ROM's engine_clear (src/rom/mode/clear.inc): CR40 bit 0 = 1, 4AE8h =
-; 0001h (the engine draws in enhanced mode, T32/64 11.4.2), BEE8h index D and E written (POST-32,
-; ENG-1), command bit 0 = 1 (T64-ENG-1), the rectangle fill 40B1h (T32/64 13.3.3.3).
+; Engine programming as the ROM's engine_clear: CR40 bit 0 = 1, 4AE8h = 0001h (the engine draws in
+; enhanced mode, T32/64 11.4.2), BEE8h index D and E written (POST-32, ENG-1), command bit 0 = 1
+; (T64-ENG-1), the rectangle fill 40B1h (T32/64 13.3.3.3).
 ; Not judged, an INFO line saying so: 4F02h 101h refused (a SKIP line), the engine not idle or
 ; not finishing within EF_BOUND PIT counts (about 27 ms; the column run should take 1 to 2 ms).
 ; CR31, CR40, CR50 and SR01 are put back, then mode 03h.
@@ -1401,7 +1401,7 @@ mclkrd: push bx
         pop bx
         ret
 
-; The fill registers (as engine_clear's, src/rom/mode/clear.inc): the scissors 0-4095 (BEE8h index
+; The fill registers (as the ROM's engine_clear and engine_fill_regs): the scissors 0-4095 (BEE8h index
 ; 1-4), PIX_CNTL 0 (index A), both MB fields 0 (index D, E), every plane written, FRGD_MIX: the
 ; foreground colour with the mix NEW (0027h), colour 0.
 efregs: dw ENG_MULTI,0x1000, ENG_MULTI,0x2000, ENG_MULTI,0x3FFF, ENG_MULTI,0x4FFF

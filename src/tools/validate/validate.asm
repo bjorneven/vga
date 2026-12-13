@@ -6096,9 +6096,9 @@ vesa_more:
 ; AH=0Eh text in the packed and direct colour modes (issues #74, #77): DOS prints its console output
 ; through INT 10h AH=0Eh, and VBE 1.2 makes the BIOS output functions optional in a VESA mode (VBE12
 ; 6.3, ModeAttributes D2). Our ROM draws in these modes with D2 = 1 (issue #74, Q-2026-11-25-6,
-; gfx/vesa.inc; the other output calls: doone below): the glyph of INT 43h, its 1 bits DAC entry BL (at
-; 8 bits a pixel) or its colour packed by the mode's masks, its 0 bits 0, and below the last row the
-; text rows move up one row. One line per packed mode at 8 bits a pixel (memory model 4) and per
+; the ROM's vesa_teletype; the other output calls: doone below): the glyph of INT 43h, its 1 bits
+; DAC entry BL (at 8 bits a pixel) or its colour packed by the mode's masks, its 0 bits 0, and
+; below the last row the text rows move up one row. One line per packed mode at 8 bits a pixel (memory model 4) and per
 ; direct colour mode (memory model 6, 15 to 32 bits a pixel) in the 4F00h list that 4F01h marks
 ; supported, read back through window A (B when A cannot be read):
 ;   "Hi" at row 0 in colour 0Fh with the caller's bank 1 set (4F05h); a cell in the last column of
@@ -6418,7 +6418,7 @@ dtone:  mov byte [dtok],0
 ;   CX x the bytes of a pixel) and AH=0Dh there; rows 6, 7 and 8 "K", "L", "M" across the screen,
 ;   then AH=06h up 1 (BH = 02h) and AH=07h down 1 (BH = 0Eh) on the window of rows 6-8 and the four
 ;   columns around the middle, where a scan line of two engine lines splits (our ROM moves lines
-;   with the graphics engine, gfx/vesascroll.inc).
+;   with the graphics engine, vesa_scroll).
 ; The expected pixel of a colour: dtpix (as dtext's). The caller's bank (4F05h, 1) is set before
 ; AH=09h and each scroll and must be there after them.
 ; Fail bits:
