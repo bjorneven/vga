@@ -6,8 +6,8 @@
 #                 board may map either half, ROM-4; 86c765.vbi is the one for the Trio64V+ cards, with
 #                 VBE/DDC, build.py --chip 765)
 #   make vbios VENDOR=0x10B7 DEVICE=0x9055   (the same for another card's IDs)
-#   make vbios MCLK=60   (the memory clock in MHz, 50 to 70 but not 55 to 57, for both images; default:
-#                         54.9 for 86c764.vbi, 50 for 86c765.vbi, build.py MCLK_DEFAULTS; nearest PLL setting)
+#   make vbios MCLK=60   (the memory clock in MHz, 50 to 70 but not 55 to 57, for both images; default
+#                         50, build.py MCLK_DEFAULT; nearest PLL setting)
 #   make vbios-test   (build the ROMs, then run the emulator tests in src/emu/rom_test.py: 86c764.vbi
 #                      with the Trio64 model, 86c765.vbi with the Trio64V+ model)
 #   make typecheck   (mypy on our Python code, then src/funclen.py: no function over 120 lines;
@@ -52,8 +52,8 @@ ROM_GEN = src/rom/build.py src/rom/vesaparm.py src/rom/vgaparm.py src/tools/vali
 # after changing it, make clean first
 PAD ?= 64
 # the memory clock POST loads, in MHz, 50 to 70 but not 55 to 57 (build.py --mclk; the nearest PLL
-# setting is taken, POST-23: MCLK=60 gives 59.96 MHz); empty: each image's default (54.9 for 86c764.vbi,
-# 50 for 86c765.vbi, build.py MCLK_DEFAULTS); build/mclk.txt builds the ROM again when it changes
+# setting is taken, POST-23: MCLK=60 gives 59.96 MHz); empty: build.py's default (50,
+# MCLK_DEFAULT); build/mclk.txt builds the ROM again when it changes
 MCLK ?=
 # make check: the emulator processes at a time (suite.py --at-once), and the chip the emulator
 # models outside the chip groups (tests.py --chip)

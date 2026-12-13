@@ -1250,6 +1250,8 @@ the display driver of milestone 10 survives on both project boards.
 
 ## Q-2026-12-12-3
 
+**Status:** withdrawn by the owner, 13 December 2026: from ROM 0.9.23 the default memory clock is 50.11 MHz on every chip (Q-2026-12-13-2) and the clean side follows MODE-137 as it stands, the bound in every mode with every memory size, 111h and 114h with 1 MB included.
+
 **Milestone:** later
 
 **Rules:** MODE-137 (all modes), MODE-136, T64-MEM-1
@@ -1312,12 +1314,12 @@ programs, with "IBM" at C000:001Eh recorded in ROM-9, ROM-10 and ROM-14.
 
 **Milestone:** later
 
-**Rules:** POST-23, POST-22, CONV-12, MODE-153
+**Rules:** POST-23, POST-22, CONV-12, MODE-153, MODE-137
 
 **Question:** POST-23 gives the default build 54.9 MHz (54.89 MHz) for every chip. On a Trio64V+ with
 1 MB, windowed video under Windows 98 SE shows thin black lines at that memory clock and none at 50 MHz
-(below). May the default for a Trio64V+ be 50 MHz (50.11 MHz, SR10/SR11 = 41h/28h), or 50 MHz with 1 MB
-only? Which memory clock does a program read after POST on a Trio64V+ board with its own BIOS, with 1 MB
+(below). May the default for a Trio64V+, and for a Trio64, be 50 MHz (50.11 MHz, SR10/SR11 = 41h/28h),
+or 50 MHz with 1 MB only? Which memory clock does a program read after POST on a Trio64V+ board with its own BIOS, with 1 MB
 and with 2 MB?
 
 **Observed:** STB Powergraph 64 (Trio64V+, PCI revision 40h, 1 MB 1-cycle EDO), stock Windows 98 SE
@@ -1329,12 +1331,14 @@ the clean ROM:
 At 54.89 MHz, 640x480x8, 800x600x8 and 800x600x16 played clean, and so did full-screen playback. During
 windowed playback the display driver turns the Streams Processor on (CR67 = 0Ch) and sets MM81EC =
 0000A10Ch itself; SR10/SR11 stay as POST left them (CONV-12). The 2 MB boards (Hercules Terminator 64,
-a 2 MB Trio64 card) play clean at 54.89 MHz. The clean ROM now defaults to 50 MHz on the Trio64V+ and
-keeps 54.89 MHz on the Trio64.
+a 2 MB Trio64 card) play clean at 54.89 MHz. The clean ROM now defaults to 50 MHz on the Trio64V+, and
+from 0.9.23 on the Trio64 too: at 54.89 MHz a 1 MB Trio64 (ECS VI-940, 86C764-P) streaked in windowed
+video playback under Windows 98 SE in 640x480 and 800x600 in 64K colours at MODE-137's display FIFO
+bound (Q-2026-12-12-3).
 
 **Tried:** POST-21 to POST-23, CONV-12, MODE-153 and its source, VP-MEM-5 (V+ 7.5: "The N and M
 parameter settings will normally have little effect"), the V+ data book's MCLK limit (60 MHz) and the
 memory timing registers (CR58 bit 7, CR68, MM81EC bits 15-16).
 
-**Wanted:** POST-23 with a default memory clock for the Trio64V+ (by memory size if needed), and the
-memory clock the boards' own BIOSes load, as a black-box observation.
+**Wanted:** POST-23 with a default memory clock for the Trio64V+ and the Trio64 (by memory size if
+needed), and the memory clock the boards' own BIOSes load, as a black-box observation.

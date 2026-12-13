@@ -59,7 +59,7 @@ Tests
       driver left there, so the font load reaches plane 2 (Windows 98's S3 driver leaves
       CR53 = 10h; project choice, issue #153)
   bios.mode.sra_2mclk_writes
-      POST at the default 54.89 MHz MCLK sets SRA bit 7 (2-MCLK CPU writes, issue #186) and
+      POST at the default 50.11 MHz MCLK sets SRA bit 7 (2-MCLK CPU writes, issue #186) and
       it stays 1 in every standard mode and twelve VESA modes; after a driver's SRA = 00h
       each mode set leaves it 00h (MODE-150, issue #365)
   bios.mode.never_written
@@ -702,7 +702,7 @@ def t_int10_cr53(c: RomCtx) -> None:
 
 
 def t_int10_sra(c: RomCtx) -> None:
-    """POST at the default 54.89 MHz MCLK sets SRA bit 7 (2-MCLK CPU writes to video memory, T32/64
+    """POST at the default 50.11 MHz MCLK sets SRA bit 7 (2-MCLK CPU writes to video memory, T32/64
     SRA; post_sr), which made 16- and 32-bit writes 31-45 % faster in every mode on the VI-940
     (VIDSPEED, issue #186), and no mode set writes SRA (MODE-150, issue #365): the bit stays 1 through
     every standard mode and twelve VESA modes, and after a driver's SRA = 00h (written through the

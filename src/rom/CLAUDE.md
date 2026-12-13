@@ -213,13 +213,11 @@ What the cards showed that the data book and the emulators do not; each comes wi
   bound clean, above it streaks. Issue #156; a measured M is planned in #157; Q-2026-11-26-2.
   Video playback writes harder than the desktop: in Windows Media Player at 800x600x16 the 1 MB
   VI-940 streaked at the bound's M = 3 (MPG much more than AVI) and was acceptable at 2 (issue
-  #254); the 2 MB cards and the other modes were clean. 114h (16 bpp) takes M = 2 with 1 MB
-  (`FIFO_M1_CARD` in [vesaparm.py](vesaparm.py)), one below MODE-137's bound: a project decision
-  (owner, issue #284) that trades CPU write speed in that mode for a clean picture; 113h keeps 3.
-  111h (640x480x16) streaked on the 1 MB VI-940 at the bound's M = 6 and at 5 and takes 4 with 1 MB, the
-  same project decision (owner, issue #305); 110h keeps 6. These two stay the only exceptions to
-  MODE-137 (owner, 12 December 2026, issue #366): every other mode takes the bound, the dirty
-  side's findings flag them, and Q-2026-12-12-3 gives back the card evidence.
+  #254); the 2 MB cards and the other modes were clean. 111h (640x480x16) streaked there at the
+  bound's M = 6 and at 5 (issue #305). Those runs were at 54.89 MHz, and up to ROM 0.9.22 114h took
+  M = 2 and 111h M = 4 with 1 MB, below the bound (issues #284, #305, #366). From 0.9.23 the default
+  MCLK is 50.11 MHz, as on the Trio64V+ for issue #378, and every mode and memory size takes
+  MODE-137's bound, with no exception (owner, 13 December 2026).
   The 86c765.vbi image writes one value in every mode, VGA and VESA, with every memory size:
   CR54 = 30h, M = 6 MCLKs in the Trio64V+'s units (CR54 bit 2 the sixth bit, db018 CR54, 7.5;
   MODE-153, decision VP-FIFO-2; issue #364), the value both V+ boards read with their own BIOSes.

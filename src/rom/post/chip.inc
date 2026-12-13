@@ -129,9 +129,10 @@ post_linear:
 ; Synthesis", 9.2 "Clock Reprogramming", SR10, SR11, SR15).
 ; MCLK = 14.31818 MHz x (M + 2) / ((N + 2) x 2^R) (PLL-1). The MCLK is a build input (POST-23):
 ; build.py --mclk (make MCLK=, 50 to 70 MHz) computes the nearest PLL setting and passes it as
-; MCLK_SR10/MCLK_SR11. The 764 image's default, 41h/2Ch (N = 1, R = 2, M = 44), gives 54.89 MHz (54.9
-; MHz asked, owner decision MCLK-55); the 765 image's, 41h/28h, 50.11 MHz (50 MHz asked, owner decision
-; of 13 December 2026, issue #378: windowed video lines on the 1 MB Trio64V+ at 54.89 MHz). Both are
+; MCLK_SR10/MCLK_SR11. The default of both images, 41h/28h (N = 1, R = 2, M = 40), gives 50.11 MHz
+; (50 MHz asked; owner decisions of 13 December 2026: the 765 image for issue #378, windowed video
+; lines on the 1 MB Trio64V+ at the earlier 54.89 MHz, decision MCLK-55, and the 764 image for the
+; same reason, video playback streaks on the 1 MB Trio64 at 54.89 MHz). It is
 ; under the data book's 60 MHz maximum and below the 55-57 MHz range that
 ; no build loads (POST-23, decision MCLK-SKIP: the data book asks for SR15 bit 7 there with SRA
 ; bit 7 and linear addressing, T64-MEM-4); above 60 MHz is the project's optional board overclock
@@ -161,8 +162,8 @@ MCLK_PAUSE equ 600              ; PIT counts: at least 250 us in mode 3, 500 us 
 DCLK_POST_SR12 equ 0x61         ; SR12: N = 1, R = 3 (step 3)
 DCLK_POST_SR13 equ 0x28         ; SR13: M = 40: 25.057 MHz, VCO 200.5 MHz (MODE-119, PLL-1)
 %ifndef MCLK_SR10
-%define MCLK_SR10 0x41          ; 54.89 MHz (POST-23, the 764 image's build.py default)
-%define MCLK_SR11 0x2C
+%define MCLK_SR10 0x41          ; 50.11 MHz (POST-23, the build.py default)
+%define MCLK_SR11 0x28
 %endif
 %ifndef MCLK_SRA
 %define MCLK_SRA 0x80           ; SRA bit 7, 2-MCLK CPU writes below 57 MHz (build.py mclk_sra;

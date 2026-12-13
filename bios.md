@@ -72,25 +72,24 @@ Options: `VENDOR=0x.... DEVICE=0x....` write another card's PCI IDs into the ima
 every 32 KB block (one, two or four copies; `make clean` after changing `PAD`). `MCLK=` sets the memory
 clock POST loads, in MHz, 50 to 70 but not 55 to 57, for both images: [src/rom/build.py](src/rom/build.py) takes the PLL setting
 nearest to it (spec A POST-23), so `MCLK=60` gives 59.96 MHz (SR10/SR11 = 42h/41h). Without `MCLK=`
-each image takes its own default (`MCLK_DEFAULTS`): 86c764.vbi 54.9 MHz, which gives 54.89 MHz (41h/2Ch,
-owner decision MCLK-55), and 86c765.vbi 50 MHz, which gives 50.11 MHz (41h/28h, the default of every
-image before 2 December 2026). The 765 image went back to 50 MHz by the owner's decision of 13 December
-2026 (issue #378): at 54.89 MHz the 1 MB STB Powergraph 64 showed thin black lines moving in windowed
-video under Windows 98 SE at 1024x768x8, with every display FIFO M from 1 to 63. The sign-on shows the
-memory clock POST loaded.
+both images take 50 MHz (`MCLK_DEFAULT`), which gives 50.11 MHz (41h/28h), the default of every image
+before 2 December 2026. From then the default was 54.9 MHz, 54.89 MHz (41h/2Ch, owner decision
+MCLK-55), up to ROM 0.9.20 in the 765 image and 0.9.22 in the 764 image. The 765 image went back to 50 MHz by the owner's decision of 13 December 2026 (issue
+#378): at 54.89 MHz the 1 MB STB Powergraph 64 showed thin black lines moving in windowed video under
+Windows 98 SE at 1024x768x8, with every display FIFO M from 1 to 63. The 764 image followed in 0.9.23
+for the same reason (owner, 13 December 2026): at 54.89 MHz the 1 MB VI-940 streaked in video playback
+at MODE-137's display FIFO bound (#254, #284, #305). The sign-on shows the memory clock POST loaded.
 The build refuses 55 to 57 MHz and never picks a setting there (POST-23, owner decision MCLK-SKIP): in
 that range the data book asks for SR15 bit 7 with SRA bit 7 when linear addressing is used
 (T64-MEM-4, VP-MEM-2), and the Windows display driver uses linear addressing. 
 
 The display FIFO M of the VESA modes follows this clock (spec B MODE-137): the build writes [src/rom/vbe/vesaparm.inc](src/rom/vbe/vesaparm.inc)
 for its `MCLK`. The 86c764.vbi image writes the Trio64's M, the 8-byte cycles other processes get,
-less one (T32/64 CR54, 7.4), at MODE-137's bound in every packed and direct colour mode but two. With
-1 MB, 111h takes M = 4 (CR54 = 20h, the bound is 6) and 114h M = 2 (10h, the bound is 3): a project
-decision against MODE-137, a must rule (owner, 12 December 2026, issue #366). On the 1 MB VI-940 both
-modes streaked under Windows 98 at the bound, 114h during video playback (#254, #284) and 111h at M
-= 6 and 5 (#305), and both were clean at these values; the cost is CPU write speed in those two modes
-with 1 MB. The dirty side's findings flag the row (MODE-137, all modes), and Q-2026-12-12-3 gives
-back the card evidence. The 86c765.vbi image writes one value in every mode, VGA and VESA,
+less one (T32/64 CR54, 7.4), at MODE-137's bound in every packed and direct colour mode, with every memory size. Up to ROM 0.9.22,
+at 54.89 MHz, 111h took M = 4 and 114h M = 2 with 1 MB, below the bound, as a project decision (issue
+#366): on the 1 MB VI-940 both modes streaked under Windows 98 at the bound, 114h during video playback
+(#254, #284) and 111h at M = 6 and 5 (#305). From 0.9.23 the default MCLK is 50.11 MHz and both modes
+take the bound with 1 MB, 6 and 3 (owner, 13 December 2026). The 86c765.vbi image writes one value in every mode, VGA and VESA,
 whatever the memory and the MCLK: CR54 = 30h (spec B MODE-153, decision VP-FIFO-2; issue #364). db018
 CR54 and section 7.5 make bits 2 and 7-3 one 6-bit count of MCLKs (bit 2 the high bit), for the LPB
 mode, the only mode db018 describes and the strapping of both our V+ boards, so 30h is M = 6 MCLKs.

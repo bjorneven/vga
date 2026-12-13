@@ -86,7 +86,7 @@ PASS / 0 FAIL / 0 WARN, every picture right.
 
 The dirty side answered Q-2026-12-01-4 in the cleanroom export of 4 December 2026: the bit at
 57 MHz and above is a free project choice (issue #186). The ROM still sets the bit only below
-57 MHz. At the default 54.89 MHz the bit is on. No build loads an MCLK from 55 to 57 MHz (POST-23,
+57 MHz. At the default 50.11 MHz (54.89 MHz up to ROM 0.9.22) the bit is on. No build loads an MCLK from 55 to 57 MHz (POST-23,
 decision MCLK-SKIP), where the data book asks for SR15 bit 7 with the bit when linear addressing
 is used.
 
@@ -95,7 +95,8 @@ is used.
 The DRAM timing is the board's: POST keeps the strap (spec A POST-18), and nothing in the ROM writes
 CR68, CR58 bit 7 or MM81EC. On every card we have, the strapped timing already uses the DRAM
 close to its minimums at our memory clock, so a shorter setting would run the parts out of spec.
-Times below are at 54.89 MHz, 18.2 ns per MCLK. CR68 bit 2 gives a RAS low time of 4.5 or 3.5
+Times below are at 54.89 MHz, 18.2 ns per MCLK, the default up to ROM 0.9.22 (from 0.9.23 50.11 MHz,
+20.0 ns per MCLK, which leaves more room). CR68 bit 2 gives a RAS low time of 4.5 or 3.5
 MCLKs, bit 3 a precharge of 3.5 or 2.5 MCLKs. On the Trio64V+, MM81EC bit 15 shortens RAS low to 2.5
 MCLKs and bit 16 the precharge to 1.5 MCLKs. CR58 bit 7 moves 0.5 MCLK from precharge to RAS low
 and leaves the cycle as long as it was (db018 7.3, CR58, CR68, MM81EC; T32/64 Table 5-2).
