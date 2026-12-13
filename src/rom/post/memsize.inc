@@ -45,8 +45,7 @@ mem_size:
         SET_SR 0x04, 0x0E       ; chain 4, extended memory, no odd/even
         mov si, gr_plain        ; plain writes to a 64 KB window at A0000h
         call gr_table
-        MOD_CR 0x35, 0x0F, 0x00 ; the old bank fields 0, so CR6A = 00h is page 0 (#355)
-        MOD_CR 0x51, 0x0C, 0x00
+        call ext_old_bank_off   ; the old bank fields 0, so CR6A = 00h is page 0 (#355)
         SET_CR 0x31, 0x09       ; enhanced mapping, the page from CR6A
         SET_CR 0x6A, 0x00       ; page 0
         mov ax, 0xA000

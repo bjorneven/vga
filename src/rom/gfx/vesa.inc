@@ -99,8 +99,7 @@ vesa_begin:
         mov al, 0x51
         call cr_get
         mov [bp+DV_CR51], ah
-        MOD_CR 0x35, 0x0F, 0x00
-        MOD_CR 0x51, 0x0C, 0x00
+        call ext_old_bank_off
         mov byte [bp+DV_BANK], 0xFF
         call vbe_geometry       ; CL = log2 of the bits of a pixel, CH = 3
         call line_bytes         ; EAX = the bytes of a line

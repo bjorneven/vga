@@ -14,6 +14,7 @@
 ;   s3_open, s3_close  the CRTC keys open for one INT 10h call, then back as found (CONV-8, CONV-9)
 ;   s3_open_call       call a routine with the S3 registers open, keys and indexes kept (CONV-8, CONV-9)
 ;   s3_vga_writable    clear the S3 write protections of the standard registers (POST-35)
+;   ext_old_bank_off   CR35 and CR51's old bank fields 0, so CR6A alone banks (VBE-53)
 ;   vga_enable         the chip's address decoders on, through 46E8h or 3C3h (POST-2, issue #58)
 ;   pci_read           read a PCI configuration dword (PCI 2.3 3.2.2.3.2, mechanism 1)
 ;
@@ -308,6 +309,14 @@ s3_open:
         SET_CR 0x39, 0xA5
         pop dx
         pop ax
+        ret
+
+; ext_old_bank_off: CR35 bits 3-0 and CR51 bits 3-2 = 0. While CR6A bits 5-0 are 0 the chip takes
+; the page from these old bank fields instead (T32/64 CR6A; VBE-53, VBE-55), so with them 0 CR6A
+; alone gives the page, also page 0 (issue #355). In: the S3 registers open. Clobbers: AX, BL.
+ext_old_bank_off:
+        MOD_CR 0x35, 0x0F, 0x00
+        MOD_CR 0x51, 0x0C, 0x00
         ret
 
 ; s3_close: CR38, CR39 and the CRTC index back as s3_open found them. In: ESI from s3_open.

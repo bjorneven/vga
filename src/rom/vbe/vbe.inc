@@ -321,8 +321,7 @@ window_ctl:
         MOD_CR 0x6A, 0x3F, bl
         test bl, bl
         jnz .close
-        MOD_CR 0x35, 0x0F, 0x00
-        MOD_CR 0x51, 0x0C, 0x00
+        call ext_old_bank_off   ; bank 0: CR6A alone (VBE-53)
         jmp .close
 .get:   mov al, 0x6A
         call cr_get
