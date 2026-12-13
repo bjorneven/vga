@@ -14,9 +14,17 @@
 ;               board without DDC lines (VBE-84)
 ; Values (every profile defines them):
 ;   PCI_VENDOR, PCI_DEVICE   the PCI IDs of the PCIR header (PCI 2.3 6.3.1.2; ROM-2)
-; Hooks (in, out and kept registers):
-;   none yet; the move into layers adds each with its topic (.claude/skills/refactor-video-rom/
-;   layers-map.md lists them)
+; Hooks (in, out and kept registers; the move into layers adds the rest with their topics,
+; .claude/skills/refactor-video-rom/layers-map.md):
+;   chip_open        the chip's extension registers open for one INT 10h call, as a program may
+;                    have left them closed. Out: ESI, what chip_close puts back. Kept: all but ESI.
+;   chip_close       the keys and the CRTC index back as chip_open found them (CONV-8, CONV-9).
+;                    In: ESI from chip_open. Kept: everything.
+;   chip_open_call   call the routine BX with the extension registers open, then the keys and the
+;                    sequencer, graphics and CRTC indexes back as found (CONV-8, CONV-9). In: BX;
+;                    DI, DS, ES for the routine. Clobbers: AX, DX and what the routine clobbers.
+;   chip_std_unlock  clear the chip's write protections of the standard registers, before they are
+;                    written (POST-35). In: the extension registers open. Clobbers: AX, BL.
 
 ; CAPABILITY name: the profile defines name, 0 or 1; VALUE name: the profile defines name as a
 ; number (src/rom/chips.py reads these lines too). NASM expands a defined name in the argument, so

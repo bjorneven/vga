@@ -35,11 +35,11 @@
 ; post_wake: wake the chip, unlock the S3 registers, make the VGA registers writable.
 ; The wake-up sequence is the data book's (POST-2; T32/64 11.1 "Chip Wakeup", 14.6): setup mode,
 ; "respond" in the setup option register, then operational mode with the decoders on
-; (vga_enable, which also wakes a board whose setup register is 3C3h, issue #58).
+; (ext_wake, which also wakes a board whose setup register is 3C3h, issue #58).
 ; A Trio64V+ wakes by 3C3h = 01h (video subsystem enabled; V+ 13.1, its book has no setup mode),
 ; and POST-46 asks for 3C3h bit 0 = 1 after POST on it whatever the sequencer answered before, so
 ; an image whose profile has HAS_3C3_WAKE (86c765.vbi) always writes it after the unlock. The
-; others (86c764.vbi) write it only from vga_enable when the chip does not answer: 3C3h may reach a second VGA card (spec A
+; others (86c764.vbi) write it only from ext_wake when the chip does not answer: 3C3h may reach a second VGA card (spec A
 ; open question 3).
 ; Clobbers: AX, BL, DX.
 ; ---------------------------------------------------------------------------
@@ -50,14 +50,14 @@ post_wake:
         mov dx, S3_SETUP_OPTION
         mov al, 0x01            ; the chip responds
         out dx, al
-        call vga_enable         ; operational mode, address decoders on
-        call s3_unlock          ; POST-3
+        call ext_wake         ; operational mode, address decoders on
+        call ext_unlock          ; POST-3
 %if HAS_3C3_WAKE
         mov dx, VGA_ENABLE
         mov al, 0x01            ; video subsystem enabled (POST-46)
         out dx, al
 %endif
-        call s3_vga_writable    ; POST-35
+        call chip_std_unlock    ; POST-35
         ret
 
 ; ---------------------------------------------------------------------------

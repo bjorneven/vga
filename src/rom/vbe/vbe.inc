@@ -316,7 +316,7 @@ window_ctl:
 .open:  shl dx, cl
         mov bl, dl              ; BL = the page of a set (BL, the window, is 0; BX comes back)
         push esi
-        call s3_open
+        call chip_open
         test bh, bh
         jnz .get
         MOD_CR 0x6A, 0x3F, bl
@@ -339,7 +339,7 @@ window_ctl:
         shl ah, 2
         or bl, ah
 .bank:  shr bl, cl              ; BL = the bank of a get
-.close: call s3_close
+.close: call chip_close
         pop esi
         pop dx
         test bh, bh
@@ -380,7 +380,7 @@ vbe_line_len:
         cmp byte [bp+CALLER_BL], 1
         ja vbe_fail
         mov dx, [cs:si+0x12]    ; DX = XResolution
-        call s3_open
+        call chip_open
         cmp byte [bp+CALLER_BL], 1
         je .get
         mov ax, [bp+CALLER_CX]
@@ -416,7 +416,7 @@ vbe_line_len:
 .get:   call line_bytes
         test eax, eax
         jz .no                  ; a program wrote offset 0: no lines to count
-.put:   call s3_close
+.put:   call chip_close
         mov [bp+CALLER_BX], ax
         mov ebx, eax
         shl eax, 3
@@ -434,7 +434,7 @@ vbe_line_len:
         mov ax, 0xFFFF
 .lines: mov [bp+CALLER_DX], ax
         jmp vbe_ok
-.no:    call s3_close
+.no:    call chip_close
         jmp vbe_fail
 
 ; ---------------------------------------------------------------------------
@@ -463,7 +463,7 @@ vbe_start:
         je .open
         test ax, ax
         jnz vbe_fail
-.open:  call s3_open
+.open:  call chip_open
         call line_bytes
         test eax, eax
         jz .no                  ; a program wrote offset 0: no lines to count
@@ -533,9 +533,9 @@ vbe_start:
         shr edx, cl
         mov [bp+CALLER_CX], dx  ; the pixel
         mov byte [bp+CALLER_BH], 0
-.done:  call s3_close
+.done:  call chip_close
         jmp vbe_ok
-.no:    call s3_close
+.no:    call chip_close
         jmp vbe_fail
 
 ; ---------------------------------------------------------------------------
@@ -586,7 +586,7 @@ vbe_geometry:
 .done:  ret
 
 ; line_bytes: EAX = the bytes per line the CRTC offset gives (4F06h above), CH from
-; vbe_geometry. Needs s3_open. Kept: everything but EAX.
+; vbe_geometry. Needs chip_open. Kept: everything but EAX.
 line_bytes:
         push cx
         push dx

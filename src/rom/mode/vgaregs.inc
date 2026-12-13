@@ -6,7 +6,7 @@
 ; mode/modeset.inc.
 ; Layer: generic
 ;
-; Speed: a mode set is mostly port writes, the slowest thing the BIOS does (hw/regs.inc), so a
+; Speed: a mode set is mostly port writes, the slowest thing the BIOS does (vga/hw/regs.inc), so a
 ; register block goes out as one 16-bit OUT per register, index and data together (load_regs).
 ;
 ; Routines: load_seq_misc, load_seq, load_gc, load_crtc, load_attr, attr_range.
@@ -54,7 +54,7 @@ load_crtc:
         ret
 
 ; load_attr: the attribute controller. Its index and data share port 3C0h and a flip-flop says
-; which comes next; reading input status 1 sets it to "index" (B00-9; Ferraro 10.6.1; hw/regs.inc).
+; which comes next; reading input status 1 sets it to "index" (B00-9; Ferraro 10.6.1; vga/hw/regs.inc).
 ; The index is written without bit 5 (palette address source), which blanks the screen until
 ; the mode set ends. With default palette loading off (0040:0089h bit 3) the palette AR00-0Fh
 ; and the overscan AR11 are left as they are (B00-12, B12.31-2). AR14 = 00h (B00-7).

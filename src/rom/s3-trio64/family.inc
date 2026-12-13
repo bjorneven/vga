@@ -7,3 +7,4 @@
 
 %include "s3-trio64/hooks.inc"   ; the family's own capabilities and values, checked
 %include "s3-trio64/defs.inc"    ; the family's names
+%include "s3-trio64/hw/ext.inc"  ; the keys, the write protections, the wake-up

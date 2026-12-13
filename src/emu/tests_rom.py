@@ -343,7 +343,7 @@ def t_wake_and_return(c: RomCtx) -> None:
     m, vec = c.posted()                          # raises when the far call is not returned to
     check(m.t > 0, 'the virtual clock did not move: no code ran')
     # the wake-up before any register write (POST-2): the data book's 46E8h sequence; this
-    # board wakes through 46E8h, so no 3C3h write (vga_enable, issue #58)
+    # board wakes through 46E8h, so no 3C3h write (ext_wake, issue #58)
     want = [(0x46E8, 0x10), (0x102, 0x01), (0x46E8, 0x08)]
     check(m.wake == want, 'wake-up writes %s, expected %s'
           % (' '.join('%Xh=%02Xh' % w for w in m.wake), ' '.join('%Xh=%02Xh' % w for w in want)))

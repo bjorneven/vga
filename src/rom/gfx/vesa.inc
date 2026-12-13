@@ -54,7 +54,7 @@
 ; pattern below them (DV_PATTERN, for glyph_match in gfx/gfx.inc), so the other functions,
 ; the deepest of them a line feed on the last row, take no stack for it.
 DV        equ 0
-DV_KEYS   equ DV - 4            ; dword: ESI of s3_open (the CRTC index and the keys)
+DV_KEYS   equ DV - 4            ; dword: ESI of chip_open (the CRTC index and the keys)
 DV_STEP   equ DV - 8            ; dword: the bytes of a line
 DV_FG     equ DV - 12           ; dword: the pixel of the colour xor that of the background
 DV_BG     equ DV - 16           ; dword: the pixel of the background
@@ -89,7 +89,7 @@ DV_PATTERN equ -DV_LOCALS - 32  ; AH=08h: the cell's pattern, up to 32 lines
 ; In: DS = 0040h, a TM_BANKED mode. Clobbers: EAX, BX, CX, ESI, DI.
 ; ---------------------------------------------------------------------------
 vesa_begin:
-        call s3_open
+        call chip_open
         mov [bp+DV_KEYS], esi
         mov al, 0x6A
         call cr_get
@@ -123,7 +123,7 @@ vesa_return:
         mov al, 0x6A
         call cr_set
         mov esi, [bp+DV_KEYS]
-        call s3_close
+        call chip_close
         jmp int10_return
 
 ; ---------------------------------------------------------------------------

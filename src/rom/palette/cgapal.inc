@@ -8,7 +8,7 @@
 ;
 ; Routines: i10_cga_palette (AH=0Bh); attr_return (the end of a function that selected an
 ; attribute register, here and in palette/attr.inc). pal_write is in palette/attr.inc, the
-; attribute controller access (attr_get, attr_set, attr_done) in hw/regs.inc.
+; attribute controller access (attr_get, attr_set, attr_done) in vga/hw/regs.inc.
 
 ; ---------------------------------------------------------------------------
 ; AH=0Bh (B0B-1 to B0B-12; Ferraro 11.8): BH=00h sets the colour BL, BH=01h the palette BL.

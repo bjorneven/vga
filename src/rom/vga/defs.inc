@@ -211,7 +211,7 @@ CALLER_FLAGS    equ 44          ; the caller's FLAGS, pushed by the INT itself b
 CALLER_IF       equ 0x0200      ;   its bit 9, IF: the caller had interrupts enabled
 
 ; ---------------------------------------------------------------------------
-; Register access macros, for constant indexes and values (the routines are in hw/regs.inc).
+; Register access macros, for constant indexes and values (the routines are in vga/hw/regs.inc).
 ;   SET_CR index, value          CRn = value
 ;   MOD_CR index, clear, set     CRn = (CRn and not clear) or set
 ;   SET_SR, MOD_SR               the same for the sequencer

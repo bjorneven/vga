@@ -107,7 +107,7 @@ hw_indexes:
         mov al, [es:di+HS_CRTC_INDEX]
         out dx, al
         mov al, [es:di+HS_ATTR_INDEX]
-        jmp attr_index_put      ; hw/regs.inc
+        jmp attr_index_put      ; vga/hw/regs.inc
 
 ; latch_restore: the four latches = the bytes at HS_LATCH of the block at ES:DI. The latches
 ; take what a CPU read of video memory finds in the four planes, and a write in write mode 0

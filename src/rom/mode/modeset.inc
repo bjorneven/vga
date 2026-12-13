@@ -39,7 +39,7 @@
 ; data). The palette steps are in palette/modepal.inc, the font steps in font/fontload.inc, the
 ; modes and their memory models in mode/modes.inc (std_modes).
 ;
-; Speed: a mode set is mostly port writes, the slowest thing the BIOS does (hw/regs.inc), so the
+; Speed: a mode set is mostly port writes, the slowest thing the BIOS does (vga/hw/regs.inc), so the
 ; register blocks go out as one 16-bit OUT per register (index and data together) and the S3
 ; tables select the CRTC port once (reg_table). Everything else runs once per mode set and is
 ; written plainly.
@@ -80,7 +80,7 @@ i10_get_mode:
 ; ---------------------------------------------------------------------------
 ; set_mode: set a mode of std_modes or vesa_modes (mode_row). In: AL = the mode, bit 7 = keep
 ; video memory; DS = 0040h. The index registers and the S3 locks come back as found (CONV-8, CONV-9; through
-; s3_open_call): a program may be in the middle of its own register accesses when it calls us.
+; chip_open_call): a program may be in the middle of its own register accesses when it calls us.
 ; Clobbers: EAX, EBX, ECX, EDX, ESI, EDI, ES, FS.
 ; ---------------------------------------------------------------------------
 set_mode:
@@ -91,13 +91,13 @@ set_mode:
         and bl, VIDEO_CTL_KEEP_MEM
         or [BDA_VIDEO_CTL], bl  ; 0087h bit 7 = this mode set keeps memory (B00-4)
         mov bx, program_mode
-        jmp s3_open_call        ; hw/regs.inc
+        jmp chip_open_call      ; the extension registers open around it (vga/hooks.inc)
 
 ; program_mode: the mode set proper, in the order spec B and the B00 rules require.
 ; In: DS = 0040h, 0040:0049h = the mode. Clobbers: EAX, EBX, ECX, EDX, ESI, EDI, ES, FS.
-; The S3 registers are open (s3_open_call, MODE-139).
+; The S3 registers are open (chip_open_call, MODE-139).
 program_mode:
-        call s3_vga_writable    ; POST-35
+        call chip_std_unlock    ; POST-35
         MOD_SR 0x01, 0x00, 0x20 ; screen off (SR01 bit 5) until the end (MODE-140)
         call load_engine        ; 4AE8h first, before MISC (issue #220; mode/s3regs.inc)
         call load_dclk          ; a VESA mode's SR12/SR13 before MISC (MODE-121; mode/s3regs.inc)

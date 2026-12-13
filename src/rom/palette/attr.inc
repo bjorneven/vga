@@ -13,7 +13,7 @@
 ; Routines: i10_palette (AH=10h, the dispatch); pal_write (an attribute register and its copy in
 ; the dynamic save area); pal_set_reg, pal_set_border, pal_set_all, pal_blink, pal_get_reg,
 ; pal_get_border, pal_get_all, pal_paging, pal_get_paging. attr_return is in palette/cgapal.inc,
-; the attribute controller access (attr_get, attr_set, attr_done) in hw/regs.inc.
+; the attribute controller access (attr_get, attr_set, attr_done) in vga/hw/regs.inc.
 
 ; ---------------------------------------------------------------------------
 ; AH=10h: the subfunction is in AL (B10-1). Only the registers a subfunction names as outputs

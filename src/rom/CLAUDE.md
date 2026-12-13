@@ -177,7 +177,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   power-on (setup register 46E8h), but the DSP-3364P (86C764X PnP) comes up with CR65 = 04h: the
   46E8h wake-up reaches nothing, every VGA port and B800h read FFh, and the picture stays black
   although the ROM runs. 3C3h = 01h wakes it. PCI does not move these ports; CR65 bit 2 is the
-  only choice. `vga_enable` ([hw/regs.inc](hw/regs.inc)) writes 46E8h, tests the sequencer index and writes 3C3h
+  only choice. `ext_wake` ([s3-trio64/hw/ext.inc](s3-trio64/hw/ext.inc)) writes 46E8h, tests the sequencer index and writes 3C3h
   only when the chip does not answer. The emulator models such a board with
   `Machine.setup_3c3` (rom_test `wake3c3`). Issue #58. The 86c765.vbi image (the Trio64V+) also writes 3C3h = 01h
   after the unlock, whatever the chip answered (POST-46, `post_wake` in [post/chip.inc](post/chip.inc), rom_test `vplus`).

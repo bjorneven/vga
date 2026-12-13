@@ -22,7 +22,7 @@
 ; drawing registers.
 ;
 ; Saving changes nothing: the registers are only read, and the indexes and keys go back as
-; found (s3_open_call). The restore writes the list, loads the pixel clock of SR12 and SR13 with
+; found (chip_open_call). The restore writes the list, loads the pixel clock of SR12 and SR13 with
 ; a pulse of SR15 bit 5 (MODE-121, REG-1: the bit never stays 1), and writes 4AE8h with CR40 bit
 ; 0 open for the write (MODE-132), then CR40 as saved.
 ;
@@ -32,10 +32,10 @@
 ; Kept: DI. Clobbers: AX, BX, DX, SI.
 s3_save:
         mov bx, s3_regs_save
-        jmp s3_open_call        ; hw/regs.inc
+        jmp chip_open_call      ; s3-trio64/hw/ext.inc
 s3_restore:
         mov bx, s3_regs_restore
-        jmp s3_open_call
+        jmp chip_open_call
 
 s3_regs_save:
         push di

@@ -25,7 +25,7 @@
 ; gives the result of CX = 0 (VBE-136; VBEPM 3.2). SR0D bits 3-0 (the feature connector, LPB on
 ; the V+) are kept, and a stopped sync is held at 0 in both lines (01b) whatever MISC bits 7-6
 ; hold (VBE-133, decision PM-SYNC). The S3 keys and the index registers
-; come back as found (s3_open_call, CONV-8, CONV-9).
+; come back as found (chip_open_call, CONV-8, CONV-9).
 ;
 ; The state lasts until 4F10h BL=01h sets another, a 4F04h restore of a state saved before it, or
 ; POST (VBE-135, decision PM-LASTS): no mode set writes SR0D (MODE-150), nor AH=12h BL=36h, AH=11h
@@ -68,7 +68,7 @@ vbe_pm:
         cmp al, 4
         jne vbe_fail                    ; 03h, 08h reduced on, the rest (VBEPM 3.2.2)
 .call:  mov bx, pm_regs
-        call s3_open_call               ; hw/regs.inc
+        call chip_open_call             ; the extension registers open around it (vga/hooks.inc)
         cmp cl, 2
         jne vbe_ok                      ; a set: BH as the caller gave it (VBEPM 3.2.2)
         mov [bp+CALLER_BH], ch

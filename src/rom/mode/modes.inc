@@ -122,7 +122,7 @@ std_modes:
 VM_NUMBER   equ 8               ; word: the VESA mode number (VBE12 4)
 VM_INFO     equ 10              ; word: its ModeInfoBlock bytes 00h-27h (VBE12 6.3)
 VM_PARMS    equ 12              ; word: its parameter table entry (PT_*, vga/defs.inc)
-VM_CR       equ 14              ; word: its S3 CRTC registers, a reg_table list (hw/regs.inc)
+VM_CR       equ 14              ; word: its S3 CRTC registers, a reg_table list (vga/hw/regs.inc)
 VM_SR       equ 16              ; word: its S3 sequencer registers, a reg_table list
 VM_IMAGE    equ 18              ; dword: the bytes of one picture, all planes (0: a text mode)
 VM_FIFO1    equ 22              ; byte: CR54 (display FIFO M) with 1 MB; VM_CR has the 2 and 4 MB

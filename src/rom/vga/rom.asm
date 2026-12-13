@@ -167,7 +167,7 @@
 ;
 ; How a call travels, for a first reading: int10 (int10.inc) saves the caller's registers and
 ; jumps by AH to a function; the function asks mode/modes.inc what the current mode is, works on
-; the registers through hw/regs.inc or on video memory directly, writes its results into the
+; the registers through vga/hw/regs.inc or on video memory directly, writes its results into the
 ; saved registers, and returns through int10_return.
 ;
 ; ===========================================================================================
@@ -189,7 +189,7 @@
 ; correct up to the Pentium 4. Readability comes first everywhere but on the hot paths: the
 ; text output and scrolling (text/, gfx/), the clears, fills and block moves, the DAC and font
 ; loads and the register writes of a mode set (mode/, palette/modepal.inc, font/fontload.inc,
-; hw/regs.inc). There the faster form is used and its comment says why, citing i486 PRM, P5 opt or
+; vga/hw/regs.inc). There the faster form is used and its comment says why, citing i486 PRM, P5 opt or
 ; Agner: REP MOVSD/STOSD for blocks, one 16-bit OUT for index and data, REP OUTSB for a DAC
 ; table, DEC/JNZ for loops (LOOP is 6-7 clocks on a 486), TEST with a mask rather than BT, no
 ; branch per pixel. No wait is timed by counting instructions: the waits read the PIT
@@ -396,7 +396,7 @@ set_vector:
         pop ds
         ret
 
-%include "hw/regs.inc"
+%include "vga/hw/regs.inc"
 %include "hw/timer.inc"
 %include "hw/engine.inc"
 %include "post/chip.inc"

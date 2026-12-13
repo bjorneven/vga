@@ -12,7 +12,7 @@
 ; FFh continues at 00h, as the DAC's own index does (B1012-2, B1017-2, B101B-3; decisions DAC-WRAP,
 ; DAC-WRAP-2). With CX other than 0 they turn the screen off for the whole transfer and then put
 ; SR01 bit 5 back as the caller had it (B10-13, decision DAC-BLANK; screen_off, screen_set in
-; hw/regs.inc): a screen that AH=12h BL=36h turned off stays off. AL=10h and 15h, one entry each,
+; vga/hw/regs.inc): a screen that AH=12h BL=36h turned off stays off. AL=10h and 15h, one entry each,
 ; do not touch SR01. AL=10h and 12h sum to grey with grey summing on (0040:0089h bit 1, B10-9) and
 ; also with a monochrome display (bit 2, B10-15, decision DAC-MONO).
 ;

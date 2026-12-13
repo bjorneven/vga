@@ -97,15 +97,15 @@ alt_palette_loading:
         jmp alt_done
 
 ; BL=32h (B12.32-1, B12.32-2; Ferraro 11.13.5): AL = 00h, 01h: video on, off, at once.
-; On: vga_enable, 46E8h = 08h and, if the chip still does not answer, 3C3h = 01h (T32/64 14.6,
+; On: ext_wake, 46E8h = 08h and, if the chip still does not answer, 3C3h = 01h (T32/64 14.6,
 ; POST-2). Off: 00h to both, 46E8h and 3C3h, since CR65 bit 2 says which one the chip decodes
-; and it is not read here; the 3C3h write on a 46E8h board is undone by vga_enable at the next
+; and it is not read here; the 3C3h write on a 46E8h board is undone by ext_wake at the next
 ; "on" (issue #58).
 alt_video_enable:
         cmp ah, 0x01
         ja int10_return
         je alt_video_off
-        call vga_enable
+        call ext_wake
         jmp alt_done
 alt_video_off:                  ; BL=35h comes here too
         xor al, al
@@ -140,7 +140,7 @@ alt_cursor_emulation:
 ; which one at a time may decode them. AL = 00h (initial adapter video off) and 02h (switch the
 ; active video off): this card's state into the 128 bytes at ES:DX, then its address decoders
 ; off with the code of BL=32h, 46E8h and 3C3h (B12.35-4); AL = 03h (switch the inactive video on):
-; the decoders on through vga_enable, as BL=32h does, and the state back from ES:DX, the BIOS data
+; the decoders on through ext_wake, as BL=32h does, and the state back from ES:DX, the BIOS data
 ; included (B12.35-4 allows it). A board whose setup register is 3C3h (CR65 bit 2 = 1, the
 ; DSP-3364P) ignores 46E8h, so both ports are needed (T32/64 14.6; issue #143). The state
 ; is the hardware and BIOS data blocks of AH=1Ch (state/state.inc), 78h bytes (B12.35-2: no more
@@ -159,7 +159,7 @@ alt_display_switch:
         mov bx, STATE_SAVE
         call state_walk
         jmp alt_video_off
-.on:    call vga_enable
+.on:    call ext_wake
         mov bx, STATE_RESTORE
         call state_walk
         jmp alt_done
