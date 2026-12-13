@@ -1283,9 +1283,9 @@ a card streaks at the bound.
 
 **Milestone:** later
 
-**Rules:** ROM-9, ROM-8, ROM-10, ROM-14, POST-39; spec A open question 13
+**Rules:** ROM-9, ROM-8, ROM-10, ROM-14, POST-39
 
-**Question:** Does the identification a video ROM carries affect compatibility? Which programs that
+**Question:** (Spec A open question 13.) Does the identification a video ROM carries affect compatibility? Which programs that
 run with Trio64 and Trio64V+ cards (DOS programs and games, display drivers, Windows, system BIOSes)
 read identification bytes or text from the video ROM, which bytes or text do they look for and at
 which offsets, and what does each do differently when it finds them or not? In particular:
@@ -1307,3 +1307,38 @@ question 13 (answered 14 November 2026: no milestone 1-4 client found that needs
 
 **Wanted:** a rule: which identification bytes or text the ROM should carry, where, and for which
 programs, with "IBM" at C000:001Eh recorded in ROM-9, ROM-10 and ROM-14.
+
+## Q-2026-12-13-2
+
+**Milestone:** later
+
+**Rules:** MODE-153, MODE-152, MODE-162, MODE-137
+
+**Question:** On a Trio64V+ in LPB mode with 1 MB, windowed video playback under Windows 98 SE (the
+original release, no updates) with its S3 Trio32/64 display driver shows moderate streaks with the clean
+ROM (below). Is that the board and this Windows, or does a mode set have to leave something else?
+1. With the board's own BIOS and 1 MB, stock Windows 98 SE and the same load (a windowed movie at
+   1024x768 in 256 colours): does the picture show streaks?
+2. If not: what does a program read there, after 4F02h with the packed and direct colour modes and
+   during the playback, in CR54, CR60, CR67, CR3A, CR58, MM81EC and any other register whose value
+   differs from what the clean ROM leaves?
+3. Which rule tells what a mode set must leave on a Trio64V+ with 1 MB for this load?
+
+**Observed:** STB Powergraph 64 (Trio64V+, PCI revision 40h, 1 MB 1-cycle EDO, MCLK 54.89 MHz), stock
+Windows 98 SE with its S3 Trio32/64 display driver, a windowed movie at 1024x768 in 256 colours,
+13 December 2026: moderate streaks with every clean ROM tried, ROM 0.9.7, 0.9.15, 0.9.20 and test images
+with CR54 = 30h (MODE-153) and with CR54 = 64h (M = 44) in that mode; the CR54 value made no reliable
+difference. Full-screen playback shows no streaks. During windowed playback the display driver turns the
+Streams Processor on (CR67 = 0Ch) and sets MM81EC = 0000A10Ch itself (12/12 slots, both thresholds 8,
+RAS low time 2.5 MCLKs); CR60 = FFh and CR54 stay as the mode set left them (VGAREGSW /N in a windowed
+DOS box). On an earlier Windows 98 SE install with later updates the same board played clean with ROM
+0.9.7, most likely while it still had 2 MB (1 MB since bench run 765_011). The 2 MB boards (Hercules Terminator 64, a 2 MB Trio64 card) show no streaks on stock Windows 98
+SE. The clean ROM writes MM81EC = 00003000h at POST only and no streams register in a mode set
+(Q-2026-12-12-2).
+
+**Tried:** MODE-153 and its source (V+ 7.5: the stream FIFO thresholds "have by far the greatest
+effect", the N and M parameters "will normally have little effect"), MODE-152, MODE-162, V+ 10.4 and
+MM81EC, V+ CR54 and CR60.
+
+**Wanted:** answers to 1 and 2 as black-box observations; if the board's own BIOS plays clean, a rule
+for what a mode set leaves on a 1 MB Trio64V+ for this load.
