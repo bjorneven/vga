@@ -15,6 +15,7 @@
 ;   s3_open_call       call a routine with the S3 registers open, keys and indexes kept (CONV-8, CONV-9)
 ;   s3_vga_writable    clear the S3 write protections of the standard registers (POST-35)
 ;   ext_old_bank_off   CR35 and CR51's old bank fields 0, so CR6A alone banks (VBE-53)
+;   screen_off, screen_set   SR01 bit 5, the screen off and on (B10-13, B12.36-1)
 ;   vga_enable         the chip's address decoders on, through 46E8h or 3C3h (POST-2, issue #58)
 ;   pci_read           read a PCI configuration dword (PCI 2.3 3.2.2.3.2, mechanism 1)
 ;
@@ -228,6 +229,37 @@ attr_index_put:
         in al, dx               ; the flip-flop to "index" (Ferraro 10.6.1)
         pop dx
         pop ax
+        ret
+
+; screen_off: SR01 bit 5 (Screen Off; Ferraro 11.13.9) = 1 by read-modify-write, the other SR01
+; bits and the sequencer index as found (CONV-9): the screen off, for a DAC block transfer (B10-13,
+; decision DAC-BLANK). Out: AL = SR01 bit 5 as found (20h or 00h), for screen_set.
+; screen_set: SR01 bit 5 = AL (20h off, 00h on), the rest as screen_off: the end of a DAC block
+; transfer, and AH=12h BL=36h. Kept: everything but AX.
+screen_off:
+        mov al, 0x20
+screen_set:
+        push bx
+        push dx
+        mov bl, al              ; BL = the new bit 5
+        mov dx, SEQ_INDEX
+        in al, dx
+        mov bh, al              ; BH = the index as found
+        mov al, 0x01
+        out dx, al
+        inc dx
+        in al, dx
+        mov ah, al              ; AH = SR01 as found
+        and al, 0xDF
+        or al, bl
+        out dx, al
+        dec dx
+        mov al, bh
+        out dx, al              ; the index as found (CONV-9)
+        mov al, ah
+        and al, 0x20            ; AL = bit 5 as found
+        pop dx
+        pop bx
         ret
 
 ; s3_unlock: write the keys that open the S3 registers (POST-3; T32/64 11.2.1; CR38, CR39, SR8):

@@ -169,21 +169,9 @@ alt_display_switch:
 ; BL=36h (B12.36-1; Ferraro 11.13.9): AL = 00h screen on, 01h screen off: SR01 bit 5 and nothing
 ; else (the sequencer index comes back as found, CONV-9).
 alt_screen:
-        mov bl, [bp+CALLER_AL]
-        cmp bl, 0x01
+        mov al, [bp+CALLER_AL]
+        cmp al, 0x01
         ja int10_return
-        mov dx, SEQ_INDEX
-        in al, dx
-        push ax                 ; the index as found
-        mov al, 0x01
-        out dx, al
-        inc dx
-        in al, dx
-        and al, 0xDF            ; screen on ...
-        shl bl, 5
-        or al, bl               ; ... or off
-        out dx, al
-        dec dx
-        pop ax
-        out dx, al
+        shl al, 5               ; SR01 bit 5: 00h on, 20h off
+        call screen_set
         jmp alt_done

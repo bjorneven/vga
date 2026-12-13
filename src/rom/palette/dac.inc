@@ -10,13 +10,13 @@
 ; The block calls (AL=12h, 17h, 1Bh) with CX = 0 change nothing, and a block that runs past entry
 ; FFh continues at 00h, as the DAC's own index does (B1012-2, B1017-2, B101B-3; decisions DAC-WRAP,
 ; DAC-WRAP-2). With CX other than 0 they turn the screen off for the whole transfer and then put
-; SR01 bit 5 back as the caller had it (B10-13, decision DAC-BLANK; dac_off, dac_on): a screen that
-; AH=12h BL=36h turned off stays off. AL=10h and 15h, one entry each, do not
-; touch SR01. AL=10h and 12h sum to grey with grey summing on (0040:0089h bit 1, B10-9) and also
-; with a monochrome display (bit 2, B10-15, decision DAC-MONO).
+; SR01 bit 5 back as the caller had it (B10-13, decision DAC-BLANK; screen_off, screen_set in
+; hw/regs.inc): a screen that AH=12h BL=36h turned off stays off. AL=10h and 15h, one entry each,
+; do not touch SR01. AL=10h and 12h sum to grey with grey summing on (0040:0089h bit 1, B10-9) and
+; also with a monochrome display (bit 2, B10-15, decision DAC-MONO).
 ;
 ; Routines: dac_set_one, dac_set_block, dac_get_one, dac_get_block, dac_set_mask, dac_get_mask,
-; dac_grey_block, dac_off, dac_on. dac_table, dac_rgb and dac_grey are in palette/modepal.inc.
+; dac_grey_block. dac_table, dac_rgb and dac_grey are in palette/modepal.inc.
 
 ; AL=10h (B1010-1, B10-9, B10-15; Ferraro 11.11.1): DAC entry BL = red DH, green CH, blue CL; grey
 ; with grey summing on or a monochrome display (dac_rgb_if).
@@ -40,7 +40,7 @@ dac_set_block:
         mov cx, [bp+CALLER_CX]  ; CX = the count
         test cx, cx
         jz int10_return         ; CX = 0: nothing (B1012-2)
-        call dac_off
+        call screen_off
         push ax
         mov dx, DAC_WRITE_INDEX
         mov al, [bp+CALLER_BL]
@@ -76,7 +76,7 @@ dac_get_block:
         mov bx, [bp+CALLER_CX]  ; BX = the count
         or bx, bx
         jz int10_return         ; CX = 0: nothing (B1017-2)
-        call dac_off
+        call screen_off
         push ax
         mov dx, DAC_READ_INDEX
         mov al, [bp+CALLER_BL]
@@ -118,7 +118,7 @@ dac_grey_block:
         mov si, [bp+CALLER_CX]  ; SI = the count
         or si, si
         jz int10_return         ; CX = 0: nothing (B101B-3)
-        call dac_off
+        call screen_off
         push ax
         mov bl, [bp+CALLER_BL]  ; BL = the entry
 .next:  mov dx, DAC_READ_INDEX
@@ -150,34 +150,6 @@ dac_grey_block:
         jnz .next
 dac_block_end:                  ; the end of a block call: SR01 bit 5 as the caller had it
         pop ax
-        call dac_on
+        call screen_set
         jmp int10_return
 
-; dac_off: the screen off for a DAC block transfer (B10-13, decision DAC-BLANK; Ferraro 11.13.9,
-; SR01 bit 5 Screen Off): SR01 bit 5 = 1 by read-modify-write, the other SR01 bits and the
-; sequencer index as found (CONV-9). Out: AL = SR01 bit 5 as found (20h or 00h), for dac_on.
-; dac_on: SR01 bit 5 = AL as dac_off returned it, the rest as dac_off. Kept: everything but AX.
-dac_off:
-        mov al, 0x20
-dac_on: push bx
-        push dx
-        mov bl, al              ; BL = the new bit 5
-        mov dx, SEQ_INDEX
-        in al, dx
-        mov bh, al              ; BH = the index as found
-        mov al, 0x01
-        out dx, al
-        inc dx
-        in al, dx
-        mov ah, al              ; AH = SR01 as found
-        and al, 0xDF
-        or al, bl
-        out dx, al
-        dec dx
-        mov al, bh
-        out dx, al              ; the index as found (CONV-9)
-        mov al, ah
-        and al, 0x20            ; AL = bit 5 as found
-        pop dx
-        pop bx
-        ret
