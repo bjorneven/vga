@@ -155,10 +155,12 @@ alt_display_switch:
         mov cl, STATE_HW | STATE_BDA
         cmp ah, 0x03
         je .on
-        call state_save
+        mov bx, STATE_SAVE
+        call state_walk
         jmp alt_video_off
 .on:    call vga_enable
-        call state_restore
+        mov bx, STATE_RESTORE
+        call state_walk
         jmp alt_done
 %if HS_BYTES + BS_BYTES > 128
 %error "the display switch state is larger than its 128-byte buffer (B12.35-2)"

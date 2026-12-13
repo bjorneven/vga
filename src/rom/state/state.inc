@@ -74,82 +74,69 @@ state_call:
         mov es, [bp+CALLER_ES]
         mov di, [bp+CALLER_BX]
         cmp al, 0x01
-        je state_save
-        ja state_restore
-        call state_size
+        jb .size
+        mov bx, STATE_SAVE
+        je state_walk
+        mov bx, STATE_RESTORE
+        jmp state_walk
+.size:  call state_size
         add ax, 63
         shr ax, 6
         mov [bp+CALLER_BX], ax
         ret
 
+; The classes in the order of the buffer (above): the S3 class last, so a restore writes the S3
+; write protections (CR33, CR35) after the VGA registers and the DAC they guard (project choice;
+; T32/64 11.2.3). state_classes: a row of two words a class, its CX bit and its bytes;
+; state_fns: the same rows, the routine that saves it and the one that restores it (column
+; STATE_SAVE or STATE_RESTORE).
+STATE_SAVE      equ 0
+STATE_RESTORE   equ 2
+state_classes:
+        dw STATE_HW,  HS_BYTES
+        dw STATE_BDA, BS_BYTES
+        dw STATE_DAC, DS_BYTES
+        dw STATE_S3,  SS_BYTES
+STATE_ROWS equ $ - state_classes
+state_fns:
+        dw hw_save,  hw_restore
+        dw bda_save, bda_restore
+        dw dac_save, dac_restore
+        dw s3_save,  s3_restore
+        dw 0
+%if $ - 2 - state_fns != STATE_ROWS
+%error "state_fns: one row for each row of state_classes"
+%endif
+
 ; state_size: AX = the bytes the classes CL take. Kept: everything but AX.
 state_size:
+        push si
         xor ax, ax
-        test cl, STATE_HW
-        jz .bda
-        add ax, HS_BYTES
-.bda:   test cl, STATE_BDA
-        jz .dac
-        add ax, BS_BYTES
-.dac:   test cl, STATE_DAC
-        jz .s3
-        add ax, DS_BYTES
-.s3:    test cl, STATE_S3
-        jz .done
-        add ax, SS_BYTES
-.done:  ret
+        xor si, si              ; SI = the row
+.next:  test cl, [cs:si+state_classes]
+        jz .skip
+        add ax, [cs:si+state_classes+2]
+.skip:  add si, 4
+        cmp si, STATE_ROWS
+        jb .next
+        pop si
+        ret
 
-; state_save / state_restore: the classes CL into / from the buffer at ES:DI, in the order of
-; the buffer (above): the S3 class last, so a restore writes the S3 write protections (CR33,
-; CR35) after the VGA registers and the DAC they guard (project choice; T32/64 11.2.3).
-; In: DS = 0040h. Clobbers: EAX, BX, CX, DX, SI, DI, FS.
-state_save:
-        test cl, STATE_HW
-        jz .bda
-        push cx
-        call hw_save
-        pop cx
-        add di, HS_BYTES
-.bda:   test cl, STATE_BDA
-        jz .dac
-        push cx
-        call bda_save
-        pop cx
-        add di, BS_BYTES
-.dac:   test cl, STATE_DAC
-        jz .s3
-        push cx
-        call dac_save
-        pop cx
-        add di, DS_BYTES
-.s3:    test cl, STATE_S3
-        jz .done
-        call s3_save
-.done:  ret
-
-state_restore:
-        test cl, STATE_HW
-        jz .bda
-        push cx
-        call hw_restore
-        pop cx
-        add di, HS_BYTES
-.bda:   test cl, STATE_BDA
-        jz .dac
-        push cx
-        call bda_restore
-        pop cx
-        add di, BS_BYTES
-.dac:   test cl, STATE_DAC
-        jz .s3
-        push cx
-        call dac_restore
-        pop cx
-        add di, DS_BYTES
-.s3:    test cl, STATE_S3
-        jz .done
-        call s3_restore
-.done:  ret
+; state_walk: the classes CL into the buffer at ES:DI (BX = STATE_SAVE) or from it (BX =
+; STATE_RESTORE), each block after the one before. In: DS = 0040h. Clobbers: EAX, BX, CX, DX, SI,
+; DI, FS.
+state_walk:
+        xor si, si              ; SI = the row
+.next:  test cl, [cs:si+state_classes]
+        jz .skip
+        pusha                   ; the class routines keep DI, not BX, CX, SI
+        call [cs:bx+si+state_fns]
+        popa
+        add di, [cs:si+state_classes+2]
+.skip:  add si, 4
+        cmp si, STATE_ROWS
+        jb .next
+        ret
 
 ; The hardware class (B1C-2, B1C-3; RBIL #00049): state/hwstate.inc. The S3 class (4F04h):
 ; state/svga.inc.
