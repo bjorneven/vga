@@ -38,7 +38,7 @@ tables it builds)
 are read from the --fonts folder, build/fonts by default.
 
 Usage: build.py --nasm PATH -o OUT [--chip 764|765] [--vendor 0x8086] [--device 0x1229]
-                [--pad 64] [--fonts build/fonts] [--mclk 50]
+                [--pad 64] [--fonts build/fonts] [--mclk 50] [--symbols FILE]
        build.py --bump      (the ROM version a.b.c becomes a.b.c+1, see VERSION)
 Out: a --pad KB file: the image in each 32 KB block, each copy with a valid checksum. It prints
 the free space of the image: the bytes between the code and the mode data (NASM's section map).
@@ -179,6 +179,17 @@ def free_bytes(mapfile: str) -> int:
     return int(start.group(1), 16) - int(stop.group(1), 16)
 
 
+def write_symbols(mapfile: str, path: str) -> None:
+    """The labels of the .text section in NASM's map ([map symbols]), local ones (with a dot) left
+    out: "offset label" lines, the offset in hex."""
+    with open(mapfile) as f:
+        text = f.read().partition("-- Symbols")[2]     # the section summary above has headings too
+    part = text.split("---- Section .text", 1)[1].split("---- Section", 1)[0] if "---- Section .text" in text else ""
+    rows = re.findall(r"^\s+([0-9A-F]+)\s+[0-9A-F]+\s+([A-Za-z_]\w*)$", part, re.M)
+    with open(path, "w") as f:
+        f.writelines("%s %s\n" % row for row in rows)
+
+
 def bump() -> None:
     """VERSION a.b.c becomes a.b.(c+1), in this file; a and b stay as they are."""
     path = os.path.abspath(__file__)
@@ -216,6 +227,9 @@ def main() -> None:
                     help="the memory clock POST loads, in MHz, %g to %g but not %g to %g"
                          " (default %g); the nearest PLL setting is taken (POST-23), e.g. 60"
                          " gives 59.96" % (MCLK_MIN, MCLK_MAX, MCLK_SKIP[0], MCLK_SKIP[1], MCLK_DEFAULT))
+    ap.add_argument("--symbols", metavar="FILE",
+                    help="also write the code's labels to FILE, one \"offset label\" line each (hex, the"
+                         " .text section of NASM's map), for the emulator's layer check")
     ap.add_argument("--pad", type=int, default=PAD_KB,
                     help="the file size in KB, the image repeated in every 32 KB block"
                          " (ROM-4): 64 for a 64 KB EEPROM (the default), 128 for a"
@@ -259,7 +273,7 @@ def main() -> None:
                            + ["-DMCLK_SR10=0x%02X" % sr10, "-DMCLK_SR11=0x%02X" % sr11]
                            + ["-DMCLK_SRA=0x%02X" % mclk_sra(mhz)]
                            + ['-DPROFILE="%s"' % profile.path]
-                           + ["--before", "[map sections %s]" % mapfile] + [
+                           + ["--before", "[map sections symbols %s]" % mapfile] + [
                             "-i", os.path.abspath(args.fonts) + os.sep,
                             "-i", os.path.dirname(SRC) + os.sep,     # the topic folders
                             "-o", binfile, SRC], cwd=td)
@@ -268,6 +282,8 @@ def main() -> None:
         with open(binfile, "rb") as f:
             rom = bytearray(f.read())
         free = free_bytes(mapfile)
+        if args.symbols:
+            write_symbols(mapfile, args.symbols)
 
     if len(rom) > IMAGE_SIZE:
         die("assembled code is %d bytes, larger than the %d byte image"

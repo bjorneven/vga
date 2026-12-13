@@ -28,6 +28,13 @@ Tests
       clock's (MODE-137); 49.9 and 70.1 MHz are refused (POST-22), so are 55,
       56 and 57 MHz (POST-23, MCLK-SKIP).
       Needs NASM and build/fonts (make fonts): without them a SKIP, a FAIL on our ROM
+  rom.image.layers
+      generic code touches no extension register: both images built from this source with
+      build.py --symbols, POST and the calls of romcompare.py in a mode of each kind; every
+      access to CR2D and up, SR08 and up, 46E8h, 102h, 4AE8h or an engine port is put on the
+      innermost routine on the call stack that is no access helper (layercheck.py), and none
+      may lie in a file of Layer: generic (src/rom/CLAUDE.md, "Layers").
+      Needs NASM and build/fonts (make fonts): without them a SKIP
   rom.image.dmt_timings
       the DMT timings of vesaparm.py (DMT_* and the graphics modes using them) and of
       VBE12_MODES against dmt113.py, the fixture typed in from VESA DMT 1.13: pixel clock,
@@ -1057,12 +1064,56 @@ def t_once(c: RomCtx) -> None:
     check(m.mem(0x40, 4) == ivt, 'INT 10h %r after the warm reset, %r before' % (m.mem(0x40, 4), ivt))
 
 
+LAYER_MODES = (0x03, 0x07, 0x04, 0x06, 0x0D, 0x12, 0x13, 0x100, 0x101, 0x102, 0x104, 0x108, 0x10F, 0x111, 0x112)
+
+
+def t_layers(c: Ctx) -> str:
+    """rom.image.layers: generic code touches no extension register (src/rom/CLAUDE.md, "Layers").
+    Both images built from this source (build.py --chip, every profile, with --symbols) run on the
+    model: POST, then in a mode of each kind (LAYER_MODES: text, CGA, planar, 256 colours, VESA
+    text, planar, 8, 16 and 32 bits a pixel) the calls of romcompare.mode_calls, then
+    romcompare.GLOBAL_CALLS. Each access to CR2D and up, SR08 and up, 46E8h, 102h, 4AE8h or an
+    engine port is put on the routine responsible (layercheck.py: the innermost on the call stack
+    that is no access helper); none may be in a file of Layer: generic."""
+    from layercheck import LayerMachine, Symbols
+    from romcompare import BUF, GLOBAL_CALLS, mode_calls
+    sys.path.insert(0, os.path.join(REPO, 'src', 'rom'))
+    import chips
+    nasm = need_nasm()
+    fonts = os.path.join(c.build, 'fonts')
+    if not os.path.isdir(fonts):
+        raise Skip('%s not found (make fonts)' % fonts)
+    bad: list[str] = []
+    touched = 0
+    with tempfile.TemporaryDirectory() as td:
+        for chip in chips.codes():
+            rom, sym = os.path.join(td, chip + '.vbi'), os.path.join(td, chip + '.sym')
+            subprocess.run([sys.executable, os.path.join(REPO, 'src', 'rom', 'build.py'), '--nasm', nasm, '--fonts',
+                            fonts, '-o', rom, '--chip', chip, '--sha', '00000000', '--symbols', sym],
+                           check=True, capture_output=True)
+            m = LayerMachine(open(rom, 'rb').read()[:IMAGE], Symbols(sym))
+            m.post()
+            m.mu.mem_write(BUF * 16, bytes(b for i in range(0x8000) for b in (0x40 + i % 40, 0x10 + i % 0x70)))
+            for mode in LAYER_MODES:
+                calls = [{'ax': 0x4F02, 'bx': mode} if mode > 0xFF else {'ax': mode}]
+                for regs in calls + mode_calls(m.mem(0x484, 1)[0], struct.unpack('<H', m.mem(0x44A, 2))[0],
+                                               max(1, m.mem(0x485, 1)[0])):
+                    m.int10(**regs)
+            for regs in GLOBAL_CALLS:
+                m.int10(**regs)
+            touched += len(m.touched)
+            bad += ['%s.vbi %s' % (chip, b) for b in m.generic()]
+    check(not bad, 'generic code touches extension registers: ' + '; '.join(bad[:8]))
+    return '%d images, %d (register, routine) touches, none from generic code' % (len(chips.codes()), touched)
+
+
 # the tests of this module: name, test, categories (tests.py TAGS)
 TESTS: list[tuple[str, TestFn, str]] = [
     ('rom.image.header', RomTest(t_header), 'rom emu cleanroom clean'),
     ('rom.image.unchanged_by_post', RomTest(t_image), 'rom emu cleanroom clean'),
     ('rom.image.driver_reads', RomTest(t_driver_reads), 'rom vbe emu cleanroom clean'),
     ('rom.image.mclk_build', t_mclk_build, 'rom s3 emu cleanroom clean'),
+    ('rom.image.layers', t_layers, 'rom s3 emu cleanroom clean'),
     ('rom.image.dmt_timings', t_dmt_timings, 'vbe emu cleanroom clean'),
     ('rom.post.wake_and_return', RomTest(t_wake_and_return), 'rom emu cleanroom clean'),
     ('rom.post.signon', RomTest(t_signon), 'rom emu cleanroom clean'),
