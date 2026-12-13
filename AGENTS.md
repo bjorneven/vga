@@ -20,6 +20,14 @@ Third-party test programs are black boxes: the CGA Compatibility Tester
 in 86Box and real hardware on our ROM and judged by what they show. Their readme and documentation may be read; their
 source code never, not even to look up an option. Explain their results from the ROM, the
 specification and our emulator.
+The boards' own video BIOSes (the vendor ROMs of the test cards) are dirty-side material. The clean
+side never takes data from a board running its own BIOS: no VGAREGS or VGAREGSW dumps, VGALOG traces,
+VALIDATE or S3TESTS logs, measurements or register values read with the vendor ROM in the card, and no
+test plan that asks for them. Test images and dumps are made with our ROM only. When the question is
+what the board's own BIOS does (which value it leaves in a register, whether the board shows a
+problem with it), ask the dirty side through a return question
+([return/dirty-side-questions.md](return/dirty-side-questions.md)); the answer comes back as rule text
+in a cleanroom export, as MODE-153's "both boards read CR54 = 30h with their own BIOSes" did.
 
 ## Project context
 
