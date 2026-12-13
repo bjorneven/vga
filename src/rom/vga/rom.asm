@@ -268,21 +268,12 @@ pcir:   db "PCIR"               ; 00h: signature
 ; the RAM copy; AX = the card's PCI address (bus in AH, device/function in AL). Every register is
 ; kept; returns by RETF with CF = 0 (success).
 ;
-; The steps: hook INT 10h, wait the power-up pause, run the POST steps (post/chip.inc, the order
-; of POST-40), set mode 03h through our own INT 10h (the power-on mode on a colour display,
-; POST-34), print the sign-on (POST-39), lock the S3 registers again (POST-8) and point the index
-; registers at standard registers (CONV-14), and hold the screen about 1.9 s, silently, so the
-; sign-on can be read before the system BIOS goes on.
-;
-; The power-up pause: at least 2 ms, measured on the PIT, before the first access to the chip,
-; so the DRAM and the chip are ready after power-on. The DRAM sheets of the boards ask for at
-; most 500 us after VCC before the memory is relied on (POST-41: 100 us HM514260A, 200 us
-; TC514256AP and the Vitelic parts, 500 us M5M44260CJ), and the ROM must make sure of it itself
-; rather than count on the system BIOS's time before the call. The 2 ms is the owner's choice
-; (28 November 2026): four times the DRAM's longest, and room for the chip, the Trio64V+ above
-; all, to come up after reset; neither data book gives a time for that. 4800 counts of channel
-; 0 last at least 2 ms whether it counts by 1 or by 2 (pit_delay, hw/timer.inc). Every call
-; waits: it costs 2 to 4 ms and no flag is needed to skip it.
+; The steps: hook INT 10h, run the chip's POST steps (chip_post, the family's: the power-up pause
+; and the steps of POST-40), fill the BIOS data (POST-37), set mode 03h through our own INT 10h
+; (the power-on mode on a colour display, POST-34), print the sign-on (POST-39), lock the chip's
+; registers again (chip_lock, POST-8) and point the index registers at standard registers
+; (CONV-14), and hold the screen about 4 s, silently, so the sign-on can be read before the system
+; BIOS goes on.
 ;
 ; Every call runs the whole POST, cold or warm (POST-27, POST-34): the memory clock, the S3 state
 ; and mode 03h are set again even when INT 10h already points at an int10 of ours (a BIOS may call
@@ -296,7 +287,6 @@ pcir:   db "PCIR"               ; 00h: signature
 ; The image is never written (ROM-6): all state lives in RAM or on the stack.
 ; ---------------------------------------------------------------------------
 INIT_AX equ 18                  ; [bp+INIT_AX] = AX at entry: PUSHA (8 words), DS, ES
-POWER_UP_PAUSE equ 4800         ; PIT counts: at least 2 ms in mode 2 or 3 (2386 PIT clocks)
 INIT_AGAIN equ -2               ; [bp+INIT_AGAIN] = FFFFh when POST ran already since the last reset
 
 init:   pusha
@@ -310,27 +300,14 @@ init:   pusha
         call hook_int10
 .again: push cs
         pop ds                  ; DS = the ROM, for the sign-on strings
-        mov cx, POWER_UP_PAUSE
-        call pit_delay          ; POST-41: the power-up pause
-        call post_wake          ; POST-2, POST-3, POST-35
-        call post_dclk_pll      ; project choice: restart the pixel clock PLL (#182)
         mov bx, [bp+INIT_AX]
-        call post_pci           ; POST-1, POST-9; CF = 1: not our device
-        call post_linear        ; POST-11, POST-13
-        call post_engine_wait   ; project choice: a warm boot's engine command ends first
-        call post_mmio_off      ; POST-40, POST-31, POST-36r: A0000h is video memory (#330)
-        call post_mclk          ; POST-21 to POST-27, POST-29
-        call mem_size           ; POST-41, POST-14 to POST-17
-        call post_engine        ; POST-30 to POST-33
-        call post_s3_state      ; POST-36
-%if HAS_STREAMS
-        call post_streams       ; POST-49: MM81EC, at POST only (#372)
-%endif
+        call chip_post          ; the chip's steps: the pause, the wake-up, PCI, clocks, memory
         call post_bda           ; POST-37
         mov ax, 0x0003          ; mode 03h, cleared (POST-34)
         int 0x10
         call signon             ; POST-39
-        call post_lock          ; POST-8, CONV-14
+        call chip_lock          ; POST-8
+        call post_indexes       ; CONV-14
         cmp word [bp+INIT_AGAIN], 0
         jne .done               ; a repeated call: no second hold
         mov cx, 73              ; 73 x 54.9 ms: 4.01 s, so the sign-on can be read on an LCD that
@@ -399,10 +376,8 @@ set_vector:
 %include "vga/hw/regs.inc"
 %include "hw/timer.inc"
 %include "hw/engine.inc"
-%include "post/chip.inc"
-%include "post/memsize.inc"
-%include "post/s3state.inc"
-%include "post/signon.inc"
+%include "vga/post/bda.inc"
+%include "vga/post/signon.inc"
 %include "int10.inc"
 %include "mode/modes.inc"
 %include "mode/modeset.inc"

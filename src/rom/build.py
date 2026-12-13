@@ -15,7 +15,7 @@ knows a repeated call by the INT 10h vector (vga/rom.asm init).
 
 --mclk MHz is the memory clock POST loads, 50 to 70 MHz (default 50, both images), never 55 to 57 MHz
 (POST-23, MCLK-SKIP): the PLL setting nearest to it is computed here (mclk_pll, POST-23) and passed to
-NASM as MCLK_SR10/MCLK_SR11 (post/chip.inc post_mclk). The display FIFO M of the VESA modes depends
+NASM as MCLK_SR10/MCLK_SR11 (s3-trio64/post/chip.inc post_mclk). The display FIFO M of the VESA modes depends
 on the MCLK too, so vbe/vesaparm.inc is written here for that MCLK (vesaparm.generate) into the
 temporary folder NASM runs in: NASM looks for an include in its current folder before the -i ones
 (NASM manual 4.6.1), so the build takes that file, not the tree's (the default MCLK's).

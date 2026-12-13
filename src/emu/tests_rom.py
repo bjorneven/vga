@@ -365,7 +365,7 @@ def t_wake_and_return(c: RomCtx) -> None:
 
 def signon_name(ids: tuple[int, int, int, int]) -> tuple[str, str]:
     """The chip part (line 1) and family (line 2, "" for none) the sign-on names from CR2D, CR2E,
-    CR2F and CR30 (signon_chip, post/signon.inc): CR30 bits 7-4 = Eh and CR2E 10h the Trio32, 11h
+    CR2F and CR30 (signon_chip, vga/post/signon.inc): CR30 bits 7-4 = Eh and CR2E 10h the Trio32, 11h
     the Trio64 (T64-ID-1), with the part from CR2F as the card runs read it (20h 86C764X, 02h
     86C764-P; issue #109), and the Trio64V+ for any CR2F with bit 6 set (POST-44); else "chip ID"
     and CR2D:CR2E, with no family."""

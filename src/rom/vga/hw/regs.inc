@@ -136,7 +136,7 @@ gr_table:
 .done:  ret
 
 ; gr_plain: the graphics controller for plain CPU access to a 64 KB window at A0000h, for the
-; memory test (mem_size, post/memsize.inc) and for loading the latches (latch_restore,
+; memory test (mem_size, s3-trio64/post/memsize.inc) and for loading the latches (latch_restore,
 ; state/hwstate.inc): GR01 = 00h no set/reset, GR03 = 00h no rotate and no logical function, GR05
 ; = 00h read and write mode 0, GR06 = 05h graphics at A0000h-AFFFFh, GR08 = FFh every bit written
 ; (Ferraro 10.5).

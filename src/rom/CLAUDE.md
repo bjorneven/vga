@@ -180,7 +180,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   only choice. `ext_wake` ([s3-trio64/hw/ext.inc](s3-trio64/hw/ext.inc)) writes 46E8h, tests the sequencer index and writes 3C3h
   only when the chip does not answer. The emulator models such a board with
   `Machine.setup_3c3` (rom_test `wake3c3`). Issue #58. The 86c765.vbi image (the Trio64V+) also writes 3C3h = 01h
-  after the unlock, whatever the chip answered (POST-46, `post_wake` in [post/chip.inc](post/chip.inc), rom_test `vplus`).
+  after the unlock, whatever the chip answered (POST-46, `post_wake` in [s3-trio64/post/chip.inc](s3-trio64/post/chip.inc), rom_test `vplus`).
 - No text mode above 40 MHz. The data book asks for CR31 bit 6 (high speed text font fetch)
   and CR3A bit 5 above 40 MHz (T64-CLK-2). On the DSP-3364P, 132-column text at 41.5 MHz with
   CR31 bit 6 on locked up the machine soon after the mode set (at the latest at the next write to
@@ -206,7 +206,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   (VGAREGS on the 764X: CR53 10h before, 00h after). 86Box loads the font either way, so only a
   card run shows it; the emulator turns the A0000h window off while CR53 bit 4 or 4AE8h bit 5 is
   1 (rom_test `int10_cr53`). Issue #153. POST turns it off too, before the memory test
-  (`post_mmio_off`, [post/s3state.inc](post/s3state.inc)): a warm boot reaches POST before any
+  (`post_mmio_off`, [s3-trio64/post/s3state.inc](s3-trio64/post/s3state.inc)): a warm boot reaches POST before any
   mode set, and with it on no size held and a 2 MB card got the 1 MB code (rom_test `memsize`,
   issue #330).
 - The display FIFO M (CR54 bits 7-3) of a VESA mode is checked with drawing traffic, not on a still
@@ -232,7 +232,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   in MCLKs, up to 63 (issue #293). Windows 98 under load with 30h: clean on the Hercules (2 MB);
   the STB (1 MB) is #308.
 - No mode set writes the Trio64V+ streams FIFO register MM81EC; POST writes it once
-  (`post_streams` in [post/s3state.inc](post/s3state.inc)). ROM 0.9.18 wrote it in every mode
+  (`post_streams` in [s3-trio64/post/s3state.inc](s3-trio64/post/s3state.inc)). ROM 0.9.18 wrote it in every mode
   set, as MODE-153 asks (#364): one 32-bit write of 00003000h through the A8000h MMIO window. On
   the STB Powergraph 64 (1 MB) Windows 98 then locked hard at the login (keyboard dead), and a
   second after it with the write moved after CR67, CR54 and CR60 and the engine idle. With the
@@ -252,7 +252,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   (V+ SR14 and SR18, the only clock and RAMDAC controls besides RESET, V+ 5 and 9.2) and bench tests
   on the card with our own ROM only: its VALIDATE and VGAREGS logs on good and black boots, test
   ROMs that ruled causes out, then the SR14 bit typed in DEBUG. `post_dclk_pll`
-  ([post/chip.inc](post/chip.inc)) does it on every chip (owner); the emulator models such a board
+  ([s3-trio64/post/chip.inc](s3-trio64/post/chip.inc)) does it on every chip (owner); the emulator models such a board
   with `Machine.dclk_dead` (rom_test `dclk_pll`). Issue #182.
 - The pixel clock PLL never runs on an invalid SR12/SR13. With SR15 bit 1 = 1 a MISC write with
   clock select 11b loads SR12/SR13 into the PLL (T64-PLL-1, POST-24). The VESA mode set wrote MISC

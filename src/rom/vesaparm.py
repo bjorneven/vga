@@ -89,7 +89,7 @@ The rules each value follows (spec B unless named):
   memory before it goes back to FIFO filling, so 30h is M = 6 MCLKs. It follows neither MODE-137's
   bound nor MODE-148: on the V+ the underrun protection is the streams FIFO threshold in MM81EC,
   which POST writes (V+ 7.5: "the FIFO threshold values have by far the greatest effect";
-  post/s3state.inc post_streams; no mode set writes it, issue #372). Both V+ boards read 30h after POST and in
+  s3-trio64/post/s3state.inc post_streams; no mode set writes it, issue #372). Both V+ boards read 30h after POST and in
   101h with their own BIOSes. From ROM 0.9.10 to 0.9.17 this image wrote the Trio64's bound
   converted to MCLKs, up to 63 (issue #293), which findings.md flagged. N (CR60) stays FFh in every
   mode on both chips (MODE-135, MODE-148). The entry cycle of the Trio64's bound stays the slowest

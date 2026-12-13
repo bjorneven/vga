@@ -6,7 +6,7 @@
 ;
 ; Routines: load_engine, load_dclk, load_s3; the tables mode_vga_cr, mode_vga_sr, mode_enh_cr,
 ; mode_enh_sr. No mode set writes the Trio64V+ streams FIFO register MM81EC: POST does
-; (post_streams in post/s3state.inc; issue #372).
+; (post_streams in s3-trio64/post/s3state.inc; issue #372).
 
 ; load_engine: the graphics engine's mode register 4AE8h, written only while CR40 bit 0 opens the
 ; engine registers (T32/64 11.2.2, 4AE8h; MODE-132, MODE-146). The mode set calls it first, before
@@ -128,7 +128,7 @@ load_s3:
 ;     MCLK less than 57 MHz" (T32/64 SRA; V+ SRA; spec A POST-20 and its open question 5: the
 ;     VRAM test passed with it on the VI-940 at 50.1, 60 and 69.8 MHz). It made 16- and 32-bit
 ;     writes 31-45 % faster in every mode, also on top of CR31 bit 2 (32-bit writes in text and
-;     13h +39-44 %). POST sets it (post_sr, post/s3state.inc); MCLK_SRA is 80h below 57 MHz and
+;     13h +39-44 %). POST sets it (post_sr, s3-trio64/post/s3state.inc); MCLK_SRA is 80h below 57 MHz and
 ;     00h from there on (build.py mclk_sra). A mode set never writes SRA (MODE-150, issue #365;
 ;     from ROM 0.8.9 to 0.9.17 both tables wrote bit 7), so a value a driver left there stays.
 ;     SR15 bit 7, its pair for linear addressing, stays 0 (POST-25): the ROM has no linear window.

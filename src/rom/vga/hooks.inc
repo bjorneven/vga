@@ -16,6 +16,16 @@
 ;   PCI_VENDOR, PCI_DEVICE   the PCI IDs of the PCIR header (PCI 2.3 6.3.1.2; ROM-2)
 ; Hooks (in, out and kept registers; the move into layers adds the rest with their topics,
 ; .claude/skills/refactor-video-rom/layers-map.md):
+;   chip_post        the chip's POST steps, from the power-up pause to its registers after POST
+;                    (POST-40), before init fills the BIOS data. In: BX = the card's PCI address
+;                    as the system BIOS passed it, DS = CS. Clobbers: EAX, EBX, ECX, EDX, SI, DI,
+;                    ES.
+;   chip_signon_name the sign-on's line 1 up to " Video BIOS": the chip maker and part (POST-39).
+;                    In: DS = CS. Out: DI = the start of line 2 for chip_signon (a string, or 0).
+;                    Clobbers: AX, BX, CX, SI.
+;   chip_signon      the sign-on's line 2 (POST-39). In: DI from chip_signon_name, DS = CS.
+;                    Clobbers: EAX, EBX, ECX, EDX, SI.
+;   chip_lock        the chip's registers locked again at the end of POST (POST-8). Clobbers: AX.
 ;   chip_open        the chip's extension registers open for one INT 10h call, as a program may
 ;                    have left them closed. Out: ESI, what chip_close puts back. Kept: all but ESI.
 ;   chip_close       the keys and the CRTC index back as chip_open found them (CONV-8, CONV-9).

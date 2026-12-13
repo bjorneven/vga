@@ -86,7 +86,7 @@ CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # g
     '764x': ('764x', (), ('rom.post.signon', 'rom.post.memsize', 'rom.post.warm_boot_state', 'bios.vbe.fifo_m', 's3tests.post', 's3tests.764',
                           'model.sr8_readback', 'tool.s3tests.mclk_board', 'tool.s3tests.cr54_reserved', 's3tests.whole')),
     # The 86c765.vbi image's own build: its data (the fonts, the mode and parameter tables, the
-    # last 13 KB) is where 86c764.vbi has it, but the 765 profile's code early in POST (post/chip.inc)
+    # last 13 KB) is where 86c764.vbi has it, but the 765 profile's code early in POST (s3-trio64/post/chip.inc)
     # moves nearly every routine after it, so the tests that run the ROM's code run once more on
     # this image (POST, INT 10h, VBE, the modes and the tables as INT 10h returns them).
     # 765_rom: the emulator tests of the ROM alone, rom.*, bios.* and app.* (a name ending in a dot

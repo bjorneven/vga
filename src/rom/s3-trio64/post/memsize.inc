@@ -1,6 +1,6 @@
-; post/memsize.inc - the POST step that powers up the DRAM and finds how much memory the card
+; s3-trio64/post/memsize.inc - the POST step that powers up the DRAM and finds how much memory the card
 ; has (POST-41, POST-14 to POST-17; T32/64 section 7). The order of all the steps is in
-; post/chip.inc.
+; s3-trio64/post/chip.inc.
 ; Layer: S3 Trio64 family
 ;
 ; Routines: mem_size, mem_try.

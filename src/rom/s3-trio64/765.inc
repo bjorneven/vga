@@ -14,7 +14,7 @@
 %define PCI_VENDOR       0x5333
 %define PCI_DEVICE       0x8811
 
-; The chip IDs ext_chip_match compares (post/chip.inc), after CR38 is unlocked: CR30 = E1h and
+; The chip IDs ext_chip_match compares (s3-trio64/post/chip.inc), after CR38 is unlocked: CR30 = E1h and
 ; CR2E = 11h on the Trio64 and the Trio64V+ alike (T64-ID-1, POST-44); CR2F bit 6 = 1 on a Trio64V+, whatever its other bits (POST-44).
 %define CHIP_CR30        0xE1
 %define CHIP_CR2E        0x11

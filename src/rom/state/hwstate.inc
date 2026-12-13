@@ -121,7 +121,7 @@ LATCH_ADDR equ 0xFFFF           ; the last byte of the 64 KB at A0000h: past the
 latch_restore:
         SET_SR 0x04, 0x06       ; planar: no chain 4, no odd/even (Ferraro 10.3.5)
         mov si, gr_plain        ; read and write mode 0, A0000h-AFFFFh, every bit from the CPU
-        call gr_table           ;   (post/memsize.inc)
+        call gr_table           ;   (s3-trio64/post/memsize.inc)
         push word 0xA000
         pop fs
         xor bx, bx              ; ECX = the four bytes at LATCH_ADDR, plane 0 in CL

@@ -1,10 +1,11 @@
-; post/chip.inc - the power-on self test (POST) of the card: the steps init (vga/rom.asm) runs
-; before it sets mode 03h, and the first of them, which bring the chip up.
+; s3-trio64/post/chip.inc - the power-on self test (POST) of the chip: chip_post, the steps init
+; (vga/rom.asm) runs before the BIOS data and mode 03h, and the first of them, which bring the
+; chip up.
 ; Layer: S3 Trio64 family
 ;
-; Steps, in the order init calls them (the order is spec A's, POST-40, because each step needs
-; the one before; T32/64 section 11, "Software Setup", gives the chip's own start-up order):
-;   (init first waits the power-up pause, at least 2 ms, vga/rom.asm; POST-41)
+; Steps, in the order chip_post calls them (the order is spec A's, POST-40, because each step
+; needs the one before; T32/64 section 11, "Software Setup", gives the chip's own start-up order):
+;   (first the power-up pause, at least 2 ms, below; POST-41)
 ;   post_wake      wake the chip up and open its registers         (POST-2, POST-3, POST-35,
 ;                  POST-46)
 ;   post_dclk_pll  restart the pixel clock PLL                      (project choice, issue #182)
@@ -12,17 +13,19 @@
 ;   post_linear    linear addressing off                            (POST-11, POST-13)
 ;   post_engine_wait  wait for a running engine command (warm boot) (project choice)
 ;   post_mmio_off  memory-mapped I/O off (warm boot, issue #330)    (POST-40, POST-31, POST-36r)
-;                  the last two: post/s3state.inc
+;                  the last two: s3-trio64/post/s3state.inc
 ;   post_mclk      program the memory clock, then a pause           (POST-21 to POST-27, POST-29)
 ;   mem_size       DRAM power-up, find the memory size              (POST-41, POST-14 to POST-17)
-;                  post/memsize.inc
+;                  s3-trio64/post/memsize.inc
 ;   post_engine    reset and idle the graphics engine, then close   (POST-30 to POST-33)
 ;                  its registers (engine_close, hw/engine.inc)
 ;   post_s3_state  the S3 registers after POST                      (POST-36)
-;   post_bda       BIOS data area, vectors and tables               (POST-37)
-;                  the last three: post/s3state.inc
-; After the mode set and the sign-on (post/signon.inc), post_lock (post/s3state.inc) locks the
-; S3 registers and leaves the index registers on standard registers (POST-8, CONV-14).
+;   post_streams   the Trio64V+ streams FIFO (HAS_STREAMS)          (POST-49, issue #372)
+;                  the last three: s3-trio64/post/s3state.inc
+; Then init fills the BIOS data (post_bda, POST-37), sets mode 03h and signs on
+; (vga/post/signon.inc, with chip_signon_name and chip_signon below); chip_lock
+; (s3-trio64/post/s3state.inc) locks the S3 registers again (POST-8) before init leaves the index
+; registers on standard registers (CONV-14).
 ;
 ; A newcomer's map: what a video BIOS must do at POST is not one standard but the sum of
 ; several. PCI 2.3 section 6.3 says how the system BIOS finds and calls the ROM; the chip's data
@@ -30,6 +33,43 @@
 ; the IBM BIOS Interface Technical Reference and RBIL say which BIOS data and vectors a VGA BIOS
 ; must leave behind (Ferraro 9.3 for an overview). Spec A (cleanroom-facts/s3/cleanroom/
 ; spec-a-post.md) collects all of them as rules with their sources.
+
+; ---------------------------------------------------------------------------
+; chip_post: the chip's POST steps, in the order above. In: BX = the card's PCI address (bus in
+; BH, device/function in BL, as the system BIOS passed it in AX), DS = CS. The steps go on when the
+; device there is not ours (post_pci, POST-1). Clobbers: EAX, EBX, ECX, EDX, SI, DI, ES.
+;
+; The power-up pause: at least 2 ms, measured on the PIT, before the first access to the chip,
+; so the DRAM and the chip are ready after power-on. The DRAM sheets of the boards ask for at
+; most 500 us after VCC before the memory is relied on (POST-41: 100 us HM514260A, 200 us
+; TC514256AP and the Vitelic parts, 500 us M5M44260CJ), and the ROM must make sure of it itself
+; rather than count on the system BIOS's time before the call. The 2 ms is the owner's choice
+; (28 November 2026): four times the DRAM's longest, and room for the chip, the Trio64V+ above
+; all, to come up after reset; neither data book gives a time for that. 4800 counts of channel
+; 0 last at least 2 ms whether it counts by 1 or by 2 (pit_delay, hw/timer.inc). Every call
+; waits: it costs 2 to 4 ms and no flag is needed to skip it.
+; ---------------------------------------------------------------------------
+POWER_UP_PAUSE equ 4800         ; PIT counts: at least 2 ms in mode 2 or 3 (2386 PIT clocks)
+
+chip_post:
+        push bx                 ; the PCI address, for post_pci
+        mov cx, POWER_UP_PAUSE
+        call pit_delay          ; POST-41: the power-up pause
+        call post_wake          ; POST-2, POST-3, POST-35
+        call post_dclk_pll      ; project choice: restart the pixel clock PLL (#182)
+        pop bx
+        call post_pci           ; POST-1, POST-9; CF = 1: not our device
+        call post_linear        ; POST-11, POST-13; CF from post_pci
+        call post_engine_wait   ; project choice: a warm boot's engine command ends first
+        call post_mmio_off      ; POST-40, POST-31, POST-36r: A0000h is video memory (#330)
+        call post_mclk          ; POST-21 to POST-27, POST-29
+        call mem_size           ; POST-41, POST-14 to POST-17
+        call post_engine        ; POST-30 to POST-33
+        call post_s3_state      ; POST-36
+%if HAS_STREAMS
+        call post_streams       ; POST-49: MM81EC, at POST only (#372)
+%endif
+        ret
 
 ; ---------------------------------------------------------------------------
 ; post_wake: wake the chip, unlock the S3 registers, make the VGA registers writable.
@@ -67,7 +107,7 @@ post_wake:
 ; a Trio64V+, the two boards read 41h and 54h). The image may boot on another chip of the family,
 ; which shares its PCI IDs (POST-43), so a chip-only feature asks first and acts as if its
 ; capability were 0 when the chip is not the profile's (src/rom/CLAUDE.md, "Layers"): 4F15h
-; (vbe/ddc.inc) and post_streams (post/s3state.inc). CR38 = 48h is enough. POST does not ask: the
+; (vbe/ddc.inc) and post_streams (s3-trio64/post/s3state.inc). CR38 = 48h is enough. POST does not ask: the
 ; Trio64V+ rows of spec A are built into the 86c765.vbi image (its profile's HAS_x), which never
 ; reads CR6F for LPB mode either (on both of our V+ boards a CR6F read leaves CR38 = CR39 = 10h
 ; until the next POST, issue #267). Only in an image with a capability that asks (HAS_DDC_SERIAL,
@@ -172,7 +212,7 @@ DCLK_POST_SR13 equ 0x28         ; SR13: M = 40: 25.057 MHz, VCO 200.5 MHz (MODE-
 %endif
 %ifndef MCLK_SRA
 %define MCLK_SRA 0x80           ; SRA bit 7, 2-MCLK CPU writes below 57 MHz (build.py mclk_sra;
-                                ;   POST writes it, post_sr in post/s3state.inc)
+                                ;   POST writes it, post_sr in s3-trio64/post/s3state.inc)
 %endif
 post_mclk:
         mov dx, MISC_READ

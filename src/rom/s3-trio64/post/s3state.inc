@@ -1,11 +1,10 @@
-; post/s3state.inc - the last POST steps: the graphics engine reset and closed, the S3 registers
-; after POST, the BIOS data area and video vectors, and the registers locked with the indexes
-; on standard registers (POST-30 to POST-33, POST-36, POST-37, POST-8, CONV-14).
-; The order of all the steps is in post/chip.inc.
-; Layer: mixed
+; s3-trio64/post/s3state.inc - the last POST steps of the chip: the graphics engine reset and
+; closed, the S3 registers after POST, and the registers locked again (POST-30 to POST-33,
+; POST-36, POST-8). The order of all the steps is chip_post's (s3-trio64/post/chip.inc).
+; Layer: S3 Trio64 family
 ;
-; Routines: post_engine_wait and post_mmio_off (before the memory clock, post/chip.inc),
-; post_engine, post_s3_state, post_streams (86c765.vbi), post_bda, post_lock.
+; Routines: post_engine_wait and post_mmio_off (before the memory clock), post_engine,
+; post_s3_state, post_streams (HAS_STREAMS), chip_lock (a hook, after the sign-on).
 
 ; ---------------------------------------------------------------------------
 ; post_engine_wait: let a command the graphics engine may still be running end before the memory
@@ -77,7 +76,7 @@ post_engine:
 ; a second after the login, with the write first in the mode set and with it after CR67, CR54 and
 ; CR60 alike, and logged in with the write at POST only (test images w365a, w365d, w365e, 13
 ; December 2026). The Trio64V+ BIOSes of the MODE-153 evidence write it at POST too. Asked back as
-; Q-2026-12-12-2. On a chip that is not a Trio64V+ (ext_chip_match, post/chip.inc; the image may boot on
+; Q-2026-12-12-2. On a chip that is not a Trio64V+ (ext_chip_match, s3-trio64/post/chip.inc; the image may boot on
 ; a Trio64, which shares its PCI ID) nothing is written.
 ; In: the S3 registers unlocked (CR38 = 48h). Clobbers: AX, BL, CX, DX.
 post_streams:
@@ -153,60 +152,12 @@ post_sr:
         db 0xFF
 
 ; ---------------------------------------------------------------------------
-; post_bda: the VGA fields of the BIOS data area and the video vectors (POST-37). The mode set
-; fills the fields that belong to a mode; these are the ones that describe the adapter.
-;   0087h = 60h: 256 KB (bits 6-5, POST-19), colour display (bit 1 = 0, POST-42), cursor
-;           emulation on (bit 0 = 0), the video system active (BDA-14)
-;   0088h = 09h: switch setting 9h, no feature connector bits (BDA-15)
-;   0089h = 11h: 400 lines for the text modes (bits 7, 4 = 01b), VGA active (bit 0); default
-;           palette loading on, grey summing off, colour display (bits 3-1 = 0) (BDA-16)
-;   008Ah = 0Bh: the DCC table entry of a VGA with a colour display, no alternate (BDA-18, TAB-22)
-;   00A8h: the save pointer table in the ROM (BDA-19, TAB-16; tables/tables.inc)
-; INT 1Fh: the 8x8 glyphs of codes 80h-FFh; INT 43h: the 8x8 font (TAB-28).
-; INT 6Dh: our INT 10h entry (TAB-30). INT 42h was set when init hooked INT 10h.
-; Clobbers: AX, DX, DI.
+; chip_lock: the S3 registers locked, the very end of POST after the sign-on: SR08, CR38, CR39 =
+; 00h, the power-on (locked) state (POST-8). init then leaves the index registers on standard
+; registers (post_indexes, vga/post/bda.inc). Clobbers: AX.
 ; ---------------------------------------------------------------------------
-post_bda:
-        push ds
-        mov ax, BDA_SEG
-        mov ds, ax
-        mov byte [BDA_VIDEO_CTL], 0x60
-        mov byte [BDA_SWITCHES], 0x09
-        mov byte [BDA_VGA_FLAGS], 0x11
-        mov byte [BDA_DCC_INDEX], 0x0B
-        mov word [BDA_SAVE_PTR], save_ptr_table
-        mov word [BDA_SAVE_PTR+2], ROMSEG
-        pop ds
-        mov dx, ROMSEG
-        mov ax, font8x8 + 128*8
-        mov di, VEC_INT1F
-        call set_vector
-        mov ax, font8x8
-        mov di, VEC_INT43
-        call set_vector
-        mov ax, int10
-        mov di, VEC_INT6D
-        jmp set_vector
-
-; ---------------------------------------------------------------------------
-; post_lock: the very end of POST, after the sign-on. SR08, CR38, CR39 = 00h, the power-on
-; (locked) state (POST-8). Then the three index registers on standard registers, SR04, GR06 and
-; CR0F (CONV-14), not on the lock keys the writes before left them at: a program that writes
-; 3C5h, 3CFh or 3D5h without setting the index first then changes a standard register, as on
-; the cards such programs were written for. INT 10h keeps them so afterwards (CONV-9).
-; Clobbers: AX, DX.
-; ---------------------------------------------------------------------------
-post_lock:
+chip_lock:
         SET_SR 0x08, 0x00
         SET_CR 0x38, 0x00
         SET_CR 0x39, 0x00
-        mov dx, SEQ_INDEX
-        mov al, 0x04
-        out dx, al
-        mov dx, GC_INDEX
-        mov al, 0x06
-        out dx, al
-        call crtc_port
-        mov al, 0x0F
-        out dx, al
         ret

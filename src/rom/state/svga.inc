@@ -9,7 +9,7 @@
 ;   the registers of s3_state_regs, a byte each in the list's order: every S3 register the
 ;     mode sets and POST give a value that may differ between modes, the graphics engine's
 ;     register lock CR40, the DPMS syncs SR0D and SRA (its bit 7, the 2-MCLK writes, set by
-;     POST, post/s3state.inc) among them (T32/64 sections 15-17)
+;     POST, s3-trio64/post/s3state.inc) among them (T32/64 sections 15-17)
 ;   the value the last mode set wrote to the graphics engine's 4AE8h: 01h in a packed or direct
 ;     colour VESA mode, else 00h (MODE-132, MODE-146), from the mode in 0040:0049h. The data
 ;     book has 4AE8h read/write (T32/64 18), but no card run has read it back yet, and a wrong

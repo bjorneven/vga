@@ -3,7 +3,7 @@
 ; Layer: S3 Trio64 family
 ;
 ; Routines:
-;   ext_unlock         the S3 register keys open (POST-3); post_lock closes them (post/s3state.inc)
+;   ext_unlock         the S3 register keys open (POST-3); post_lock closes them (s3-trio64/post/s3state.inc)
 ;   chip_open, chip_close   the CRTC keys open for one INT 10h call, then back as found (CONV-8,
 ;                      CONV-9; hooks of vga/hooks.inc)
 ;   chip_open_call     call a routine with the S3 registers open, keys and indexes kept (CONV-8,

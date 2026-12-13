@@ -550,7 +550,7 @@ VESA mode set while Windows runs (bit 4 still 0) would need an owner decision ag
 when the card has less memory than the chip's smallest size. PCI 2.3 6.3.3.1.2 gives one way only:
 setting the size byte to 00h removes the ROM. There is no return code. For the primary VGA that probably leaves
 no video at all, which may be worse than A-5b's 1 MB fallback with a working text console. `mem_size`
-([memsize.inc](../src/rom/post/memsize.inc)) has no failure exit: when the 1 MB candidate fails,
+([memsize.inc](../src/rom/s3-trio64/post/memsize.inc)) has no failure exit: when the 1 MB candidate fails,
 the code stays and POST goes on. Nothing on the card catches a ROM that finds too little memory.
 S3TESTS's VRAM test stops at TotalMemory. The emulator returns the strapped size whatever CR36
 holds (POST-15's "not checked"), so it cannot show the case either.
