@@ -4351,7 +4351,7 @@ dswitch:
         ret
 
 ; seqans: AL = the sequencer index read back after writing 01h to 3C4h: 01h in bits 4-0 when the
-; chip decodes its ports, FFh from an empty bus when it does not (the test of the ROM's vga_enable).
+; chip decodes its ports, FFh from an empty bus when it does not (the test the ROM's wake-up makes).
 seqans: mov dx,0x3C4
         mov al,1
         out dx,al
