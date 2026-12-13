@@ -99,8 +99,9 @@
 ;     regs.inc          register access: CRTC, sequencer, graphics and attribute controllers, S3
 ;                       keys, register blocks, PCI
 ;     timer.inc         PIT waits and the speaker
-;     engine.inc        the graphics engine steps the clear, the VESA scroll and POST share:
-;                       the bounded idle wait, the reset, the register lists
+;     engine.inc        the graphics engine steps the clear, the VESA scroll, the mode set and
+;                       POST share: its registers opened and closed, the bounded idle wait, the
+;                       reset, the register lists
 ;   post/               the power-on self test
 ;     chip.inc          the order of the steps; wake-up, PCI, linear addressing, memory clock
 ;     memsize.inc       the DRAM power-up and the memory size

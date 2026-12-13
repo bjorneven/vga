@@ -26,7 +26,7 @@ load_engine:
         call current_mode_row
         mov cl, [cs:di+TM_FLAGS]
         and cl, TM_VESA | TM_256
-        MOD_CR 0x40, 0x00, 0x01 ; the engine registers open
+        call engine_open
         mov dx, S3_ADV_FUNC
         xor ax, ax
         cmp cl, TM_VESA | TM_256
@@ -35,7 +35,7 @@ load_engine:
         out dx, ax
         ret
 .vga:   out dx, ax              ; 0000h: VGA (MODE-146)
-        jmp engine_close        ; MODE-149 (post/s3state.inc)
+        jmp engine_close        ; MODE-149 (hw/engine.inc)
 
 ; load_dclk: a VESA mode's pixel clock in SR12 and SR13 before MISC (MODE-121: SR12 and SR13 are
 ; written, then MISC bits 3-2 = 11b, then the load). With SR15 bit 1 = 1 (POST-25, MODE-121) the

@@ -131,7 +131,7 @@ vesa_move:
         mov ah, [bp+DV_CR50]
         mov al, 0x50
         call cr_set
-        MOD_CR 0x40, 0x00, 0x01 ; the engine registers open
+        call engine_open
         call engine_idle
         jc .reset
         mov si, engine_fill_regs        ; scissors 0-4095, FRGD_MIX, every plane (hw/engine.inc)

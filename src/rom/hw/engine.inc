@@ -6,14 +6,38 @@
 ; Background: the engine draws inside the chip (rectangle fill, BitBLT) from commands written to
 ; its I/O registers. A command is queued in a FIFO and runs while the CPU goes on, so every step
 ; waits for the engine to be idle before it writes (ENG-3), and the wait has a bound so a stopped
-; engine cannot hang the BIOS (POST-33). CR40 bit 0 = 1 opens the registers; post/s3state.inc
-; opens and closes them (post_engine, engine_close).
+; engine cannot hang the BIOS (POST-33). CR40 bit 0 = 1 opens the registers (engine_open); POST
+; and every VGA mode set close them again (engine_close, MODE-149).
 ;
 ; Routines:
+;   engine_open   CR40 bit 0 = 1: the engine registers open (T32/64 11.2.2)
+;   engine_close  CR40 bit 0 = 0 once the engine is idle (POST-33, MODE-149)
 ;   engine_idle   wait until the engine is idle, CF = 1 if it never is (ENG-3, POST-33)
 ;   engine_abort  reset an engine that did not go idle (POST-30)
 ;   port_words    OUT DX, AX for each (port, word) of a list at CS:SI
 ; Data: engine_fill_regs, the setup of a fill (mode data).
+
+; engine_open: CR40 bit 0 = 1, the engine registers open (9AE8h and the others of T32/64
+; section 18; T32/64 11.2.2). In: the S3 registers unlocked. Clobbers: AX, BL.
+engine_open:
+        MOD_CR 0x40, 0x00, 0x01
+        ret
+
+; engine_close: CR40 bit 0 = 0, the engine registers closed, once the engine reports idle (9AE8h
+; bit 9 = 0) within a bounded number of reads; if it never does, CR40 bit 0 stays 1 rather than
+; hang (POST-33; T32/64 11.2.2). POST and every VGA mode set end with it (MODE-149).
+; Clobbers: AX, BL, CX, DX.
+engine_close:
+        mov dx, S3_GP_STAT
+        mov cx, 10000
+.idle:  in ax, dx
+        test ax, 0x0200
+        jz .lock
+        dec cx
+        jnz .idle
+        ret                     ; never idle: CR40 bit 0 stays 1
+.lock:  MOD_CR 0x40, 0x01, 0x00
+        ret
 
 ; engine_abort: reset an engine that did not go idle (42E8h bits 15-14 = 10b, then 01b; interrupts
 ; off, their status cleared; POST-30). Out: CF = 1. Clobbers: AX, DX.

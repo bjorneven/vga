@@ -15,11 +15,11 @@
 ;   post_mclk      program the memory clock, then a pause           (POST-21 to POST-27, POST-29)
 ;   mem_size       DRAM power-up, find the memory size              (POST-41, POST-14 to POST-17)
 ;                  post/memsize.inc
-;   post_engine    reset and idle the graphics engine               (POST-30 to POST-33)
-;   engine_close   close the engine registers once it is idle       (POST-33, MODE-149)
+;   post_engine    reset and idle the graphics engine, then close   (POST-30 to POST-33)
+;                  its registers (engine_close, hw/engine.inc)
 ;   post_s3_state  the S3 registers after POST                      (POST-36)
 ;   post_bda       BIOS data area, vectors and tables               (POST-37)
-;                  the last four: post/s3state.inc
+;                  the last three: post/s3state.inc
 ; After the mode set and the sign-on (post/signon.inc), post_lock (post/s3state.inc) locks the
 ; S3 registers and leaves the index registers on standard registers (POST-8, CONV-14).
 ;

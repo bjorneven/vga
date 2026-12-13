@@ -106,7 +106,7 @@ clear_buffer:
 ; In: DI = the mode's row, DS = 0040h. Out: CF = 1 when the engine did not finish.
 ; Clobbers: EAX, BX, ECX, DX, SI.
 engine_clear:
-        MOD_CR 0x40, 0x00, 0x01 ; the engine registers open
+        call engine_open
         mov al, 0x50
         call cr_get
         push ax                 ; AH = CR50 as the mode set it
@@ -137,7 +137,7 @@ engine_clear:
         test byte [cs:di+TM_FLAGS], TM_PLANAR
         jz .ret
         OUTW S3_ADV_FUNC, 0x0000
-        call engine_close       ; CR40 bit 0 = 0 once idle (post/s3state.inc)
+        call engine_close       ; CR40 bit 0 = 0 once idle (hw/engine.inc)
 .ret:   popf
         ret
 

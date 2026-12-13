@@ -4,8 +4,7 @@
 ; The order of all the steps is in post/chip.inc.
 ;
 ; Routines: post_engine_wait and post_mmio_off (before the memory clock, post/chip.inc),
-; post_engine, engine_close (also the end of every VGA mode set, MODE-149), post_s3_state,
-; post_streams (86c765.vbi), post_bda, post_lock.
+; post_engine, post_s3_state, post_streams (86c765.vbi), post_bda, post_lock.
 
 ; ---------------------------------------------------------------------------
 ; post_engine_wait: let a command the graphics engine may still be running end before the memory
@@ -20,7 +19,7 @@
 ; POST-30). CR40 bit 0 stays 1: post_engine opens it anyway. Clobbers: AX, BX, ECX, DX.
 ; ---------------------------------------------------------------------------
 post_engine_wait:
-        MOD_CR 0x40, 0x00, 0x01
+        call engine_open
         call engine_idle
         jnc .idle
         call engine_abort
@@ -53,29 +52,13 @@ post_mmio_off:
 ; (POST-33). Clobbers: AX, BL, CX, DX.
 ; ---------------------------------------------------------------------------
 post_engine:
-        MOD_CR 0x40, 0x00, 0x01
+        call engine_open
         OUTW S3_SUBSYS_CTRL, 0x800F     ; reset
         OUTW S3_SUBSYS_CTRL, 0x400F     ; enable
         OUTW S3_ADV_FUNC, 0x0000
         OUTW S3_MULTIFUNC, 0xD000
         OUTW S3_MULTIFUNC, 0xE000
-        ; fall through
-
-; engine_close: CR40 bit 0 = 0, the engine registers closed, once the engine reports idle (9AE8h
-; bit 9 = 0) within a bounded number of reads; if it never does, CR40 bit 0 stays 1 rather than
-; hang (POST-33; T32/64 11.2.2). POST and every VGA mode set end with it (MODE-149).
-; Clobbers: AX, BL, CX, DX.
-engine_close:
-        mov dx, S3_GP_STAT
-        mov cx, 10000
-.idle:  in ax, dx
-        test ax, 0x0200
-        jz .lock
-        dec cx
-        jnz .idle
-        ret                     ; never idle: CR40 bit 0 stays 1
-.lock:  MOD_CR 0x40, 0x01, 0x00
-        ret
+        jmp engine_close        ; CR40 bit 0 = 0 once idle (hw/engine.inc)
 
 %if HAS_STREAMS
 ; ---------------------------------------------------------------------------
@@ -99,7 +82,7 @@ engine_close:
 post_streams:
         call ext_chip_match
         jnz .done
-        MOD_CR 0x40, 0x00, 0x01 ; the enhanced registers open (V+ 15.3.1)
+        call engine_open        ; the enhanced registers open (V+ 15.3.1)
         push es
         SET_CR 0x53, 0x10       ; the Trio64-type MMIO window at A8000h-AFFFFh (CR53 bits 5-3 = 010b)
         mov ax, 0xA000
