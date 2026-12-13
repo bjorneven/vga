@@ -100,9 +100,7 @@ jobs:
           if-no-files-found: error
 
   rom:
-    runs-on:
-      group: Default
-      labels: [bigger]
+    runs-on: ubuntu-26.04
     outputs:
       zip: ${{ steps.pack.outputs.zip }}
     steps:
