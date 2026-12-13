@@ -1283,9 +1283,9 @@ a card streaks at the bound.
 
 **Milestone:** later
 
-**Rules:** ROM-9, ROM-8, ROM-10, ROM-14, POST-39; spec A open question 13
+**Rules:** ROM-9, ROM-8, ROM-10, ROM-14, POST-39
 
-**Question:** Does the identification a video ROM carries affect compatibility? Which programs that
+**Question:** (Spec A open question 13.) Does the identification a video ROM carries affect compatibility? Which programs that
 run with Trio64 and Trio64V+ cards (DOS programs and games, display drivers, Windows, system BIOSes)
 read identification bytes or text from the video ROM, which bytes or text do they look for and at
 which offsets, and what does each do differently when it finds them or not? In particular:
@@ -1307,3 +1307,34 @@ question 13 (answered 14 November 2026: no milestone 1-4 client found that needs
 
 **Wanted:** a rule: which identification bytes or text the ROM should carry, where, and for which
 programs, with "IBM" at C000:001Eh recorded in ROM-9, ROM-10 and ROM-14.
+
+## Q-2026-12-13-2
+
+**Milestone:** later
+
+**Rules:** POST-23, POST-22, CONV-12, MODE-153
+
+**Question:** POST-23 gives the default build 54.9 MHz (54.89 MHz) for every chip. On a Trio64V+ with
+1 MB, windowed video under Windows 98 SE shows thin black lines at that memory clock and none at 50 MHz
+(below). May the default for a Trio64V+ be 50 MHz (50.11 MHz, SR10/SR11 = 41h/28h), or 50 MHz with 1 MB
+only? Which memory clock does a program read after POST on a Trio64V+ board with its own BIOS, with 1 MB
+and with 2 MB?
+
+**Observed:** STB Powergraph 64 (Trio64V+, PCI revision 40h, 1 MB 1-cycle EDO), stock Windows 98 SE
+with its S3 Trio32/64 display driver, a windowed movie at 1024x768 in 256 colours, 13 December 2026,
+the clean ROM:
+- at 54.89 MHz (41h/2Ch): thin black lines that move up and down inside the video window, with every
+  display FIFO M tried (CR54 = 08h, 20h, 30h, 64h, FCh: M = 1, 4, 6, 44, 63 MCLKs);
+- at 50.11 MHz (41h/28h), CR54 = 30h (MODE-153): no lines.
+At 54.89 MHz, 640x480x8, 800x600x8 and 800x600x16 played clean, and so did full-screen playback. During
+windowed playback the display driver turns the Streams Processor on (CR67 = 0Ch) and sets MM81EC =
+0000A10Ch itself; SR10/SR11 stay as POST left them (CONV-12). The 2 MB boards (Hercules Terminator 64,
+a 2 MB Trio64 card) play clean at 54.89 MHz. The clean ROM now defaults to 50 MHz on the Trio64V+ and
+keeps 54.89 MHz on the Trio64.
+
+**Tried:** POST-21 to POST-23, CONV-12, MODE-153 and its source, VP-MEM-5 (V+ 7.5: "The N and M
+parameter settings will normally have little effect"), the V+ data book's MCLK limit (60 MHz) and the
+memory timing registers (CR58 bit 7, CR68, MM81EC bits 15-16).
+
+**Wanted:** POST-23 with a default memory clock for the Trio64V+ (by memory size if needed), and the
+memory clock the boards' own BIOSes load, as a black-box observation.
