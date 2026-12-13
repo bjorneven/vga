@@ -1342,3 +1342,51 @@ memory timing registers (CR58 bit 7, CR68, MM81EC bits 15-16).
 
 **Wanted:** POST-23 with a default memory clock for the Trio64V+ and the Trio64 (by memory size if
 needed), and the memory clock the boards' own BIOSes load, as a black-box observation.
+
+## Q-2026-12-13-3
+
+**Milestone:** later
+
+**Rules:** POST-36e, POST-50, MODE-150, VBE-131, VP-DDC-2
+
+**Question:** On each of the two project Trio64V+ boards (STB Powergraph 64, Hercules Terminator 64), both
+in LPB mode (CR6F bit 0 = 0), the Trio64V+ data book says the chip drives a VESA Advanced Feature
+Connector with its own video signal when a program sets SRD bit 0 = 1 (ENFEAT, pin 151, driven low)
+and SRD bit 1 = 1 (the LPB feature connector), with SR1C bits 1-0 = 00b, the LPB off (MMFF00 bit 0 = 0)
+and the Streams Processor off (CR67 bits 3-2 = 00b): with EVIDEO (pin 203), ESYNC (pin 183) and EVCLK
+(pin 204) high, PA 15-0 (pins 201-199, 189-185, 202, 184, 175, 174, 155, 154, 147, 146) are the pixel
+data outputs and VCLK (pin 148), HSYNC (pin 149), VSYNC (pin 150) and BLANK (pin 206) are outputs
+(V+ 12.5, table 12-3, SRD). (1) Do the two boards route those pins to a connector on the card, with
+EVIDEO, ESYNC and EVCLK pulled up there (a continuity measurement, as the probe of open question 24)?
+(2) Is that programming alone enough for the connector to carry the video signal of the current mode
+with the VGA connector's picture unchanged, and what SRD bits 1-0 does a program read after POST, and
+after a mode set, on a board with its own BIOS, in a mode with a dot clock at or below 37.5 MHz and in
+one above it (the book limits the connector clock VFCVCLK/DCLK to 37.5 MHz, table 4-15 note 2)? (3) On
+the 2 MB Hercules with the LPB feature connector enabled, is the 32-bit PD bus restriction the book
+gives for the Trio64-compatible connector (SRD bit 1 = 0, force CR68 bit 7 = 0) absent, so CR36, CR68
+and SRA read as with the connector off and the picture is unchanged?
+
+**Observed:** The clean ROM leaves SRD = 00h at POST (POST-36e) and no mode set writes an SRD bit
+(MODE-150; issue #365 keeps a 4F10h power state through a mode set); its 4F15h clears SRD bits 1-0 for
+a DDC transfer and restores them after (VBE-131, VP-DDC-2: with the connector enabled, SPCLK on pin
+206, shared with BLANK, could stay high while MMFF20 asks for a low clock). Both project V+ boards
+read CR6F bit 0 = 0 (LPB mode; VBE-119). Whether the two boards wire the feature connector pins of
+table 12-3 to a connector on the card is not known on the clean side; the probe of open question 24
+reached only the VGA connector's pins 12 and 15 against the General Output and Input Port pins. No
+feature connector register has been written on a card yet.
+
+**Tried:** V+ data book 12.5 (the feature connector interface and its enable sequence, "For a VAFC
+implementation, VFCESYNC and EVFCVCLK are pulled up"), table 12-3 (the LPB PCI pins), table 3-1, the
+SRD, SR1C and SRB register descriptions (section 16), tables 4-14 and 4-15 (the output timing and the
+37.5 MHz limit), section 7.1 (memory configurations: the 32-bit PD restriction only with SRD bit 1 = 0,
+and never with 4 MB); spec A POST-36e, POST-48 and POST-50; spec C VBE-110 to VBE-119 and VBE-131; chip
+rules VP-DDC-2, VP-GOP-1 and VP-MEM-4.
+
+**Wanted:** (a) a board input, as VBE-114 gives the Hercules' switch setting: whether each project
+Trio64V+ board routes the table 12-3 pins to a physical connector and pulls EVIDEO, ESYNC and EVCLK up
+there; (b) a rule that setting SRD bits 1-0 = 11b with SR1C bits 1-0 = 00b, MMFF00 bit 0 = 0 and CR67
+bits 3-2 = 00b is enough for the connector to carry the mode's video signal with the VGA picture
+unchanged, or the further observable state a program must set; (c) as a black-box observation, the SRD
+bits 1-0 a board's own BIOS leaves after POST and after a mode set, in modes at or below and above
+37.5 MHz dot clock; (d) confirmation that on 2 MB in LPB mode the connector needs no CR68 bit 7 = 0
+and changes no register a program reads.
