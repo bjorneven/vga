@@ -50,6 +50,14 @@ What is emulated
     with both 0 the page reaches the whole plane. The data book says none of it; these are the
     764-P cards of issue #99 (VALIDATE /V D:PPV: every variant with bit 3 or bit 6 wrapped at
     256 KB, CR31 = 01h reached every bank).
+    Missing memory (Machine.fitted, POST-15, POST-62): only the first Machine.fitted KB of vram
+    keep what is written; past it a CPU write through the window is lost and a read floats at FFh.
+    A packed window is shadow RAM, so there a read still sees a write until the page is written
+    back (sync, a change of page); POST's memory test changes the page between the two.
+    Addresses still wrap at the strapped size (Machine.vram), so a fitted size of 0 is a card
+    whose memory keeps nothing and 512 a card with less than 1 MB. The graphics engine's writes
+    are lost there too (after each engine port write); the bus width that CR36 bits 7-5 select is
+    not modelled.
     With linear addressing on at another base (CR58 bit 4) the window at A0000 is off: writes are
     lost and reads give FFh, as on the chip. It is off the same way while GR06 bits 3-2 map only
     B0000h or B8000h (the text modes; T32/64 GR6), unless CR31 bit 3 forces the 64 KB map at A0000h
@@ -429,6 +437,8 @@ class Machine:
         self._reps: dict[int, tuple[bytes, int]] = {}   # the ROM image's rep stos (see _repscan)
         self.rep_fast = True                      # the rep stos fast path (_rep); off for t_stores
         self.vram: bytearray = bytearray(Machine.vram << 20)     # the card's video memory (see the module docstring)
+        self.vlim = len(self.vram) if Machine.fitted is None else min(len(self.vram), Machine.fitted << 10)
+        self.vram[self.vlim:] = b'\xff' * (len(self.vram) - self.vlim)    # missing memory floats (fitted)
         self.win = ('packed', 0)                        # what A0000-AFFFF shows now: (kind, page base)
         self.ge_cmds = 0                                # graphics engine commands written to 9AE8h
         self.engine = Engine(Machine.chip)              # the graphics engine (engine.py)
@@ -911,6 +921,7 @@ class Machine:
         if (port in ENGINE_PORTS or port - 1 in ENGINE_PORTS) and r['crtc'].get(0x40, 0) & 1 \
                 and not self._mmio_only():
             self.engine.write(self, port, size, val)
+            self._engine_lost()
             self.t += 2
             return
 
@@ -1061,9 +1072,10 @@ class Machine:
         kind, base = self.win
         if kind == 'packed':
             data = self.mu.mem_read(0xA0000, 0x10000)
-            n = len(self.vram)
-            base %= n
-            self.vram[base:base + 0x10000] = data[:n - base]
+            base %= len(self.vram)
+            end = min(base + 0x10000, self.vlim)        # writes past the fitted memory are lost
+            if end > base:
+                self.vram[base:end] = data[:end - base]
 
     def reload_window(self) -> None:
         """After a write to vram that is not the CPU's (the graphics engine): a packed window shows the
@@ -1071,6 +1083,12 @@ class Machine:
         if self.win[0] == 'packed':
             base = self.win[1] % len(self.vram)
             self.mu.mem_write(0xA0000, bytes(self.vram[base:base + 0x10000]).ljust(0x10000, b'\0'))
+
+    def _engine_lost(self) -> None:
+        """After an engine port write: what the engine wrote past the fitted memory is lost (Machine.fitted)."""
+        if self.vlim < len(self.vram):
+            self.vram[self.vlim:] = b'\xff' * (len(self.vram) - self.vlim)
+            self.reload_window()
 
     def window_byte(self, a: int, data: bytes | bytearray) -> None:
         """After the graphics engine wrote data at vram offset a: a packed window that shows it shows the
@@ -1149,8 +1167,8 @@ class Machine:
         (one count per write, as _vwrite). Anything else (another write mode, another segment, DF
         set) is left to Unicorn, which runs it per iteration as before. A rep cannot hang by itself
         (CX bounds it), so skipping its iterations weakens no hang detection that a budget needs."""
-        if self.win[0] != 'planar':
-            return
+        if self.win[0] != 'planar' or self.vlim < len(self.vram):
+            return                                              # missing memory: per write (_vwrite)
         pat, osize = self._reps[addr - 0xC0000]
         if uc.reg_read(UC_X86_REG_ES) != 0xA000 or uc.reg_read(UC_X86_REG_EFLAGS) & 0x400:
             return                                              # DF set: backwards, leave it to Unicorn
@@ -1236,11 +1254,13 @@ class Machine:
         if addr >= 0xB0000 or win[0] != 'planar':
             return
         mode, mask, sr_en, sr_val, mapmask, rot, fn, on, plain, psize = (self._wcfg_cache or self._wcfg())[:10]
-        base, vm = win[1], self.vram
+        base, vm, lim = win[1], self.vram, self.vlim
         if plain:
             # the common case (the mode set clears, plane writes): every mapped plane gets the CPU byte
             for k in range(size):
                 o = 4 * ((base + ((addr + k) & 0xFFFF)) % psize)
+                if o >= lim:
+                    continue                            # missing memory (Machine.fitted)
                 cpu = (val >> (8 * k)) & 0xFF
                 if mapmask == 0x0F:
                     vm[o:o + 4] = bytes((cpu,) * 4)
@@ -1251,6 +1271,8 @@ class Machine:
         latch = self.latch
         for k in range(size):
             off = (base + ((addr + k) & 0xFFFF)) % psize
+            if 4 * off >= lim:
+                continue
             cpu = (val >> (8 * k)) & 0xFF
             if rot:
                 cpu = ((cpu >> rot) | (cpu << (8 - rot))) & 0xFF
@@ -1922,6 +1944,8 @@ class Machine:
     calls: set[tuple[int, int, int]] | None = None                                        # a set: (AX, BX, DL) of every INT 10h call after POST
     call_limit = 50_000_000                             # instructions an INT 10h call of a test may take
     vram: Any = 2                                            # MB the CR36 bits 7-5 report: 1, 2 (the card) or 4
+    fitted: Any = None                                       # KB of that memory that holds (None: all of it):
+                                                             # past it writes are lost, reads FFh (POST-62)
     fast_page: Any = None                                    # Trio32/Trio64 memory type: None as the size
                                                              # gives it (fast page with 4 MB, else EDO),
                                                              # True fast page, False EDO (CR36 bits 3-2)

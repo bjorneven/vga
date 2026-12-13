@@ -56,6 +56,13 @@ Tests
   rom.post.memsize_bank
       (emulator only) POST after a warm boot that left bank 31 or 63 in the old bank fields
       (CR35, CR51): the card's size still found (issue #355)
+  rom.post.memsize_none
+      (emulator only) POST on 2 MB EDO and 4 MB fast page cards whose memory keeps nothing
+      or only 512 KB (Machine.fitted): no size holds, and the ROM stays installed as on a
+      1 MB card of the same type (POST-62, A-5c; A-5b): it returns, CR36 bits 7-5 = 110b,
+      INT 10h, 1Fh and 43h hooked as there, the size byte unchanged, the same sign-on, no
+      speaker, 4F00h TotalMemory = 16, and the mode sets of AH=00h and 4F02h return and
+      program what they do on the 1 MB card (issue #369)
   rom.post.pci_address
       POST with AX = 0050h, an empty slot: CR59/CR5A left as found; with
       AX = 0048h, the card: CR5A bits 6-0 cleared, bit 7 kept (POST-1, POST-11);
@@ -530,6 +537,75 @@ def t_memsize_bank(c: Ctx) -> str:
     return '8 cards'
 
 
+def _fitted_post(c: RomCtx, mb: int, fpm: bool, fitted: int | None) -> Recorder:
+    """POST on a card strapped for mb MB, fast page or EDO, of which only fitted KB hold (None: all)."""
+    saved = Machine.fitted
+    Machine.fitted = fitted
+    try:
+        return _memsize_post(c, mb, fpm, lambda m: None)
+    finally:
+        Machine.fitted = saved
+
+
+# the mode sets t_memsize_none compares: AH=00h with the mode (a number below 100h) or 4F02h with it;
+# the VESA modes span planar, packed and direct colour, some that fit 1 MB and some that do not
+NONE_MODES = (0x03, 0x12, 0x13, 0x101, 0x102, 0x103, 0x104, 0x105, 0x107, 0x111, 0x112)
+
+
+def _none_sets(m: Recorder) -> list[tuple[Any, ...]]:
+    """t_memsize_none: 4F00h TotalMemory, then for each of NONE_MODES the AX the set returns and the
+    registers, the BIOS data and the DAC it leaves (not video memory, which a missing memory loses)."""
+    m.int10(0x4F00, es=0x0800, di=0)
+    got: list[tuple[Any, ...]] = [('TotalMemory', struct.unpack('<H', m.mem(0x8012, 2))[0])]
+    for mode in NONE_MODES:
+        r = m.int10(0x4F02, bx=mode) if mode >= 0x100 else m.int10(mode)
+        regs = tuple(tuple(sorted(m.r[k].items())) for k in ('seq', 'crtc', 'gc', 'atc'))
+        got.append(('%03Xh' % mode, r['ax'], m.r['misc'], regs, m.mem(0x400, 0x100), tuple(map(tuple, m.dac))))
+    return got
+
+
+def t_memsize_none(c: Ctx) -> str:
+    """POST-62 (decision A-5c; A-5b stands): when no size of POST-15 holds, also when some memory but
+    less than 1 MB holds, the ROM stays installed as when one holds and reports the failure nowhere:
+    it returns, writes the 1 MB code (CR36 bits 7-5 = 110b, bits 4-0 the straps), hooks INT 10h, 1Fh
+    and 43h, keeps its size byte (ROM-6), signs on and sets modes as on a 1 MB card, turns no speaker
+    on, and 4F00h reports TotalMemory = 16. Cards strapped for 2 MB EDO and 4 MB fast page whose
+    memory keeps nothing (Machine.fitted = 0) or 512 KB, each against a 1 MB card of its type; first
+    a check that the model's memory past the fitted size is missing."""
+    rc = RomCtx(c.rom, None)
+    cases = 0
+    for mb, fpm in ((2, False), (4, True)):
+        ref = _memsize_post(rc, 1, fpm, lambda m: None)
+        want36, ref_vec, ref_tty = ref.r['crtc'].get(0x36, 0), [ref.mem(4 * n, 4) for n in (0x10, 0x1F, 0x43)], bytes(ref.tty)
+        ref_sets = _none_sets(ref)                # after POST: the mode sets move INT 1Fh and 43h
+        for fitted in (0, 512):
+            card = '%d MB %s card, %d KB holding' % (mb, 'fast page' if fpm else 'EDO', fitted)
+            m = _fitted_post(rc, mb, fpm, fitted)
+            m.int10(0x4F02, bx=0x101)            # the model: the first byte past the fitted memory is lost
+            m.int10(0x4F05, dx=fitted // 64)
+            m.mu.mem_write(0xA0000, b'\x5A')
+            m.sync()
+            m.reload_window()
+            check(m.mem(0xA0000, 1) == b'\xFF' and m.vram[fitted << 10] == 0xFF, '%s: the model kept a byte' % card)
+            m = _fitted_post(rc, mb, fpm, fitted)
+            cr36 = m.r['crtc'].get(0x36, 0)
+            check(cr36 >> 5 == 6 and cr36 == want36,
+                  '%s: CR36 = %02Xh, expected the 1 MB code 110b (%02Xh on the 1 MB card)' % (card, cr36, want36))
+            vec = [m.mem(4 * n, 4) for n in (0x10, 0x1F, 0x43)]
+            check(vec == ref_vec and vec[0][2:] == b'\x00\xC0',
+                  '%s: INT 10h, 1Fh, 43h %s, not as on the 1 MB card' % (card, [v.hex() for v in vec]))
+            check(m.mem(0xC0002, 1) == c.rom[2:3], '%s: the size byte is %r' % (card, m.mem(0xC0002, 1)))
+            check(bytes(m.tty) == ref_tty, '%s: sign-on %r, on the 1 MB card %r' % (card, bytes(m.tty), ref_tty))
+            loud = [v for v in m.p61 if v & 0x02]
+            check(not loud, '%s: the speaker turned on (61h writes %s)' % (card, ['%02Xh' % v for v in loud[:4]]))
+            got = _none_sets(m)
+            diff = [g[0] for g, w in zip(got, ref_sets) if g != w]
+            check(got[0] == ('TotalMemory', 16) and not diff, '%s: 4F00h %s; not as on the 1 MB card: %s'
+                  % (card, got[0], ', '.join(diff)))
+            cases += 1
+    return '%d cards as a 1 MB card' % cases
+
+
 def t_post_pci(c: RomCtx) -> None:
     """POST with AX = 0050h, an empty slot (configuration reads FFFFFFFFh): CR59 and CR5A are left as
     found (the PCI base is unknown), CR5A = 55h stays; with AX = 0048h, the card, CR5A bits 6-0 are
@@ -993,6 +1069,7 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('rom.post.signon_chips', RomTest(t_signon_chips), 'rom emu cleanroom clean'),
     ('rom.post.memsize', RomTest(t_memsize), 'rom emu cleanroom clean'),
     ('rom.post.memsize_bank', t_memsize_bank, 'rom emu vram cleanroom clean'),
+    ('rom.post.memsize_none', t_memsize_none, 'rom emu vram cleanroom clean'),
     ('rom.post.pci_address', RomTest(t_post_pci), 'rom emu cleanroom clean'),
     ('rom.post.warm_boot_state', RomTest(t_post_state), 'rom emu cleanroom clean'),
     ('rom.post.board_3c3', RomTest(t_wake3c3), 'rom emu cleanroom clean'),

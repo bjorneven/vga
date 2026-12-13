@@ -42,8 +42,8 @@ Tests
       ways and nothing changes (s3m3; S3M-3); 49h and 4Bh set 101h and 103h (s3m2; S3M-2, 49h a second
       number of 101h, S3M-5); 4F01h and 4F02h take 0201h and 0203h as 0101h and 0103h, 8201h keeps
       memory (s3m7; S3M-7), and 0200h, 0202h and the other 02xxh are refused (s3m7_refused). After
-      0201h 4F03h returns 0101h by owner decision S3-2XX-2 of 5 December 2026 (issue #280; asked back as
-      Q-2026-12-05-1), not the 0201h S3M-7 asks for: s3m7_4f03 is in EXPECTED_FAIL.
+      0201h and 8201h 4F03h returns what it returns after 0101h and 8101h, 0101h (s3m7_4f03; S3M-7
+      amended by decision S3-2XX-2, Q-2026-12-05-1, issue #369).
   bios.vbe.window_function
       the far window function of 4F01h in the planar 102h, 104h and the direct colour 111h,
       112h, with 1, 2 and 4 MB: set and get of the first, second and last position (CR6A
@@ -982,7 +982,8 @@ def _s3_numbers_ah00(c: Ctx, chk: Callable[[str, object, str], None]) -> None:
 
 def _s3_numbers_2xx(m: Machine, chk: Callable[[str, object, str], None]) -> None:
     """t_vbe_s3_numbers, S3M-7: 0201h and 0203h are 0101h and 0103h through 4F01h and 4F02h, bit
-    15 keeps memory; 4F03h then returns the number set; every other 02xxh is refused."""
+    15 keeps memory; 4F03h then returns what it returns after the VESA number (S3-2XX-2); every other
+    02xxh is refused."""
     for s3, mode in ((0x0201, 0x0101), (0x0203, 0x0103)):
         m.mu.mem_write(0x8000, b'\xEE' * 0x200)
         r1 = m.int10(0x4F01, cx=mode, es=0x0800, di=0)
@@ -992,17 +993,24 @@ def _s3_numbers_2xx(m: Machine, chk: Callable[[str, object, str], None]) -> None
         m.int10(0x0003)
         m.int10(0x4F02, bx=mode)
         want = mode_state(m)
+        want_bx = m.int10(0x4F03)['bx']
+        m.int10(0x4F02, bx=mode | 0x8000)
+        want_bx_keep = m.int10(0x4F03)['bx']
         m.int10(0x0003)
         r = m.int10(0x4F02, bx=s3)
         chk('s3m7', r['ax'] == 0x004F and mode_state(m) == want, '4F02h %04X: AX %04X or not the state of %04X' % (s3, r['ax'], mode))
         cur = m.int10(0x4F03)
-        chk('s3m7_4f03', cur['bx'] == s3, '4F03h after 4F02h %04X: BX %04X' % (s3, cur['bx']))
+        chk('s3m7_4f03', cur['ax'] == 0x004F and cur['bx'] == want_bx == mode,
+            '4F03h after 4F02h %04X: AX %04X BX %04X, after %04X %04X' % (s3, cur['ax'], cur['bx'], mode, want_bx))
         m.mu.mem_write(0xA0000, b'\x77' * 16)
         m.sync()
         r = m.int10(0x4F02, bx=s3 | 0x8000)
         m.sync()
         chk('s3m7', r['ax'] == 0x004F and m.vram[:16] == b'\x77' * 16 and m.int10(0x0F00)['ax'] & 0xFF == 0x80 | (bda(m, 0x49) & 0x7F),
             '4F02h %04X: memory not kept or AH=0Fh bit 7 clear' % (s3 | 0x8000))
+        cur = m.int10(0x4F03)
+        chk('s3m7_4f03', cur['bx'] == want_bx_keep, '4F03h after 4F02h %04X: BX %04X, after %04X %04X'
+            % (s3 | 0x8000, cur['bx'], mode | 0x8000, want_bx_keep))
     before = mode_state(m)
     for bx in (0x0200, 0x0202, 0x0204, 0x0211, 0x02FF, 0x8202):
         m.mu.mem_write(0x8000, b'\xEE' * 0x100)
@@ -1022,8 +1030,8 @@ def t_vbe_s3_numbers(c: Ctx) -> str:
     ways and nothing changes (s3m3; S3M-3); 49h and 4Bh set 101h and 103h (s3m2; S3M-2, 49h a second
     number of 101h, S3M-5); 4F01h and 4F02h take 0201h and 0203h as 0101h and 0103h, 8201h keeps
     memory (s3m7; S3M-7), and 0200h, 0202h and the other 02xxh are refused (s3m7_refused). After
-    0201h 4F03h returns 0101h by owner decision S3-2XX-2 of 5 December 2026 (issue #280; asked back as
-    Q-2026-12-05-1), not the 0201h S3M-7 asks for: s3m7_4f03 is in EXPECTED_FAIL."""
+    0201h and 8201h 4F03h returns what it returns after 0101h and 8101h, 0101h (s3m7_4f03; S3M-7
+    amended by decision S3-2XX-2, Q-2026-12-05-1, issue #369)."""
     chk, report = c.checks('bios.vbe.s3_mode_numbers')
     _s3_numbers_ah00(c, chk)
     m = c.machine()

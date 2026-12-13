@@ -39,11 +39,11 @@ Tests
       changed FAIL 00A2 (CR6A=02(01)), CR6A bits 7-6 flipped PASS
   tool.s3tests.s3_mode_numbers
       S3TESTS's lines '4F02 0049h/004Bh = AH=00 49h/4Bh' (S3M-4) and '4F02 0201h/0203h
-      = VESA 0101/0103' (S3M-7) alone: PASS with the ROM intact (WARN 02 on 0201h and
-      0203h, 4F03h 0101h/0103h: S3-2XX-2, Q-2026-12-05-1 open), and under fixtures on the
-      INT 10h entry each fail and warn bit (0049h refused FAIL 0007, 8201h clearing FAIL
-      0008, 0204h accepted FAIL 0020, 0201h refused WARN 01, an empty 4F01h 0203h block
-      FAIL 0004, 4F03h 0105h after 0203h FAIL 0010) and 4F03h 0201h after 0201h PASS
+      = VESA 0101/0103' (S3M-7) alone: PASS with the ROM intact (4F03h 0101h/0103h, S3M-7
+      amended by S3-2XX-2, Q-2026-12-05-1), and under fixtures on the INT 10h entry each
+      fail and warn bit (0049h refused FAIL 0007, 8201h clearing FAIL 0008, 0204h accepted
+      FAIL 0020, 0201h refused WARN 01, an empty 4F01h 0203h block FAIL 0004, 4F03h 0201h
+      after 0201h WARN 02, 4F03h 0105h after 0203h FAIL 0010)
   tool.s3tests.ddc_probe
       S3TESTS /V's DDC wiring probe (issue #282): on the Trio32, Trio64 and Trio64V+ models
       one D:DDC record (no CR6F, #267), eight D:DDCGOP records (GOP bit n toggled in the
@@ -390,13 +390,13 @@ def build_s3tests_s3num(tmp: str) -> bytes:
 # 4F02 0049h, 4F02 004Bh, 4F02 0201h, 4F02 0203h. Faults (fixture keys): 'bh0' 4F02h 0049h refused;
 # 'keep' 8201h runs as 0201h (memory cleared); 'next' 0204h runs as 0103h (accepted); 'no201' 4F02h
 # and 4F01h with 0201h/8201h refused; 'mib203' 4F01h 0203h returns 004Fh with no block; 'cur' 4F03h
-# after 0201h returns 0201h (S3M-7: PASS) and after 0203h returns 0105h. The ROM's own 4F03h, 0101h
-# or 0103h (owner decision S3-2XX-2), is WARN 02 until Q-2026-12-05-1 is answered.
+# after 0201h returns 0201h (the S3 number, S3M-7 before S3-2XX-2: WARN 02) and after 0203h returns
+# 0105h. The ROM's own 4F03h, 0101h or 0103h, is S3M-7 as amended by S3-2XX-2 (Q-2026-12-05-1): PASS.
 S3NUM_RUNS: tuple[tuple[str, tuple[str, ...], tuple[str, str, str, str]], ...] = (
-    ('intact', (), ('PASS', 'PASS', 'WARN 02', 'WARN 02')),
+    ('intact', (), ('PASS', 'PASS', 'PASS', 'PASS')),
     ('A', ('bh0', 'keep', 'next'), ('FAIL 0007', 'PASS', 'FAIL 0008', 'FAIL 0020')),
     ('B', ('no201', 'mib203'), ('PASS', 'PASS', 'WARN 01', 'FAIL 0004')),
-    ('C', ('cur',), ('PASS', 'PASS', 'PASS', 'FAIL 0010')))
+    ('C', ('cur',), ('PASS', 'PASS', 'WARN 02', 'FAIL 0010')))
 
 
 def s3num_fixture(faults: tuple[str, ...]) -> Callable[[Machine, dict[str, int]], dict[str, int] | None]:
@@ -430,9 +430,9 @@ def s3num_fixture(faults: tuple[str, ...]) -> Callable[[Machine, dict[str, int]]
 
 def t_s3tests_s3numbers(c: Ctx) -> str:
     """S3TESTS's lines '4F02 0049h/004Bh = AH=00 49h/4Bh' (spec C S3M-4, VBE-42) and '4F02 0201h/0203h
-    = VESA 0101/0103' (S3M-7) with the ROM intact (PASS, and WARN 02 on 0201h/0203h: 4F03h returns
-    0101h/0103h, owner decision S3-2XX-2, asked back as Q-2026-12-05-1) and under the fault fixtures of S3NUM_RUNS on the INT 10h
-    entry, so that each fail and warn bit and a 4F03h of 0201h (PASS) are seen to work. The
+    = VESA 0101/0103' (S3M-7) with the ROM intact (PASS: 4F03h returns 0101h/0103h, S3M-7 as amended
+    by decision S3-2XX-2, Q-2026-12-05-1) and under the fault fixtures of S3NUM_RUNS on the INT 10h
+    entry, so that each fail and warn bit, a 4F03h of 0201h (WARN 02) among them, is seen to work. The
     lines 'AH=00 49h/4Bh' are not touched by the faults and PASS in every run."""
     with tempfile.TemporaryDirectory() as tmp:
         com = build_s3tests_s3num(tmp)
