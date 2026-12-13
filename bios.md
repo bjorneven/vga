@@ -70,9 +70,14 @@ governs the use of the fonts and is kept whole with them.
 
 Options: `VENDOR=0x.... DEVICE=0x....` write another card's PCI IDs into the image, and `PAD=32|64|128` sets the file size in KB, with the image in
 every 32 KB block (one, two or four copies; `make clean` after changing `PAD`). `MCLK=` sets the memory
-clock POST loads, in MHz, 50 to 70 but not 55 to 57 (default 54.9): [src/rom/build.py](src/rom/build.py) takes the PLL setting
-nearest to it (spec A POST-23), so `MCLK=60` gives 59.96 MHz (SR10/SR11 = 42h/41h) and the default
-54.9 MHz gives 54.89 MHz (41h/2Ch, owner decision MCLK-55; `MCLK=50` gives 50.11 MHz, 41h/28h); the build prints the memory during POST.
+clock POST loads, in MHz, 50 to 70 but not 55 to 57, for both images: [src/rom/build.py](src/rom/build.py) takes the PLL setting
+nearest to it (spec A POST-23), so `MCLK=60` gives 59.96 MHz (SR10/SR11 = 42h/41h). Without `MCLK=`
+each image takes its own default (`MCLK_DEFAULTS`): 86c764.vbi 54.9 MHz, which gives 54.89 MHz (41h/2Ch,
+owner decision MCLK-55), and 86c765.vbi 50 MHz, which gives 50.11 MHz (41h/28h, the default of every
+image before 2 December 2026). The 765 image went back to 50 MHz by the owner's decision of 13 December
+2026 (issue #378): at 54.89 MHz the 1 MB STB Powergraph 64 showed thin black lines moving in windowed
+video under Windows 98 SE at 1024x768x8, with every display FIFO M from 1 to 63. The sign-on shows the
+memory clock POST loaded.
 The build refuses 55 to 57 MHz and never picks a setting there (POST-23, owner decision MCLK-SKIP): in
 that range the data book asks for SR15 bit 7 with SRA bit 7 when linear addressing is used
 (T64-MEM-4, VP-MEM-2), and the Windows display driver uses linear addressing. 

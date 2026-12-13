@@ -6,7 +6,8 @@
 #                 board may map either half, ROM-4; 86c765.vbi is the one for the Trio64V+ cards, with
 #                 VBE/DDC, build.py --chip 765)
 #   make vbios VENDOR=0x10B7 DEVICE=0x9055   (the same for another card's IDs)
-#   make vbios MCLK=60   (the memory clock in MHz, 50 to 70 but not 55 to 57, default 54.9; nearest PLL setting)
+#   make vbios MCLK=60   (the memory clock in MHz, 50 to 70 but not 55 to 57, for both images; default:
+#                         54.9 for 86c764.vbi, 50 for 86c765.vbi, build.py MCLK_DEFAULTS; nearest PLL setting)
 #   make vbios-test   (build the ROMs, then run the emulator tests in src/emu/rom_test.py: 86c764.vbi
 #                      with the Trio64 model, 86c765.vbi with the Trio64V+ model)
 #   make typecheck   (mypy on our Python code, then src/funclen.py: no function over 120 lines;
@@ -51,8 +52,9 @@ ROM_GEN = src/rom/build.py src/rom/vesaparm.py src/rom/vgaparm.py src/tools/vali
 # after changing it, make clean first
 PAD ?= 64
 # the memory clock POST loads, in MHz, 50 to 70 but not 55 to 57 (build.py --mclk; the nearest PLL
-# setting is taken, POST-23: MCLK=60 gives 59.96 MHz); build/mclk.txt builds the ROM again when it changes
-MCLK ?= 54.9
+# setting is taken, POST-23: MCLK=60 gives 59.96 MHz); empty: each image's default (54.9 for 86c764.vbi,
+# 50 for 86c765.vbi, build.py MCLK_DEFAULTS); build/mclk.txt builds the ROM again when it changes
+MCLK ?=
 # make check: the emulator processes at a time (suite.py --at-once), and the chip the emulator
 # models outside the chip groups (tests.py --chip)
 JOBS ?= $(shell nproc 2>/dev/null || echo 1)
@@ -179,7 +181,7 @@ build/FONTS.TXT: src/rom/FONTS.TXT | build
 # chip, 86c764.vbi and 86c765.vbi (build.py --chip, the number in the name); VENDOR/DEVICE = another
 # card's IDs (the images have the Trio64's, 5333:8811, which the Trio64V+ shares, POST-43).
 build/video/rein/86c%.vbi: src/rom/s3trio64.asm $(ROM_INCS) $(ROM_GEN) $(FONTS) build/sha.txt build/mclk.txt | build/video/rein
-	python3 src/rom/build.py --nasm "$(NASMBIN)" --fonts build/fonts -o $@ --chip $* --pad $(PAD) --mclk $(MCLK) $(if $(VENDOR),--vendor $(VENDOR)) $(if $(DEVICE),--device $(DEVICE))
+	python3 src/rom/build.py --nasm "$(NASMBIN)" --fonts build/fonts -o $@ --chip $* --pad $(PAD) $(if $(MCLK),--mclk $(MCLK)) $(if $(VENDOR),--vendor $(VENDOR)) $(if $(DEVICE),--device $(DEVICE))
 
 vbios: $(VBIOS) $(NOTICE)
 
@@ -203,7 +205,7 @@ return-export: $(FONTS) $(if $(ROMDIR),,$(VBIOS)) | nasm-check
 	  --nasm "$(NASMBIN)" --fonts build/fonts --pad $(PAD) \
 	  $(if $(CARDLOGS),--cardlogs "$(CARDLOGS)") $(if $(ALLOW_MODIFIED),--allow-modified) \
 	  $(if $(VENDOR),--vendor $(VENDOR)) $(if $(DEVICE),--device $(DEVICE)) \
-	  $(if $(filter-out 54.9,$(MCLK)),--mclk $(MCLK))
+	  $(if $(MCLK),--mclk $(MCLK))
 
 return-export-test:
 	python3 -m unittest return/test_return_export.py
