@@ -149,7 +149,7 @@ gfx_cursor:
 ; modes 00h-7Fh at INT 43h and 80h-FFh at INT 1Fh (B08-3). AH is not defined (B08-6) and comes
 ; back as given. The routine of the memory model reads the cell's pattern (planar_pattern,
 ; pattern_256, cga_pattern, vesa_pattern), which is kept on the stack below the saved registers
-; (in a VESA mode below the locals of gfx/vesa.inc, DV_PATTERN).
+; (in a VESA mode below the locals of vga/gfx/vesa.inc, DV_PATTERN).
 ; ---------------------------------------------------------------------------
 GFX_PATTERN equ -GFX_SAVED - 32 ; [bp+GFX_PATTERN]: the cell's pattern, up to 32 lines
 
@@ -157,7 +157,7 @@ gfx_read_char:
         call gfx_mode
         jc int10_return
         test byte [cs:di+TM_FLAGS], TM_BANKED
-        jnz vesa_read_char          ; a VESA packed or direct colour mode: gfx/vesa.inc
+        jnz vesa_read_char          ; a VESA packed or direct colour mode: vga/gfx/vesa.inc
         sub sp, GFX_SAVED + 32
         call gfx_begin
         call gfx_cursor         ; AX = the start of page BH, DX = its cursor
@@ -223,7 +223,7 @@ gfx_write_char:
         call gfx_mode
         jc int10_return
         test byte [cs:di+TM_FLAGS], TM_BANKED
-        jnz vesa_write_char          ; a VESA packed or direct colour mode: gfx/vesa.inc
+        jnz vesa_write_char          ; a VESA packed or direct colour mode: vga/gfx/vesa.inc
         sub sp, GFX_SAVED
         call gfx_begin
         call gfx_cursor         ; AX = the start of page BH, DX = its cursor
@@ -247,13 +247,13 @@ gfx_write_char:
 ; AH=0Eh in the graphics modes (B0E-1, B0E-2, B0E-4 to B0E-10, B0E-12): AL at the cursor of the
 ; active page, drawn in colour BL as AH=09h with CX = 1 draws it; CR, LF, BS, BEL and the cursor
 ; as in a text mode (tty_control, tty_advance; below the last row the active page scrolls up,
-; scroll_page_up). The VESA packed and direct colour modes: vesa_teletype (gfx/vesa.inc).
+; scroll_page_up). The VESA packed and direct colour modes: vesa_teletype (vga/gfx/vesa.inc).
 ; ---------------------------------------------------------------------------
 gfx_teletype:
         call gfx_mode
         jc int10_return
         test byte [cs:di+TM_FLAGS], TM_BANKED
-        jnz vesa_teletype          ; a VESA packed or direct colour mode: gfx/vesa.inc
+        jnz vesa_teletype          ; a VESA packed or direct colour mode: vga/gfx/vesa.inc
         sub sp, GFX_SAVED
         call gfx_begin
         call tty_cursor         ; BX = the active page, DX = its cursor, DI = its start
@@ -283,7 +283,7 @@ gfx_write_string:
         call gfx_mode
         jc int10_return
         test byte [cs:di+TM_FLAGS], TM_BANKED
-        jnz vesa_write_string          ; a VESA packed or direct colour mode: gfx/vesa.inc
+        jnz vesa_write_string          ; a VESA packed or direct colour mode: vga/gfx/vesa.inc
         sub sp, GFX_SAVED
         call gfx_begin
         mov gs, [bp+CALLER_ES]  ; GS:SI = the string, the caller's ES:BP (FS is the font's)

@@ -136,7 +136,7 @@ A refactor leaves the DOS tools (src/tools) and what the tests expect unchanged:
 results and the emulator tests' expectations are the proof that the behaviour stayed. What the
 move needs of them comes in stage 2: there the four tool
 comments that name a ROM file by path (s3tests.asm on `engine_clear`, validate.asm on
-`gfx/vesa.inc` and `gfx/vesascroll.inc`) name the routine instead, in a PR of their own with no
+`vga/gfx/vesa.inc` and `s3-trio64/gfx/vesascroll.inc`) name the routine instead, in a PR of their own with no
 tools version bump (src/tools/CLAUDE.md). A stage 3 PR changes no file in src/tools and, in the
 tests, only paths.
 

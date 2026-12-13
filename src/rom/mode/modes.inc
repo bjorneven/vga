@@ -45,7 +45,7 @@ TM_CGA      equ 0x08            ; TM_FLAGS: a CGA graphics mode (04h-06h): B800h
 TM_CGA_DAC  equ 0x10            ; TM_FLAGS: the CGA palette in the DAC (04h-06h, 0Dh, 0Eh; B00-10)
 TM_BANKED   equ 0x20            ; TM_FLAGS: a VESA packed or direct colour mode (100h, 101h, 103h,
                                 ;   105h, 107h, 10Dh-117h, with TM_256 and TM_VESA): the text and
-                                ;   pixel calls draw through the banked window (gfx/vesa.inc;
+                                ;   pixel calls draw through the banked window (vga/gfx/vesa.inc;
                                 ;   ModeAttributes D2 = 1, issues #74 and #77)
 TM_VESA     equ 0x40            ; TM_FLAGS: a VESA mode (vbe/vbe.inc, vbe/vesaparm.inc): its
                                 ;   registers come from its vesa_modes row, not from the video
@@ -227,7 +227,7 @@ text_seg:
 ; ---------------------------------------------------------------------------
 ; gfx_mode:  CF = 0 if the current mode is a graphics mode (the text calls draw in every one:
 ;            vga/gfx/gfx.inc), else CF = 1; also CF = 1 in a VESA graphics mode (TM_VESA) other than
-;            102h (TM_OUTPUT) and the packed and direct colour ones (TM_BANKED, gfx/vesa.inc), that
+;            102h (TM_OUTPUT) and the packed and direct colour ones (TM_BANKED, vga/gfx/vesa.inc), that
 ;            is in 104h, where they draw nothing (ModeAttributes D2 = 0, spec C VBE-31). With
 ;            CF = 0, DI = the mode's row (the functions test TM_BANKED there).
 ;            In: DS = 0040h. Kept: everything but AL, DI.

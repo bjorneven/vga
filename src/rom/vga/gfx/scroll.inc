@@ -21,7 +21,7 @@ gfx_scroll:
         call gfx_mode
         jc int10_return
         test byte [cs:di+TM_FLAGS], TM_BANKED
-        jnz vesa_scroll_call          ; a VESA packed or direct colour mode: gfx/vesa.inc
+        jnz vesa_scroll_call          ; a VESA packed or direct colour mode: vga/gfx/vesa.inc
         sub sp, GFX_SAVED
         call gfx_begin
         mov ah, [bp+CALLER_BH]  ; AH = the colour of the new lines

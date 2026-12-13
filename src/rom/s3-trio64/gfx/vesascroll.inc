@@ -1,5 +1,5 @@
-; gfx/vesascroll.inc - the scroll of the VESA packed and direct colour modes: AH=06h/07h and the
-; teletype's scroll below the last row (gfx/vesa.inc holds the INT 10h functions and their rules).
+; s3-trio64/gfx/vesascroll.inc - the scroll of the VESA packed and direct colour modes: AH=06h/07h and the
+; teletype's scroll below the last row (vga/gfx/vesa.inc holds the INT 10h functions and their rules).
 ; Layer: S3 Trio64 family
 ;
 ; Background: the lines of a window move with the graphics engine, which copies within video
@@ -17,16 +17,16 @@
 ; a line no width divides (4F06h counts 8 bytes), a window past video memory or past the engine's
 ; 4096 lines, and an engine that never goes idle (reset then, as engine_clear does).
 ;
-; Routines: vesa_scroll, vesa_move, vesa_blt, vesa_fill.
+; Routines: chip_vesa_scroll, vesa_move, vesa_blt, vesa_fill.
 
 ; ---------------------------------------------------------------------------
-; vesa_scroll: the window CH, CL (top, left) to DH, DL (bottom, right) by BH text rows (1 to its
+; chip_vesa_scroll: the window CH, CL (top, left) to DH, DL (bottom, right) by BH text rows (1 to its
 ; height), up (BL = 06h) or down (07h), as scroll_lines orders it (vga/text/text.inc): up, the lines
 ; BH rows below move to the top and the bottom ones come in; down the other way round. The lines
-; that come in get DV_FILL. In: the locals of gfx/vesa.inc, DS = 0040h, ES = A000h.
+; that come in get DV_FILL. In: the locals of vga/gfx/vesa.inc, DS = 0040h, ES = A000h.
 ; Clobbers: EAX, EBX, ECX, EDX, ESI, EDI.
 ; ---------------------------------------------------------------------------
-vesa_scroll:
+chip_vesa_scroll:
         movzx eax, cl
         movzx esi, dl
         sub esi, eax

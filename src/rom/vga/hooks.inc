@@ -16,6 +16,8 @@
 ;   PCI_VENDOR, PCI_DEVICE   the PCI IDs of the PCIR header (PCI 2.3 6.3.1.2; ROM-2)
 ; Family values (EQUs the family defines; generic code may use these names of the family alone):
 ;   SVGA_STATE_BYTES   the bytes of 4F04h's Super VGA class (VBE12 6.6), chip_state_save's block
+;   VESA_CHIP_LOCALS   the bytes of the chip's locals in the frame of the VESA text and pixel
+;                      calls, below DV_CHIP (vga/gfx/vesa.inc)
 ; Hooks (in, out and kept registers; the move into layers adds the rest with their topics,
 ; .claude/skills/refactor-video-rom/layers-map.md):
 ;   chip_post        the chip's POST steps, from the power-up pause to its registers after POST
@@ -41,6 +43,16 @@
 ;   chip_video_on, chip_video_off   the chip's address decoders on, off (AH=12h BL=32h, 35h;
 ;                    B12.32-1): on, as at POST, whatever port the board's chip decodes. Keep the
 ;                    sequencer index. Clobbers: AL, DX.
+;   chip_vesa_open, chip_vesa_close   around each VESA text or pixel call (vga/gfx/vesa.inc): the
+;                    chip's registers open, its window at A0000h at bank 0 with nothing else banking
+;                    it (VBE-53); then back as found (CONV-8, CONV-9). In: BP = that call's frame,
+;                    the chip's locals below DV_CHIP. Clobbers: AX, BL, ESI.
+;   chip_bank        the 64 KB bank AL in the window at A0000h (VBE-53); called on a bank change
+;                    only. Kept: everything.
+;   chip_vesa_scroll the scroll of a window in a VESA packed or direct colour mode (AH=06h, 07h,
+;                    the teletype): CH, CL to DH, DL by BH rows, BL = 06h up, 07h down, the lines
+;                    that come in DV_FILL (vga/gfx/vesa.inc's frame). In: DS = 0040h, ES = A000h.
+;                    Clobbers: EAX, EBX, ECX, EDX, ESI, EDI.
 ;   chip_open        the chip's extension registers open for one INT 10h call, as a program may
 ;                    have left them closed. Out: ESI, what chip_close puts back. Kept: all but ESI.
 ;   chip_close       the keys and the CRTC index back as chip_open found them (CONV-8, CONV-9).

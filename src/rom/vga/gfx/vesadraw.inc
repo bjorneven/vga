@@ -1,16 +1,16 @@
-; gfx/vesadraw.inc - the drawing of the VESA packed and direct colour modes (gfx/vesa.inc holds the
+; vga/gfx/vesadraw.inc - the drawing of the VESA packed and direct colour modes (vga/gfx/vesa.inc holds the
 ; INT 10h functions and their rules): the colours, a character cell drawn and read, the address of
 ; a pixel, the bank.
-; Layer: mixed
+; Layer: generic
 ;
 ; Background: these modes put 1, 2 or 4 bytes a pixel in a line of video memory (the enhanced
-; mapping, MODE-127), and the CPU sees 64 KB of it at a time at A0000h, the bank in CR6A bits 5-0
-; (T32/64 CR6A, VBE-53). A pixel's bytes never cross a bank (64 KB is a multiple of 4), nor do a
+; mapping, MODE-127), and the CPU sees 64 KB of it at a time at A0000h, the bank the chip's
+; (chip_bank; VBE-53). A pixel's bytes never cross a bank (64 KB is a multiple of 4), nor do a
 ; cell line's dwords: a cell line starts at a multiple of 8 bytes (4F06h counts lines in 8 bytes,
 ; a cell column is 8, 16 or 32 bytes). A line of a cell can cross a bank between two pixels,
 ; where the bank is set again.
 ;
-; All routines here use the locals of gfx/vesa.inc (vesa_begin) and run with DS = 0040h and
+; All routines here use the locals of vga/gfx/vesa.inc (vesa_begin) and run with DS = 0040h and
 ; ES = A000h.
 ;
 ; Routines: vesa_colours, vesa_pixel, vesa_spread, direct_colour, vesa_cell, vesa_char,
@@ -256,10 +256,10 @@ vesa_pixel_at:
         ret
 
 ; ---------------------------------------------------------------------------
-; vesa_at: DI = the offset in the window of the address EAX in video memory, its bank set in CR6A
-; unless it is there already (DV_BANK). Kept: everything but DI.
-; vesa_next: the bank after the one in CR6A, where a line of a glyph crosses into it.
-; vesa_bank: CR6A bits 5-0 = the bank AL (bits 7-6 kept, T32/64 CR6A), and DV_BANK = AL.
+; vesa_at: DI = the offset in the window of the address EAX in video memory, its bank set unless
+; it is there already (DV_BANK). Kept: everything but DI.
+; vesa_next: the bank after the one in the window, where a line of a glyph crosses into it.
+; vesa_bank: the bank AL in the window (chip_bank, only on a bank change), and DV_BANK = AL.
 ; Both kept: everything.
 ; ---------------------------------------------------------------------------
 vesa_at:
@@ -281,13 +281,5 @@ vesa_next:
         ret
 
 vesa_bank:
-        push ax
-        push bx
         mov [bp+DV_BANK], al
-        mov bl, al
-        and bl, 0x3F
-        mov ax, 0x3F6A          ; CR6A bits 5-0
-        call cr_mod
-        pop bx
-        pop ax
-        ret
+        jmp chip_bank

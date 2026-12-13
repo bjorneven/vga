@@ -210,7 +210,7 @@ Choices the specification settled, or left to the project, through the questions
 - The BIOS text and pixel calls (AH=06h/07h, 08h, 09h/0Ah, 0Ch/0Dh, 0Eh, 13h) draw in every VESA
   mode but 104h (ModeAttributes D2 = 1; no output in 104h is a project decision, issue #75): the text modes, 102h (VESA's mode 6Ah),
   the 256-colour modes 100h, 101h, 103h, 105h and 107h and the direct colour modes 10Dh-117h
-  (issues #74 and #77, [src/rom/gfx/vesa.inc](src/rom/gfx/vesa.inc)). VBE 1.2 asks a BIOS that
+  (issues #74 and #77, [src/rom/vga/gfx/vesa.inc](src/rom/vga/gfx/vesa.inc)). VBE 1.2 asks a BIOS that
   reports D2 = 1 for all of them (VBE-31, Q-2026-11-25-6). In the 256-colour and direct colour
   modes they work as in mode 13h: one page, the colour BL a DAC entry with no XOR (the pixel itself
   at 8 bits a pixel, packed to the mode's pixel in a direct colour mode: 07h light grey, 0Fh white),

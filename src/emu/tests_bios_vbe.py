@@ -80,7 +80,7 @@ Tests
       CR6F bit 0 = 0 and 1, and no mode set reads CR6F (#267)
   bios.vbe.tty
       Issues #74 and #77: AH=0Eh draws in the VESA packed modes 100h, 101h, 103h, 105h, 107h and the
-      direct colour modes 10Dh-117h, so DOS output is seen there (gfx/vesa.inc). In each mode that
+      direct colour modes 10Dh-117h, so DOS output is seen there (vga/gfx/vesa.inc). In each mode that
       fits 2 MB: "Hi" at the top left in colour 0Fh, every pixel of both cells the INT 43h glyph in the
       pixel of the DAC entry (the entry at 8 bits, else its colour packed by the mode's masks, tty_pixel),
       0 elsewhere, and the cursor after it; a cell whose lines lie in two 64 KB banks, in colour 07h;
@@ -92,7 +92,7 @@ Tests
       output calls: bios.vbe.output.
   bios.vbe.output
       Issue #74, Q-2026-11-25-6: with ModeAttributes D2 = 1 the other output calls draw in the VESA
-      packed and direct colour modes as in mode 13h (gfx/vesa.inc), in each mode that fits 2 MB:
+      packed and direct colour modes as in mode 13h (vga/gfx/vesa.inc), in each mode that fits 2 MB:
       AH=09h in colour BL on background BH, CX cells on into the next row, the cursor kept; AH=08h
       the code of a cell, 00h on a blank one; AH=06h up 2 and AH=07h down 1 on a window across the
       middle column (the engine lines split there in the modes of two engine lines a scan line), the
@@ -102,7 +102,7 @@ Tests
       AH=05h one page and the CRTC start of 4F07h kept; the caller's bank, CR50, CR40, the keys and
       indexes back as found.
   bios.vbe.scroll
-      The VESA scroll where the engine does not move the lines (gfx/vesascroll.inc, issue #331). The
+      The VESA scroll where the engine does not move the lines (s3-trio64/gfx/vesascroll.inc, issue #331). The
       window is left as it was, on purpose, when no CR50 width divides the line (4F06h 1000 pixels in
       101h: no engine command, memory unchanged) and when the window reaches past video memory (1 MB,
       4F06h 4096 pixels, 256 lines: the whole screen; a window of rows 0-9, inside it, does scroll). In
@@ -344,7 +344,7 @@ def _vbe_set_101(c: Ctx, m: Machine) -> None:
     check((seg, off) == (fi['es'], fi['bp']), 'VBE-45: INT 43h %04X:%04X is not the 8x16 font' % (seg, off))
     r = m.int10(0x0F00)
     check(r['ax'] == 0x5040 and r['bx'] >> 8 == 0, 'VBE-45: AH=0Fh AX %04X, expected 5040h' % r['ax'])
-    # VBE-31 D2 = 1: each BIOS output function draws in 101h (gfx/vesa.inc, issue #74; in detail in
+    # VBE-31 D2 = 1: each BIOS output function draws in 101h (vga/gfx/vesa.inc, issue #74; in detail in
     # bios.vbe.output)
     m.mu.mem_write(0x8000, b'AB')
     for ax, kw in ((0x0C0F, dict(cx=10, dx=10)), (0x0941, dict(bx=0x000F, cx=5)),
@@ -598,7 +598,7 @@ def vbe12_info(mode: int, mb: int) -> tuple[int | None, ...]:
         need = pitch * y * (4 if planar else 1)
         fits = need <= mb << 20
         pages = min(255, (mb << 20) // need - 1) if fits else 0
-    # D2 (BIOS output, VBE-31): every mode but 104h (gfx/vesa.inc, issue #74; 104h is issue #75)
+    # D2 (BIOS output, VBE-31): every mode but 104h (vga/gfx/vesa.inc, issue #74; 104h is issue #75)
     attr = 0x02 | 0x08 | (0x01 if fits else 0) | (0x04 if mode != 0x104 else 0) | (0 if text else 0x10)
     win = (0x06, 0, 32, 32, 0xB800, 0, 0, 0) if text else (0x07, 0, 64, 64, 0xA000, 0, None, None)
     masks = VBE12_MASKS[bpp] if model == 6 else (0,) * 8
@@ -842,7 +842,7 @@ def vbe_mode_check(m: Machine, mode: int, mb: int, fresh: dict[str, int], err: l
         m.int10(0x4F05, bx=0, dx=0)
     vbe_line_start_check(m, mode, mb, chk)
     # the BIOS output: the text calls in the text modes, 102h and the packed and direct colour modes
-    # (D2 = 1, gfx/vesa.inc), nothing in 104h (D2 = 0)
+    # (D2 = 1, vga/gfx/vesa.inc), nothing in 104h (D2 = 0)
     m.int10(0x0200, dx=0)
     m.int10(0x0E41, bx=0x000F)
     m.sync()
@@ -1454,7 +1454,7 @@ def t_vbe_fifo_m(c: RomCtx) -> None:
 
 
 def tty_engine_k(line: int) -> int:
-    """The engine lines a scan line of line bytes is at 1 byte a pixel (gfx/vesascroll.inc): line / the
+    """The engine lines a scan line of line bytes is at 1 byte a pixel (s3-trio64/gfx/vesascroll.inc): line / the
     widest CR50 width (1600, 1280, 1152, 1024, 800, 640) that divides it; 1 is one BitBLT for a whole
     window, more one BitBLT a line and piece."""
     return line // next(w for w in (1600, 1280, 1152, 1024, 800, 640) if line % w == 0)
@@ -1511,7 +1511,7 @@ def tty_text_mode(m: Machine, mode: int) -> list[str]:
 
 def t_int10_vesa_text(c: Ctx) -> str:
     """Issues #74 and #77: AH=0Eh draws in the VESA packed modes 100h, 101h, 103h, 105h, 107h and the
-    direct colour modes 10Dh-117h, so DOS output is seen there (gfx/vesa.inc). In each mode that
+    direct colour modes 10Dh-117h, so DOS output is seen there (vga/gfx/vesa.inc). In each mode that
     fits 2 MB: "Hi" at the top left in colour 0Fh, every pixel of both cells the INT 43h glyph in the
     pixel of the DAC entry (the entry at 8 bits, else its colour packed by the mode's masks, tty_pixel),
     0 elsewhere, and the cursor after it; a cell whose lines lie in two 64 KB banks, in colour 07h;
@@ -1617,7 +1617,7 @@ def vesa_output_mode(m: Machine, mode: int) -> list[str]:
 
 def t_int10_vesa_output(c: Ctx) -> str:
     """Issue #74, Q-2026-11-25-6: with ModeAttributes D2 = 1 the other output calls draw in the VESA
-    packed and direct colour modes as in mode 13h (gfx/vesa.inc), in each mode that fits 2 MB:
+    packed and direct colour modes as in mode 13h (vga/gfx/vesa.inc), in each mode that fits 2 MB:
     AH=09h in colour BL on background BH, CX cells on into the next row, the cursor kept; AH=08h
     the code of a cell, 00h on a blank one; AH=06h up 2 and AH=07h down 1 on a window across the
     middle column (the engine lines split there in the modes of two engine lines a scan line), the
@@ -1655,7 +1655,7 @@ def vesa_scroll_case(m: Machine, rows: int, cols: int, fault: Callable[[], None]
 
 
 def t_int10_vesa_scroll(c: Ctx) -> str:
-    """The VESA scroll where the engine does not move the lines (gfx/vesascroll.inc, issue #331). The
+    """The VESA scroll where the engine does not move the lines (s3-trio64/gfx/vesascroll.inc, issue #331). The
     window is left as it was, on purpose, when no CR50 width divides the line (4F06h 1000 pixels in
     101h: no engine command, memory unchanged) and when the window reaches past video memory (1 MB,
     4F06h 4096 pixels, 256 lines: the whole screen; a window of rows 0-9, inside it, does scroll). In

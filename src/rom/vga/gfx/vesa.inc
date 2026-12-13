@@ -1,8 +1,8 @@
-; gfx/vesa.inc - the INT 10h text and pixel calls in the VESA packed and direct colour modes
+; vga/gfx/vesa.inc - the INT 10h text and pixel calls in the VESA packed and direct colour modes
 ; (TM_BANKED in mode/modes.inc: 100h, 101h, 103h, 105h and 107h at 8 bits a pixel, 10Dh-117h at
 ; 15, 16 and 32): AH=06h/07h, 08h, 09h/0Ah, 0Ch/0Dh, 0Eh and 13h, with ModeAttributes D2 = 1
 ; (issues #74, #77).
-; Layer: mixed
+; Layer: generic
 ;
 ; Background: VBE 1.2 makes the BIOS output functions optional in a VESA mode, and a BIOS that
 ; reports D2 = 1 supports all of them (VBE12 6.3, VBE-31; spec C open question 16, Q-2026-11-25-6:
@@ -16,7 +16,7 @@
 ;     AH=05h changes nothing in these modes (vga/text/cursor.inc)
 ;   - a colour is a DAC entry, all 8 bits of it, no XOR (B09-8, B0C-2): at 8 bits a pixel it is
 ;     the pixel; in a direct colour mode its red, green and blue are packed into a pixel by the
-;     mode's masks (direct_colour, gfx/vesadraw.inc), so DOS's 07h is light grey and 0Fh white as
+;     mode's masks (direct_colour, vga/gfx/vesadraw.inc), so DOS's 07h is light grey and 0Fh white as
 ;     in a text mode (project choice, the owner's, issue #77)
 ;   - a character: its glyph from INT 43h (the font the mode set installs, VBE-45), a 1 bit in
 ;     colour BL, a 0 bit in the background: BH for AH=09h and 0Ah (B09-13), pixel 0 (black) for
@@ -33,13 +33,14 @@
 ;     as 4F06h reads it) + column x the bytes of 8 pixels, a pixel row DX x the bytes of a line +
 ;     column CX x the bytes of a pixel, from video memory offset 0. The display start (4F07h) is
 ;     not followed (project choice, as 102h draws from bank 0)
-; The CPU reaches video memory through the 64 KB window at A0000h with the bank in CR6A (T32/64
-; CR6A), set again where an address crosses into the next 64 KB (gfx/vesadraw.inc); the scroll
-; moves the lines with the graphics engine (gfx/vesascroll.inc). The caller's CR6A, CR35, CR51,
-; CR40, CR50, the CRTC index and the S3 keys come back as found (CONV-8, CONV-9). The DAC read
-; index is left after the last entry read, as AH=10h 15h leaves it (vga/palette/dac.inc), and the
-; engine's drawing registers as the scroll left them (project choice: a program that draws with
-; the engine does not print through the BIOS in the middle of a command).
+; The CPU reaches video memory through the 64 KB window at A0000h, its bank the chip's (chip_bank;
+; on the S3 Trio64 CR6A, T32/64 CR6A), set again where an address crosses into the next 64 KB
+; (vga/gfx/vesadraw.inc); the scroll is the chip's (chip_vesa_scroll; on the S3 Trio64 with the
+; graphics engine, s3-trio64/gfx/vesascroll.inc). The chip's registers, the CRTC index and its keys
+; come back as found (chip_vesa_close; CONV-8, CONV-9). The DAC read index is left after the last
+; entry read, as AH=10h 15h leaves it (vga/palette/dac.inc), and the engine's drawing registers as
+; the scroll left them (project choice: a program that draws with the engine does not print
+; through the BIOS in the middle of a command).
 ;
 ; Speed: a character is 8 or 16 lines of 8 pixels, written by the CPU as bytes, words or dwords;
 ; the bank is set only when it changes, which for a cell is at most once a line (port I/O is the
@@ -50,57 +51,34 @@
 ; Routines: vesa_begin, vesa_return, vesa_teletype, vesa_write_char, vesa_write_string,
 ; vesa_read_char, vesa_write_pixel, vesa_read_pixel, vesa_scroll_call.
 
-; The locals of these functions, right below BP. AH=08h alone reserves the 32 bytes of the cell's
-; pattern below them (DV_PATTERN, for glyph_match in vga/gfx/gfx.inc), so the other functions,
-; the deepest of them a line feed on the last row, take no stack for it.
+; The locals of these functions, right below BP: the generic ones, then the chip's, VESA_CHIP_LOCALS
+; bytes from DV_CHIP down (its registers as found, the scroll's; s3-trio64/gfx/vesa.inc). AH=08h
+; alone reserves the 32 bytes of the cell's pattern below them (DV_PATTERN, for glyph_match in
+; vga/gfx/gfx.inc), so the other functions, the deepest of them a line feed on the last row, take
+; no stack for it.
 DV        equ 0
-DV_KEYS   equ DV - 4            ; dword: ESI of chip_open (the CRTC index and the keys)
-DV_STEP   equ DV - 8            ; dword: the bytes of a line
-DV_FG     equ DV - 12           ; dword: the pixel of the colour xor that of the background
-DV_BG     equ DV - 16           ; dword: the pixel of the background
-DV_FILL   equ DV - 20           ; dword: the scroll's colour, its pixel in every place of a dword
-DV_X0     equ DV - 24           ; dword: the scroll window's left edge in bytes
-DV_NB     equ DV - 28           ; dword: its width in bytes
-DV_SRC    equ DV - 32           ; dword: a BitBLT's source in video memory (gfx/vesascroll.inc)
-DV_DST    equ DV - 36           ; dword: its destination
-DV_SL     equ DV - 38           ; the scroll: the first line that moves, the source
-DV_DL     equ DV - 40           ; its destination
-DV_FL     equ DV - 42           ; the first line that comes in
-DV_MOVE   equ DV - 44           ; the lines that move
-DV_IN     equ DV - 46           ; the lines that come in
-DV_W      equ DV - 48           ; the engine's width
-DV_CMD    equ DV - 50           ; the BitBLT command
-DV_CR6A   equ DV - 51           ; the caller's CR6A, CR35 and CR51
-DV_CR35   equ DV - 52
-DV_CR51   equ DV - 53
-DV_BANK   equ DV - 54           ; the 64 KB bank in CR6A now, FFh before the first
-DV_LINES  equ DV - 55           ; the lines of a glyph left
-DV_WIDE   equ DV - 56           ; FFh at 8 bits a pixel, 0 at 15 and 16, 1 at 32
-DV_SHIFT  equ DV - 57           ; log2 of the bytes of 8 pixels: 3, 4 or 5
-DV_CR50   equ DV - 58           ; CR50 for the engine's width
-DV_LOCALS equ 58 - DV
+DV_STEP   equ DV - 4            ; dword: the bytes of a line
+DV_FG     equ DV - 8            ; dword: the pixel of the colour xor that of the background
+DV_BG     equ DV - 12           ; dword: the pixel of the background
+DV_FILL   equ DV - 16           ; dword: the scroll's colour, its pixel in every place of a dword
+DV_BANK   equ DV - 17           ; the 64 KB bank in the window now, FFh before the first
+DV_LINES  equ DV - 18           ; the lines of a glyph left
+DV_WIDE   equ DV - 19           ; FFh at 8 bits a pixel, 0 at 15 and 16, 1 at 32
+DV_SHIFT  equ DV - 20           ; log2 of the bytes of 8 pixels: 3, 4 or 5
+DV_CHIP   equ DV - 20           ; the chip's locals below here (a family value: VESA_CHIP_LOCALS)
+DV_LOCALS equ 20 + VESA_CHIP_LOCALS
 DV_PATTERN equ -DV_LOCALS - 32  ; AH=08h: the cell's pattern, up to 32 lines
 
 ; ---------------------------------------------------------------------------
-; vesa_begin: the start of these functions, after SUB SP, DV_LOCALS: the S3 registers open, the
-; caller's CR6A, CR35 and CR51 kept, the old bank fields of CR35 and CR51 0 so that CR6A alone
-; banks, also bank 0 (VBE-53); the geometry of the mode in the locals; ES = A000h.
-; vesa_return: the end of these functions: the registers back as found, then int10_return.
+; vesa_begin: the start of these functions, after SUB SP, DV_LOCALS: the chip's registers open and
+; its window at bank 0 with nothing else banking it (chip_vesa_open, VBE-53); the geometry of the
+; mode in the locals; ES = A000h.
+; vesa_return: the end of these functions: the chip's registers back as found (chip_vesa_close),
+; then int10_return.
 ; In: DS = 0040h, a TM_BANKED mode. Clobbers: EAX, BX, CX, ESI, DI.
 ; ---------------------------------------------------------------------------
 vesa_begin:
-        call chip_open
-        mov [bp+DV_KEYS], esi
-        mov al, 0x6A
-        call cr_get
-        mov [bp+DV_CR6A], ah
-        mov al, 0x35
-        call cr_get
-        mov [bp+DV_CR35], ah
-        mov al, 0x51
-        call cr_get
-        mov [bp+DV_CR51], ah
-        call ext_old_bank_off
+        call chip_vesa_open
         mov byte [bp+DV_BANK], 0xFF
         call vbe_geometry       ; CL = log2 of the bits of a pixel, CH = 3
         call line_bytes         ; EAX = the bytes of a line
@@ -113,23 +91,13 @@ vesa_begin:
         ret
 
 vesa_return:
-        mov ah, [bp+DV_CR51]
-        mov al, 0x51
-        call cr_set
-        mov ah, [bp+DV_CR35]
-        mov al, 0x35
-        call cr_set
-        mov ah, [bp+DV_CR6A]
-        mov al, 0x6A
-        call cr_set
-        mov esi, [bp+DV_KEYS]
-        call chip_close
+        call chip_vesa_close
         jmp int10_return
 
 ; ---------------------------------------------------------------------------
 ; AH=0Eh (B0E-1, B0E-4 to B0E-10, B0E-12): from gfx_teletype. AL at the cursor of the active page
 ; in colour BL on pixel 0; CR, LF, BS, BEL and the cursor as in a text mode (tty_control,
-; tty_advance; below the last row scroll_page_up, which comes to vesa_scroll).
+; tty_advance; below the last row scroll_page_up, which comes to chip_vesa_scroll).
 ; ---------------------------------------------------------------------------
 vesa_teletype:
         sub sp, DV_LOCALS
@@ -307,7 +275,7 @@ vesa_read_pixel:
 ; ---------------------------------------------------------------------------
 ; AH=06h, 07h (B06-5, B06-7): from gfx_scroll, with the window clipped to the screen: CH, CL = top,
 ; left; DH, DL = bottom, right; BH = the lines to scroll (1 to the window's height). The cells
-; of the window move with all their lines (vesa_scroll), the new lines in colour BH.
+; of the window move with all their lines (chip_vesa_scroll), the new lines in colour BH.
 ; ---------------------------------------------------------------------------
 vesa_scroll_call:
         sub sp, DV_LOCALS
@@ -319,5 +287,5 @@ vesa_scroll_call:
         mov [bp+DV_FILL], ebx
         popa
         mov bl, [bp+CALLER_AH]  ; BL = 06h up, 07h down
-        call vesa_scroll
+        call chip_vesa_scroll
         jmp vesa_return

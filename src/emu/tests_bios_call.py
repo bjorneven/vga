@@ -264,7 +264,7 @@ def t_int10_keep(c: RomCtx) -> None:
 # raised only by the owner. 200 bytes on 5 December 2026: a line feed on the last row in a VESA mode
 # (the engine scroll; every VESA text function reserved the 32-byte AH=08h pattern in its locals).
 # 162 bytes on 13 December 2026, AH=08h in a VESA mode, once AH=08h alone reserved the pattern
-# (gfx/vesa.inc, DV_PATTERN; issue #307).
+# (vga/gfx/vesa.inc, DV_PATTERN; issue #307).
 STACK_LIMIT = 176
 
 

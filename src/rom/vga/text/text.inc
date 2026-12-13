@@ -1,6 +1,6 @@
 ; vga/text/text.inc - INT 10h text output in the text modes: AH=06h/07h scroll, 08h read, 09h/0Ah
 ; write; and the text buffer helpers they share with AH=0Eh and 13h (vga/text/tty.inc).
-; Layer: mixed
+; Layer: generic
 ;
 ; Background: in a text mode each screen cell is two bytes in the text buffer, the character
 ; code then its attribute (colours, blink), row after row; the buffer is at B800h in the colour
@@ -226,8 +226,8 @@ scroll_lines:
 ; scroll_page_up: the page at DI up one line, as the teletype scrolls (B0E-10, B0E-11): the
 ; bottom line becomes blanks in the attribute its first cell had. In: ES = the text buffer, or
 ; the video memory in a graphics mode (gfx_begin), where the new line is colour 0
-; (gfx_scroll_window; vesa_scroll in a VESA packed or direct colour mode, with the locals of
-; gfx/vesa.inc).
+; (gfx_scroll_window; chip_vesa_scroll in a VESA packed or direct colour mode, with the locals of
+; vga/gfx/vesa.inc).
 ; Kept: everything.
 ; In a text mode the lines of a whole page follow each other in the buffer, so lines 1 to the
 ; last move up as one block and the bottom line is one fill: the teletype scrolls at every line
@@ -271,7 +271,7 @@ scroll_page_up:
         test al, TM_BANKED
         jz .planes
         mov dword [bp+DV_FILL], 0       ; the new line pixel 0, as colour 0 below
-        call vesa_scroll
+        call chip_vesa_scroll
         popa
         ret
 .planes:

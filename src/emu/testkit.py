@@ -816,7 +816,7 @@ VBE12_LISTED = sorted(set(VBE12_MODES) - set(VBE12_HELD))
 VBE12_MASKS = {15: (5, 10, 5, 5, 5, 0, 1, 15), 16: (5, 11, 6, 5, 5, 0, 0, 0), 32: (8, 16, 8, 8, 8, 0, 8, 24)}
 
 
-# the modes the text and pixel calls draw in through the banks (gfx/vesa.inc, issues #74 and #77):
+# the modes the text and pixel calls draw in through the banks (vga/gfx/vesa.inc, issues #74 and #77):
 # packed at 8 bits and direct colour
 TTY_MODES = [mode for mode in VBE12_LISTED if VBE12_MODES[mode][2] == 6 or VBE12_MODES[mode][2:4] == (4, 8)]
 

@@ -98,7 +98,7 @@ i10_write_pixel:
         call gfx_mode
         jc int10_return         ; a text mode: not defined (B0C-7)
         test byte [cs:di+TM_FLAGS], TM_BANKED
-        jnz vesa_write_pixel          ; a VESA packed or direct colour mode: gfx/vesa.inc
+        jnz vesa_write_pixel          ; a VESA packed or direct colour mode: vga/gfx/vesa.inc
         sub sp, GFX_SAVED
         call gfx_begin
         movzx bx, byte [bp+CALLER_BH]
@@ -151,7 +151,7 @@ i10_read_pixel:
         call gfx_mode
         jc int10_return         ; a text mode: not defined (B0D-3)
         test byte [cs:di+TM_FLAGS], TM_BANKED
-        jnz vesa_read_pixel          ; a VESA packed or direct colour mode: gfx/vesa.inc
+        jnz vesa_read_pixel          ; a VESA packed or direct colour mode: vga/gfx/vesa.inc
         sub sp, GFX_SAVED
         call gfx_begin
         movzx bx, byte [bp+CALLER_BH]
