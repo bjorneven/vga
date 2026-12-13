@@ -14,8 +14,9 @@
 ; different DRAM row and needs a new RAS cycle (a read inside an open row would not; decision A-1).
 ;
 ; Size: 4 MB is tried, then 2 MB, then 1 MB (mem_try; POST-15). If none holds, the 1 MB code
-; stays (decision A-5b). On a Trio64 4 MB is fast page memory only (T64-MEM-3): with EDO (CR36
-; bit 2 = 0) the 86c764.vbi image does not try it. A Trio64V+ takes 4 MB of EDO memory as well
+; stays (decision A-5b), and the ROM stays installed with no report of its own, also when less
+; than 1 MB holds (POST-62, decision A-5c). On a Trio64 4 MB is fast page memory only
+; (T64-MEM-3): with EDO (CR36 bit 2 = 0) the 86c764.vbi image does not try it. A Trio64V+ takes 4 MB of EDO memory as well
 ; (POST-48, VP-MEM-4), so the 86c765.vbi image (CHIP_765) tries 4 MB with either type and does
 ; not read CR36 for it. For it pin 50 must be RAS1, the upper 2 MB, so SRA bit
 ; 6 = 1 while it is tried, and 0 again if it does not hold; on a 2 MB board pin 50 is an output

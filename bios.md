@@ -216,19 +216,19 @@ Every mode is checked in the emulator (`bios.vbe.modes` in [src/emu/tests_bios_v
 
 ### VBE/PM (4F10h)
 
-VBE/PM 1.0 ([standards/vesa/VBEPM10.pdf](standards/vesa/VBEPM10.pdf), section 3.2), by the owner's decision of 12 December 2026,
-past spec C VBE-92 (which refused it), in [src/rom/vbe/pm.inc](src/rom/vbe/pm.inc). The aim is a safe
+VBE/PM 1.0 ([standards/vesa/VBEPM10.pdf](standards/vesa/VBEPM10.pdf), section 3.2), by spec C VBE-92 and
+VBE-133 to VBE-136 (decisions VBE-PM, PM-STATES, PM-LASTS, PM-SYNC; until 12 December 2026 VBE-92 refused it), in [src/rom/vbe/pm.inc](src/rom/vbe/pm.inc). The aim is a safe
 answer to a power manager, so that no call leaves a screen only a reset brings back:
 
 - BL=00h reports VBE/PM 1.0 (BL = 10h) and standby, suspend and off (BH = 07h). Reduced On is for
   flat panels and is not offered.
 - BL=01h sets the state in BH through SR0D bits 7-4 (T32/64 10.2 and SR0D; V+ SRD; the V2 book
   keeps those bits): standby holds HSYNC, suspend VSYNC, off both (the DPMS sync table,
-  [standards/vesa/DPMS monitor specification.html](<standards/vesa/DPMS monitor specification.html>)). A stopped sync is held at 0; the book gives no
-  preference and a monitor reads a missing pulse at either level. On (00h) runs both again. Any
-  other BH, and BL 03h-FFh, fail with AX = 014Fh and change nothing. SR0D bits 3-0 (the feature
+  [standards/vesa/DPMS monitor specification.html](<standards/vesa/DPMS monitor specification.html>)). A stopped sync is held at 0 whatever MISC bits 7-6
+  hold (VBE-133, decision PM-SYNC). On (00h) runs both again. Any
+  other BH, and BL 03h-FFh, fail with AX = 014Fh and change nothing (VBE-136). SR0D bits 3-0 (the feature
   connector, the LPB) are kept, and so are the S3 keys and the index registers.
-- BL=02h reads the state back from SR0D, so a state a program wrote there itself reads back too.
+- BL=02h reads the state back from SR0D (VBE-134), so a state a program wrote there itself reads back too.
 - The state lasts until 4F10h BL=01h sets another, a 4F04h restore puts back the SR0D it saved, or
   POST (spec C VBE-135, decision PM-LASTS): no mode set writes SR0D (spec B MODE-150), and neither do
   AH=12h BL=36h, AH=11h or AX=1C02h. A program that wants the picture back after a mode set calls
@@ -237,7 +237,7 @@ answer to a power manager, so that no call leaves a screen only a reset brings b
   set writes SRA either: POST sets its bit 7, the 2-MCLK CPU writes ([src/rom/post/s3state.inc](src/rom/post/s3state.inc)), and a
   value a display driver leaves there stays.
 
-CX (the controller number) and ES:DI are not read. Tests: `bios.vbe.pm` in the emulator ([src/emu/tests_bios_vbe.py](src/emu/tests_bios_vbe.py)); on the
+CX (the controller number) and ES:DI are not read: any CX gives the result of CX = 0 (VBE-136). Tests: `bios.vbe.pm` in the emulator ([src/emu/tests_bios_vbe.py](src/emu/tests_bios_vbe.py)); on the
 cards VALIDATE '4F10 power management (DPMS)' and S3TESTS '4F10 DPMS sync control (SR0D)', which
 stop the syncs for a moment (the monitor may show its power-saving message).
 
@@ -263,9 +263,10 @@ those of a board without DDC lines (VBE-84): BL=00h BX = 0000h, BL=01h AX = 014F
   gets up to nine clock pulses before the START.
 - The feature connector is off for the transfer (SR0D bits 1-0 = 0, VBE-131), and SR0D comes back
   as found. CR5C and SR1C are not touched: DDCREAD read the EDID on both V+ boards with CR5C at
-  every value (issue #208).
+  every value (issue #208), and the boards need no switch setting (spec C VBE-114, decision DDC-BOARD-1).
 - CR6F is not read: on both V+ boards a CR6F read leaves CR38 = CR39 = 10h until the next POST
-  (issue #267). So 4F15h takes any Trio64V+ as being in LPB mode; asked as Q-2026-12-05-2.
+  (issue #267). So 4F15h takes any Trio64V+ as being in LPB mode (spec C VBE-110 and VBE-113,
+  decisions DDC-LPB-1 and LOCK-READ).
 
 The emulator test `bios.vbe.ddc` ([src/emu/tests_bios_vbe.py](src/emu/tests_bios_vbe.py)) reads the EDID of a model monitor and checks the
 registers left as found, the interrupt flag at each access and SR0D during the transfer. The bus

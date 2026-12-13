@@ -22,8 +22,9 @@
 ; Powergraph 64 wires the pins to the connector directly, the Hercules Terminator 64 through a
 ; board switch (VBE-115); both read the Dell 2001FP's EDID through MMFF20 (DDCREAD, runs 765_003
 ; and 765_004) with CR5C bits 1-0 at every value, so the switch needs no General Output Port
-; setting there. VBE-114 asks for a board's switch setting only as a board input, and we have
-; none, so CR5C and SR1C are not touched (Q-2026-12-05-2).
+; setting there. VBE-114 asks for a board's switch setting only as a board input, and for our
+; boards there is none: the Hercules needs none while SR1C bits 1-0 = 00b and SRD bit 0 = 0, as
+; POST leaves them, so CR5C and SR1C are not touched (VBE-114, decision DDC-BOARD-1).
 ;
 ; What the call does (spec C VBE-100 to VBE-106, VBE-110 to VBE-115, VBE-131; issue #136):
 ;   BL=00h  capabilities: START, A0h, STOP. A device acknowledges: AX = 004Fh, BX = 0102h (BL bit 1
@@ -41,11 +42,11 @@
 ; Trio64 boards wires the General Output and Input Ports to the connector (VBE-116, VBE-119), so
 ; they keep VBE-84's answers above, with no register touched.
 ;
-; The Trio64V+ is told by vplus_id (post/chip.inc: CR30, CR2E, CR2F bit 6) without a CR6F
-; bit 0 test of LPB mode (VBE-110 asks for that test): on both of our boards a CR6F read leaves
-; CR38 = CR39 = 10h until the next POST (issue #267), against VBE-113, and no project V+ runs in
-; Trio64-compatible mode (VBE-119). On such a chip there is no MMFF20, so nothing acknowledges and
-; the answers are VBE-84's again (project choice, asked as Q-2026-12-05-2).
+; The Trio64V+ is told by vplus_id (post/chip.inc: CR30, CR2E, CR2F bit 6) and taken to be in
+; LPB mode without a read of CR6F (VBE-110, decision DDC-LPB-1): on both of our boards a CR6F
+; read leaves CR38 = CR39 = 10h until the next POST (issue #267; VBE-113, decision LOCK-READ),
+; and no project V+ runs in Trio64-compatible mode (VBE-119). On such a chip there is no MMFF20,
+; so nothing acknowledges and the answers are VBE-84's again.
 ;
 ; Interrupts (VBE-105, VBE-106, owner decision M7-DDC): the one place in the ROM that enables them
 ; (otherwise VBE-4). With the caller's IF = 1 they are on between the accesses to MMFF20, so the

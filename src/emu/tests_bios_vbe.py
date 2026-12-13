@@ -54,7 +54,7 @@ Tests
       mode (VGA and S3 registers with CR67, SR15, SR18, 4AE8h, DAC, BIOS data, timing,
       the S3 keys as found, SR15 bit 5 pulsed), CX=08h restoring the S3 registers alone
   bios.vbe.pm
-      4F10h, VBE/PM 1.0 (the owner's decision of 12 December 2026, past VBE-92; vbe/pm.inc): BL=00h
+      4F10h, VBE/PM 1.0 (spec C VBE-92 and VBE-133 to VBE-136; vbe/pm.inc): BL=00h
       AX 004Fh, BL 10h, BH 07h; BL=01h with BH 00h, 01h, 02h and 04h sets SR0D bits 7-4 (VSYNC and
       HSYNC held at 0, T32/64 SR0D) with bits 3-0 kept, and BL=02h reads each state back, also one a
       program wrote to SR0D; BH 03h, 08h (reduced on), 10h, FFh and BL 03h, 80h, FFh refused (AX
@@ -1288,7 +1288,8 @@ def t_vbe_ddc(c: Ctx) -> str:
     reports no DDC level (AX other than 004Fh, or BL bits 1-0 = 00b) and BL = 01h returns an AX other
     than 004Fh with the buffer as it was. After every call vbe_ddc_call's checks: the registers that
     are not outputs, MMFF20's lines released, CR38, CR39, CR53, CR5C, CR6F, SR08, SR0D, SR1C and the
-    index registers as found (SR0D set to 03h first, so that its restore is seen), interrupts off at
+    index registers as found (SR0D set to 03h first, so that its restore is seen; CR6F: VBE-110
+    and VBE-113, decisions DDC-LPB-1 and LOCK-READ; CR5C and SR1C: VBE-114, decision DDC-BOARD-1), interrupts off at
     each MMFF20 access and on between them with the MMIO window closed, SR0D bits 1-0 = 0 during the
     transfer. Not judged here (project design choices of part C, reported in the result only): the
     answer of VBE-84 without a device (AX = 004Fh, BX = 0000h), and the bus times of VBE-104
@@ -1773,12 +1774,12 @@ def t_engine_clear(c: Ctx) -> str:
 
 
 def t_vbe_pm(c: Ctx) -> str:
-    """4F10h, VBE/PM 1.0 (VBEPM 3.2; vbe/pm.inc): the capabilities, set and get of each state through
-    SR0D bits 7-4 (T32/64 SR0D: bits 5-4 HSYNC, 7-6 VSYNC, 01b held at 0), the refusals, the keys and
-    indexes as found. The state lasts (VBE-135, MODE-150; issue #365): after Standby, Suspend and Off,
-    AH=00h 03h, 83h, 12h, 13h, 4F02h 0101h and 8103h (with Off every VESA mode too), AH=12h BL=36h
-    AL=01h and 00h, AX=1114h and AX=1C02h leave SR0D as it was, all eight bits, and BL=02h returns the
-    state; a refused 4F02h 017Fh too."""
+    """4F10h, VBE/PM 1.0 (VBE-92, VBE-133 to VBE-136; VBEPM 3.2; vbe/pm.inc): the capabilities, set and get
+    of each state through SR0D bits 7-4 (T32/64 SR0D: bits 5-4 HSYNC, 7-6 VSYNC, 01b held at 0), the
+    refusals, the keys and indexes as found. The state lasts (VBE-135, MODE-150; issue #365): after
+    Standby, Suspend and Off, AH=00h 03h, 83h, 12h, 13h, 4F02h 0101h and 8103h (with Off every VESA mode
+    too), AH=12h BL=36h AL=01h and 00h, AX=1114h and AX=1C02h leave SR0D as it was, all eight bits, and
+    BL=02h returns the state; a refused 4F02h 017Fh too."""
     m = c.machine()
     seq = m.r['seq']
     regs = dict(cx=0x1234, dx=0x5678, si=0x9ABC, di=0x0010, bp=0xDEF0, es=0x0900)

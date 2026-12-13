@@ -9,20 +9,21 @@
 ; holds it at 0, 10b at 1 (T32/64 10.2 "Green PC support", SR0D; V+ SRD; the V2 book lists only
 ; SRD bit 1 as changed, so bits 7-4 keep the V+ description). SR0D is behind the SR08 key.
 ;
-; Offered by the owner's decision of 12 December 2026, past VBE-92 (which refused 4F10h): a power
+; Offered by spec C VBE-92 (decision VBE-PM; VBE-3's refusal does not apply to 4F10h): a power
 ; manager that calls 4F10h gets a picture back from it, and does not leave a screen that only a
 ; reset brings back. The call:
 ;   BL=00h  capabilities: AX = 004Fh, BL = 10h (VBE/PM 1.0), BH = 07h (standby, suspend, off; no
-;           reduced on, which is for flat panels, VBEPM 3.2.1). ES:DI and CX are not read.
-;   BL=01h  set the state in BH: 00h on, 01h standby, 02h suspend, 04h off. Any other BH (08h
-;           reduced on included) fails, AX = 014Fh, with SR0D unchanged (VBEPM 3.2.2).
+;           reduced on, which is for flat panels, VBEPM 3.2.1). ES:DI and CX are not read (VBE-92).
+;   BL=01h  set the state in BH: 00h on, 01h standby, 02h suspend, 04h off (VBE-133, decision
+;           PM-STATES). Any other BH (08h reduced on included) fails, AX = 014Fh, with SR0D
+;           unchanged (VBE-136; VBEPM 3.2.2).
 ;   BL=02h  get the state into BH, read back from SR0D bits 7-4: so a state that a program wrote
-;           to SR0D itself reads back too (VBEPM 3.2.3).
-;   others  AX = 014Fh, nothing changed (VBE-1, VBE-2).
-; CX, the controller number, is not checked: this BIOS has one controller (VBEPM 3.2; VBE 2.0's
-; 5.7.1 does not name CX). SR0D bits 3-0 (the feature connector, LPB on the V+) are kept. The
-; held level of a stopped sync is 0 in both lines (01b): the book gives no preference, and a
-; monitor reads a missing pulse either way (project choice). The S3 keys and the index registers
+;           to SR0D itself reads back too (VBE-134; VBEPM 3.2.3).
+;   others  AX = 014Fh, nothing changed (VBE-136, VBE-1, VBE-2).
+; CX, the controller number, is not checked: a board with this chip has one controller, so any CX
+; gives the result of CX = 0 (VBE-136; VBEPM 3.2). SR0D bits 3-0 (the feature connector, LPB on
+; the V+) are kept, and a stopped sync is held at 0 in both lines (01b) whatever MISC bits 7-6
+; hold (VBE-133, decision PM-SYNC). The S3 keys and the index registers
 ; come back as found (s3_open_call, CONV-8, CONV-9).
 ;
 ; The state lasts until 4F10h BL=01h sets another, a 4F04h restore of a state saved before it, or
