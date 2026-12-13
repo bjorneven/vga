@@ -1,7 +1,8 @@
-; reinVGA, the clean-room video BIOS for the S3 Trio64 (86C764) and Trio64V+ (86C765), one image
-; for both: a PCI option ROM that brings the chip up at power-on and provides the INT 10h video
-; services of a VGA BIOS.
-; Layer: mixed (generic once POST calls the family through chip_post, the move into layers)
+; reinVGA, the clean-room video BIOS for the S3 Trio64 (86C764) and Trio64V+ (86C765): a PCI option
+; ROM that brings the chip up at power-on and provides the INT 10h video services of a VGA BIOS.
+; One source, an image for each chip by its profile (s3-trio64/764.inc, 765.inc; build.py --chip),
+; each running on either chip of the family.
+; Layer: generic
 ;
 ; ===========================================================================================
 ; Provenance
@@ -84,83 +85,74 @@
 ; A VGA BIOS also carries the older adapters' interfaces: the CGA and EGA modes (00h-06h,
 ; 0Dh-10h), the BIOS data area fields they defined, and their palettes, because DOS programs
 ; still use them (Ferraro chapters 1-2 for the history; chapter 6 text modes, chapter 7 graphics
-; modes, chapter 8 colour, chapter 10 the registers, chapter 11 the BIOS calls). The S3 chip is
-; a VGA with extensions; its data book says how to start it (T32/64 section 11 "Software
-; Setup") and which extensions must be put back to VGA values (section 12 "VGA Compatibility").
+; modes, chapter 8 colour, chapter 10 the registers, chapter 11 the BIOS calls). A chip is a VGA
+; with extensions; its data book says how to start it and which extensions must be put back to
+; VGA values (on the S3 Trio64: T32/64 section 11 "Software Setup", section 12 "VGA
+; Compatibility"), which its family's code does (s3-trio64/).
 ;
 ; ===========================================================================================
-; The files (src/rom/): one topic per file, the files of a topic in a folder; in the order this
-; file includes them
+; The files (src/rom/): one topic per file, in topic folders inside the folder of their layer
+; (src/rom/CLAUDE.md, "Layers"); make layers (src/rom/layers.py) checks the rules
 ; ===========================================================================================
-;   vga/defs.inc            names: ports, BIOS data area fields, vectors, the INT 10h caller frame;
-;                       macros
+; The generic layer, vga/: what any VGA does, and the VBE frame. This file includes them, in
+; this order:
 ;   (here)              the option ROM header, the PCI data structure, init (the POST outline),
 ;                       the interrupt vectors
-;   hw/                 the hardware
-;     regs.inc          register access: CRTC, sequencer, graphics and attribute controllers, S3
-;                       keys, register blocks, PCI
-;     timer.inc         PIT waits and the speaker
-;     engine.inc        the graphics engine steps the clear, the VESA scroll, the mode set and
-;                       POST share: its registers opened and closed, the bounded idle wait, the
-;                       reset, the register lists
-;   post/               the power-on self test
-;     chip.inc          the order of the steps; wake-up, PCI, linear addressing, memory clock
-;     memsize.inc       the DRAM power-up and the memory size
-;     s3state.inc       the graphics engine, the S3 registers after POST (on the V+ also
-;                       MM81EC), the BIOS data, the locks and indexes POST leaves
-;     signon.inc        the sign-on and the teletype print routines
-;   vga/int10.inc           the INT 10h entry and the dispatch table by AH
-;   mode/               the modes and AH=00h, 0Fh, the mode set
-;     modes.inc         the standard modes and their memory models (std_modes), the VESA modes'
-;                       rows; where a page, a cell or a character cell is in video memory; the
-;                       questions every function asks
-;     modeset.inc       AH=00h, 0Fh; the order of a mode set, the parameter table entry, the
-;                       optional tables of 0040:00A8h
-;     vgaregs.inc       the standard registers from the entry
-;     clear.inc         the clear of video memory
-;     bda.inc           the BIOS data of the mode
-;     s3regs.inc        the S3 registers of a mode
-;   palette/            colour
-;     modepal.inc       the palette steps of a mode set: default DAC palettes, save area, profile
-;     cgapal.inc        AH=0Bh: the CGA palette
-;     attr.inc          AH=10h: the dispatch, the palette registers and colour paging
-;     dac.inc           AH=10h: the DAC
-;   font/               fonts
-;     fontload.inc      plane 2: the font load of a mode set, the overrides, the glyph copy
-;     font.inc          AH=11h: fonts
-;   text/               the text modes
-;     cursor.inc        AH=01h-05h: cursor and page
-;     text.inc          AH=06h-0Ah: scrolling, reading and writing characters
-;     tty.inc           AH=0Eh, 13h: teletype and string output
-;   gfx/                the same in the graphics modes 04h-06h, 0Dh-13h, and the pixels
-;     gfx.inc           AH=08h, 09h/0Ah, 0Eh, 13h: characters drawn as pixels
-;     scroll.inc        AH=06h/07h
-;     planar.inc, col256.inc, cga.inc    one file per memory model (0Dh-12h, 13h, 04h-06h)
-;     pixel.inc         AH=0Ch, 0Dh: write and read a pixel in every graphics mode
-;     vesa.inc          the same in the VESA packed and direct colour modes (issues #74, #77)
-;     vesadraw.inc      their drawing: colours, cells, pixels, the bank
-;     vesascroll.inc    their scroll, with the graphics engine
-;   info/               what a program asks about the adapter
-;     alt.inc           AH=12h: alternate select
-;     info.inc          AH=1Ah, 1Bh: display combination, state information
-;     prtsc.inc         the INT 05h print-screen routine that AH=12h BL=20h installs
-;   state/              AH=1Ch: save/restore video state (and the state of AH=12h BL=35h), 4F04h
-;     state.inc         the function, the buffer, the BIOS data and DAC classes
-;     hwstate.inc       the hardware class and the latches
-;     svga.inc          the S3 class of 4F04h
-;   vbe/                AH=4Fh: the VESA BIOS Extension 1.2, VBE/PM (pm.inc) and VBE/DDC
-;     vbe.inc           the functions 4F00h-4F08h and the dispatch
-;     pm.inc            4F10h, VBE/PM: the display power state through the syncs (SR0D)
-;     ddc.inc           4F15h, VBE/DDC: the monitor's EDID through the Trio64V+ serial port
-;                       (in an image whose profile has HAS_DDC, 86c765.vbi)
-;   s3-trio64/          the chip profiles: what each image does differently (build.py --chip
-;     764.inc, 765.inc  passes one as PROFILE, included first): the PCI IDs and the HAS_x
-;                       capabilities
+;   hooks.inc           the contract: the capabilities, the values and the chip_ hooks a family
+;                       gives generic code
+;   defs.inc            names: ports, BIOS data area fields, vectors, the INT 10h caller frame;
+;                       macros
+;   hw/regs.inc         register access: CRTC, sequencer, graphics and attribute controllers,
+;                       register blocks, the screen bit, PCI
+;   hw/timer.inc        PIT waits and the speaker
+;   post/bda.inc        the BIOS data and vectors POST leaves, the indexes at its end
+;   post/signon.inc     the sign-on and the teletype print routines
+;   int10.inc           the INT 10h entry and the dispatch table by AH
+;   mode/               the modes and AH=00h, 0Fh, the mode set: modes.inc (the standard modes
+;                       and their memory models, the VESA modes' rows; where a page, a cell or a
+;                       character cell is in video memory), modeset.inc (AH=00h, 0Fh; the order
+;                       of a mode set), vgaregs.inc (the standard registers), clear.inc (the
+;                       clear of video memory), bda.inc (the BIOS data of the mode)
+;   palette/            colour: modepal.inc (the palette steps of a mode set), cgapal.inc
+;                       (AH=0Bh), attr.inc and dac.inc (AH=10h)
+;   font/               fonts: fontload.inc (plane 2 at a mode set), font.inc (AH=11h)
+;   text/               the text modes: cursor.inc (AH=01h-05h), text.inc (AH=06h-0Ah),
+;                       tty.inc (AH=0Eh, 13h)
+;   gfx/                the same in the graphics modes, and the pixels: gfx.inc, scroll.inc,
+;                       planar.inc, col256.inc, cga.inc, pixel.inc; vesa.inc and vesadraw.inc in
+;                       the VESA packed and direct colour modes (issues #74, #77)
+;   info/               alt.inc (AH=12h), info.inc (AH=1Ah, 1Bh), prtsc.inc (INT 05h)
+;   state/              state.inc (AH=1Ch and 4F04h's classes), hwstate.inc (the hardware class)
+;   vbe/                AH=4Fh, VBE 1.2: vbe.inc (4F00h-4F08h), pm.inc (4F10h, VBE/PM), ddc.inc
+;                       (4F15h, VBE/DDC, with HAS_DDC) or ddcnone.inc (without), vesamodes.inc
+;                       (the VESA modes' rows, written by vesaparm.py)
+;   tables/             the published tables: tables.inc, vgaparm.inc (the video parameter table),
+;                       dac256.inc (the mode 13h palette)
+; The S3 Trio64 family, s3-trio64/: the profile (PROFILE, first) brings it in with its chip_code
+; macro, after the generic code (family.inc includes the rest):
+;   764.inc, 765.inc    the profiles: the PCI IDs, the chip values, the HAS_x capabilities
+;   family.inc          the family's include list
+;   hooks.inc, defs.inc the family's own capabilities and values; its port names
+;   hw/                 ext.inc (the keys, the write protections, the wake-up), engine.inc (the
+;                       graphics engine's steps)
+;   post/               chip.inc (chip_post: the chip's POST steps), memsize.inc, s3state.inc
+;                       (the engine, the S3 registers after POST, chip_lock), signon.inc (the
+;                       chip's lines of the sign-on)
+;   mode/               s3regs.inc (the S3 registers of a mode set), clear.inc (the clear of a
+;                       VESA graphics mode)
+;   state/              svga.inc (4F04h's Super VGA class)
+;   gfx/                vesa.inc (the VESA output's registers and bank), vesascroll.inc (its
+;                       scroll with the graphics engine)
+;   vbe/                vbe.inc (the window, line, start, memory size, DAC width), pm.inc (the
+;                       syncs of VBE/PM), vesaregs.inc (the S3 registers of each VESA mode)
+;   765/                the 86C765's own: ddcserial.inc, the DDC lines through its serial port
+;                       (HAS_DDC_SERIAL)
 ; and at the end of the image, below 8000h:
-;   the mode data  std_modes (vga/mode/modes.inc) and the VESA modes (vga/vbe/vesamodes.inc, written by
-;                  vesaparm.py from DMT and IBM timings), the S3 registers of a VGA mode and
-;                  of the enhanced VESA modes (s3-trio64/mode/s3regs.inc), the VBE blocks (vga/vbe/vbe.inc),
-;                  and vga/tables/tables.inc: the published tables (save pointer table, DCC table,
+;   the mode data  std_modes (vga/mode/modes.inc) and the VESA modes (vga/vbe/vesamodes.inc and
+;                  s3-trio64/vbe/vesaregs.inc, written by vesaparm.py from DMT and IBM timings),
+;                  the S3 registers of a VGA mode and of the enhanced VESA modes
+;                  (s3-trio64/mode/s3regs.inc), the VBE blocks (vga/vbe/vbe.inc), and
+;                  vga/tables/tables.inc: the published tables (save pointer table, DCC table,
 ;                  the video parameter table vga/tables/vgaparm.inc, the mode 13h palette
 ;                  vga/tables/dac256.inc)
 ;   the fonts      incbin, from build/fonts (the last lines of this file)
@@ -177,7 +169,8 @@
 ; build.py pads the code with 00h and patches the checksum byte at offset 6 so all 32768 bytes
 ; sum to 0 (ROM-1, ROM-3; PCI 2.3 6.3.3.1.3). build.py writes the image into a 64 KB file
 ; twice, at 0000h and 8000h, so a board may map either half (ROM-4). The
-; vendor/device IDs are the Trio64's, 5333h:8811h (PCI-IDS; ROM-2); a PCI 2.1 POST skips an image
+; vendor/device IDs are the profile's (PCI_VENDOR, PCI_DEVICE: the Trio64's 5333h:8811h for both
+; images; PCI-IDS; ROM-2); a PCI 2.1 POST skips an image
 ; whose IDs do not match the card (PCI 2.3 6.3.2), so build.py --vendor/--device write another
 ; card's IDs. The image itself is never written at run time, so its sum stays 0 (ROM-6).
 ;
@@ -275,7 +268,7 @@ pcir:   db "PCIR"               ; 00h: signature
 ; (CONV-14), and hold the screen about 4 s, silently, so the sign-on can be read before the system
 ; BIOS goes on.
 ;
-; Every call runs the whole POST, cold or warm (POST-27, POST-34): the memory clock, the S3 state
+; Every call runs the whole POST, cold or warm (POST-27, POST-34): the memory clock, the chip's state
 ; and mode 03h are set again even when INT 10h already points at an int10 of ours (a BIOS may call
 ; the entry twice, the old PCI BIOS convention). Two steps are first-call only, by init_once: the
 ; INT 10h hook, because hooking again would save our own handler as the system BIOS's (INT 42h,
