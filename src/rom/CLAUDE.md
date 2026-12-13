@@ -272,8 +272,9 @@ What the cards showed that the data book and the emulators do not; each comes wi
 
 ## ROM version
 
-The ROM version is a.b.c, `VERSION` in [build.py](build.py); the sign-on shows it with the short
-SHA of the last commit that changed src/rom, padded with spaces to a fixed width.
+The ROM version is a.b.c, `VERSION` in [build.py](build.py). The sign-on shows it on its first
+line, and on its last the build: `reinVGA-<a.b.c>-<short SHA of the last commit that changed
+src/rom>`, the build number being the SHA. Both are padded with spaces to a fixed width.
 
 - a and b are the owner's: never change them. An agent never sets them, not even to reset c.
 - c goes up by one in every pull request that changes anything in src/rom but its Markdown files:

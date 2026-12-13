@@ -222,7 +222,12 @@ section .text
         db 0                    ; 06h: checksum (patched by build.py)
         times 17 db 0           ; 07h-17h: reserved (application unique data)
         dw pcir                 ; 18h: offset of the PCI data structure
-        times 6 db 0            ; 1Ah-1Fh: pad to the DWORD-aligned PCIR
+        times 4 db 0            ; 1Ah-1Dh
+; The IBM mark at 1Eh (Ferraro 9, Table 9.23 "IBM Logo"): programs that test for an EGA or a
+; compatible read it there. Project choice (owner, 13 December 2026), allowed by the test of ROM-14;
+; asked as Q-2026-12-13-1.
+        db "IBM"                ; 1Eh-20h
+        times 3 db 0            ; 21h-23h: pad to the DWORD-aligned PCIR
 
 ; ---------------------------------------------------------------------------
 ; PCI data structure (PCI 2.3 6.3.1.2; ROM-2): 18h bytes, DWORD aligned. One 32 KB x86 image,

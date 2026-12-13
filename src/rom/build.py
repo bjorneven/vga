@@ -58,12 +58,16 @@ FONT_FILES = ("VGA-ROM.F08", "VGA-ROM.F14", "ROM8X16.BIN", "ALT9X14.BIN", "ALT9X
 IMAGE_SIZE = 32 * 1024
 # The ROM version a.b.c: a and b are the owner's to set, c goes up by one in every pull request
 # that changes src/rom (build.py --bump, make rom-bump; src/rom/CLAUDE.md). The sign-on shows
-# reinVGA-<VERSION>-<short SHA of the last src/rom commit>, padded (VERSION_FIELD).
-VERSION = "0.9.18"
+# "Version <VERSION>" and "Build reinVGA-<VERSION>-<short SHA of the last src/rom commit>", both
+# padded (ABC_FIELD, VERSION_FIELD); VALIDATE (VROMID) and VGALOG read the second.
+VERSION = "0.9.19"
 # the sign-on's version field, padded with trailing spaces to this many characters, so the banner
 # is as long, and POST makes as many INT 10h calls, whatever the version, the SHA and the "+"
 # (project choice: a NUL would end the string early and change the count again)
 VERSION_FIELD = 24
+# the sign-on's a.b.c on its first line, padded the same way: the version field less "-", the 8
+# digits of the SHA and its "+"
+ABC_FIELD = VERSION_FIELD - 10
 PAD_KB = 64
 # the MCLK a build may ask for, in MHz: 50 to 70, 70 the project's limit for an optional build
 # without an overclock flag (POST-22; the data book limit is 60 MHz, MEM-1). The default is 54.9 MHz,
@@ -107,6 +111,15 @@ def field(text: str) -> str:
         die("version %r is longer than the sign-on's %d characters (VERSION_FIELD)"
             % (text, VERSION_FIELD))
     return text.ljust(VERSION_FIELD)
+
+
+def abc_field(text: str) -> str:
+    """version()'s a.b.c padded with trailing spaces to ABC_FIELD characters (the sign-on's
+    "Version")."""
+    abc = text.partition("-")[0]
+    if len(abc) > ABC_FIELD:
+        die("version %r is longer than the sign-on's %d characters (ABC_FIELD)" % (abc, ABC_FIELD))
+    return abc.ljust(ABC_FIELD)
 
 
 def pll_mhz(m: int, n: int, r: int) -> float:
@@ -167,6 +180,7 @@ def bump() -> None:
     a, b, c = m.groups()
     new = "%s.%s.%d" % (a, b, int(c) + 1)
     field(new + "-01234567+")                   # the longest sign-on it gives must still fit
+    abc_field(new)
     with open(path, "w") as f:
         f.write(src[:m.start()] + 'VERSION = "%s"' % new + src[m.end():])
     print("build.py: ROM version %s.%s.%s -> %s" % (a, b, c, new))
@@ -219,6 +233,7 @@ def main() -> None:
             die("%s not found in %s: run src/rom/gilfonts.py -o %s first"
                 % (name, args.fonts, args.fonts))
 
+    ver = version(args.sha)
     with tempfile.TemporaryDirectory() as td:
         binfile = os.path.join(td, "hello.bin")
         mapfile = os.path.join(td, "hello.map")
@@ -228,7 +243,7 @@ def main() -> None:
         with open(os.path.join(td, "vbe", "vesaparm.inc"), "w") as f:
             f.write(vesaparm.generate(vgaparm.VGAREF, mhz, args.chip))
         r = subprocess.run([nasm, "-f", "bin", "-DFONT_BYTES=%d" % font_bytes]
-                           + ['-DREIN_VERSION="%s"' % field(version(args.sha))]
+                           + ['-DREIN_VERSION="%s"' % field(ver), '-DREIN_ABC="%s"' % abc_field(ver)]
                            + ["-DMCLK_SR10=0x%02X" % sr10, "-DMCLK_SR11=0x%02X" % sr11]
                            + ["-DMCLK_SRA=0x%02X" % mclk_sra(mhz)]
                            + (["-DCHIP_765"] if args.chip == "765" else [])

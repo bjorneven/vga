@@ -7,7 +7,7 @@ tests.py runs these tests (its header: every group, the options, how CI splits t
 Tests
   tool.vgalog.install
       VGALOG installs, writes the file header with the chip and ROM block (CR2D-CR30, CR36,
-      ROM size, SR10/SR11, the ROM version: what follows the sign-on's "reinVGA-") and
+      ROM size, SR10/SR11, the ROM version: what follows the sign-on's "reinVGA-", the build) and
       logs 32 bytes per call, returns the BIOS results with the caller's interrupt flag;
       second install refused, /H, /U closes the file and unhooks (nothing logged after
       it, a second /U refused); /M and /T files carry the same block
