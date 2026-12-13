@@ -68,6 +68,10 @@ Options
     -t clean); vendor = the test carries vendor-derived material and stays on the dirty side)
   --chip 775|765|767|764|764x|764p|732
     the chip of the model by its S3 part number (default 764p, the Trio64 86C764-P)
+  --rom-chip 764|765
+    the profile the image was built with (src/rom/s3-trio64/<code>.inc): the tests take what
+    the image does from it (testkit.rom_has) and what the hardware does from --chip. Default:
+    the image's name (86c765.vbi), else --chip when it has a profile, else 764
   --vram 1|2|4
     the video memory size in MB (CR36 and Machine.vram: 2 the card, 4 the chip maximum,
     1 the smallest). The BIOS finds the size at POST; the model answers with the size given
@@ -382,6 +386,14 @@ def summary(counts: dict[str, int], logs: str) -> None:
           % (counts['PASS'], counts['FAIL'], counts['XFAIL'], counts['XPASS'], counts['SKIP'], logs))
 
 
+def rom_chip(given: str | None, rom: str, chip: str) -> str:
+    """The profile of the image under test: given (--rom-chip), else the one its name says
+    (86c765.vbi), else the model's chip when it has a profile, else 764."""
+    codes = testkit.chips.codes()
+    named = re.fullmatch(r'86c(\w+)\.vbi', os.path.basename(rom).lower())
+    return given or (named.group(1) if named and named.group(1) in codes else chip if chip in codes else '764')
+
+
 def make_parser() -> argparse.ArgumentParser:
     """The command line of main()."""
     ap = argparse.ArgumentParser(description='emulator tests for the S3 Trio64-family VBIOS and the DOS tools')
@@ -422,6 +434,9 @@ def make_parser() -> argparse.ArgumentParser:
                     help='the chip the model is, by its S3 part number (vgaemu.CHIP_CODES): 775 = Trio64V2/DX, '
                          '765 = Trio64V+, 767 = Trio64UV+, 764 (764x, 764p) = Trio64 (764p the default), 732 = Trio32; ID registers, '
                          'PCI device and the PLL post divider follow it')
+    ap.add_argument('--rom-chip', choices=testkit.chips.codes(),
+                    help='the profile the image was built with (src/rom/s3-trio64/<code>.inc), what the image '
+                         'does; default: from its name, 86c<code>.vbi, else --chip when it has a profile, else 764')
     ap.add_argument('--vram', type=int, choices=(1, 2, 4), default=2,
                     help='video memory size in MB (CR36 bits 7-5 after POST, and the size of Machine.vram): '
                          '2 (the card, default), 4 (the maximum of every Trio64-family chip but the Trio32; on '
@@ -502,6 +517,7 @@ def main() -> None:
     Machine.vram = a.vram
     Machine.chip = CHIP_CODES[a.chip]
     Machine.cr2f = CHIP_CR2F.get(a.chip)
+    testkit.ROM_PROFILE = testkit.chips.load(rom_chip(a.rom_chip, a.rom, a.chip))
     EXPECTED_FAIL.update(CHIP_EXPECTED_FAIL.get(Machine.chip, {}))
     assert set(TAGS) == {n for n, _ in TESTS}, 'TAGS and TESTS differ'
     if a.list:

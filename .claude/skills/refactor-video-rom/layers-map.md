@@ -10,7 +10,7 @@ topic moves; "probably" marks a split not yet read closely. Remove this file whe
 | --- | --- |
 | first task of SKILL.md "Doing it" (GFX_PATTERN) | done (issue #307): the deepest stack 200 to 162 bytes, `STACK_LIMIT` 176 |
 | 1. profiles | done (issue #307), checked by `make rom-compare`: free space 764 2425 bytes, 765 1547; a tenth block, `post_streams`, got `HAS_STREAMS`; `vplus_id` is `ext_chip_match` with the profile's IDs, built with `HAS_DDC_SERIAL` or `HAS_STREAMS`; the VGA modes' CR54 is the profile's `VGA_CR54` |
-| 2. tools and contract | in progress (issue #307): `make rom-compare`, the four tool comments, the `Layer:` lines, `vga/hooks.inc` and `s3-trio64/hooks.inc` (the profiles checked against them by NASM and `chips.py`), `make layers` in `make check` and CI; `gr_plain` moved to hw/regs.inc (generic data a family file held). Open: the emulator check of extension registers, the tests taking the image from its profile |
+| 2. tools and contract | done (issue #307): `make rom-compare`, the four tool comments, the `Layer:` lines, `vga/hooks.inc` and `s3-trio64/hooks.inc` (the profiles checked against them by NASM and `chips.py`), `make layers` in `make check` and CI, `rom.image.layers` (the emulator: no extension register touched by generic code; `build.py --symbols`, src/emu/layercheck.py), the tests taking the image from its profile (`--rom-chip`, `testkit.rom_has`) and the suite group `765_on_764`; `gr_plain` moved to hw/regs.inc |
 | 3a. moves: POST and the mode set | open |
 | 3b. moves: text and graphics output | open |
 | 3c. moves: VBE and DDC | open |

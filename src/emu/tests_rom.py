@@ -113,8 +113,8 @@ Tests
       86c765.vbi on the Trio64V+ model (CR2F 40h, 41h, 54h; CR6F bit 0 = 0 and 1, never
       read by POST, #267): 3C3h = 01h after the unlock (POST-46), CR65 bits 4-3 and CR66
       bit 3 cleared, bit 3 before bit 7 (POST-50 d, e), the sign-on names the chip and
-      1-cycle EDO (POST-44, POST-47); 86c764.vbi on a Trio64 model: no 3C3h write, CR65
-      bit 2 kept
+      1-cycle EDO (POST-44, POST-47); on a Trio64 model CR65 bit 2 kept, and the 3C3h write
+      only from an image whose profile has HAS_3C3_WAKE (86c765.vbi, suite group 765_on_764)
   rom.post.no_sound
       POST makes no sound: no 61h write with the speaker data bit set
   rom.post.signon_hold
@@ -133,7 +133,7 @@ from typing import Any, Callable
 from dmt113 import DMT
 from unicorn.x86_const import UC_X86_REG_AX
 from vgaemu import CHIPS, Machine, chip_ids
-from testkit import (Ctx, FIFO_M, FIFO_M_VPLUS, IMAGE, REPO, Recorder, RomCtx, RomTest, Skip, TestFn, VBE12_MODES, check,
+from testkit import (Ctx, FIFO_M, FIFO_M_VPLUS, IMAGE, REPO, Recorder, RomCtx, RomTest, Skip, TestFn, VBE12_MODES, check, rom_has,
                      fifo_cr54, need_nasm)
 
 
@@ -492,8 +492,9 @@ def t_memsize(c: RomCtx) -> None:
     """1 MB and 2 MB EDO, 2 MB and 4 MB fast page cards: POST sets CR36 bits 7-5 to the size (110b,
     100b, 000b) and the sign-on shows it; on 1 MB the 2 MB pages wrap; SRA bit 6 is set only on
     fast page while 4 MB is tried, and stays 1 only with 4 MB, also when a warm boot left SRA = C0h.
-    On the Trio64V+ (--chip 765, always 1-cycle EDO in the model) 4 MB is tried with EDO too
-    (POST-48), and the sign-on names the type "1-cycle EDO" (POST-47). A warm boot that left
+    An image whose profile has HAS_4MB_EDO (86c765.vbi) tries 4 MB with EDO too (POST-48), on any
+    model; with HAS_EDO1 on the Trio64V+ model (always 1-cycle EDO there) the sign-on names the type
+    "1-cycle EDO" (POST-47). A warm boot that left
     memory-mapped I/O on (CR53 bit 4 or 4AE8h bit 5) gives the same size on 1, 2 and 4 MB: POST
     turns it off before the memory test (POST-40, issue #330)."""
     # (MB, fast page, CR36 bits 7-5): the 4 MB candidate is tried on fast page memory only, with SRA
@@ -501,7 +502,8 @@ def t_memsize(c: RomCtx) -> None:
     # tries it, fails and goes on to 2 MB with SRA bit 6 = 0 again; EDO never sets it, and clears it
     # when a warm boot left it set (SRA = C0h before POST: the dirty side's finding of 28 November
     # 2026, issue #189). The Trio64V+ tries 4 MB with EDO as well (POST-48, VP-MEM-4)
-    vplus = Machine.chip == 'vplus'                 # the S3 86C765 (Trio64V+); 'trio64' is the 86C764
+    edo4 = rom_has('HAS_4MB_EDO')                   # the image tries 4 MB with EDO too (its profile, POST-48)
+    edo1 = rom_has('HAS_EDO1') and Machine.chip == 'vplus'   # and the model's CR36 reads 00b, 1-cycle EDO
     for mb, fpm, code in ((1, False, 0x6), (2, False, 0x4), (2, True, 0x4), (4, True, 0x0)):
         m = _memsize_post(c, mb, fpm, _warm_sra)
         card = '%d MB %s card' % (mb, 'fast page' if fpm else 'EDO')
@@ -511,8 +513,8 @@ def t_memsize(c: RomCtx) -> None:
         bit6 = m.r['seq'].get(0x0A, 0) & 0x40
         check(bool(bit6) == (mb == 4), '%s: SRA bit 6 = %d after POST' % (card, bool(bit6)))
         set6 = any(w[0] == 'SR' and w[1] == 0x0A and w[2] & 0x40 for w in m.wlog or [])
-        check(set6 == (fpm or vplus), '%s: SRA bit 6 %s during POST' % (card, 'set' if set6 else 'never set'))
-        if vplus:
+        check(set6 == (fpm or edo4), '%s: SRA bit 6 %s during POST' % (card, 'set' if set6 else 'never set'))
+        if edo1:
             check(b'MB 1-cycle EDO ' in m.tty, '%s: sign-on %r, expected 1-cycle EDO (POST-47)' % (card, bytes(m.tty)))
     # memory-mapped I/O left on: A0000h-A7FFFh is the engine's (T32/64 13.3.1), so a memory test
     # through it finds no size and keeps the 1 MB code (A-5b); the model's CR36 bits 7-5 read back
@@ -956,9 +958,10 @@ def t_vplus(c: RomCtx) -> None:
     so the Trio64-compatible mode takes the same rows. 3C3h = 01h is written after the unlock even
     though the chip answered the 46E8h wake-up (POST-46); CR65 bits 4-3 cleared from 18h
     (POST-50d); CR66 bit 3 cleared from 88h while bit 7 is still 1, bit 7 after (POST-50e, REG-2);
-    the sign-on names the chip, the memory size and 1-cycle EDO (POST-44, POST-47). 86c764.vbi on the Trio64 model
-    (86C764-P): no 3C3h write, CR65 bit 2 kept (its setup port select, from 1Ch to 04h), the CR66
-    order the same."""
+    the sign-on names the chip, the memory size and 1-cycle EDO (POST-44, POST-47). On the Trio64 model
+    (86C764-P): CR65 bit 2 kept (its setup port select, from 1Ch to 04h), the CR66 order the same.
+    The 3C3h write is the image's, on any model: 01h from an image whose profile has HAS_3C3_WAKE
+    (86c765.vbi), none from the others (86c764.vbi); the chip and the CR65 values are the model's."""
     vp = Machine.chip == 'vplus'
     cases = ((0x40, 0), (0x41, 0), (0x54, 0), (0x54, 1)) if vp else ((Machine.cr2f, 0),)
     saved = Machine.cr2f
@@ -973,8 +976,9 @@ def t_vplus(c: RomCtx) -> None:
             m.wlog = log
             m.post()
             check(m.r['cr6f_reads'] == 0, '%s: POST read CR6F %d times (#267)' % (what, m.r['cr6f_reads']))
-            check(m.p3c3 == ([0x01] if vp else []), '%s: 3C3h writes %s in POST, expected %s'
-                  % (what, m.p3c3, '01h' if vp else 'none'))
+            wake = rom_has('HAS_3C3_WAKE')          # the image's (its profile, POST-46), on any model
+            check(m.p3c3 == ([0x01] if wake else []), '%s: 3C3h writes %s in POST, expected %s'
+                  % (what, m.p3c3, '01h' if wake else 'none'))
             cr65, cr66 = m.r['crtc'].get(0x65, 0), m.r['crtc'].get(0x66, 0)
             want65 = 0x00 if vp else 0x04
             check(cr65 == want65 and cr66 & 0xC8 == 0, '%s: CR65/CR66 = %02Xh/%02Xh after POST, expected '
@@ -983,7 +987,7 @@ def t_vplus(c: RomCtx) -> None:
             clear3 = next((k for k, (new, old) in enumerate(w66) if old & 0x08 and not new & 0x08), None)
             check(clear3 is not None and w66[clear3][0] & 0x80, '%s: CR66 writes %s (new, old): bit 3 not '
                   'cleared while bit 7 = 1 (REG-2)' % (what, w66))
-            if vp:
+            if vp and rom_has('HAS_EDO1'):
                 # the size the model has (--vram), which POST finds (rom.post.memsize, POST-48)
                 want = 'S3 86C765 Video BIOS. Version '
                 check(want.encode() in m.tty, '%s: sign-on %r, expected %r' % (what, bytes(m.tty), want))

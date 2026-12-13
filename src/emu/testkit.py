@@ -1,6 +1,6 @@
 """testkit.py - what the emulator tests share (tests.py and its tests_*.py modules, rom_test.py)."""
 from __future__ import annotations
-import copy, functools, os, re, shutil, struct, subprocess, zlib
+import copy, functools, os, re, shutil, struct, subprocess, sys, zlib
 from typing import Any, Callable
 
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ
@@ -20,6 +20,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 REPO = os.path.dirname(os.path.dirname(HERE))   # this file is src/emu/testkit.py
+sys.path.insert(0, os.path.join(REPO, 'src', 'rom'))
+import chips  # noqa: E402
+
+# The profile of the image under test (src/rom/s3-trio64/<code>.inc): what the image does is its
+# profile's (the 3C3h write, 4F15h, 1-cycle EDO, the FIFO M), what the hardware does the model's
+# (--chip); the 86c765.vbi image may run on the Trio64 model. tests.py sets it (--rom-chip, else
+# the image's name, 86c<code>.vbi, else the model's chip when it has a profile, else 764).
+ROM_PROFILE: chips.Profile = chips.load('764')
+
+
+def rom_has(cap: str) -> bool:
+    """The image under test has the capability cap (its profile's HAS_x)."""
+    return ROM_PROFILE.has(cap)
 
 
 TOOLS = os.path.join(REPO, 'src', 'tools')
