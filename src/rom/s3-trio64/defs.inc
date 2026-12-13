@@ -25,6 +25,14 @@ S3_WRT_MASK      equ 0xAAE8     ; bit plane write mask (section 18)
 S3_FRGD_MIX      equ 0xBAE8     ; foreground mix: colour source and mix type (section 18)
 
 ; ---------------------------------------------------------------------------
+; The S3 drivers' alias numbers of the VESA modes (values of the contract, vga/hooks.inc)
+; ---------------------------------------------------------------------------
+AH00_101_ALIAS  equ 0x49        ; 101h's second AH=00h number, which Pinball Illusions' S3 driver sets
+                                ;   640x480 in 256 colours with (S3M-2, S3M-5)
+VESA_ALIAS_101  equ 0x0201      ; the S3 numbers of 0101h and 0103h (S3M-7, owner decision S3-2XX),
+VESA_ALIAS_103  equ 0x0203      ;   each 100h above its mode
+
+; ---------------------------------------------------------------------------
 ; The save/restore block of the S3 registers (VBE 4F04h CX bit 3, s3-trio64/state/svga.inc)
 ; ---------------------------------------------------------------------------
 SVGA_STATE_BYTES equ S3_STATE_REGS + 1  ; the block of 4F04h's Super VGA class (a value of the contract,

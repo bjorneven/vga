@@ -185,7 +185,7 @@ state_word:
         ret
 
 ; mode_state: the AH=1Bh bytes 27h-2Ah of the current mode (B1B-7 to B1B-9) from its std_modes
-; row (TM_STATE, mode/modes.inc): CX = the colours (0 monochrome), DL = the pages, DH = the scan
+; row (TM_STATE, vga/mode/modes.inc): CX = the colours (0 monochrome), DL = the pages, DH = the scan
 ; line code (00h 200, 01h 350, 02h 400, 03h 480 lines). A text mode has three line counts, so its
 ; code comes from the CRTC: 350 displayed lines (CR12 with CR07 bits 1, 6; Ferraro 10.4.21, 10.4.8)
 ; are 01h, 480 (VESA 108h, 10Ch) 03h; 400 lines with double scanning (CR09 bit 7; Ferraro 10.4.10)

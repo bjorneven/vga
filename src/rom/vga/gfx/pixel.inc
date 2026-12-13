@@ -2,7 +2,7 @@
 ; Layer: generic
 ;
 ; Background: a pixel is CX columns and DX rows from the screen's upper left corner, and where it
-; is in video memory depends on the mode's memory model (mode/modes.inc; Ferraro 7.4.3-7.4.16):
+; is in video memory depends on the mode's memory model (vga/mode/modes.inc; Ferraro 7.4.3-7.4.16):
 ;   256-colour (13h)  the byte at A000:(DX x 320 + CX), all 8 bits its colour (B0C-2)
 ;   CGA (04h-06h)     at B800h, the even rows from 0000h and the odd ones from 2000h, 80 bytes a
 ;                     row; 4 pixels a byte (2 bits each) in 04h/05h, 8 (1 bit) in 06h, the
@@ -75,7 +75,7 @@ pixel_at:
         push ax
         call gfx_page           ; AX = the start of page BH (B0C-6)
         mov di, ax
-        mov ax, [BDA_COLUMNS]   ; the bytes of a scan line, a byte a cell (mode/modes.inc)
+        mov ax, [BDA_COLUMNS]   ; the bytes of a scan line, a byte a cell (vga/mode/modes.inc)
         imul ax, dx
         add di, ax
         mov bx, cx

@@ -19,6 +19,9 @@
 ;   VESA_CHIP_LOCALS   the bytes of the chip's locals in the frame of the VESA text and pixel
 ;                      calls, below DV_CHIP (vga/gfx/vesa.inc)
 ;   DAC_BITS           the DAC's width in bits a colour (4F08h, VBE-24)
+;   AH00_101_ALIAS     a second AH=00h number of 101h, set as 40h (mode_row)
+;   VESA_ALIAS_101     VESA numbers that give 0101h and 0103h, each 100h above its mode (vesa_row)
+;   VESA_ALIAS_103     (both: the chip's drivers' numbers, on the S3 Trio64 S3M-2, S3M-7)
 ;   DDC_CHIP_LOCALS    with HAS_DDC: the bytes of the chip's locals in 4F15h's frame, below
 ;                      DDC_CHIP (vga/vbe/ddc.inc)
 ;   vbe_oem_string     the VbeInfoBlock's OEM string (VBE-23), a label in the mode data

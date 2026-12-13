@@ -1,6 +1,6 @@
-; mode/modes.inc - the standard modes this ROM sets, and what the rest of the ROM asks about the
+; vga/mode/modes.inc - the standard modes this ROM sets, and what the rest of the ROM asks about the
 ; current mode: is it text or graphics, where is its video memory, where is a cell in it.
-; Layer: mixed
+; Layer: generic
 ;
 ; Background: a VGA BIOS mode is more than its register values (those are the video parameter
 ; table, vga/tables/vgaparm.inc). The BIOS must also know the memory model of each mode, because the
@@ -47,7 +47,7 @@ TM_BANKED   equ 0x20            ; TM_FLAGS: a VESA packed or direct colour mode 
                                 ;   105h, 107h, 10Dh-117h, with TM_256 and TM_VESA): the text and
                                 ;   pixel calls draw through the banked window (vga/gfx/vesa.inc;
                                 ;   ModeAttributes D2 = 1, issues #74 and #77)
-TM_VESA     equ 0x40            ; TM_FLAGS: a VESA mode (vga/vbe/vbe.inc, vbe/vesaparm.inc): its
+TM_VESA     equ 0x40            ; TM_FLAGS: a VESA mode (vga/vbe/vbe.inc, vga/vbe/vesamodes.inc): its
                                 ;   registers come from its vesa_modes row, not from the video
                                 ;   parameter table. With
                                 ;   TM_256 a packed or direct colour mode in the S3 enhanced mapping
@@ -112,7 +112,7 @@ std_modes:
 %if $ - std_modes != (TM_LAST + 1) * TM_ROW
 %error "std_modes: one row per mode number 00h-13h"
 %endif
-; The VESA modes (vga/vbe/vbe.inc): one VM_ROW-byte row each in vesa_modes (vbe/vesaparm.inc, generated
+; The VESA modes (vga/vbe/vbe.inc): one VM_ROW-byte row each in vesa_modes (vga/vbe/vesamodes.inc, generated
 ; by vesaparm.py), whose first TM_ROW bytes are a row as above, so every routine here takes it as it
 ; takes a standard mode's: TM_MODE is the ROM's own AH=00h number (40h for 101h, spec C VBE-45,
 ; decision Q0F; 6Ah for 102h, VBE12 4; 4Bh for 103h, S3M-2; the others 41h-56h, VBE12 3 leaves them
@@ -122,23 +122,20 @@ std_modes:
 VM_NUMBER   equ 8               ; word: the VESA mode number (VBE12 4)
 VM_INFO     equ 10              ; word: its ModeInfoBlock bytes 00h-27h (VBE12 6.3)
 VM_PARMS    equ 12              ; word: its parameter table entry (PT_*, vga/defs.inc)
-VM_CR       equ 14              ; word: its S3 CRTC registers, a reg_table list (vga/hw/regs.inc)
-VM_SR       equ 16              ; word: its S3 sequencer registers, a reg_table list
-VM_IMAGE    equ 18              ; dword: the bytes of one picture, all planes (0: a text mode)
-VM_FIFO1    equ 22              ; byte: CR54 (display FIFO M) with 1 MB; VM_CR has the 2 and 4 MB
-                                ;   value (chip_mode_ext; issue #156)
-VM_ROW      equ 23
+VM_IMAGE    equ 14              ; dword: the bytes of one picture, all planes (0: a text mode)
+VM_ROW      equ 18
+; The chip's registers of each mode are its family's, a table in the same order (on the S3 Trio64
+; ext_modes, s3-trio64/vbe/vesaregs.inc).
 AH00_101    equ 0x40            ; 101h's AH=00h number (VBE-45)
-AH00_101_S3 equ 0x49            ; its second number, which Pinball Illusions' S3 driver sets 640x480
-                                ;   in 256 colours with (S3M-2, S3M-5); no row has it (vesaparm.py)
 section modedata
-%include "vbe/vesaparm.inc"
+%include "vga/vbe/vesamodes.inc"
 section .text
 
 ; mode_row: DI = the row of mode AL in std_modes, or in vesa_modes for the ROM's VESA numbers;
-; CF = 1 if this ROM does not set mode AL. AL = 49h becomes 40h, 101h's own number: the mode set
-; keeps that in 0040:0049h, so the BIOS data, AH=0Fh and 4F03h are as after a set with 40h (S3M-2,
-; S3M-5).
+; CF = 1 if this ROM does not set mode AL. AL = AH00_101_ALIAS, the family's second number of 101h
+; (on the S3 Trio64 49h, which Pinball Illusions' S3 driver sets 640x480 in 256 colours with,
+; S3M-2, S3M-5), becomes 40h, 101h's own: the mode set keeps that in 0040:0049h, so the BIOS
+; data, AH=0Fh and 4F03h are as after a set with 40h; no row has the alias (vesaparm.py).
 ; current_mode_row: the same for the mode in 0040:0049h (DS = 0040h).
 ; Kept: everything but DI and AL.
 current_mode_row:
@@ -153,7 +150,7 @@ mode_row:
         jne .none               ; 08h-0Ch
         clc
         ret
-.vesa:  cmp al, AH00_101_S3
+.vesa:  cmp al, AH00_101_ALIAS
         jne .find
         mov al, AH00_101
 .find:  mov di, vesa_modes
@@ -167,19 +164,20 @@ mode_row:
 
 ; vesa_row: DI = the vesa_modes row of VESA mode BX (bits 8-0 the mode, bits 14-9 0, bit 15
 ; ignored: VBE12 4, 6.4); CF = 1 when no row has it, so also when a reserved bit 14-9 is set
-; (VBE-30, VBE-41: no VESA number has them). The S3 numbers 0201h and 0203h give the rows of 0101h
-; and 0103h (S3M-7, owner decision S3-2XX), so 4F01h and 4F02h take them as those; 4F03h then
+; (VBE-30, VBE-41: no VESA number has them). The family's alias numbers VESA_ALIAS_101 and
+; VESA_ALIAS_103, each 100h above its mode (on the S3 Trio64 0201h and 0203h, S3M-7, owner decision
+; S3-2XX), give the rows of 0101h and 0103h, so 4F01h and 4F02h take them as those; 4F03h then
 ; returns 0101h or 0103h (owner decision of 5 December 2026, issue #280: no BIOS data or register
 ; may tell the two sets apart, S3M-7, and MODE-150 keeps the BIOS flag registers out of a mode set).
 ; Kept: everything but DI.
 vesa_row:
         push bx
         and bh, 0x7F
-        cmp bx, 0x0201
-        je .s3
-        cmp bx, 0x0203
+        cmp bx, VESA_ALIAS_101
+        je .alias
+        cmp bx, VESA_ALIAS_103
         jne .find
-.s3:    dec bh                  ; 0201h, 0203h: 0101h, 0103h (S3M-7)
+.alias: dec bh                  ; the alias, 100h above its mode
 .find:  mov di, vesa_modes
 .row:   cmp bx, [cs:di+VM_NUMBER]
         je .done                ; CF = 0

@@ -90,7 +90,7 @@ The build refuses 55 to 57 MHz and never picks a setting there (POST-23, owner d
 that range the data book asks for SR15 bit 7 with SRA bit 7 when linear addressing is used
 (T64-MEM-4, VP-MEM-2), and the Windows display driver uses linear addressing. 
 
-The display FIFO M of the VESA modes follows this clock (spec B MODE-137): the build writes [src/rom/vbe/vesaparm.inc](src/rom/vbe/vesaparm.inc)
+The display FIFO M of the VESA modes follows this clock (spec B MODE-137): the build writes [src/rom/s3-trio64/vbe/vesaregs.inc](src/rom/s3-trio64/vbe/vesaregs.inc)
 for its `MCLK`. The 86c764.vbi image writes the Trio64's M, the 8-byte cycles other processes get,
 less one (T32/64 CR54, 7.4), at MODE-137's bound in every packed and direct colour mode, with every memory size. Up to ROM 0.9.22,
 at 54.89 MHz, 111h took M = 4 and 114h M = 2 with 1 MB, below the bound, as a project decision (issue
@@ -124,8 +124,10 @@ The ROM lists every VBE 1.2 mode ([standards/vesa/vbe12.txt](standards/vesa/vbe1
 [glenwing.github.io/docs/VESA-DMT-1.13.pdf](https://glenwing.github.io/docs/VESA-DMT-1.13.pdf)) or at the IBM VGA timing, within
 the data book's clock limits (T32/64 table 8-1, chip rule CLK-1). The registers of each are derived
 by [src/rom/vesaparm.py](src/rom/vesaparm.py) with the formulas of spec B (MODE-104 to MODE-136)
-and written to [src/rom/vbe/vesaparm.inc](src/rom/vbe/vesaparm.inc); `make check` fails when the two
-differ. The four DMT timings it uses (`DMT_*`: pixel clock, porches, sync, polarities) and the
+and written to [src/rom/vga/vbe/vesamodes.inc](src/rom/vga/vbe/vesamodes.inc) (the rows, the
+ModeInfoBlocks, the parameter table entries) and
+[src/rom/s3-trio64/vbe/vesaregs.inc](src/rom/s3-trio64/vbe/vesaregs.inc) (the S3 registers of each
+mode); `make check` fails when they and the generator differ. The four DMT timings it uses (`DMT_*`: pixel clock, porches, sync, polarities) and the
 emulator tests' own copy (`VBE12_MODES`) are checked against [src/emu/dmt113.py](src/emu/dmt113.py),
 the values of DMT 1.13 pages 21, 26, 33 and 53 typed in with the borders apart, by the test
 `rom.image.dmt_timings`.

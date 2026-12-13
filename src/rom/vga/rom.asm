@@ -157,7 +157,7 @@
 ;     764.inc, 765.inc  passes one as PROFILE, included first): the PCI IDs and the HAS_x
 ;                       capabilities
 ; and at the end of the image, below 8000h:
-;   the mode data  std_modes (mode/modes.inc) and the VESA modes (vbe/vesaparm.inc, written by
+;   the mode data  std_modes (vga/mode/modes.inc) and the VESA modes (vga/vbe/vesamodes.inc, written by
 ;                  vesaparm.py from DMT and IBM timings), the S3 registers of a VGA mode and
 ;                  of the enhanced VESA modes (s3-trio64/mode/s3regs.inc), the VBE blocks (vga/vbe/vbe.inc),
 ;                  and vga/tables/tables.inc: the published tables (save pointer table, DCC table,
@@ -166,7 +166,7 @@
 ;   the fonts      incbin, from build/fonts (the last lines of this file)
 ;
 ; How a call travels, for a first reading: int10 (vga/int10.inc) saves the caller's registers and
-; jumps by AH to a function; the function asks mode/modes.inc what the current mode is, works on
+; jumps by AH to a function; the function asks vga/mode/modes.inc what the current mode is, works on
 ; the registers through vga/hw/regs.inc or on video memory directly, writes its results into the
 ; saved registers, and returns through int10_return.
 ;
@@ -201,7 +201,7 @@ cpu 486
 org 0
 
 ; The 32 KB image is three NASM sections (bin format, NASM manual 8.1.3 "Multisection Support"):
-; the code from offset 0, the mode data (modedata: the mode table of mode/modes.inc and the
+; the code from offset 0, the mode data (modedata: the mode table of vga/mode/modes.inc and the
 ; tables of vga/tables/tables.inc) ending where the fonts start, and the fonts (at the end of this
 ; file) in the last bytes, up to 7FFFh. So the free space of the image is one block of 00h between
 ; the code and the mode data (project choice: room to grow in one place); build.py prints its size
@@ -378,7 +378,7 @@ set_vector:
 %include "vga/post/bda.inc"
 %include "vga/post/signon.inc"
 %include "vga/int10.inc"
-%include "mode/modes.inc"
+%include "vga/mode/modes.inc"
 %include "vga/mode/modeset.inc"
 %include "vga/mode/vgaregs.inc"
 %include "vga/mode/clear.inc"

@@ -21,7 +21,7 @@
 ;
 ; The same mode set also sets the VESA modes (4F02h, or AH=00h with the ROM's own numbers 40h-55h
 ; and 6Ah; spec B, spec C VBE-44/VBE-45, vesaparm.py): the standard registers of each are one
-; entry in the parameter table's layout (vbe/vesaparm.inc), its chip registers the family's
+; entry in the parameter table's layout (vga/vbe/vesamodes.inc), its chip registers the family's
 ; (chip_mode_ext), and the clear of a graphics one covers all of video memory (chip_clear_vram).
 ;
 ; The rules: bios-rules B00-n (AH=00h), MODE-1 to MODE-16, TAB-13 to TAB-15; spec B MODE-104 to
@@ -37,7 +37,7 @@
 ; the optional tables of 0040:00A8h; i10_get_mode, AH=0Fh), vgaregs.inc (the standard registers
 ; from the entry), clear.inc (video memory) and bda.inc (the BIOS data); the chip's registers are
 ; its family's (s3-trio64/mode/s3regs.inc). The palette steps are in vga/palette/modepal.inc, the font steps in vga/font/fontload.inc, the
-; modes and their memory models in mode/modes.inc (std_modes).
+; modes and their memory models in vga/mode/modes.inc (std_modes).
 ;
 ; Speed: a mode set is mostly port writes, the slowest thing the BIOS does (vga/hw/regs.inc), so the
 ; register blocks go out as one 16-bit OUT per register (index and data together) and the

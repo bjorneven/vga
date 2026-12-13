@@ -6,11 +6,11 @@
 ; Background: a graphics mode has no text buffer; the BIOS draws each character's pattern from
 ; the graphics font as pixels and keeps the cursor in the BIOS data area only (B02-5, B01-8;
 ; Ferraro 7.1.5-7.1.7, 11.7.2). A cell is 8 pixels wide and 0040:0085h scan lines high; where it
-; is in video memory is in mode/modes.inc (gfx_cell), and the modes 0Dh-10h have more than one page
+; is in video memory is in vga/mode/modes.inc (gfx_cell), and the modes 0Dh-10h have more than one page
 ; (B05-5), each 0040:004Ch bytes long (gfx_page, B09-10).
 ;
 ; This file holds the INT 10h functions, the same for every graphics mode: the cursor, the page,
-; the control codes, the font. What depends on the memory model (mode/modes.inc, TM_FLAGS) is in
+; the control codes, the font. What depends on the memory model (vga/mode/modes.inc, TM_FLAGS) is in
 ; a file per model, which the functions here and the scroll (vga/gfx/scroll.inc) call: drawing a
 ; glyph, reading a cell's pattern, moving and blanking the lines of a scroll.
 ;   vga/gfx/cga.inc      CGA (04h-06h): packed pixels at B800h, the even and odd lines in two halves
@@ -38,7 +38,7 @@
 ; gfx_begin: keep the state these functions change in the GFX_SAVED bytes below BP, which the
 ; function has reserved (sub sp, GFX_SAVED): the sequencer and graphics controller indexes, SR02
 ; and the graphics controller registers of gfx_regs; then ES = the video memory of the mode,
-; B800h in a CGA mode, else A000h (mode/modes.inc). In: BP = the INT 10h frame, DS = 0040h.
+; B800h in a CGA mode, else A000h (vga/mode/modes.inc). In: BP = the INT 10h frame, DS = 0040h.
 ; Kept: everything but AX, ES.
 ; gfx_return: the end of these functions: the kept state written back, then int10_return.
 ; ---------------------------------------------------------------------------

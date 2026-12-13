@@ -77,7 +77,7 @@ vesa_spread:
 ; 10.7.2), widened to 8 bits with its top bits repeated below (3Fh is FFh, 00h stays 00h: project
 ; choice, so white stays white at every mask size), its top MaskSize bits put at its
 ; FieldPosition (VBE12 6.3: RedMaskSize at 1Fh to BlueFieldPosition at 24h, in DAC order).
-; In: SI = the ModeInfoBlock head (vbe/vesaparm.inc). Clobbers: EAX, CX, DX, SI.
+; In: SI = the ModeInfoBlock head (vga/vbe/vesamodes.inc). Clobbers: EAX, CX, DX, SI.
 ; ---------------------------------------------------------------------------
 direct_colour:
         mov dx, DAC_READ_INDEX

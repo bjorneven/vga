@@ -12,7 +12,7 @@
 ; In the graphics modes (04h-06h, 0Dh-13h) these calls go on in vga/gfx/gfx.inc, which draws the
 ; characters as pixels.
 ;
-; Where a page and a cell are in the buffer: mode/modes.inc (text_seg, page_start, cell_offset).
+; Where a page and a cell are in the buffer: vga/mode/modes.inc (text_seg, page_start, cell_offset).
 ;
 ; Speed: these are the calls DOS prints through, so they are the ROM's hot path, together with
 ; the scroll at the bottom of the screen. Blocks of cells move and fill 4 bytes at a time

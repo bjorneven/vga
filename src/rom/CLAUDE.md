@@ -214,8 +214,8 @@ What the cards showed that the data book and the emulators do not; each comes wi
   under Windows 98 when the mouse moved, on every 764 card, worst on the 1 MB VI-940 (32-bit bus,
   64-byte FIFO, the slowest DRAM straps). M is now the bound for an entry cycle of 9 MCLKs on each
   of the M + 1 cycles (T32/64 7.4, "6-9 MCLKs") within the time the installed memory's FIFO lasts,
-  so two values a mode (VM_FIFO1 for 1 MB, rom_test `vbe_fifo_m`), at the MCLK of the build
-  (MODE-137): build.py writes vbe/vesaparm.inc for its `--mclk` (tests.py `rom.image.mclk_build`). Test builds on the cards: at the
+  so two values a mode (the 1 MB one in ext_modes, rom_test `vbe_fifo_m`), at the MCLK of the build
+  (MODE-137): build.py writes s3-trio64/vbe/vesaregs.inc for its `--mclk` (tests.py `rom.image.mclk_build`). Test builds on the cards: at the
   bound clean, above it streaks. Issue #156; a measured M is planned in #157; Q-2026-11-26-2.
   Video playback writes harder than the desktop: in Windows Media Player at 800x600x16 the 1 MB
   VI-940 streaked at the bound's M = 3 (MPG much more than AVI) and was acceptable at 2 (issue

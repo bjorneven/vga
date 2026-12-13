@@ -51,7 +51,7 @@ load_engine:
 ; mode's own values by then, not the previous mode's or POST's. Written before MISC, the window in
 ; which the PLL ran on other values is gone: on the Hercules Terminator 64 the PLL stopped in it
 ; when the mode set ran single-stepped (VGALOG /T) and POST had left 00h/00h there (issue #320).
-; Only the SR12 and SR13 rows of the mode's own list (VM_SR); chip_mode_ext writes them again with the
+; Only the SR12 and SR13 rows of the mode's own list (EXT_SR); chip_mode_ext writes them again with the
 ; SR15 bit 5 load (MODE-121). The other modes use a fixed VGA clock (MISC bits 3-2 = 00b or 01b)
 ; and keep SR12/SR13 as they are.
 ; In: DS = 0040h, the S3 registers unlocked. Clobbers: AX, BX, DI.
@@ -60,7 +60,8 @@ load_dclk:
         test byte [cs:di+TM_FLAGS], TM_VESA
         jz .done
         push si
-        mov si, [cs:di+VM_SR]
+        call ext_row
+        mov si, [cs:di+EXT_SR]
 .row:   mov al, [cs:si]
         cmp al, 0xFF
         je .end
@@ -80,8 +81,8 @@ load_dclk:
 ; chip_mode_ext: the S3 registers of the mode, after CR00-CR18 (the registers to set: the tables
 ; below):
 ;   packed and direct colour VESA modes (TM_VESA with TM_256): the enhanced list (mode_enh_cr,
-;              mode_enh_sr), then the mode's own (its row's VM_CR, VM_SR; with 1 MB CR54 from
-;              VM_FIFO1, the display FIFO M for the 64-byte FIFO, issue #156)
+;              mode_enh_sr), then the mode's own (its ext_modes row's EXT_CR, EXT_SR; with 1 MB
+;              CR54 from EXT_FIFO1, the display FIFO M for the 64-byte FIFO, issue #156)
 ;   the other modes: the VGA list (mode_vga_cr, mode_vga_sr), then, in a planar or text VESA
 ;              mode, the mode's own (its clock, mapping and overflow bits)
 ; In: DS = 0040h, the S3 registers unlocked. Kept: ES, SI. Clobbers: AX, BX, CX, DX, DI.
@@ -98,12 +99,13 @@ chip_mode_ext:
 .cr:    call reg_table
         test cl, TM_VESA
         jz .sr
-        mov si, [cs:di+VM_CR]
+        call ext_row            ; DI = the mode's row of ext_modes
+        mov si, [cs:di+EXT_CR]
         call reg_table
         call chip_vram_blocks        ; the FIFO M of 1 MB: half the FIFO on its 32-bit bus (T32/64 7.4;
         cmp ax, 16              ;   issue #156; vga/vbe/vbe.inc)
         ja .sr
-        mov ah, [cs:di+VM_FIFO1]
+        mov ah, [cs:di+EXT_FIFO1]
         mov al, 0x54
         call cr_set
 .sr:    mov dx, SEQ_INDEX
@@ -114,9 +116,32 @@ chip_mode_ext:
 .sr2:   call reg_table
         test cl, TM_VESA
         jz .done
-        mov si, [cs:di+VM_SR]
+        mov si, [cs:di+EXT_SR]
         call reg_table
 .done:  pop si
+        ret
+
+; ext_row: DI = the ext_modes row (s3-trio64/vbe/vesaregs.inc) of the VESA mode whose vesa_modes row
+; (vga/vbe/vesamodes.inc) is DI: the table holds the same modes in the same order, so the mode's
+; index finds it, and the generic row needs no pointer. Kept: everything but DI.
+EXT_CR      equ 0               ; word: the mode's S3 CRTC registers, a reg_table list
+EXT_SR      equ 2               ; word: its S3 sequencer registers, a reg_table list
+EXT_FIFO1   equ 4               ; byte: CR54 (display FIFO M) with 1 MB; EXT_CR's list has the 2 and
+                                ;   4 MB value (issue #156)
+EXT_ROW     equ 5
+ext_row:
+        push ax
+        push bx
+        mov ax, di
+        sub ax, vesa_modes
+        mov bl, VM_ROW
+        div bl                  ; AL = the mode's index in vesa_modes
+        mov bl, EXT_ROW
+        mul bl
+        add ax, ext_modes
+        mov di, ax
+        pop bx
+        pop ax
         ret
 
 ; The S3 registers of a standard VGA mode (MODE-145 to MODE-148), rows of (index, bits to
@@ -129,7 +154,7 @@ chip_mode_ext:
 ;     book gives it for the text modes (T32/64 CR31; MODE-146: bits 0 and 2 may be 1; MQ-8: safe
 ;     in the planar modes). It doubled the 16- and 32-bit writes and the reads of the text modes,
 ;     04h and 13h (odd/even and chain 4), and changed nothing in the planar modes; set in every
-;     standard mode, and in 102h and 104h (vbe/vesaparm.inc), so all of them share one value. In
+;     standard mode, and in 102h and 104h (s3-trio64/vbe/vesaregs.inc), so all of them share one value. In
 ;     the packed and direct colour VESA modes too (mode_enh_cr below).
 ;   SRA bit 7, 2-MCLK CPU writes instead of 3, which "improves performance for systems using an
 ;     MCLK less than 57 MHz" (T32/64 SRA; V+ SRA; spec A POST-20 and its open question 5: the
@@ -184,7 +209,7 @@ mode_vga_sr:
                                 ;   power state 4F10h set stay (VBE-135; issue #365)
 
 ; The S3 registers every packed and direct colour VESA mode shares (spec B MODE-104 to MODE-136;
-; part C VBE-44): with each mode's own list (vbe/vesaparm.inc: CR67, CR51, CR50, CR5D, CR5E, CR3B,
+; part C VBE-44): with each mode's own list (s3-trio64/vbe/vesaregs.inc: CR67, CR51, CR50, CR5D, CR5E, CR3B,
 ; CR3A, CR54, the clock) every register of the VGA table above is set, so the result does not
 ; depend on the mode before (VBE-47, MODE-144 the other way round).
 ;

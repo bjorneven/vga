@@ -51,7 +51,7 @@ VBIOS = $(VBIOS764) $(VBIOS765)
 # the ROM source: the main file and the .inc files it includes, at any depth under src/rom (the
 # layer folders vga/ and s3-trio64/, their topic folders, the chip folders)
 ROM_INCS = $(shell find src/rom -name '*.inc')
-# build.py, chips.py (it reads the profiles) and what it writes vbe/vesaparm.inc with for the
+# build.py, chips.py (it reads the profiles) and what it writes vga/vbe/vesamodes.inc with for the
 # build's MCLK (the display FIFO M, MODE-137)
 ROM_GEN = src/rom/build.py src/rom/chips.py src/rom/vesaparm.py src/rom/vgaparm.py src/tools/validate/vgaref.inc
 # PAD (the file size in KB, the image in every 32 KB block) is not a prerequisite of $(VBIOS):

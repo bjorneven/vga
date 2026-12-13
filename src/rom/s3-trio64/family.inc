@@ -20,6 +20,9 @@
 %include "s3-trio64/gfx/vesascroll.inc" ; chip_vesa_scroll: its scroll with the graphics engine
 %include "s3-trio64/vbe/vbe.inc"        ; VBE's window, line, start, memory size, DAC width
 %include "s3-trio64/vbe/pm.inc"         ; chip_dpms_set, chip_dpms_get: VBE/PM's syncs
+section modedata
+%include "s3-trio64/vbe/vesaregs.inc"   ; the S3 registers of each VESA mode (vesaparm.py)
+section .text
 %if HAS_DDC_SERIAL
 %include "s3-trio64/765/ddcserial.inc"  ; the DDC hooks through the Trio64V+'s serial port
 %elif HAS_DDC

@@ -1,5 +1,5 @@
 ; vga/gfx/vesa.inc - the INT 10h text and pixel calls in the VESA packed and direct colour modes
-; (TM_BANKED in mode/modes.inc: 100h, 101h, 103h, 105h and 107h at 8 bits a pixel, 10Dh-117h at
+; (TM_BANKED in vga/mode/modes.inc: 100h, 101h, 103h, 105h and 107h at 8 bits a pixel, 10Dh-117h at
 ; 15, 16 and 32): AH=06h/07h, 08h, 09h/0Ah, 0Ch/0Dh, 0Eh and 13h, with ModeAttributes D2 = 1
 ; (issues #74, #77).
 ; Layer: generic

@@ -16,7 +16,7 @@ knows a repeated call by the INT 10h vector (vga/rom.asm init).
 --mclk MHz is the memory clock POST loads, 50 to 70 MHz (default 50, both images), never 55 to 57 MHz
 (POST-23, MCLK-SKIP): the PLL setting nearest to it is computed here (mclk_pll, POST-23) and passed to
 NASM as MCLK_SR10/MCLK_SR11 (s3-trio64/post/chip.inc post_mclk). The display FIFO M of the VESA modes depends
-on the MCLK too, so vbe/vesaparm.inc is written here for that MCLK (vesaparm.generate) into the
+on the MCLK too, so s3-trio64/vbe/vesaregs.inc is written here for that MCLK (vesaparm.generate) into the
 temporary folder NASM runs in: NASM looks for an include in its current folder before the -i ones
 (NASM manual 4.6.1), so the build takes that file, not the tree's (the default MCLK's).
 
@@ -266,9 +266,9 @@ def main() -> None:
         mapfile = os.path.join(td, "hello.map")
         # the fonts are the last bytes of the image: vga/rom.asm places them by their total size
         font_bytes = sum(os.path.getsize(os.path.join(args.fonts, n)) for n in FONT_FILES)
-        os.mkdir(os.path.join(td, "vbe"))
-        with open(os.path.join(td, "vbe", "vesaparm.inc"), "w") as f:
-            f.write(vesaparm.generate(vgaparm.VGAREF, mhz, profile.has("HAS_FIFO_M_MCLK")))
+        os.makedirs(os.path.join(td, "s3-trio64", "vbe"))
+        with open(os.path.join(td, vesaparm.OUT[1]), "w") as f:     # the FIFO M is the S3 registers'
+            f.write(vesaparm.generate(vgaparm.VGAREF, mhz, profile.has("HAS_FIFO_M_MCLK"))[1])
         r = subprocess.run([nasm, "-f", "bin", "-DFONT_BYTES=%d" % font_bytes]
                            + ['-DREIN_VERSION="%s"' % field(ver), '-DREIN_ABC="%s"' % abc_field(ver)]
                            + ["-DMCLK_SR10=0x%02X" % sr10, "-DMCLK_SR11=0x%02X" % sr11]

@@ -1,5 +1,5 @@
 ; s3-trio64/state/svga.inc - the Super VGA class of VBE 4F04h (CX bit 3, VBE12 6.6): the S3
-; registers a mode set writes (s3-trio64/mode/s3regs.inc, vbe/vesaparm.inc), saved into and
+; registers a mode set writes (s3-trio64/mode/s3regs.inc, s3-trio64/vbe/vesaregs.inc), saved into and
 ; restored from the S3 block (SVGA_STATE_BYTES in s3-trio64/defs.inc). The function is
 ; vga/vbe/vbe.inc's, the buffer and the other three classes are vga/state/state.inc's: AH=1Ch saves the
 ; VGA's registers only, and VBE 1.2 adds this class so that CX = 000Fh saves the whole state but

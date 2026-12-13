@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Write src/rom/vbe/vesaparm.inc, the data of the VESA modes, from the public timings and spec B's rules.
+"""Write the data of the VESA modes, from the public timings and spec B's rules: the rows, ModeInfoBlock
+heads and parameter table entries (src/rom/vga/vbe/vesamodes.inc, generic), and the S3 registers of
+each mode in the same order (src/rom/s3-trio64/vbe/vesaregs.inc, the family's).
 
-    python3 src/rom/vesaparm.py [-o src/rom/vbe/vesaparm.inc] [--mclk 50.11] [--chip 764]
-    python3 src/rom/vesaparm.py --check     exit 1 when vesaparm.inc differs from what it generates
+    python3 src/rom/vesaparm.py [--dir src/rom] [--mclk 50.11] [--chip 764]
+    python3 src/rom/vesaparm.py --check     exit 1 when the two files differ from what it generates
 
-The display FIFO M depends on the MCLK the ROM loads (build.py --mclk), so the vesaparm.inc in the
+The display FIFO M depends on the MCLK the ROM loads (build.py --mclk), so the vesaregs.inc in the
 tree is the one for the default MCLK (50.11 MHz, build.py MCLK_DEFAULT) and build.py writes the one
 for the MCLK of each build itself (generate()); --mclk takes the PLL's output in MHz. The M depends
 on the unit of the image's chip too, its profile's HAS_FIFO_M_MCLK (--chip reads the profile
 through chips.py, as build.py does: the Trio64V+ counts M in MCLKs and has one M for all modes), so
-the file in the tree is the 86c764.vbi one.
+the file in the tree is the 86c764.vbi one. vesamodes.inc depends on neither.
 
 Every VBE 1.2 mode (VBE12 4, standards/vesa/vbe12.txt) this ROM lists, with its registers derived
 here by the formulas of spec B (cleanroom-facts/s3/cleanroom/spec-b-modeset.md, MODE-104 to
@@ -136,7 +138,7 @@ takes the words between the first and the second FFFFh as its list of modes (iss
 The ROM's own AH=00h numbers (VBE12 3: "it is up to the OEM to define this number"): 40h for 101h
 (spec C VBE-45), 6Ah for 102h (VBE12 4: VESA's 7-bit number), 4Bh for 103h (spec C S3M-2: Pinball
 Illusions' S3 driver sets 800x600x256 with it), the others 41h-56h in list order but for 49h, which
-is 101h's second number (S3M-2, S3M-5; mode/modes.inc mode_row), and 4Bh: 10Bh has 56h, 10Dh the
+is 101h's second number (S3M-2, S3M-5; vga/mode/modes.inc mode_row), and 4Bh: 10Bh has 56h, 10Dh the
 42h 103h had before (issue #280).
 """
 import argparse
@@ -148,7 +150,7 @@ sys.path.insert(0, HERE)
 import chips  # noqa: E402
 import vgaparm  # noqa: E402
 
-OUT = os.path.join(HERE, 'vbe', 'vesaparm.inc')
+OUT = (os.path.join('vga', 'vbe', 'vesamodes.inc'), os.path.join('s3-trio64', 'vbe', 'vesaregs.inc'))   # under src/rom
 FREF = 14.31818                         # MHz, PLL-1
 MCLK_DEFAULT = FREF * (0x28 + 2) / ((1 + 2) << 2)   # 50.11 MHz, SR10 41h / SR11 28h (build.py MCLK_DEFAULT)
 CLK_LIMIT = {0: 80.0, 1: 135.0, 3: 80.0, 5: 80.0, 13: 50.0}     # CR67 colour mode -> MHz (CLK-1)
@@ -523,8 +525,8 @@ class Mode:
 HELD: tuple[int, ...] = ()
 
 
-def generate(vgaref: str, mclk: float = MCLK_DEFAULT, fifo_m_mclk: bool = False) -> str:
-    """vesaparm.inc's text, the display FIFO M for an MCLK of mclk MHz: by MODE-137's bound in each
+def generate(vgaref: str, mclk: float = MCLK_DEFAULT, fifo_m_mclk: bool = False) -> tuple[str, str]:
+    """The text of vga/vbe/vesamodes.inc and of s3-trio64/vbe/vesaregs.inc (write_out), the display FIFO M for an MCLK of mclk MHz: by MODE-137's bound in each
     mode, or with fifo_m_mclk (a profile's HAS_FIFO_M_MCLK, the Trio64V+) one M in MCLKs in all."""
     s = vgaparm.Sources(vgaref)
     ms = []
@@ -553,27 +555,42 @@ def generate(vgaref: str, mclk: float = MCLK_DEFAULT, fifo_m_mclk: bool = False)
     assert m101.cr_rows()[-1][0] == 0x54
     assert m101.pll is not None and m101.pll[:3] == (40, 1, 3)
 
-    out = ['; vbe/vesaparm.inc - the VESA modes of this ROM (VBE12 4): the mode list, one row per mode, the',
-           '; ModeInfoBlock heads, the parameter table entries and the S3 register lists. Written by',
-           '; src/rom/vesaparm.py from DMT and IBM timings by spec B\'s rules (its header says which rule',
-           '; gives which value); do not edit: change the script and run it again.',
-           '; Layer: mixed (the S3 register lists go to the family in the move into layers)',
+    return write_out(s, ms, mclk, fifo_m_mclk)
+
+
+def write_out(s: vgaparm.Sources, ms: list[Mode], mclk: float, fifo_m_mclk: bool) -> tuple[str, str]:
+    """The two files' text: vga/vbe/vesamodes.inc (the rows, the ModeInfoBlock heads, the parameter
+    table entries: generic) and s3-trio64/vbe/vesaregs.inc (ext_modes, the S3 register lists and the
+    FIFO M, in the rows' order: the family's)."""
+    out = ['; vga/vbe/vesamodes.inc - the VESA modes of this ROM (VBE12 4): the mode list, one row per mode,',
+           '; the ModeInfoBlock heads and the parameter table entries. Written by src/rom/vesaparm.py from',
+           '; DMT and IBM timings by spec B\'s rules (its header says which rule gives which value); do not',
+           '; edit: change the script and run it again. The chip\'s registers of each mode, in the same',
+           '; order: s3-trio64/vbe/vesaregs.inc.',
+           '; Layer: generic',
            ';',
-           '; A row (VM_*, modes.inc): bytes 0-7 a std_modes row (TM_*), then the VESA number, the',
-           '; ModeInfoBlock head, the parameter table entry, the CRTC and sequencer lists, and the bytes',
-           '; of one image (all planes; 0 in a text mode, whose pages are in the head).',
-           '; The display FIFO M for an MCLK of %.2f MHz (build.py --mclk writes this file for its MCLK).' % mclk]
+           '; A row (VM_*, vga/mode/modes.inc): bytes 0-7 a std_modes row (TM_*), then the VESA number, the',
+           '; ModeInfoBlock head, the parameter table entry, and the bytes of one image (all planes; 0 in a',
+           '; text mode, whose pages are in the head).',
+           '', '; The list ends in FFFFh (VBE-25), and a second FFFFh follows at once (VBE-132, decision DRV-LIST): the',
+           '; Windows 98 SE S3 Trio32/64 display driver copies 200 bytes from VideoModePtr and takes the words',
+           '; between the first and the second FFFFh as its mode list (issue #367).',
+           'vesa_mode_list:', '        dw ' + ', '.join('0x%04X' % m.number for m in ms) + ', VBE_LIST_END, VBE_LIST_END',
+           '', 'vesa_modes:']
+    regs = ['; s3-trio64/vbe/vesaregs.inc - the S3 registers of the VESA modes of vga/vbe/vesamodes.inc:',
+            '; ext_modes, one row per mode in the same order (EXT_*, s3-trio64/mode/s3regs.inc), and the CRTC',
+            '; and sequencer lists. Written by src/rom/vesaparm.py with vga/vbe/vesamodes.inc; do not edit.',
+            '; Layer: S3 Trio64 family',
+            ';',
+            '; A row: its CRTC and its sequencer list (reg_table lists, vga/hw/regs.inc) and CR54 with 1 MB.',
+            '; The display FIFO M for an MCLK of %.2f MHz (build.py --mclk writes this file for its MCLK).' % mclk]
     if fifo_m_mclk:
-        out += ["; The FIFO M on the Trio64V+: %d MCLKs in every mode, CR54 = %02Xh (86c765.vbi, MODE-153)."
-                % (VPLUS_M, cr54(VPLUS_M))]
-    out += [';']
+        regs += ["; The FIFO M on the Trio64V+: %d MCLKs in every mode, CR54 = %02Xh (86c765.vbi, MODE-153)."
+                 % (VPLUS_M, cr54(VPLUS_M))]
+    regs += [';']
     for m in ms:
-        out += ['; ' + l for l in m.summary()]
-    out += ['', '; The list ends in FFFFh (VBE-25), and a second FFFFh follows at once (VBE-132, decision DRV-LIST): the',
-            '; Windows 98 SE S3 Trio32/64 display driver copies 200 bytes from VideoModePtr and takes the words',
-            '; between the first and the second FFFFh as its mode list (issue #367).',
-            'vesa_mode_list:', '        dw ' + ', '.join('0x%04X' % m.number for m in ms) + ', VBE_LIST_END, VBE_LIST_END',
-            '', 'vesa_modes:']
+        regs += ['; ' + l for l in m.summary()]
+    regs += ['', 'ext_modes:']
     labels: dict[tuple[str, tuple[str, ...]], str] = {}
 
     def label(kind: str, lines: list[str]) -> str:
@@ -591,43 +608,48 @@ def generate(vgaref: str, mclk: float = MCLK_DEFAULT, fifo_m_mclk: bool = False)
         names = [label('info', info), label('parms', parms), label('cr', cr), label('sr', sr)]
         cga = (0x29, 0x30) if m.text else (0x1E, 0x3F)
         out.append('        db 0x%02X, 0, 0, 0, 0x%02X, 0x%02X, %s, %s' % (m.ah00, cga[0], cga[1], m.flags(), m.state()))
-        out.append('        dw 0x%04X, ' % m.number + ', '.join(names))
+        out.append('        dw 0x%04X, ' % m.number + ', '.join(names[:2]))
         out.append('        dd %d' % (0 if m.text else m.image))
-        out.append('        db 0x%02X                 ; CR54 with 1 MB: FIFO M = %d (%s)'
-                   % (cr54(m.fifo_m1), m.fifo_m1, 'MODE-153' if fifo_m_mclk else 'issue #156'))
+        regs.append('        dw %s, %s                 ; %03Xh' % (names[2], names[3], m.number))
+        regs.append('        db 0x%02X                 ; CR54 with 1 MB: FIFO M = %d (%s)'
+                    % (cr54(m.fifo_m1), m.fifo_m1, 'MODE-153' if fifo_m_mclk else 'issue #156'))
         blocks.append((names, (info, parms, cr, sr), m))
     out += ['VESA_MODES equ ($ - vesa_modes) / VM_ROW', '%if ($ - vesa_modes) % VM_ROW', '%error "vesa_modes: rows of VM_ROW bytes"', '%endif']
+    regs += ['%if $ - ext_modes != VESA_MODES * EXT_ROW', '%error "ext_modes: one row of EXT_ROW bytes for each row of vesa_modes"', '%endif']
     done = set()
     for names, bodies, m in blocks:
-        for name, body, what in zip(names, bodies, ('ModeInfoBlock 00h-27h', 'parameter table entry',
-                                                     'S3 CRTC registers', 'S3 sequencer registers')):
+        for k, (name, body, what) in enumerate(zip(names, bodies, ('ModeInfoBlock 00h-27h', 'parameter table entry',
+                                                                   'S3 CRTC registers', 'S3 sequencer registers'))):
             if name in done:
                 continue
             done.add(name)
             users = [b[2].number for b in blocks if name in b[0]]
-            out.append('%s:                ; %s of %s' % (name, what, ', '.join('%03Xh' % u for u in users)))
-            out += ['        ' + l for l in body]
-    return '\n'.join(out) + '\n'
+            dest = out if k < 2 else regs
+            dest.append('%s:                ; %s of %s' % (name, what, ', '.join('%03Xh' % u for u in users)))
+            dest += ['        ' + l for l in body]
+    return '\n'.join(out) + '\n', '\n'.join(regs) + '\n'
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('-o', default=OUT)
-    ap.add_argument('--check', action='store_true', help='exit 1 when -o differs from what is generated')
+    ap.add_argument('--dir', default=HERE, help='the src/rom folder to write the two files under (default: this one)')
+    ap.add_argument('--check', action='store_true', help='exit 1 when the files differ from what is generated')
     ap.add_argument('--mclk', type=float, default=MCLK_DEFAULT,
                     help='the MCLK in MHz the FIFO M is for, the PLL output (default %.2f)' % MCLK_DEFAULT)
     ap.add_argument('--chip', choices=chips.codes(), default='764',
                     help='the image whose profile gives the unit of the FIFO M (build.py --chip; default 764)')
     a = ap.parse_args()
-    text = generate(vgaparm.VGAREF, a.mclk, chips.load(a.chip).has('HAS_FIFO_M_MCLK'))
-    if a.check:
-        if not os.path.exists(a.o) or open(a.o).read() != text:
-            print('vesaparm.py: %s differs from what vesaparm.py generates' % a.o)
-            sys.exit(1)
-        print('vesaparm.py: %s as generated' % a.o)
-        return
-    open(a.o, 'w').write(text)
-    print('vesaparm.py: %s' % a.o)
+    texts = generate(vgaparm.VGAREF, a.mclk, chips.load(a.chip).has('HAS_FIFO_M_MCLK'))
+    for rel, text in zip(OUT, texts):
+        path = os.path.join(a.dir, rel)
+        if a.check:
+            if not os.path.exists(path) or open(path).read() != text:
+                print('vesaparm.py: %s differs from what vesaparm.py generates' % path)
+                sys.exit(1)
+            print('vesaparm.py: %s as generated' % path)
+            continue
+        open(path, 'w').write(text)
+        print('vesaparm.py: %s' % path)
 
 
 if __name__ == '__main__':
