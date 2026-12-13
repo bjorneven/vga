@@ -108,11 +108,9 @@ the PR updates the status.
    (PCI IDs), `chips.py` reading them, `-DPROFILE` instead of `-DCHIP_765`, the ten
    `CHIP_765` blocks as capability tests, and vesaparm.py taking the FIFO unit, not the chip.
    `chip_code` and `chip_data` stay empty macros until stage 3. Rewrite the comments that name
-   `CHIP_765` (the code they describe changed). Check: each chip's image built before and after
-   with the same `--sha` and VERSION is byte-identical (`cmp`); do the `rom-bump` as the PR's
-   last commit.
-2. **Tools and contract,** byte-identical again:
-   - `make rom-compare BASE=<ref>`: stage 1's check for every chip, from a temporary worktree.
+   `CHIP_765` (the code they describe changed). Check: `make rom-compare BASE=<ref>`; do the
+   `rom-bump` as the PR's last commit.
+2. **Tools and contract:**
    - The `Layer:` lines (`mixed` for files to split), `vga/hooks.inc`, `s3-trio64/hooks.inc`.
    - `make layers` (in `make check` and CI), going by the `Layer:` lines and skipping `mixed`
      files: they match their folders; no chip-number conditional, no `%ifdef HAS_`; generic
@@ -136,7 +134,7 @@ the PR updates the status.
 
 A refactor leaves the DOS tools (src/tools) and what the tests expect unchanged: the tools' card
 results and the emulator tests' expectations are the proof that the behaviour stayed. What the
-move needs of them comes in stage 2, whose images are byte-identical: there the four tool
+move needs of them comes in stage 2: there the four tool
 comments that name a ROM file by path (s3tests.asm on `engine_clear`, validate.asm on
 `gfx/vesa.inc` and `gfx/vesascroll.inc`) name the routine instead, in a PR of their own with no
 tools version bump (src/tools/CLAUDE.md). A stage 3 PR changes no file in src/tools and, in the
@@ -152,6 +150,13 @@ per image, and chip-only code counts only in its own image's coverage.
   step only if it saves space or reads better (ideally both).
 - Do the work by topic, one commit each, so each step can be compared in the emulator on its own
   (AGENTS.md, "Verifying a change").
+- Rewrite where it reads better; the images need not stay byte-identical, the behaviour must.
+  Each commit: `make check` green and `make rom-compare BASE=<the commit before>` "the same"
+  (src/emu/romcompare.py: byte for byte, else every call of its lists side by side on every
+  model). Add to its lists the calls a rewrite's edge cases need, in the same commit; a
+  difference it shows is a bug or a behaviour change, and a behaviour change is no refactor.
+  Mind the machine: the comparison keeps one call's state at a time (about 400 MB a process);
+  never keep every step's video memory.
 - In the PR body: free space before and after, the coverage numbers of the coverage run, and the
   shared routines added or removed with their callers.
 - Add what the refactor taught about the rules to src/rom/CLAUDE.md or this skill, in the same PR.

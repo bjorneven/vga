@@ -125,7 +125,10 @@ New results from running tests on physical graphics cards are in /srv/dosshare/r
   registers, the returned registers and the BIOS data must be equal, apart from addresses inside
   the ROM (vectors and pointers into C000h, the sign-on length). Include the edge cases the
   change touches (a buffer that wraps the segment, the largest counts, unaligned sources, every
-  mode and scan line count); `make check` alone does not reach all of them.
+  mode and scan line count); `make check` alone does not reach all of them. `make rom-compare
+  BASE=<ref>` ([src/emu/romcompare.py](src/emu/romcompare.py)) does it for every model of both
+  chips: byte for byte first, else side by side in the emulator; add the calls a change needs
+  to its lists.
 - Add a test for new behaviour the model can judge to the module of its group (`src/emu/tests_<group>.py`;
   the header of [src/emu/tests.py](src/emu/tests.py) lists the groups): the function, a row in the module's
   `TESTS` (`<area>.<group>.<test>`, the test, its categories) and an entry in the module's header. A test

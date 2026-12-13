@@ -17,6 +17,8 @@
 #                 that depend on the chip again on the Trio64V+ model with 86c765.vbi (the 765
 #                 group), and the tests of the ROM's code on that image (765_rom, 765_tools); ROM=<image> and ROM765=<image> run it on other images, CHIP=764x another
 #                 Trio64 model for the other tests)
+#   make rom-compare BASE=<git ref>   (a refactor: are this tree's ROMs the same as BASE's? byte for
+#                 byte, else every INT 10h call of src/emu/romcompare.py side by side in the emulator)
 #   make clean   (empty build/, so the next make rebuilds the tools and the ROM)
 #   make return-export DIR=../out [ROMDIR=folder] [CARDLOGS=folder] [QUESTIONS=file]
 #                (the return export to the dirty side, return/return_export.py: every *.vbi in
@@ -192,6 +194,12 @@ vbios: $(VBIOS) $(NOTICE)
 rom-bump:
 	python3 src/rom/build.py --bump
 
+# make rom-compare BASE=<git ref>: is the ROM of the working tree the same as BASE's? Both images of
+# each, built with one build number and this tree's VERSION, byte for byte, else side by side in the
+# emulator on every model of the chip (src/emu/romcompare.py; AGENTS.md, "Verifying a change")
+rom-compare: fonts | nasm-check
+	python3 src/emu/romcompare.py --base "$(BASE)" --nasm "$(NASMBIN)"
+
 vbios-test: $(VBIOS)
 	python3 src/emu/rom_test.py $(VBIOS764)
 	python3 src/emu/rom_test.py $(VBIOS765) --chip 765
@@ -238,4 +246,4 @@ clean:
 
 FORCE:
 
-.PHONY: all tools nasm-check clean FORCE fonts return-export return-export-test typecheck rom-bump vbios vbios-test check
+.PHONY: all tools nasm-check clean FORCE fonts return-export return-export-test typecheck rom-bump rom-compare vbios vbios-test check
