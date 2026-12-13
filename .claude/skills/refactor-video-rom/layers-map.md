@@ -8,7 +8,7 @@ topic moves; "probably" marks a split not yet read closely. Remove this file whe
 
 | Stage | State |
 | --- | --- |
-| first task of SKILL.md "Doing it" (GFX_PATTERN) | open |
+| first task of SKILL.md "Doing it" (GFX_PATTERN) | done (issue #307): the deepest stack 200 to 162 bytes, `STACK_LIMIT` 176 |
 | 1. profiles | open; a dry run on 5 December 2026 gave byte-identical images for both chips and free space unchanged (764: 2785 bytes, 765: 1954) |
 | 2. tools and contract | open |
 | 3a. moves: POST and the mode set | open |

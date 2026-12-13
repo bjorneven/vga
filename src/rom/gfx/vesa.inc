@@ -49,9 +49,10 @@
 ; Routines: vesa_begin, vesa_return, vesa_teletype, vesa_write_char, vesa_write_string,
 ; vesa_read_char, vesa_write_pixel, vesa_read_pixel, vesa_scroll_call.
 
-; The locals of these functions, below the pattern AH=08h reads (gfx/gfx.inc, GFX_PATTERN), so
-; that glyph_match finds it where it does in the other graphics modes.
-DV        equ GFX_PATTERN
+; The locals of these functions, right below BP. AH=08h alone reserves the 32 bytes of the cell's
+; pattern below them (DV_PATTERN, for glyph_match in gfx/gfx.inc), so the other functions,
+; the deepest of them a line feed on the last row, take no stack for it.
+DV        equ 0
 DV_KEYS   equ DV - 4            ; dword: ESI of s3_open (the CRTC index and the keys)
 DV_STEP   equ DV - 8            ; dword: the bytes of a line
 DV_FG     equ DV - 12           ; dword: the pixel of the colour xor that of the background
@@ -77,6 +78,7 @@ DV_WIDE   equ DV - 56           ; FFh at 8 bits a pixel, 0 at 15 and 16, 1 at 32
 DV_SHIFT  equ DV - 57           ; log2 of the bytes of 8 pixels: 3, 4 or 5
 DV_CR50   equ DV - 58           ; CR50 for the engine's width
 DV_LOCALS equ 58 - DV
+DV_PATTERN equ -DV_LOCALS - 32  ; AH=08h: the cell's pattern, up to 32 lines
 
 ; ---------------------------------------------------------------------------
 ; vesa_begin: the start of these functions, after SUB SP, DV_LOCALS: the S3 registers open, the
@@ -228,11 +230,12 @@ vesa_write_string:
 ; none does; AH comes back as given (B08-6).
 ; ---------------------------------------------------------------------------
 vesa_read_char:
-        sub sp, DV_LOCALS
+        sub sp, DV_LOCALS + 32  ; the locals and the pattern
         call vesa_begin
         call gfx_cursor         ; DX = the cursor of page 0
         call vesa_pattern
         movzx dx, byte [BDA_CHAR_HEIGHT]        ; DX = the bytes of a glyph
+        lea si, [bp+DV_PATTERN]
         call glyph_match
         mov [bp+CALLER_AL], bl
         jmp vesa_return

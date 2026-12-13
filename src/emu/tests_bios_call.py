@@ -22,7 +22,7 @@ Tests
       the high halves, DS, ES, FS, GS and the BIOS data outside the video fields
       (BDA-20); AH = 1Dh-4Eh and 50h-FFh change nothing at all
   bios.call.stack_depth
-      no INT 10h call uses more than STACK_LIMIT (208) bytes of the caller's stack: every
+      no INT 10h call uses more than STACK_LIMIT (176) bytes of the caller's stack: every
       standard and VESA mode set, in each mode the teletype, string and AH=06h/07h scrolls
       from the bottom right corner, the cell, pixel, cursor and page calls, and the font,
       palette, state (1Ch, 4F04h) and VBE calls in mode 03h; the stack below 0000:7000 is
@@ -262,8 +262,10 @@ def t_int10_keep(c: RomCtx) -> None:
 # for use by VBE and by potential interrupt handlers"). So the limit is a ratchet (owner's decision,
 # 5 December 2026): the deepest use, rounded up to 16 bytes, lowered when the ROM gets shallower and
 # raised only by the owner. 200 bytes on 5 December 2026: a line feed on the last row in a VESA mode
-# (the engine scroll; every VESA text function reserves the 32-byte AH=08h pattern in its locals).
-STACK_LIMIT = 208
+# (the engine scroll; every VESA text function reserved the 32-byte AH=08h pattern in its locals).
+# 162 bytes on 13 December 2026, AH=08h in a VESA mode, once AH=08h alone reserved the pattern
+# (gfx/vesa.inc, DV_PATTERN; issue #307).
+STACK_LIMIT = 176
 
 
 STACK_LO, STACK_TOP = 0x6000, 0x7000             # Machine.int10 starts at SS:SP = 0000:7000

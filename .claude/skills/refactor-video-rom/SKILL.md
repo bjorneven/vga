@@ -148,12 +148,6 @@ per image, and chip-only code counts only in its own image's coverage.
 
 ## Doing it
 
-- First task, until it is done: the VESA text functions (gfx/vesa.inc) reserve the 32-byte
-  pattern buffer of AH=08h (`GFX_PATTERN`) in `DV_LOCALS`, though only read character uses it.
-  Reserve it in AH=08h alone; the deepest stack should drop from 200 bytes (a line feed on the
-  last row) to about 174, and `STACK_LIMIT` then follows (probably 176). Remove this item when
-  it is done.
-
 - Record the free space build.py prints before starting; build after each step and keep a
   step only if it saves space or reads better (ideally both).
 - Do the work by topic, one commit each, so each step can be compared in the emulator on its own

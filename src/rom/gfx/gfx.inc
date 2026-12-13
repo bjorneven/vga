@@ -147,7 +147,8 @@ gfx_cursor:
 ; colour is not 0; AL = 00h when none matches. The font: 256 codes at INT 43h, or in the CGA
 ; modes 00h-7Fh at INT 43h and 80h-FFh at INT 1Fh (B08-3). AH is not defined (B08-6) and comes
 ; back as given. The routine of the memory model reads the cell's pattern (planar_pattern,
-; pattern_256, cga_pattern, vesa_pattern), which is kept on the stack below the saved registers.
+; pattern_256, cga_pattern, vesa_pattern), which is kept on the stack below the saved registers
+; (in a VESA mode below the locals of gfx/vesa.inc, DV_PATTERN).
 ; ---------------------------------------------------------------------------
 GFX_PATTERN equ -GFX_SAVED - 32 ; [bp+GFX_PATTERN]: the cell's pattern, up to 32 lines
 
@@ -174,13 +175,14 @@ gfx_read_char:
         jmp .match
 .planar:
         call planar_pattern
-.match: call glyph_match
+.match: lea si, [bp+GFX_PATTERN]
+        call glyph_match
         mov [bp+CALLER_AL], bl
         jmp gfx_return
 
 ; glyph_match: BL = the code of the first glyph of the graphics font (B08-3, above) whose DX
-; bytes equal the pattern at [bp+GFX_PATTERN], 00h when none does. In: DS = 0040h.
-; Clobbers: AX, BX, CX, SI, DI, ES, FS.
+; bytes equal the pattern at SS:SI, 00h when none does. In: DS = 0040h.
+; Clobbers: AX, BX, CX, DI, ES, FS.
 glyph_match:
         call gfx_model
         mov ah, al              ; AH = the memory model
@@ -191,11 +193,12 @@ glyph_match:
         push ss
         pop ds                  ; DS:SI = the pattern
         xor bx, bx              ; BL = the code
-.code:  lea si, [bp+GFX_PATTERN]
-        mov cx, dx
+.code:  mov cx, dx
+        push si
         push di
         repe cmpsb
         pop di
+        pop si
         je .found
         add di, dx              ; the next glyph
         inc bl

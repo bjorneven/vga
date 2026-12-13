@@ -195,13 +195,13 @@ vesa_char:
         ret
 
 ; ---------------------------------------------------------------------------
-; vesa_pattern: the cell at row DH, column DL as a pattern at [bp+GFX_PATTERN], one byte a line,
+; vesa_pattern: the cell at row DH, column DL as a pattern at [bp+DV_PATTERN], one byte a line,
 ; bit 7 the leftmost pixel, a bit 1 for each pixel that is not 0 (B08-5). The pixels are read one
 ; at a time, each through vesa_at (AH=08h is no hot path). Clobbers: EAX, BL, ECX, EDX, SI, DI.
 ; ---------------------------------------------------------------------------
 vesa_pattern:
         call vesa_cell          ; EDX = the cell's top line
-        lea si, [bp+GFX_PATTERN]
+        lea si, [bp+DV_PATTERN]
         mov al, [BDA_CHAR_HEIGHT]
         mov [bp+DV_LINES], al
         mov cl, [bp+DV_SHIFT]
