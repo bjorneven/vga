@@ -81,7 +81,7 @@ vesa_begin:
         call chip_vesa_open
         mov byte [bp+DV_BANK], 0xFF
         call vbe_geometry       ; CL = log2 of the bits of a pixel, CH = 3
-        call line_bytes         ; EAX = the bytes of a line
+        call chip_line_get         ; EAX = the bytes of a line
         mov [bp+DV_STEP], eax
         mov [bp+DV_SHIFT], cl   ; 8 pixels are 2^CL bytes
         sub cl, 4

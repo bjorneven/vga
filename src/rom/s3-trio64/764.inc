@@ -19,7 +19,7 @@
 %define CHIP_CR2F_MASK   0x40
 %define CHIP_CR2F_BITS   0x00
 
-%define HAS_DDC          0      ; 4F15h answers as a board without DDC lines (VBE-84, vbe/vbe.inc)
+%define HAS_DDC          0      ; 4F15h answers as a board without DDC lines (VBE-84, vga/vbe/vbe.inc)
 %define HAS_DDC_SERIAL   0      ; no serial port for the DDC lines (V+ only, vbe/ddc.inc)
 %define HAS_3C3_WAKE     0      ; 3C3h only when the chip does not answer 46E8h (chip_video_on, #58)
 %define HAS_EDO1         0      ; CR36 bits 3-2 = 00b is reserved, not 1-cycle EDO (POST-14, T64-MEM-5)

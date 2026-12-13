@@ -159,7 +159,7 @@
 ; and at the end of the image, below 8000h:
 ;   the mode data  std_modes (mode/modes.inc) and the VESA modes (vbe/vesaparm.inc, written by
 ;                  vesaparm.py from DMT and IBM timings), the S3 registers of a VGA mode and
-;                  of the enhanced VESA modes (s3-trio64/mode/s3regs.inc), the VBE blocks (vbe/vbe.inc),
+;                  of the enhanced VESA modes (s3-trio64/mode/s3regs.inc), the VBE blocks (vga/vbe/vbe.inc),
 ;                  and vga/tables/tables.inc: the published tables (save pointer table, DCC table,
 ;                  the video parameter table vga/tables/vgaparm.inc, the mode 13h palette
 ;                  vga/tables/dac256.inc)
@@ -405,12 +405,14 @@ set_vector:
 %include "vga/info/prtsc.inc"
 %include "vga/state/state.inc"
 %include "vga/state/hwstate.inc"
-%include "vbe/vbe.inc"
+%include "vga/vbe/vbe.inc"
 %include "vbe/pm.inc"
 %if HAS_DDC
 %include "vbe/ddc.inc"
+%else
+%include "vga/vbe/ddcnone.inc"  ; 4F15h without DDC lines (VBE-84)
 %endif
-chip_code                       ; the profile's family and chip code (empty so far)
+chip_code                       ; the profile's family and chip code (s3-trio64/family.inc)
 section modedata
 %include "vga/tables/tables.inc"
 chip_data                       ; the profile's family mode data (empty so far)

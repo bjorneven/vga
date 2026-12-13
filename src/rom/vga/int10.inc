@@ -21,7 +21,7 @@
 ;   1Ah display combination,       vga/info/info.inc
 ;   1Bh functionality/state
 ;   1Ch save/restore video state   vga/state/state.inc, vga/state/hwstate.inc
-;   4Fh VBE 1.2                    vbe/vbe.inc
+;   4Fh VBE 1.2                    vga/vbe/vbe.inc
 ; Most functions first ask what the current mode is (mode/modes.inc): text or graphics, its memory
 ; model, where its pages and cells are.
 ; An AH it does not handle, or a subfunction it does not handle, returns with every register

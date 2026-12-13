@@ -100,8 +100,8 @@ chip_mode_ext:
         jz .sr
         mov si, [cs:di+VM_CR]
         call reg_table
-        call vram_blocks        ; the FIFO M of 1 MB: half the FIFO on its 32-bit bus (T32/64 7.4;
-        cmp ax, 16              ;   issue #156; vbe/vbe.inc)
+        call chip_vram_blocks        ; the FIFO M of 1 MB: half the FIFO on its 32-bit bus (T32/64 7.4;
+        cmp ax, 16              ;   issue #156; vga/vbe/vbe.inc)
         ja .sr
         mov ah, [cs:di+VM_FIFO1]
         mov al, 0x54

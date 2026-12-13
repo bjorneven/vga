@@ -29,7 +29,7 @@ chip_clear_vram:
         test byte [cs:di+TM_FLAGS], TM_PLANAR
         jz .pages
         mov bl, 4
-.pages: call vram_blocks        ; AX = the 64 KB pages (vbe/vbe.inc)
+.pages: call chip_vram_blocks        ; AX = the 64 KB pages (vga/vbe/vbe.inc)
         mov dx, ax
         push word 0xA000
         pop es
@@ -83,7 +83,7 @@ engine_clear:
         call port_words
         call engine_idle        ; the FIFO empty again before the next writes (8 slots on the
         jc .reset               ;   Trio32, T32/64 9AE8h)
-        call vram_blocks
+        call chip_vram_blocks
         shl ax, 6               ; 64 lines of 1024 bytes a 64 KB block
         dec ax                  ; MIN_AXIS_PCNT: the lines - 1, BEE8h index 0 (bits 15-12 = 0)
         mov dx, S3_MULTIFUNC

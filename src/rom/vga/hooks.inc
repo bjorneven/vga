@@ -18,6 +18,8 @@
 ;   SVGA_STATE_BYTES   the bytes of 4F04h's Super VGA class (VBE12 6.6), chip_state_save's block
 ;   VESA_CHIP_LOCALS   the bytes of the chip's locals in the frame of the VESA text and pixel
 ;                      calls, below DV_CHIP (vga/gfx/vesa.inc)
+;   DAC_BITS           the DAC's width in bits a colour (4F08h, VBE-24)
+;   vbe_oem_string     the VbeInfoBlock's OEM string (VBE-23), a label in the mode data
 ; Hooks (in, out and kept registers; the move into layers adds the rest with their topics,
 ; .claude/skills/refactor-video-rom/layers-map.md):
 ;   chip_post        the chip's POST steps, from the power-up pause to its registers after POST
@@ -53,6 +55,18 @@
 ;                    the teletype): CH, CL to DH, DL by BH rows, BL = 06h up, 07h down, the lines
 ;                    that come in DV_FILL (vga/gfx/vesa.inc's frame). In: DS = 0040h, ES = A000h.
 ;                    Clobbers: EAX, EBX, ECX, EDX, ESI, EDI.
+;   chip_vram_blocks AX = the installed video memory in 64 KB blocks, as POST found it (VBE-26).
+;                    Any DS. Kept: everything but AX.
+;   chip_window      4F05h's set (BH = 00h) or get (BH = 01h) of window A's bank DX (VBE-50 to
+;                    VBE-57), the mode and BL checked. In: AL = the mode's TM_FLAGS. Out: CF = 0
+;                    and DX = the bank (a get) or as it came; CF = 1 refused, nothing changed.
+;                    Kept: everything but AX, DX.
+;   chip_line_set, chip_line_get   4F06h's CRTC offset (units of 8 bytes of pixels): set EAX, CF
+;                    = 1 when past the chip's offset; both out EAX = the bytes of a line. In: CH
+;                    from vbe_geometry, inside chip_open. set clobbers: BL, DX.
+;   chip_start_set, chip_start_get   4F07h's CRTC start address EDX (units of 4 bytes of pixels):
+;                    set, CF = 1 when past the chip's address; get. Inside chip_open. Clobbers:
+;                    AX (set: BL, EDX too).
 ;   chip_open        the chip's extension registers open for one INT 10h call, as a program may
 ;                    have left them closed. Out: ESI, what chip_close puts back. Kept: all but ESI.
 ;   chip_close       the keys and the CRTC index back as chip_open found them (CONV-8, CONV-9).

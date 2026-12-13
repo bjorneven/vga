@@ -28,7 +28,7 @@ titles as the record of what was asked.
 | Q-2026-11-22-4 | TAB-31 to TAB-33, MODE-28 | meets them: CR0F = 00h in entries 00h-03h (was 31h, 59h) since ROM 0.1.15 (issue #87) |
 | Q-2026-11-23-1 | B09-12, B0A-2 | to change: 06h and 11h draw the character whatever BL bits 6-0 are, 0Fh in 11h (issue #88) |
 | Q-2026-11-23-2 | B0B-13 | meets it; citations and tests in issue #91 |
-| Q-2026-11-23-3 | MODE-112 (HT - 2) | meets it; the project choice in [vbe.inc](../src/rom/vbe/vbe.inc) becomes the rule; citations and tests in issue #91 |
+| Q-2026-11-23-3 | MODE-112 (HT - 2) | meets it; the project choice in [vbe.inc](../src/rom/vga/vbe/vbe.inc) becomes the rule; citations and tests in issue #91 |
 | Q-2026-11-23-4 | B01-7 | to change: CH bits 6-5 = 01b gives 1Eh/00h; 10b and 11b written unscaled (issue #89) |
 | Q-2026-11-23-5 | B1C-1 to B1C-5, B1C00-2 | meets them; citations and tests in issue #91 |
 | Q-2026-11-23-6 | B12.35-4 | meets it; citations and tests in issue #91 |
@@ -267,7 +267,7 @@ cannot tell which calls or direct register writes the EPoX build relies on.
 **Why:** on the 764-P the ROM's blank end of HT - 1 left the left 280 pixels of every line black
 (issue #50). The clean side fixed it in PR #51 with HT - 2 (CR03 = 82h), the end of every
 standard mode in VGATEST, without a rule from the dirty side; the choice is marked as a project
-choice in [src/rom/vbe/vbe.inc](../src/rom/vbe/vbe.inc).
+choice in [src/rom/vga/vbe/vbe.inc](../src/rom/vga/vbe/vbe.inc).
 
 **What the clean side has found:** card runs with VBESHOW overrides (CR11 = 0Ch first, so CR03 and
 CR05 can be written): blank ends 22h (HT - 2) and 18h show the whole picture, 23h (HT - 1) the

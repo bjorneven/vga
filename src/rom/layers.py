@@ -48,7 +48,7 @@ SKIP_MD = ('standards', 'datasheets', 'cleanroom-facts', 'build', 'node_modules'
 # the plan of the move names the files it will make; layers-map.md is that plan, and these are the
 # files src/rom/CLAUDE.md names as examples of the layers. Take a path out once the move makes it.
 PLAN = os.path.join('.claude', 'skills', 'refactor-video-rom', 'layers-map.md')
-PLANNED = {'s3-trio64/765/ddcserial.inc', 'vga/vbe/ddcnone.inc'}
+PLANNED = {'s3-trio64/765/ddcserial.inc'}
 
 
 def code_of(line: str) -> str:
@@ -151,7 +151,7 @@ def family_values(src: dict[str, list[str]]) -> set[str]:
     may use."""
     text = '\n'.join(src.get('vga/hooks.inc', []))
     block = text.split('; Family values', 1)[1].split('\n; Hooks', 1)[0] if '; Family values' in text else ''
-    return set(re.findall(r'^;\s+([A-Z][A-Z0-9_]+)\b', block, re.M))
+    return set(re.findall(r'^;   ([A-Za-z_]\w*)\s', block, re.M))
 
 
 def check_hooks(src: dict[str, list[str]], layers: dict[str, str], err: list[str]) -> None:

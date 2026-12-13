@@ -47,7 +47,7 @@ TM_BANKED   equ 0x20            ; TM_FLAGS: a VESA packed or direct colour mode 
                                 ;   105h, 107h, 10Dh-117h, with TM_256 and TM_VESA): the text and
                                 ;   pixel calls draw through the banked window (vga/gfx/vesa.inc;
                                 ;   ModeAttributes D2 = 1, issues #74 and #77)
-TM_VESA     equ 0x40            ; TM_FLAGS: a VESA mode (vbe/vbe.inc, vbe/vesaparm.inc): its
+TM_VESA     equ 0x40            ; TM_FLAGS: a VESA mode (vga/vbe/vbe.inc, vbe/vesaparm.inc): its
                                 ;   registers come from its vesa_modes row, not from the video
                                 ;   parameter table. With
                                 ;   TM_256 a packed or direct colour mode in the S3 enhanced mapping
@@ -112,7 +112,7 @@ std_modes:
 %if $ - std_modes != (TM_LAST + 1) * TM_ROW
 %error "std_modes: one row per mode number 00h-13h"
 %endif
-; The VESA modes (vbe/vbe.inc): one VM_ROW-byte row each in vesa_modes (vbe/vesaparm.inc, generated
+; The VESA modes (vga/vbe/vbe.inc): one VM_ROW-byte row each in vesa_modes (vbe/vesaparm.inc, generated
 ; by vesaparm.py), whose first TM_ROW bytes are a row as above, so every routine here takes it as it
 ; takes a standard mode's: TM_MODE is the ROM's own AH=00h number (40h for 101h, spec C VBE-45,
 ; decision Q0F; 6Ah for 102h, VBE12 4; 4Bh for 103h, S3M-2; the others 41h-56h, VBE12 3 leaves them

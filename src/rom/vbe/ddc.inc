@@ -1,6 +1,6 @@
 ; vbe/ddc.inc - INT 10h AX=4F15h, VBE/DDC: the monitor's EDID over DDC2B, on the Trio64V+. In an
 ; image whose profile has HAS_DDC (86c765.vbi; the lines through the serial port, HAS_DDC_SERIAL);
-; the others (86c764.vbi) have vbe/vbe.inc's VBE-84 answers in its place.
+; the others (86c764.vbi) have vga/vbe/vbe.inc's VBE-84 answers in its place.
 ; Layer: mixed
 ;
 ; For a newcomer: a DDC2B monitor holds a 128-byte description of itself (the EDID: its name, its

@@ -18,3 +18,4 @@
 %include "s3-trio64/state/svga.inc"     ; chip_state_save, chip_state_restore: 4F04h's Super VGA class
 %include "s3-trio64/gfx/vesa.inc"       ; chip_vesa_open, chip_vesa_close, chip_bank: the VESA output
 %include "s3-trio64/gfx/vesascroll.inc" ; chip_vesa_scroll: its scroll with the graphics engine
+%include "s3-trio64/vbe/vbe.inc"        ; VBE's window, line, start, memory size, DAC width
