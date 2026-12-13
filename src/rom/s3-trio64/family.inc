@@ -6,3 +6,4 @@
 ; profile's chip_code expands here, in .text after the generic code (src/rom/CLAUDE.md, "Layers").
 
 %include "s3-trio64/hooks.inc"   ; the family's own capabilities and values, checked
+%include "s3-trio64/defs.inc"    ; the family's names

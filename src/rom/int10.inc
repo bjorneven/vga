@@ -32,11 +32,11 @@
 ; "General rule" gives back every register a function does not name, and 386 programs keep
 ; segments there across INT 10h (X-VESA keeps its screen segment in FS); functions here load FS
 ; and GS for fonts and strings (project choice, issue #47). A function reads its inputs from,
-; and writes its outputs into, the saved copies ([bp+CALLER_xx], defs.inc), so it may use any
+; and writes its outputs into, the saved copies ([bp+CALLER_xx], vga/defs.inc), so it may use any
 ; register freely. Functions run with DS = 0040h (the BIOS data area) and DF = 0, and end with
 ; "jmp int10_return", which drops what a function left on the stack below the frame (its locals).
 
-int10:  push fs                 ; FS and GS first: the CALLER_xx offsets (defs.inc) stay
+int10:  push fs                 ; FS and GS first: the CALLER_xx offsets (vga/defs.inc) stay
         push gs                 ; as they are
         pushad
         push ds

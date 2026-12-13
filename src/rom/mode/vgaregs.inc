@@ -1,5 +1,5 @@
 ; mode/vgaregs.inc - the standard VGA registers of a mode set, written from the mode's entry of
-; the video parameter table (PT_* in defs.inc; Ferraro 9.2.2, chapter 10 for the registers):
+; the video parameter table (PT_* in vga/defs.inc; Ferraro 9.2.2, chapter 10 for the registers):
 ; MISC and the sequencer with the sequencer held in reset, the CRT controller, the attribute
 ; controller and the graphics controller. The AH=1Ch hardware block has the entry's layout, so
 ; state/hwstate.inc restores it with the same routines. The order of the mode set is in

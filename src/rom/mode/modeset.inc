@@ -3,7 +3,7 @@
 ; Layer: mixed
 ;
 ; A newcomer's map of a VGA mode set: every standard mode is one 64-byte entry of the video
-; parameter table (tables/tables.inc, PT_* in defs.inc): the values of the miscellaneous output
+; parameter table (tables/tables.inc, PT_* in vga/defs.inc): the values of the miscellaneous output
 ; register and of the sequencer, CRT controller, attribute controller and graphics controller
 ; registers, plus the text geometry for the BIOS data area. Setting a mode is writing those
 ; registers in a safe order (screen off, sequencer held in reset around MISC), loading the colour

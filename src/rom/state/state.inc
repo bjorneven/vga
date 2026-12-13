@@ -14,9 +14,9 @@
 ;
 ; The buffer: the classes CX names, each right after the one before, in the order hardware,
 ; BIOS data, DAC (project choice: no header, the CX of the restore finds the blocks):
-;   hardware   HS_BYTES (46h) bytes, RBIL #00049 (B1C-2, B1C-3; HS_* in defs.inc)
+;   hardware   HS_BYTES (46h) bytes, RBIL #00049 (B1C-2, B1C-3; HS_* in vga/defs.inc)
 ;   BIOS data  BS_BYTES (32h) bytes, bda_fields below (B1C-4)
-;   DAC        DS_BYTES (304h) bytes, RBIL #00050 (B1C-5; DS_* in defs.inc)
+;   DAC        DS_BYTES (304h) bytes, RBIL #00050 (B1C-5; DS_* in vga/defs.inc)
 ;   S3         SS_BYTES (1Fh) bytes, 4F04h only (CX bit 3, VBE12 6.6; state/svga.inc)
 ; The three of AH=1Ch: 37Ch bytes, 14 blocks of 64 (B1C00-1, B1C00-2); all four: 39Bh bytes, 15
 ; blocks. Every access to the buffer is a

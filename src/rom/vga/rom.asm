@@ -92,7 +92,7 @@
 ; The files (src/rom/): one topic per file, the files of a topic in a folder; in the order this
 ; file includes them
 ; ===========================================================================================
-;   defs.inc            names: ports, BIOS data area fields, vectors, the INT 10h caller frame;
+;   vga/defs.inc            names: ports, BIOS data area fields, vectors, the INT 10h caller frame;
 ;                       macros
 ;   (here)              the option ROM header, the PCI data structure, init (the POST outline),
 ;                       the interrupt vectors
@@ -223,7 +223,7 @@ section .text
 %endif
 %include PROFILE
 %include "vga/hooks.inc"         ; the contract: the capabilities and values every profile gives
-%include "defs.inc"
+%include "vga/defs.inc"
 
 ; ---------------------------------------------------------------------------
 ; Expansion ROM header (PCI 2.3 6.3.1.1 and 6.3.3.1, PC-compatible; ROM-1). 07h-17h are free for

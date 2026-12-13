@@ -38,7 +38,7 @@ before speed and size there.
   of a file or routine on what is going on and where to read about it (a chapter or section of
   PCI 2.3, the S3 data book, Ferraro, RBIL or the IBM reference). Point to the book; do not repeat
   it beyond the minimum needed to follow the code.
-- Use the names in [defs.inc](defs.inc) (ports, BIOS data area fields, the INT 10h
+- Use the names in [vga/defs.inc](vga/defs.inc) (ports, BIOS data area fields, the INT 10h
   caller frame `[bp+CALLER_xx]`, the `SET_CR`/`MOD_CR`/`SET_SR`/`MOD_SR` macros) instead of bare
   numbers.
 - One topic per file: the main file ([vga/rom.asm](vga/rom.asm)) holds the header, the init outline and the include list,

@@ -1,6 +1,6 @@
-; defs.inc - the names the ROM uses for I/O ports, BIOS data area fields, interrupt
+; vga/defs.inc - the names the ROM uses for the VGA's I/O ports, BIOS data area fields, interrupt
 ; vectors and the INT 10h caller frame, and the register access macros.
-; Layer: mixed
+; Layer: generic
 ;
 ; No code and no data: only EQUs and macros, so every other file can use them. The names are
 ; this project's own; the port addresses, field offsets and bit meanings are public facts with
@@ -8,8 +8,8 @@
 ;
 ; For a newcomer: a VGA is programmed through a handful of I/O ports. Most of them are
 ; "index/data" pairs: write a register number to the index port, then read or write its value at
-; the next port up (Ferraro 10.1.2, "Accessing the Registers"; T32/64 section 14). The S3
-; extensions use the same pairs with higher register numbers (T32/64 sections 15-17).
+; the next port up (Ferraro 10.1.2, "Accessing the Registers"; T32/64 section 14). A chip's
+; extensions use the same pairs with higher register numbers (the S3 names: s3-trio64/defs.inc).
 
 ; ---------------------------------------------------------------------------
 ; VGA ports (Ferraro chapter 10; T32/64 section 14)
@@ -29,27 +29,8 @@ CRTC_MONO       equ 0x03B4      ; CRT controller index when MISC bit 0 = 0 (Ferr
 CRTC_COLOR      equ 0x03D4      ; CRT controller index when MISC bit 0 = 1
 CRTC_TO_STATUS1 equ 6           ; input status 1 = CRTC index + 6 (3DAh/3BAh); reading it resets
                                 ; the attribute controller's index/data flip-flop (Ferraro 10.2.4)
-
-; ---------------------------------------------------------------------------
-; S3 Trio64 ports (T32/64 11.1 chip wake-up, 14.6 setup registers, section 18 enhanced commands)
-; ---------------------------------------------------------------------------
-S3_SUBSYS_ENABLE equ 0x46E8     ; video subsystem enable: setup mode, decoders on/off (14.6)
-S3_SETUP_OPTION  equ 0x0102     ; setup option select: the chip responds when bit 0 = 1 (14.6)
-VGA_ENABLE       equ 0x03C3     ; video subsystem enable, bit 0 (Ferraro 3.x); the S3 setup register
-                                ; instead of 46E8h when CR65 bit 2 = 1 (14.6, CR65)
-S3_SUBSYS_CTRL   equ 0x42E8     ; graphics engine reset/enable, interrupt control (section 18)
-S3_ADV_FUNC      equ 0x4AE8     ; advanced function control: VGA or enhanced mode (section 18)
-S3_MULTIFUNC     equ 0xBEE8     ; multifunction control, indexed by bits 15-12 (section 18)
-S3_GP_STAT       equ 0x9AE8     ; graphics processor status, bit 9 = busy (section 18); a write
-                                ;   is the drawing command (CMD)
-S3_CUR_Y         equ 0x82E8     ; the engine's current Y position (section 18)
-S3_CUR_X         equ 0x86E8     ; the engine's current X position (section 18)
-S3_DESTY         equ 0x8AE8     ; the BitBLT destination Y (DESTY_AXSTP, section 18)
-S3_DESTX         equ 0x8EE8     ; the BitBLT destination X (DESTX_DIASTP, section 18)
-S3_MAJ_AXIS      equ 0x96E8     ; major axis pixel count: a rectangle's width - 1 (section 18)
-S3_FRGD_COLOR    equ 0xA6E8     ; foreground colour (section 18)
-S3_WRT_MASK      equ 0xAAE8     ; bit plane write mask (section 18)
-S3_FRGD_MIX      equ 0xBAE8     ; foreground mix: colour source and mix type (section 18)
+VGA_ENABLE      equ 0x03C3      ; video subsystem enable, bit 0 (Ferraro 3.x); on the S3 Trio64 the
+                                ; setup register instead of 46E8h when CR65 bit 2 = 1 (T32/64 14.6)
 
 ; ---------------------------------------------------------------------------
 ; PC platform ports: the PIT (8254), the speaker gate, PCI configuration mechanism 1
@@ -162,8 +143,6 @@ DS_MASK         equ 0x02        ;   the pixel mask
 DS_COLOURS      equ 0x03        ;   256 colours, red, green, blue each
 DS_COLOUR_SEL   equ 0x303       ;   AR14, the colour select
 DS_BYTES        equ 0x304
-SS_BYTES        equ S3_STATE_REGS + 1   ; S3 block (state/svga.inc): the registers of
-                                ;   s3_state_regs, then the byte 4AE8h was set to
 FEATURE_READ    equ 0x03CA      ; feature control, read; written at input status 1's port (Ferraro 10.2.2)
 CR_LATCH        equ 0x22        ; CR22: the CPU latch GR04 bits 1-0 select, read only (T32/64 14-32)
 

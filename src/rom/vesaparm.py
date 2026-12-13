@@ -376,7 +376,7 @@ class Mode:
         return cr
 
     def entry(self, s: vgaparm.Sources) -> list[int]:
-        """The 64 bytes of the parameter table entry (TAB-13, PT_* in defs.inc)."""
+        """The 64 bytes of the parameter table entry (TAB-13, PT_* in vga/defs.inc)."""
         if self.enhanced:
             sr = [0x00, 0x01, 0x0F, 0x00, 0x0E]             # MODE-133
             ar = list(range(16)) + [0x41, 0x00, 0x0F, 0x00]

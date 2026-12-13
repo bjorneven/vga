@@ -121,7 +121,7 @@ std_modes:
 ; graphics mode and of 03h in a text mode (project choice). Then:
 VM_NUMBER   equ 8               ; word: the VESA mode number (VBE12 4)
 VM_INFO     equ 10              ; word: its ModeInfoBlock bytes 00h-27h (VBE12 6.3)
-VM_PARMS    equ 12              ; word: its parameter table entry (PT_*, defs.inc)
+VM_PARMS    equ 12              ; word: its parameter table entry (PT_*, vga/defs.inc)
 VM_CR       equ 14              ; word: its S3 CRTC registers, a reg_table list (hw/regs.inc)
 VM_SR       equ 16              ; word: its S3 sequencer registers, a reg_table list
 VM_IMAGE    equ 18              ; dword: the bytes of one picture, all planes (0: a text mode)
