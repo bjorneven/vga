@@ -17,7 +17,7 @@
 ; ABC_FIELD, VERSION_FIELD). The wording is a project choice (owner, 13 December 2026; ROM-8
 ; prescribes none).
 ; Why print it at all: the system BIOS clears the screen soon after the option ROM returns, so
-; init holds the screen for about 4 s (hold, hw/timer.inc) to make the sign-on readable, also on an
+; init holds the screen for about 4 s (hold, vga/hw/timer.inc) to make the sign-on readable, also on an
 ; LCD that takes a second or two to show the picture after power-on.
 ;
 ; Routines: signon; puts, putc, putdec, puthex, puthex2 (all print with INT 10h AH=0Eh, which is

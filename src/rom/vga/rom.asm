@@ -193,7 +193,7 @@
 ; Agner: REP MOVSD/STOSD for blocks, one 16-bit OUT for index and data, REP OUTSB for a DAC
 ; table, DEC/JNZ for loops (LOOP is 6-7 clocks on a 486), TEST with a mask rather than BT, no
 ; branch per pixel. No wait is timed by counting instructions: the waits read the PIT
-; (hw/timer.inc), and a loop that polls the hardware has a bound on its reads only so it cannot
+; (vga/hw/timer.inc), and a loop that polls the hardware has a bound on its reads only so it cannot
 ; hang.
 
 bits 16
@@ -374,8 +374,7 @@ set_vector:
         ret
 
 %include "vga/hw/regs.inc"
-%include "hw/timer.inc"
-%include "hw/engine.inc"
+%include "vga/hw/timer.inc"
 %include "vga/post/bda.inc"
 %include "vga/post/signon.inc"
 %include "int10.inc"

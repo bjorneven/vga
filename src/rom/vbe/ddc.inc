@@ -58,7 +58,7 @@
 ; and the index registers. With the caller's IF = 0 they stay off. The IRET gives the caller's
 ; IF back.
 ;
-; Timing (VBE-104): every wait is at least 12 units of PIT channel 0 (pit_read, hw/timer.inc),
+; Timing (VBE-104): every wait is at least 12 units of PIT channel 0 (pit_read, vga/hw/timer.inc),
 ; 6 PIT clocks or more whether channel 0 counts by 1 (mode 2) or by 2 (mode 3), so 5.0 us or more:
 ; past the 4.7 us of tLOW, tSU;STA and tBUF, and the 4.0 us of tHIGH, tHD;STA and tSU;STO. The
 ; clock runs below 100 kHz on any CPU, and no wait depends on IRQ 0 or the BIOS tick (CONV-5). A

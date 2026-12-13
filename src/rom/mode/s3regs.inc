@@ -36,7 +36,7 @@ load_engine:
         out dx, ax
         ret
 .vga:   out dx, ax              ; 0000h: VGA (MODE-146)
-        jmp engine_close        ; MODE-149 (hw/engine.inc)
+        jmp engine_close        ; MODE-149 (s3-trio64/hw/engine.inc)
 
 ; load_dclk: a VESA mode's pixel clock in SR12 and SR13 before MISC (MODE-121: SR12 and SR13 are
 ; written, then MISC bits 3-2 = 11b, then the load). With SR15 bit 1 = 1 (POST-25, MODE-121) the

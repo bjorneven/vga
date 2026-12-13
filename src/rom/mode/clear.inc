@@ -6,7 +6,7 @@
 ; Layer: mixed
 ;
 ; Routines: clear_buffer, engine_clear. The engine steps it shares (engine_idle, engine_abort,
-; port_words, engine_fill_regs) are in hw/engine.inc.
+; port_words, engine_fill_regs) are in s3-trio64/hw/engine.inc.
 
 ; clear_buffer: erase video memory as the mode needs (B00-5). A text mode: the buffer's 32 KB to
 ; blanks 0720h (space, light grey on black), B800:0000-7FFF, or B000:0000-7FFF in mode 07h. A
@@ -138,11 +138,11 @@ engine_clear:
         test byte [cs:di+TM_FLAGS], TM_PLANAR
         jz .ret
         OUTW S3_ADV_FUNC, 0x0000
-        call engine_close       ; CR40 bit 0 = 0 once idle (hw/engine.inc)
+        call engine_close       ; CR40 bit 0 = 0 once idle (s3-trio64/hw/engine.inc)
 .ret:   popf
         ret
 
-; The fill's command (T32/64 18, 13.3.3.3), after engine_fill_regs (hw/engine.inc) and the height:
+; The fill's command (T32/64 18, 13.3.3.3), after engine_fill_regs (s3-trio64/hw/engine.inc) and the height:
 ; 0,0, 1024 wide, and the command 40B1h: rectangle fill (bits 15-13 = 010b, bit 11 = 0), +Y +X
 ; (bits 7-5 = 101b), draw (bit 4), bit 0 = 1 (T64-ENG-1).
 section modedata

@@ -1,7 +1,7 @@
-; hw/engine.inc - the graphics engine steps that the clear (mode/clear.inc), the VESA scroll
-; (gfx/vesascroll.inc) and POST (s3-trio64/post/s3state.inc) share: the bounded wait for an idle engine,
-; its reset, the register list writer, and the fill registers (T32/64 section 13 and the command
-; registers of section 18; primary extract trio32-64-enhanced-mode-graphics-engine.md).
+; s3-trio64/hw/engine.inc - the graphics engine steps that the clear (mode/clear.inc), the VESA
+; scroll (gfx/vesascroll.inc) and POST (s3-trio64/post/s3state.inc) share: the bounded wait for an
+; idle engine, its reset, the register list writer, and the fill registers (T32/64 section 13 and
+; the command registers of section 18; primary extract trio32-64-enhanced-mode-graphics-engine.md).
 ; Layer: S3 Trio64 family
 ;
 ; Background: the engine draws inside the chip (rectangle fill, BitBLT) from commands written to
@@ -49,7 +49,7 @@ engine_abort:
         ret
 
 ; engine_idle: wait until the engine is idle, 9AE8h bit 9 = 0 (ENG-3). CF = 1 when it is still
-; busy after about 262144 units of PIT channel 0 (110 to 220 ms, hw/timer.inc pit_delay; a 4 MB
+; busy after about 262144 units of PIT channel 0 (110 to 220 ms, vga/hw/timer.inc pit_delay; a 4 MB
 ; fill takes about 20 ms) or 65536 reads, whichever comes first, so a stopped counter cannot hang
 ; it (POST-33, CONV-5). Clobbers: AX, BX, ECX, DX.
 engine_idle:

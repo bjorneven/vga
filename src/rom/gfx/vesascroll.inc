@@ -135,7 +135,7 @@ vesa_move:
         call engine_open
         call engine_idle
         jc .reset
-        mov si, engine_fill_regs        ; scissors 0-4095, FRGD_MIX, every plane (hw/engine.inc)
+        mov si, engine_fill_regs        ; scissors 0-4095, FRGD_MIX, every plane (s3-trio64/hw/engine.inc)
         call port_words
         OUTW S3_FRGD_MIX, 0x0067        ; the colour source display memory (bits 6-5 = 11b), NEW
         movzx eax, word [bp+DV_SL]

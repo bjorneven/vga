@@ -18,7 +18,7 @@
 ;   mem_size       DRAM power-up, find the memory size              (POST-41, POST-14 to POST-17)
 ;                  s3-trio64/post/memsize.inc
 ;   post_engine    reset and idle the graphics engine, then close   (POST-30 to POST-33)
-;                  its registers (engine_close, hw/engine.inc)
+;                  its registers (engine_close, s3-trio64/hw/engine.inc)
 ;   post_s3_state  the S3 registers after POST                      (POST-36)
 ;   post_streams   the Trio64V+ streams FIFO (HAS_STREAMS)          (POST-49, issue #372)
 ;                  the last three: s3-trio64/post/s3state.inc
@@ -46,7 +46,7 @@
 ; rather than count on the system BIOS's time before the call. The 2 ms is the owner's choice
 ; (28 November 2026): four times the DRAM's longest, and room for the chip, the Trio64V+ above
 ; all, to come up after reset; neither data book gives a time for that. 4800 counts of channel
-; 0 last at least 2 ms whether it counts by 1 or by 2 (pit_delay, hw/timer.inc). Every call
+; 0 last at least 2 ms whether it counts by 1 or by 2 (pit_delay, vga/hw/timer.inc). Every call
 ; waits: it costs 2 to 4 ms and no flag is needed to skip it.
 ; ---------------------------------------------------------------------------
 POWER_UP_PAUSE equ 4800         ; PIT counts: at least 2 ms in mode 2 or 3 (2386 PIT clocks)
@@ -197,7 +197,7 @@ post_linear:
 ;   4. SR10, SR11 = the PLL values (POST-23);
 ;   5. SR15 bit 0 written 1, then 0, loads them (POST-24);
 ;   6. a pause of MCLK_PAUSE, 600 counts of PIT channel 0: at least 250 us, 500 us when channel 0
-;      counts by 1 (pit_delay, hw/timer.inc), before the memory test uses the new clock (POST-29).
+;      counts by 1 (pit_delay, vga/hw/timer.inc), before the memory test uses the new clock (POST-29).
 ; The pause is a project choice (owner, 28 November 2026, issue #182): no book gives a settling
 ; time, and on the 764-P VI-940 none was needed (spec A, open question 6), but nobody has measured
 ; one on a Trio64V+. ROMs before 0.7.4 had the same 600 counts at the start of mem_size.

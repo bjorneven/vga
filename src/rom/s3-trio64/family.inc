@@ -8,6 +8,7 @@
 %include "s3-trio64/hooks.inc"   ; the family's own capabilities and values, checked
 %include "s3-trio64/defs.inc"    ; the family's names
 %include "s3-trio64/hw/ext.inc"  ; the keys, the write protections, the wake-up
+%include "s3-trio64/hw/engine.inc"      ; the graphics engine's steps
 %include "s3-trio64/post/chip.inc"      ; chip_post: the chip's POST steps
 %include "s3-trio64/post/memsize.inc"   ; the memory size
 %include "s3-trio64/post/s3state.inc"   ; the engine, the S3 registers after POST, chip_lock
