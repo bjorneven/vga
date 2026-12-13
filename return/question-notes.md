@@ -559,3 +559,15 @@ holds (POST-15's "not checked"), so it cannot show the case either.
 size (reads past it float, as POST-15's row asks for), a rom_test of the answer, and a post-run check
 in the tools that the page above TotalMemory is absent or aliased. If the answer is "remove itself",
 first find out on the test machine with a test ROM what its system BIOS does with a VGA ROM of size 0.
+
+### Q-2026-12-13-1: the ROM's identification and compatibility (open, 13 December 2026)
+
+**Background:** does the identification a video ROM carries, such as the mark Ferraro Table 9.23
+gives at C000:001Eh, affect compatibility? ROM-9 and spec A open question 13 left it out, because
+no client was known to need it; the clean side never looked for one. From 0.9.19 the ROM carries
+"IBM" at 1Eh anyway (owner, 13 December 2026), and the PCI data structure moved from 20h to 24h to
+make room ([s3trio64.asm](../src/rom/s3trio64.asm) header). The test `rom.image.driver_reads`
+allows these three bytes in ROM-14's first 320.
+
+**Plan while open:** the ROM keeps the mark; the answer is to name the programs and record the mark
+in the rules.

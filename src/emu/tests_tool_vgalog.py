@@ -7,7 +7,7 @@ tests.py runs these tests (its header: every group, the options, how CI splits t
 Tests
   tool.vgalog.install
       VGALOG installs, writes the file header with the chip and ROM block (CR2D-CR30, CR36,
-      ROM size, SR10/SR11, the ROM version: what follows the sign-on's "reinVGA-") and
+      ROM size, SR10/SR11, the ROM version: what follows the sign-on's build line "Build reinVGA-") and
       logs 32 bytes per call, returns the BIOS results with the caller's interrupt flag;
       second install refused, /H, /U closes the file and unhooks (nothing logged after
       it, a second /U refused); /M and /T files carry the same block
@@ -51,10 +51,10 @@ from testkit import Ctx, Skip, TOOLS, TestFn, check, vendor_checks
 
 
 def rom_version(rom: bytes) -> bytes:
-    """VGALOG's ROM version field (block +8): the version and commit after our sign-on's "reinVGA-",
+    """VGALOG's ROM version field (block +8): the version and commit after our sign-on's "Build reinVGA-",
     up to 15 characters, zero-padded to 16 bytes (empty for a ROM without the sign-on)."""
-    i = rom.find(b'reinVGA-')
-    word = rom[i + 8:].split(b' ')[0].split(b'\r')[0].split(b'\0')[0][:15] if i >= 0 else b''
+    i = rom.find(b'Build reinVGA-')
+    word = rom[i + 14:].split(b' ')[0].split(b'\r')[0].split(b'\0')[0][:15] if i >= 0 else b''
     return word.ljust(16, b'\0')
 
 

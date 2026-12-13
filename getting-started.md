@@ -47,9 +47,9 @@ takes the place of the Phoenix BIOS that 86Box has for its S3 Trio64 and S3 Trio
    Phoenix BIOS back.
 3. Make a PCI machine. Under Display, pick the "S3 Trio64V+ PCI" card (or the "S3 Trio64 PCI" card)
    and, in its settings, the BIOS "Phoenix", the default.
-4. Start it. The ROM's sign-on shows for about 2 seconds, in two lines: the ROM name, version and
-   commit (`reinVGA-0.9.4-0f743488`), then the chip, its revision, the memory size and type and the
-   memory clock. The system BIOS then goes on in 80x25 text (mode 03h). If the Phoenix sign-on shows
+4. Start it. The ROM's sign-on shows for about 2 seconds: the chip and the version
+   (`S3 86C765 Video BIOS. Version 0.9.19`), then the chip's revision, the memory size and
+   type and the memory clock. The system BIOS then goes on in 80x25 text (mode 03h). If the Phoenix sign-on shows
    instead, the file was not replaced.
 
 86Box models the chip, but not every detail of it: a few VALIDATE and S3TESTS results differ in

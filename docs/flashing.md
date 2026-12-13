@@ -64,9 +64,9 @@ The steps, in the programmer's software or with minipro:
 
 ## After flashing
 
-Switch the PC on. The ROM's sign-on shows for about 2 seconds: the ROM name, version and commit
-(`reinVGA-0.9.4-0f743488`), then the chip, its revision, the memory size and type and the memory
-clock. Then run the tests ("Your first test run" in [tools.md](../tools.md)).
+Switch the PC on. The ROM's sign-on shows for about 2 seconds: the chip and the version
+(`S3 86C765 Video BIOS. Version 0.9.19`), then the chip's revision, the memory size
+and type and the memory clock. Then run the tests ("Your first test run" in [tools.md](../tools.md)).
 
 If the screen stays black, switch off and put the original chip back. Report what you saw, with
 the card's name and chip, as an issue on [reinvga/vga](https://github.com/reinvga/vga/issues).

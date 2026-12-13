@@ -18,7 +18,8 @@ Tests
   rom.image.driver_reads
       what the Windows 98 SE S3 driver reads (issue #367): the mode list at 4F00h's
       VideoModePtr ends in FFFFh twice and its 200 bytes lie in the image (VBE-132); no
-      text of 3 or more characters in the first 320 bytes but the PCIR structure (ROM-14)
+      text of 3 or more characters in the first 320 bytes but the PCIR structure and the
+      IBM mark at 1Eh (ROM-14; owner, 13 December 2026, Q-2026-12-13-1)
   rom.image.mclk_build
       build.py --mclk (make MCLK=): the POST-23 examples 50, 54.9, 60, 69.8 and 70 MHz each
       build an image whose POST loads the SR10/SR11 of that table and signs on with the
@@ -39,11 +40,11 @@ Tests
       hooks INT 10h and then hangs fails POST (the negative control)
   rom.post.signon
       mode 03h set first (AH=00h, POST-34), then the sign-on message
-      on the INT 10h teletype (AH=0Eh): a title, then the chip, its
-      memory size and type and the MCLK read from the chip
-      line, then "Card vvvv:dddd" with the PCIR vendor:device IDs
+      on the INT 10h teletype (AH=0Eh), three lines: the chip part and the
+      version a.b.c; the chip family, its revision, the memory size and type
+      and the MCLK read from the chip; the build, reinVGA-<a.b.c>-<SHA>
   rom.post.signon_chips
-      the chip line names the 86C764X (CR2F 20h) and 86C764-P (02h) of the
+      the sign-on names the 86C764X (CR2F 20h) and 86C764-P (02h) of the
       card runs, "86C764" for any other Trio64 CR2F, the Trio32, and "chip ID"
       with CR2D:CR2E for an unknown chip (issue #109)
   rom.post.memsize
@@ -160,7 +161,8 @@ def t_driver_reads(c: RomCtx) -> str:
     200 bytes from VideoModePtr lie inside the 32 KB image (the driver copies 200 bytes and takes the
     words between the first and the second FFFFh as its mode list). ROM-14: the first 320 bytes name no
     board maker or board: no run of 3 or more printable characters there outside the PCI data
-    structure (whose 'PCIR' and vendor ID 5333h read 'PCIR3S')."""
+    structure (whose 'PCIR' and vendor ID 5333h read 'PCIR3S') but "IBM" at 1Eh, Ferraro Table 9.23's
+    mark (project choice, owner, 13 December 2026; Q-2026-12-13-1)."""
     m, _ = c.hooked()
     m.mu.mem_write(0x30000, bytes(512))
     r = m.int10(0x4F00, es=0x3000)
@@ -172,11 +174,12 @@ def t_driver_reads(c: RomCtx) -> str:
     end = words.index(0xFFFF)
     check(words[end + 1] == 0xFFFF, "the word after the list's FFFFh is %04Xh, not FFFFh (VBE-132)" % words[end + 1])
     p = pcir(c.rom)
+    check(c.rom[0x1E:0x21] == b'IBM', 'no IBM mark at 1Eh (Ferraro Table 9.23): %r' % c.rom[0x1E:0x21])
     runs = [(t.start(), t.group().decode()) for t in re.finditer(rb'[\x20-\x7E]{3,}', c.rom[:320])
-            if not p <= t.start() < t.end() <= p + 0x18]
+            if not p <= t.start() < t.end() <= p + 0x18 and (t.start(), t.group()) != (0x1E, b'IBM')]
     check(not runs, 'text in the first 320 bytes outside the PCI data structure (ROM-14): %s'
           % ', '.join('%r at %03Xh' % (s, o) for o, s in runs[:4]))
-    return '%d modes at %04Xh, FFFFh twice; no text in the first 320 bytes but the PCIR structure' % (end, off)
+    return '%d modes at %04Xh, FFFFh twice; no text in the first 320 bytes but the PCIR structure and IBM' % (end, off)
 
 
 def t_image(c: RomCtx) -> None:
@@ -346,25 +349,26 @@ def t_wake_and_return(c: RomCtx) -> None:
            % (m.t / 1193182, *vec))
 
 
-def signon_name(ids: tuple[int, int, int, int]) -> str:
-    """The chip the sign-on names from CR2D, CR2E, CR2F and CR30 (signon_chip, post/signon.inc):
-    CR30 bits 7-4 = Eh and CR2E 10h the Trio32, 11h the Trio64 (T64-ID-1), with the part from
-    CR2F as the card runs read it (20h 86C764X, 02h 86C764-P; issue #109), and the Trio64V+ for any
-    CR2F with bit 6 set (POST-44); else "chip ID" and CR2D:CR2E."""
+def signon_name(ids: tuple[int, int, int, int]) -> tuple[str, str]:
+    """The chip part (line 1) and family (line 2, "" for none) the sign-on names from CR2D, CR2E,
+    CR2F and CR30 (signon_chip, post/signon.inc): CR30 bits 7-4 = Eh and CR2E 10h the Trio32, 11h
+    the Trio64 (T64-ID-1), with the part from CR2F as the card runs read it (20h 86C764X, 02h
+    86C764-P; issue #109), and the Trio64V+ for any CR2F with bit 6 set (POST-44); else "chip ID"
+    and CR2D:CR2E, with no family."""
     cr2d, cr2e, cr2f, cr30 = ids
     if cr30 & 0xF0 == 0xE0 and cr2e == 0x10:
-        return 'Trio32 86C732'
+        return '86C732', 'Trio32'
     if cr30 & 0xF0 == 0xE0 and cr2e == 0x11 and cr2f & 0x40:
-        return 'Trio64V+ 86C765'
+        return '86C765', 'Trio64V+'
     if cr30 & 0xF0 == 0xE0 and cr2e == 0x11:
-        return 'Trio64 86C764' + {0x20: 'X', 0x02: '-P'}.get(cr2f, '')
-    return 'chip ID %02X%02X' % (cr2d, cr2e)
+        return '86C764' + {0x20: 'X', 0x02: '-P'}.get(cr2f, ''), 'Trio64'
+    return 'chip ID %02X%02X' % (cr2d, cr2e), ''
 
 
 def t_signon(c: RomCtx) -> None:
     """Mode 03h set first (AH=00h, POST-34), then the sign-on message on the INT 10h teletype
-    (AH=0Eh): a title, then the chip, its memory size and type and the MCLK read from the chip
-    line, then "Card vvvv:dddd" with the PCIR vendor:device IDs."""
+    (AH=0Eh), three CR LF lines: "S3 <part> Video BIOS. Version <a.b.c>"; the chip family,
+    its revision, its memory size and type and the MCLK read from the chip; "Build reinVGA-<a.b.c>-<SHA>"."""
     m, _ = c.posted()
     # POST sets mode 03h first (POST-34), then prints on the teletype
     check(m.i10[:1] == [0x00] and set(m.i10[1:]) == {0x0E},
@@ -372,24 +376,29 @@ def t_signon(c: RomCtx) -> None:
           % ' '.join('%02Xh' % a for a in m.i10[:4]))
     text = m.tty.decode('ascii', 'replace')
     lines = text.split('\r\n')
-    check(len(lines) == 3 and lines[2] == '', 'expected two CR LF lines, got %r' % text)
-    title, chip = lines[0], lines[1]
-    # build.py VERSION_FIELD: the version is padded with spaces to 24 characters, so the banner's
-    # length (and POST's count of INT 10h calls) does not depend on the version or the SHA
-    check(re.match(r'reinVGA-\d+\.\d+\.\d+(-[0-9a-f]{8}\+?)? *$', title) is not None,
-          'title line %r, expected reinVGA-<a.b.c>-<8-digit git SHA>[+]' % title)
-    check(len(title) == len('reinVGA-') + 24,
-          'title line %r is %d characters, expected %d (padded with spaces)'
-          % (title, len(title), len('reinVGA-') + 24))
+    check(len(lines) == 4 and lines[3] == '', 'expected three CR LF lines, got %r' % text)
+    title, chip, build = lines[0], lines[1], lines[2]
+    part, family = signon_name(chip_ids())
+    family = family + ' ' if family else ''
+    # build.py ABC_FIELD and VERSION_FIELD: the version and the build are padded with spaces to 14
+    # and 24 characters, so the sign-on's length (and POST's count of INT 10h calls) does not
+    # depend on the version or the SHA
+    head = 'S3 %s Video BIOS. Version ' % part
+    check(title.startswith(head) and re.match(r'\d+\.\d+\.\d+ *$', title[len(head):]) is not None
+          and len(title) == len(head) + 14, 'title line %r, expected %r<a.b.c>, padded to 14' % (title, head))
+    check(re.match(r'Build reinVGA-\d+\.\d+\.\d+(-[0-9a-f]{8}\+?)? *$', build) is not None
+          and len(build) == len('Build reinVGA-') + 24,
+          'build line %r, expected Build reinVGA-<a.b.c>-<8-digit git SHA>[+], padded to 24' % build)
+    check(build[len('Build reinVGA-'):].split('-')[0].rstrip() == title[len(head):].rstrip(),
+          'the version of the title line and the build line differ: %r, %r' % (title, build))
     # the chip, its memory and its clock, read from the chip (POST-39); the model is a Trio64
     # (CR2E = 11h; CR2F 02h for --chip 764p, 20h for 764x, 00h for 764: signon_name) strapped for
     # PCI, sized 1, 2 or 4 MB (--vram), with the MCLK POST loaded into SR10/SR11: a build input of
     # 50 to 70 MHz but not 55 to 57 (build.py --mclk, POST-22, POST-23; the default 54.89 MHz), shown to 0.1 MHz (PLL-1)
-    name = signon_name(chip_ids())
-    want = re.compile(r'S3 %s rev ([0-9A-F]{2}), [124]MB( EDO| FPM| 1-cycle EDO)? (\d+\.\d)MHz$'
-                      % re.escape(name))
+    want = re.compile(r'%srev ([0-9A-F]{2}), [124]MB( EDO| FPM| 1-cycle EDO)? at (\d+\.\d)MHz$'
+                      % re.escape(family))
     mm = want.match(chip)
-    check(mm is not None, 'chip line %r, expected S3 %s rev nn, <size> <type> <MHz>' % (chip, name))
+    check(mm is not None, 'chip line %r, expected %srev nn, <size> <type> at <MHz>' % (chip, family))
     assert mm is not None                    # check raised otherwise
     sr10, sr11 = m.r['seq'][0x10], m.r['seq'][0x11]
     n, r, mv = sr10 & 0x1F, (sr10 >> 5) & 3, sr11 & 0x7F
@@ -402,11 +411,11 @@ def t_signon(c: RomCtx) -> None:
           ' %02Xh/%02Xh)' % ((mm.group(3),) + divmod(tenths, 10) + (sr10, sr11)))
     check(mm.group(1) == '%02X' % chip_ids()[2], 'revision %s, but CR2F is %02Xh'
           % (mm.group(1), chip_ids()[2]))
-    c.note('%r / %r' % (title, chip))
+    c.note('%r / %r / %r' % (title, chip, build))
 
 
 def t_signon_chips(c: RomCtx) -> None:
-    """The chip line names the 86C764X (CR2F 20h) and 86C764-P (02h) of the card runs, "86C764" for
+    """The sign-on names the 86C764X (CR2F 20h) and 86C764-P (02h) of the card runs, "86C764" for
     any other Trio64 CR2F, the Trio64V+ for CR2F 40h, 41h and 54h (bit 6 set, POST-44), the Trio32,
     and "chip ID" with CR2D:CR2E for an unknown chip (issue #109)."""
     # the chip line for each ID the sign-on tells apart (signon_chip; issue #109): the 86C764X
@@ -424,10 +433,11 @@ def t_signon_chips(c: RomCtx) -> None:
             m = Recorder(c.rom)
             m.post()
             lines = m.tty.decode('ascii', 'replace').split('\r\n')
-            want = 'S3 %s rev %02X, ' % (signon_name(case), case[2])
-            check(len(lines) == 3 and lines[1].startswith(want),
-                  'CR2D-CR30 %s: chip line %r, expected %r...' % (' '.join('%02X' % v for v in case),
-                                                                   lines[1:2], want))
+            part, family = signon_name(case)
+            want = ('S3 %s Video BIOS. ' % part, '%srev %02X, ' % (family + ' ' if family else '', case[2]))
+            check(len(lines) == 4 and lines[0].startswith(want[0]) and lines[1].startswith(want[1]),
+                  'CR2D-CR30 %s: lines %r, expected %r...' % (' '.join('%02X' % v for v in case),
+                                                              lines[:2], want))
     finally:
         chip['ids'], Machine.cr2f = ids, old_cr2f
     c.note('%d chip IDs named' % len(cases))
@@ -663,7 +673,7 @@ def t_wake3c3(c: RomCtx) -> None:
     check(m.wake == want, 'wake-up writes %s, expected %s'
           % (' '.join('%Xh=%02Xh' % w for w in m.wake), ' '.join('%Xh=%02Xh' % w for w in want)))
     check(not m.r['asleep'], 'the chip is still asleep after POST')
-    check(b'reinVGA-' in m.tty and m.r['crtc'].get(0x36, 0) >> 5 in (0, 4, 6),
+    check(b'Build reinVGA-' in m.tty and m.r['crtc'].get(0x36, 0) >> 5 in (0, 4, 6),
           'POST did not reach the sign-on: %r' % bytes(m.tty))
     if vec[0] != 0xC000:
         raise Skip('the ROM has no INT 10h handler yet')
@@ -891,7 +901,9 @@ def t_vplus(c: RomCtx) -> None:
                   'cleared while bit 7 = 1 (REG-2)' % (what, w66))
             if vp:
                 # the size the model has (--vram), which POST finds (rom.post.memsize, POST-48)
-                want = 'S3 Trio64V+ 86C765 rev %02X, %dMB 1-cycle EDO ' % (chip_ids()[2], Machine.vram)
+                want = 'S3 86C765 Video BIOS. Version '
+                check(want.encode() in m.tty, '%s: sign-on %r, expected %r' % (what, bytes(m.tty), want))
+                want = '\r\nTrio64V+ rev %02X, %dMB 1-cycle EDO at ' % (chip_ids()[2], Machine.vram)
                 check(want.encode() in m.tty, '%s: sign-on %r, expected %r' % (what, bytes(m.tty), want))
     finally:
         Machine.cr2f = saved

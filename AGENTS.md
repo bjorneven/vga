@@ -95,8 +95,10 @@ New results from running tests on physical graphics cards are in /srv/dosshare/r
 - SR16 and SR17 in `vgaregs.txt` are expected to differ from run to run (00h 00h, 72h E9h, 76h FDh,
   FFh FDh seen on the 764-P). The data book reserves them for S3 testing of the clock synthesizer and
   the ROM never writes them, so a change there is of no consequence and needs no explanation.
-- The ROM version is a.b.c, `VERSION` in [src/rom/build.py](src/rom/build.py); its sign-on shows
-  it with the short SHA of the last src/rom commit (`reinVGA-0.1.0-a76af67e`). The owner sets a and
+- The ROM version is a.b.c, `VERSION` in [src/rom/build.py](src/rom/build.py). The sign-on's first
+  line shows it (`Version 0.9.19`); its last line shows the build, the version with the short SHA of
+  the last src/rom commit as build number (`Build reinVGA-0.9.19-a76af67e`), the identification
+  VALIDATE's `D:ENV VROMID=` and VGALOG record. The owner sets a and
   b; c goes up by one in each pull request that changes src/rom, its Markdown files apart (`make rom-bump`,
   [src/rom/CLAUDE.md](src/rom/CLAUDE.md)).
 - Test coverage goal: at least 90 % of the ROM's code is executed by the tests 

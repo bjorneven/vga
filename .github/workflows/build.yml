@@ -146,7 +146,7 @@ jobs:
         run: make vbios FONTZIP="$FONT_ZIP"
 
       # the ROM and its notices in one flat zip; the version a.b.c and the 8-digit short SHA are the
-      # ones the sign-on shows (reinVGA-<version>-<sha>, src/rom/build.py)
+      # ones the sign-on's build line shows (Build reinVGA-<version>-<sha>, src/rom/build.py)
       - name: Pack the ROM
         id: pack
         run: |

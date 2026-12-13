@@ -1,14 +1,19 @@
 ; post/signon.inc - the sign-on POST prints (POST-39, decision M1-SIGNON), and the teletype output
 ; routines it uses.
 ;
-; The sign-on is two lines, every value read from the chip while the S3 registers are unlocked:
-;   reinVGA-0.1.0-a76af67e
-;   S3 Trio64 86C764-P rev 02, 2MB EDO 55.0MHz
-;   S3 Trio64V+ 86C765 rev 54, 2MB 1-cycle EDO 55.0MHz    (a Trio64V+)
-; Line 1 is the ROM's own name and version a.b.c with the commit of its source (build.py: the short
-; SHA of the last commit that changed src/rom, "+" when src/rom had changes not committed; ROM-8),
-; padded with trailing spaces to a fixed width so its length never changes (build.py VERSION_FIELD). Line 2 names the chip maker and
-; the chip so hardware information tools identify the card (ROM-10 allows the chip names).
+; The sign-on is three lines, every chip value read while the S3 registers are unlocked:
+;   S3 86C765 Video BIOS. Version 0.9.19
+;   Trio64V+ rev 54, 2MB 1-cycle EDO at 54.9MHz
+;   Build reinVGA-0.9.19-a76af67e
+; (an 86C764-P: "S3 86C764-P ...", "Trio64 rev 02, 1MB EDO at 54.9MHz").
+; Line 1 names the chip maker and the chip part so hardware information tools identify the card
+; (ROM-10 allows the chip names) and gives the version a.b.c; line 2 the chip family, its revision
+; (CR2F), the memory and its clock (POST-39); line 3 the build: the ROM's name, the version and the
+; short SHA of the last commit that changed src/rom, "+" when src/rom had changes not committed
+; (build.py; ROM-8), the identification the tools read (s_build). The version and the build are
+; padded with trailing spaces to a fixed width, so the sign-on's length never changes (build.py
+; ABC_FIELD, VERSION_FIELD). The wording is a project choice (owner, 13 December 2026; ROM-8
+; prescribes none).
 ; Why print it at all: the system BIOS clears the screen soon after the option ROM returns, so
 ; init holds the screen for about 1.9 s (hold, hw/timer.inc) to make the sign-on readable.
 ;
@@ -16,22 +21,35 @@
 ; this ROM's own handler by then).
 
 ; ---------------------------------------------------------------------------
-; signon. In: DS = CS, the S3 registers unlocked. Clobbers: EAX, EBX, ECX, EDX, SI.
+; signon. In: DS = CS, the S3 registers unlocked. Clobbers: EAX, EBX, ECX, EDX, SI, DI.
 ; ---------------------------------------------------------------------------
 signon:
-        mov si, s_banner
-        call puts
         mov si, s_s3
         call puts
-        call signon_chip
+        call signon_chip        ; the part; DI = the family's name, or 0
+        push di
+        mov si, s_version
+        call puts
+        pop si
+        test si, si
+        jz .rev                 ; no family: line 2 starts with the revision
+        call puts
+.rev:   mov si, s_rev
+        call puts
+        mov al, 0x2F
+        call cr_get
+        mov al, ah
+        call puthex2            ; CR2F
         call signon_memory
         call signon_mclk
+        mov si, s_build
+        call puts
         ret
 
-; signon_chip: the chip and its revision (POST-5; T64-ID-1; T32/64 11.3 "Testing for the
+; signon_chip: the chip's part and its family (POST-5; T64-ID-1; T32/64 11.3 "Testing for the
 ; Presence of a Trio32/64", CR2D-CR30). CR30 bits 7-4 = Eh says CR2D-CR2F hold an ID; then
 ; CR2E = 11h is the Trio64 (86C764), 10h the Trio32 (86C732). Any other chip shows "chip ID" and
-; CR2D/CR2E. " rev nn" is CR2F.
+; CR2D/CR2E and no family. Out: DI = the family's name, 0 for none. Clobbers: AX, BX, CX, SI.
 ; A Trio64 with CR2F bit 6 = 1 is the Trio64V+ (86C765), named as such (POST-44, POST-39; V+
 ; 13.3: the data book's own test masks bit 6 alone). The name takes the ID alone: a Trio64V+ in
 ; the Trio64-compatible mode (CR6F bit 0 = 1) is still a Trio64V+, in either image.
@@ -49,17 +67,20 @@ signon_chip:
         jne .other
         mov al, 0x2E
         call cr_get
-        mov si, s_trio32
+        mov si, s_86c732
+        mov di, s_trio32
         cmp ah, 0x10
         je .name
         cmp ah, 0x11
         jne .other
         mov al, 0x2F
         call cr_get
-        mov si, s_trio64vp
+        mov si, s_86c765
+        mov di, s_trio64vp
         test ah, 0x40
         jnz .name               ; CR2F bit 6 = 1: the Trio64V+ (POST-44)
-        mov si, s_trio64
+        mov si, s_86c764
+        mov di, s_trio64
         call puts
         mov al, 0x2F
         call cr_get
@@ -69,8 +90,9 @@ signon_chip:
         mov si, s_764p
         cmp ah, 0x02
         je .name
-        jmp .rev                ; no known part: "86C764" alone
-.other: mov si, s_chip_id
+        ret                     ; no known part: "86C764" alone
+.other: xor di, di
+        mov si, s_chip_id
         call puts
         mov al, 0x2D
         call cr_get
@@ -79,18 +101,8 @@ signon_chip:
         call cr_get
         mov al, ah
         mov ah, bl              ; AX = CR2D:CR2E
-        call puthex
-        jmp .rev
-.name:  call puts
-.rev:   mov al, 0x2F
-        call cr_get
-        push ax                 ; AH = CR2F
-        mov si, s_rev
-        call puts
-        pop ax
-        mov al, ah
-        call puthex2
-        ret
+        jmp puthex
+.name:  jmp puts
 
 ; signon_memory: the size POST found, CR36 bits 7-5 (110b 1 MB, 100b 2 MB, 000b 4 MB; POST-15) and the
 ; strapped type, CR36 bits 3-2 (10b EDO, 11b fast page; POST-14, T64-MEM-5). 00b is 1-cycle EDO
@@ -135,8 +147,8 @@ signon_memory:
 ; 14.31818 MHz x (M + 2) / ((N + 2) x 2^R), M = SR11 bits 6-0, N = SR10 bits 4-0,
 ; R = SR10 bits 6-5 (PLL-1; T32/64 9.1), rounded to 0.1 MHz.
 signon_mclk:
-        mov al, ' '
-        call putc
+        mov si, s_at
+        call puts
         mov al, 0x10
         call sr_get
         mov bl, ah              ; BL = SR10
@@ -232,15 +244,25 @@ puthex: mov cx, 4
 %ifndef REIN_VERSION
 %define REIN_VERSION "0.1.0"    ; build.py passes "<a.b.c>-<short SHA of the last src/rom commit>", padded
 %endif
-s_banner:     db "reinVGA-", REIN_VERSION, 0x0D, 0x0A, 0
+%ifndef REIN_ABC
+%define REIN_ABC "0.1.0"        ; build.py passes <a.b.c>, padded
+%endif
+; s_build, the sign-on's build line, is one string in the image: the tools find our ROM by its
+; "Build reinVGA-". VALIDATE's D:ENV VROMID= (src/tools/common/vdebug.inc vromid) shows what follows
+; "Build ", and VGALOG's ROM version field what follows "Build reinVGA-" (vgalog.asm).
+s_build:      db "Build reinVGA-", REIN_VERSION, 0x0D, 0x0A, 0
 s_s3:         db "S3 ", 0
-s_trio64:     db "Trio64 86C764", 0
-s_trio64vp:   db "Trio64V+ 86C765", 0
+s_version:    db " Video BIOS. Version ", REIN_ABC, 0x0D, 0x0A, 0
+s_86c764:     db "86C764", 0
+s_86c765:     db "86C765", 0
+s_86c732:     db "86C732", 0
 s_764x:       db "X", 0
 s_764p:       db "-P", 0
-s_trio32:     db "Trio32 86C732", 0
+s_trio64:     db "Trio64 ", 0
+s_trio64vp:   db "Trio64V+ ", 0
+s_trio32:     db "Trio32 ", 0
 s_chip_id:    db "chip ID ", 0
-s_rev:        db " rev ", 0
+s_rev:        db "rev ", 0
 s_1mb:        db ", 1MB", 0
 s_2mb:        db ", 2MB", 0
 s_4mb:        db ", 4MB", 0
@@ -250,4 +272,5 @@ s_edo:        db " EDO", 0
 s_edo1:       db " 1-cycle EDO", 0
 %endif
 s_fpm:        db " FPM", 0
+s_at:         db " at ", 0
 s_mhz:        db "MHz", 0x0D, 0x0A, 0

@@ -147,7 +147,7 @@ EXPECTED_BITS: dict[str, int] = {}
 
 
 # The SKIPs a run on our ROM may give, as fnmatch patterns over "<test or check>: <reason>", each with
-# why. On our ROM (its sign-on has reinVGA-) any other SKIP is a FAIL (issue #331): a test left out
+# why. On our ROM (its image has reinVGA) any other SKIP is a FAIL (issue #331): a test left out
 # because an input is missing (a tool not built, NASM, build/fonts, a file of the checkout) or because
 # the ROM lost what the test needs would otherwise pass unseen; rom.image.mclk_build skipped in CI for want of
 # the fonts. The list covers both images on every --chip and --vram (a sweep of 8 December 2026). On
@@ -532,7 +532,7 @@ def main() -> None:
              and n not in a.skip.split(',')]
     global STOCK, SKIP_STRICT
     STOCK = a.stock
-    SKIP_STRICT = b'reinVGA-' in c.rom
+    SKIP_STRICT = b'reinVGA' in c.rom
     describe_rom(c)
 
     if a.j > 1 and not (a.coverage or a.profile or a.calls):

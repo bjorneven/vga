@@ -451,9 +451,13 @@ VLOG_GROUPS = '/V /S /G vesamodes,vesafn,bench'   # the VRAM test, the planar mo
 
 
 def rom_id(rom: bytes) -> str:
-    """What VALIDATE's D:ENV VROMID= names (vdebug.inc vromid): the first run of 12 or more printable
+    """What VALIDATE's D:ENV VROMID= names (vdebug.inc vromid): in our ROM the build line after
+    "Build ", up to the first blank or CR (at most 64); else the first run of 12 or more printable
     characters (20h-7Eh, at most 64, trailing spaces off) in the ROM's size, or 'none'."""
     last = (rom[2] * 512 or 0x10000) - 1
+    b = rom.find(b'Build reinVGA-', 0, last + 1)
+    if b >= 0:
+        return re.split(rb'[\x00-\x20]', rom[b + 6:b + 6 + 64])[0].decode('ascii')
     i = 0
     while i <= last:
         n = d = 0

@@ -1269,3 +1269,32 @@ with 1 MB.
 
 **Wanted:** MODE-137 amended to allow these two values with 1 MB, or a rule for what a ROM does when
 a card streaks at the bound.
+
+## Q-2026-12-13-1
+
+**Milestone:** later
+
+**Rules:** ROM-9, ROM-8, ROM-10, ROM-14, POST-39; spec A open question 13
+
+**Question:** Does the identification a video ROM carries affect compatibility? Which programs that
+run with Trio64 and Trio64V+ cards (DOS programs and games, display drivers, Windows, system BIOSes)
+read identification bytes or text from the video ROM, which bytes or text do they look for and at
+which offsets, and what does each do differently when it finds them or not? In particular:
+(1) Ferraro 9 (Table 9.23, "IBM Logo") puts the characters "IBM" at C000:001Eh and says that several
+software products test them to decide that an EGA or a compatible is present: which programs do, and
+does any of them behave differently with the mark there? (2) Does any program look for other
+identification text (a copyright notice, the word "VGA" or "compatible", a date) at a fixed place
+in the ROM? (3) ROM-10 and ROM-14 keep names out of the image and its first 320 bytes: can they
+record Ferraro's mark as allowed?
+
+**Observed:** From 0.9.19 the clean ROM carries "IBM" at 1Eh-20h, as Ferraro Table 9.23 places it,
+as a project choice; to make room, its PCI data structure moved from 20h to 24h (the pointer at 18h
+says 0024h). Apart from those three bytes and the PCI data structure, its first 320 bytes hold no
+text. Its POST prints its own identification.
+
+**Tried:** Ferraro 9 (the EGA identification text and Table 9.23); spec A ROM-8, ROM-9 and open
+question 13 (answered 14 November 2026: no milestone 1-4 client found that needs the mark); PCI 2.3
+6.3.1.1 and 6.3.1.2 (the ROM header and the PCI data structure).
+
+**Wanted:** a rule: which identification bytes or text the ROM should carry, where, and for which
+programs, with "IBM" at C000:001Eh recorded in ROM-9, ROM-10 and ROM-14.
