@@ -10,8 +10,9 @@ first compared byte for byte; a pair that differs is run in the emulator on ever
 (86c764.vbi: the 86C764-P with 2 and 1 MB and the 86C764X; 86c765.vbi: the Trio64V+ with 2 and 1 MB),
 one process each, both images side by side: POST, then in every standard and VESA mode and with each
 graphics font the calls of mode_calls, then the calls of GLOBAL_CALLS in mode 03h. After each call the
-returned registers, video memory (the card's and the A0000h-BFFFFh window), the DAC, the register
-model, the engine, the BIOS data, the vectors and the caller's buffer segment must be equal. A far
+returned registers, the register and port writes in their order (OrderRecorder), video memory (the
+card's and the A0000h-BFFFFh window), the DAC, the register model, the engine, the BIOS data, the
+vectors and the caller's buffer segment must be equal. A far
 pointer into the ROM (segment C000h) may differ in its offset, as code moves (vectors, 4F01h's window
 function, the INT 10h returns with ES = C000h); every such case is counted and printed.
 
@@ -124,12 +125,36 @@ GLOBAL_CALLS: list[Call] = [
     {'ax': 0x4FFF}, {'ax': 0x0003}]
 
 
+class OrderRecorder:
+    """A mixin for testkit.Recorder that logs every register and port write as a value, in order:
+    (CR/SR/GR, index, value) for a data write to the CRTC, sequencer or graphics controller, as one
+    16-bit OUT or as index and data apart; (port, value) for any other port. Index writes alone are
+    left out (the indexes a call leaves are in the state). So two images that write the same
+    registers in the same order match, also when one reaches a register in another way (sr_mod or
+    sr_get and sr_set); one that writes them in another order does not (issue #220: the order of a
+    mode set's steps mattered on the cards)."""
+
+    writes: list[tuple[Any, ...]]
+
+    def log_out(self, port: int, size: int, val: int) -> None:
+        r: dict[str, Any] = self.r  # type: ignore[attr-defined]
+        pairs = {0x3C4: ('SR', 'si'), 0x3CE: ('GR', 'gi'), 0x3D4: ('CR', 'ci'), 0x3B4: ('CR', 'ci')}
+        if port in pairs and size == 2:
+            self.writes.append((pairs[port][0], val & 0xFF, val >> 8))
+        elif port - 1 in pairs and size == 1:
+            reg, key = pairs[port - 1]
+            self.writes.append((reg, r[key], val))
+        elif port not in pairs:
+            self.writes.append((port, val))
+
+
 def state(m: Any) -> dict[str, Any]:
     """The state after a call. Only the states of one step are alive at a time (two of up to 4 MB),
     never a list of them: keeping every step's video memory took more than the machine had."""
     m.sync()
     r = {k: (dict(v) if isinstance(v, dict) else v) for k, v in m.r.items() if k not in ('dpll', 'pci_w')}
-    return {'vram': bytes(m.vram), 'window': m.mem(0xA0000, 0x20000), 'dac': m.dac_bytes(), 'r': r,
+    writes, m.writes = tuple(m.writes), []
+    return {'writes': writes, 'vram': bytes(m.vram), 'window': m.mem(0xA0000, 0x20000), 'dac': m.dac_bytes(), 'r': r,
             'bda': m.mem(0x400, 0x100), 'ivt': m.mem(0, 0x400), 'buf': m.mem(BUF * 16, 0x10000),
             'ge': m.ge_cmds, 'eng': repr(sorted(vars(m.engine).items()))}
 
@@ -137,7 +162,13 @@ def state(m: Any) -> dict[str, Any]:
 def run(rom: bytes) -> Iterator[tuple[str, Any]]:
     """(step, (returned registers or the error, state)) after POST and each call, on one machine."""
     from testkit import Recorder
-    m = Recorder(rom)
+
+    class Machine(OrderRecorder, Recorder):
+        def _out(self, uc: Any, port: int, size: int, val: int, ud: Any) -> None:
+            self.log_out(port, size, val)
+            Recorder._out(self, uc, port, size, val, ud)
+    m = Machine(rom)
+    m.writes = []
     m.post()
     m.mu.mem_write(BUF * 16, bytes(b for i in range(0x8000) for b in (0x40 + i % 40, 0x10 + i % 0x70)))
     yield 'post', ({}, state(m))
@@ -176,7 +207,10 @@ def diff(a: Any, b: Any, path: str, moved: list[str]) -> list[str]:
             out += diff(a.get(k), b.get(k), '%s.%s' % (path, k), moved)
         return out
     if isinstance(a, tuple) and isinstance(b, tuple):
-        return [d for i, (x, y) in enumerate(zip(a, b)) for d in diff(x, y, '%s[%d]' % (path, i), moved)]
+        out = [d for i, (x, y) in enumerate(zip(a, b)) for d in diff(x, y, '%s[%d]' % (path, i), moved)]
+        if len(a) != len(b):
+            out.append('%s: %d items, %d items' % (path, len(a), len(b)))
+        return out
     if isinstance(a, bytes) and isinstance(b, bytes) and len(a) == len(b) and a != b:
         idx = [i for i in range(len(a)) if a[i] != b[i]]
         real = [i for i in idx if not (path.endswith(POINTER_AREAS) and rom_pointer(a, b, i))]
