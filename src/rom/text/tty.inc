@@ -5,7 +5,7 @@
 ; ROM's hot path, together with the scroll at the bottom of the screen (scroll_page_up,
 ; text/text.inc). In the graphics modes the same calls go on in gfx/gfx.inc.
 ;
-; Routines: i10_teletype, i10_write_string; tty_control, tty_advance, tty_line_feed.
+; Routines: i10_teletype, i10_write_string; tty_cursor, tty_control, tty_advance, tty_line_feed.
 
 ; ---------------------------------------------------------------------------
 ; AH=0Eh (B0E-1 to B0E-13; Ferraro 11.9.3), text modes: AL at the cursor of the active page
@@ -17,10 +17,7 @@ i10_teletype:
         call text_wr
         jc gfx_teletype
         mov es, ax
-        movzx bx, byte [BDA_ACTIVE_PAGE]
-        and bx, 7
-        call cursor_of_page     ; DX = the cursor
-        mov di, [BDA_PAGE_START]
+        call tty_cursor
         mov al, [bp+CALLER_AL]
         call tty_control
         jnc .cursor
@@ -82,6 +79,16 @@ i10_write_string:
         jz .done
         call set_cursor         ; the cursor of page BX = DX
 .done:  jmp int10_return        ; which drops [bp+STRING_PAGE_START]
+
+; tty_cursor: where AH=0Eh writes in every mode (text here, gfx_teletype, vesa_teletype): BX = the
+; active page (B0E-2), DX = its cursor, DI = its start. In: DS = 0040h. Kept: everything but BX,
+; DX, DI.
+tty_cursor:
+        movzx bx, byte [BDA_ACTIVE_PAGE]
+        and bx, 7
+        call cursor_of_page
+        mov di, [BDA_PAGE_START]
+        ret
 
 ; ---------------------------------------------------------------------------
 ; The teletype rules both AH=0Eh and AH=13h follow. In: DX = the cursor (DH row, DL column),

@@ -255,10 +255,7 @@ gfx_teletype:
         jnz vesa_teletype          ; a VESA packed or direct colour mode: gfx/vesa.inc
         sub sp, GFX_SAVED
         call gfx_begin
-        movzx bx, byte [BDA_ACTIVE_PAGE]
-        and bx, 7
-        call cursor_of_page     ; DX = the cursor
-        mov di, [BDA_PAGE_START]        ; DI = the start of the active page (B0E-2)
+        call tty_cursor         ; BX = the active page, DX = its cursor, DI = its start
         mov al, [bp+CALLER_AL]
         call tty_control
         jnc .cursor

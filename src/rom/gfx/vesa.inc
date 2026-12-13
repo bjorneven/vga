@@ -136,10 +136,7 @@ vesa_teletype:
         call vesa_begin
         mov al, [bp+CALLER_BL]
         call vesa_colour0
-        movzx bx, byte [BDA_ACTIVE_PAGE]
-        and bx, 7
-        call cursor_of_page     ; DX = the cursor
-        mov di, [BDA_PAGE_START]
+        call tty_cursor         ; BX = the active page, DX = its cursor, DI = its start
         mov al, [bp+CALLER_AL]
         call tty_control
         jnc .cursor

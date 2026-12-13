@@ -73,7 +73,9 @@ def mode_calls(rows: int, cols: int, height: int) -> list[Call]:
     w, h = cols * 8, (rows + 1) * height
     for x, y, col in ((0, 0, 5), (10, 10, 0xFF), (w - 1, h - 1, 0x81), (w - 1, 0, 7), (w, h, 3), (300, 7000, 9)):
         c += [{'ax': 0x0C00 | col, 'cx': x, 'dx': y}, {'ax': 0x0D00, 'cx': x, 'dx': y}]
-    c += [{'ax': 0x0103, 'cx': 0x0607}, {'ax': 0x0300}, {'ax': 0x0501}, {'ax': 0x0500}, {'ax': 0x0F00},
+    c += [{'ax': 0x0103, 'cx': 0x0607}, {'ax': 0x0300}, {'ax': 0x0501}, {'ax': 0x0E50, 'bx': 0x0102},
+          {'ax': 0x0E0D}, {'ax': 0x0E0A}, {'ax': 0x0200, 'bx': 0x0100, 'dx': corner}, {'ax': 0x0E51, 'bx': 0x0104},
+          {'ax': 0x0300, 'bx': 0x0100}, {'ax': 0x0500}, {'ax': 0x0F00},
           {'ax': 0x0B00, 'bx': 0x0003}, {'ax': 0x0B00, 'bx': 0x0101}]
     return c
 
