@@ -46,7 +46,11 @@ in a cleanroom export, as MODE-153's "both boards read CR54 = 30h with their own
   `src/rom/` holds the video bios (the PCI option rom)
   `src/emu/` holds the emulator 
 - Test machine: plain DOS on a 386 or later. Monitors: an Eizo EIZO FlexScan S2134 LCD (native 1600x1200) and a Dell
-  2001FP LCD (EDID over DDC2 is supported by this monitor under Windows 98).
+  2001FP LCD (EDID over DDC2 is supported by this monitor under Windows 98). The Dell sometimes shows a
+  slightly shaky, unstable picture during screen updates that is the monitor, not the card (likely
+  ageing capacitors in the monitor, owner): power-cycle
+  it and look again before blaming the ROM (13 December 2026: a wobble in 800x600x16 on the 1 MB VI-940
+  went away after a power cycle; the EIZO was stable throughout).
 
 ## Hard rules for the ROM
 
