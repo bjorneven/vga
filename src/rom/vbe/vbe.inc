@@ -66,7 +66,7 @@
 ;
 ; Routines: i10_vbe (the dispatch), vbe_ddc (86c764.vbi), vbe_info, vbe_mode_info, vbe_set_mode, vbe_current,
 ; vbe_state, vbe_window, vbe_window_far (the window function), window_ctl, vbe_line_len, vbe_start,
-; vbe_dac, vbe_geometry, line_bytes, vram_blocks, vbe_block.
+; vbe_dac, vbe_geometry, line_bytes, vram_blocks, vram_bytes, vbe_block.
 
 VBE_LIST_END equ 0xFFFF         ; ends the mode list (VBE-25), twice (VBE-132; vbe/vesaparm.inc)
 VBE_DDC equ 0x15                ; 4F15h, VBE/DDC (RBIL INT 10h AX=4F15h)
@@ -158,9 +158,7 @@ vbe_mode_info:
         pop ecx                 ; ECX = one picture in bytes, 0 in a text mode
         test ecx, ecx
         jz vbe_ok
-        call vram_blocks
-        movzx eax, ax
-        shl eax, 16             ; EAX = the installed memory in bytes
+        call vram_bytes         ; EAX = the installed memory in bytes
         xor edx, edx
         div ecx                 ; EAX = the complete pictures
         sub eax, 1
@@ -424,9 +422,7 @@ vbe_line_len:
         shl eax, 3
         shr eax, cl
         mov [bp+CALLER_CX], ax  ; the pixels of the line
-        call vram_blocks
-        movzx eax, ax
-        shl eax, 16             ; EAX = the installed memory in bytes
+        call vram_bytes         ; EAX = the installed memory in bytes
         test byte [cs:di+TM_FLAGS], TM_PLANAR
         jz .lines_in
         shr eax, 2              ; that of one plane
@@ -645,6 +641,14 @@ vram_blocks:
         movzx ax, byte [cs:vram_size_blocks+bx]
         pop dx
         pop bx
+        ret
+
+; vram_bytes: EAX = the installed video memory in bytes, vram_blocks x 64 KB. Kept: everything but
+; EAX.
+vram_bytes:
+        call vram_blocks
+        movzx eax, ax
+        shl eax, 16
         ret
 
 ; vbe_block: an information block of 256 bytes at the caller's ES:DI: the CX bytes at CS:SI, then

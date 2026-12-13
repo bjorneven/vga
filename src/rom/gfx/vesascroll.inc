@@ -68,9 +68,7 @@ vesa_scroll:
 .bound: add dx, [bp+DV_IN]      ; DX = the line after the window
         movzx esi, dx
         imul esi, [bp+DV_STEP]  ; ESI = the end of the window's lines
-        call vram_blocks
-        movzx eax, ax
-        shl eax, 16
+        call vram_bytes         ; EAX = the installed memory in bytes
         cmp esi, eax
         ja .done                ; past video memory
         cmp word [bp+DV_MOVE], 0

@@ -236,7 +236,7 @@ vesa_pattern:
 ; ---------------------------------------------------------------------------
 ; vesa_pixel_at: EAX = the address in video memory of the caller's pixel, column CX, row DX: DX x
 ; the bytes of a line + CX x the bytes of a pixel; CF = 1 when it lies past the installed video
-; memory (vram_blocks). Clobbers: EBX, CL.
+; memory (vram_bytes). Clobbers: EBX, CL.
 ; ---------------------------------------------------------------------------
 vesa_pixel_at:
         movzx eax, word [bp+CALLER_DX]
@@ -247,9 +247,8 @@ vesa_pixel_at:
         shl ebx, cl
         add eax, ebx
         push eax
-        call vram_blocks        ; AX = the 64 KB blocks
-        movzx ebx, ax
-        shl ebx, 16             ; EBX = the bytes
+        call vram_bytes
+        mov ebx, eax            ; EBX = the installed memory in bytes
         pop eax
         cmp eax, ebx
         cmc                     ; CF = 1 at or past the end

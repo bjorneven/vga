@@ -195,9 +195,7 @@ vesa_row:
 vesa_fits:
         push eax
         push edx
-        call vram_blocks
-        movzx eax, ax
-        shl eax, 16             ; EAX = the installed memory in bytes
+        call vram_bytes         ; EAX = the installed memory in bytes
         mov edx, [cs:di+VM_IMAGE]
         cmp eax, edx            ; CF = 1: the memory is smaller than the picture
         pop edx
