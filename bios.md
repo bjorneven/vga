@@ -26,7 +26,7 @@ clean-room distribution: its contents and the emulator setup.
   [src/rom/s3-trio64/765.inc](src/rom/s3-trio64/765.inc): the PCI IDs and the capabilities
   (`HAS_x`, 0 or 1) that choose the chip's code; build.py passes it to NASM as `PROFILE`, and
   [src/rom/chips.py](src/rom/chips.py) reads it for build.py and vesaparm.py. The 765 image adds
-  VBE/DDC (`HAS_DDC`, [src/rom/vbe/ddc.inc](src/rom/vbe/ddc.inc)), the 764 image answers 4F15h as a
+  VBE/DDC (`HAS_DDC`, [src/rom/vga/vbe/ddc.inc](src/rom/vga/vbe/ddc.inc)), the 764 image answers 4F15h as a
   board without DDC lines. The Trio64V+ rows of POST are in the 765 image alone, chosen at build
   time with no chip test and no CR6F read: 3C3h = 01h after the unlock (`HAS_3C3_WAKE`, POST-46),
   4 MB tried with EDO memory too (`HAS_4MB_EDO`, POST-48), CR36 bits 3-2 = 00b shown as "1-cycle
@@ -260,7 +260,7 @@ BL=01h reads block 0 into ES:DI, three tries, AX = 004Fh when the 128 bytes sum 
 monitor, on the Trio64 (none of our 764 boards wires the DDC lines, VBE-119), and always in the
 86c764.vbi image, the answers are
 those of a board without DDC lines (VBE-84): BL=00h BX = 0000h, BL=01h AX = 014Fh. The code is
-[src/rom/vbe/ddc.inc](src/rom/vbe/ddc.inc); why each choice was made is in its header:
+[src/rom/vga/vbe/ddc.inc](src/rom/vga/vbe/ddc.inc); why each choice was made is in its header:
 
 - The lines are the V+ serial port register MMFF20, reached through the CR53 MMIO window at
   A000:FF20h: both of our V+ boards strap CR6F = 1Eh, so the register has no I/O port there. The

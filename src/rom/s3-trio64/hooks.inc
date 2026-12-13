@@ -3,7 +3,7 @@
 ; Layer: S3 Trio64 family
 ;
 ; Capabilities (0 or 1; the family's code tests them with %if HAS_x, never %ifdef):
-;   HAS_DDC_SERIAL   the DDC lines through the serial port MMFF20 (V+ 15.3; vbe/ddc.inc)
+;   HAS_DDC_SERIAL   the DDC lines through the serial port MMFF20 (V+ 15.3; vga/vbe/ddc.inc)
 ;   HAS_3C3_WAKE     3C3h = 01h after the unlock, whatever the chip answered (POST-46)
 ;   HAS_EDO1         CR36 bits 3-2 = 00b is 1-cycle EDO (POST-47)
 ;   HAS_4MB_EDO      4 MB tried with EDO memory too (POST-48)

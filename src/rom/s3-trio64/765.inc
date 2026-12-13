@@ -21,7 +21,7 @@
 %define CHIP_CR2F_MASK   0x40
 %define CHIP_CR2F_BITS   0x40
 
-%define HAS_DDC          1      ; 4F15h reads the monitor's EDID (vbe/ddc.inc, issue #136)
+%define HAS_DDC          1      ; 4F15h reads the monitor's EDID (vga/vbe/ddc.inc, issue #136)
 %define HAS_DDC_SERIAL   1      ; through the serial port, on a Trio64V+ alone (ext_chip_match, POST-44)
 %define HAS_3C3_WAKE     1      ; 3C3h = 01h after the unlock, whatever the chip answered (POST-46)
 %define HAS_EDO1         1      ; CR36 bits 3-2 = 00b is 1-cycle EDO (POST-47)

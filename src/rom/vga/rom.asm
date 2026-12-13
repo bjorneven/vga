@@ -408,7 +408,7 @@ set_vector:
 %include "vga/vbe/vbe.inc"
 %include "vga/vbe/pm.inc"
 %if HAS_DDC
-%include "vbe/ddc.inc"
+%include "vga/vbe/ddc.inc"
 %else
 %include "vga/vbe/ddcnone.inc"  ; 4F15h without DDC lines (VBE-84)
 %endif

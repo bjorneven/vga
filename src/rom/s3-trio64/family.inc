@@ -20,3 +20,8 @@
 %include "s3-trio64/gfx/vesascroll.inc" ; chip_vesa_scroll: its scroll with the graphics engine
 %include "s3-trio64/vbe/vbe.inc"        ; VBE's window, line, start, memory size, DAC width
 %include "s3-trio64/vbe/pm.inc"         ; chip_dpms_set, chip_dpms_get: VBE/PM's syncs
+%if HAS_DDC_SERIAL
+%include "s3-trio64/765/ddcserial.inc"  ; the DDC hooks through the Trio64V+'s serial port
+%elif HAS_DDC
+%error "HAS_DDC needs the family's DDC lines: the S3 Trio64 family has them as HAS_DDC_SERIAL"
+%endif

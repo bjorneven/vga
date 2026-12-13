@@ -134,7 +134,7 @@ EXPECTED_FAIL: dict[str, str] = {
 # EXPECTED_FAIL entries for one chip model only (Machine.chip), merged in by main.
 CHIP_EXPECTED_FAIL: dict[str, dict[str, str]] = {
     chip: {'bios.vbe.ddc': 'VBE/DDC 4F15h on the %s model: 86c765.vbi reads the EDID on the Trio64V+ only and on any '
-                      'other chip answers as a board without DDC lines (VBE-84, vbe/ddc.inc); the Trio64V2 gets '
+                      'other chip answers as a board without DDC lines (VBE-84, vga/vbe/ddc.inc); the Trio64V2 gets '
                       'its own image (POST-51, issue #260)' % name}
     for chip, name in (('v2', 'Trio64V2'), ('uvplus', 'Trio64UV+'))
 }

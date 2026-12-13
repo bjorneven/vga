@@ -107,7 +107,7 @@ post_wake:
 ; a Trio64V+, the two boards read 41h and 54h). The image may boot on another chip of the family,
 ; which shares its PCI IDs (POST-43), so a chip-only feature asks first and acts as if its
 ; capability were 0 when the chip is not the profile's (src/rom/CLAUDE.md, "Layers"): 4F15h
-; (vbe/ddc.inc) and post_streams (s3-trio64/post/s3state.inc). CR38 = 48h is enough. POST does not ask: the
+; (vga/vbe/ddc.inc) and post_streams (s3-trio64/post/s3state.inc). CR38 = 48h is enough. POST does not ask: the
 ; Trio64V+ rows of spec A are built into the 86c765.vbi image (its profile's HAS_x), which never
 ; reads CR6F for LPB mode either (on both of our V+ boards a CR6F read leaves CR38 = CR39 = 10h
 ; until the next POST, issue #267). Only in an image with a capability that asks (HAS_DDC_SERIAL,

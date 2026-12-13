@@ -23,7 +23,7 @@ temporary folder NASM runs in: NASM looks for an include in its current folder b
 --chip picks the image by its profile, s3-trio64/<chip>.inc: 764 (86c764.vbi, the default) or 765
 (86c765.vbi), the same source. NASM gets the profile as -DPROFILE and the main file includes it
 first; its capabilities (HAS_x) choose the chip's code, so the 765 image adds VBE/DDC through the
-Trio64V+ serial port (HAS_DDC, vbe/ddc.inc, issue #136) and the 764 image answers 4F15h as a board
+Trio64V+ serial port (HAS_DDC, vga/vbe/ddc.inc, issue #136) and the 764 image answers 4F15h as a board
 without DDC lines (VBE-84). chips.py reads the profile for this script: the unit of the display
 FIFO M for vesaparm.py (HAS_FIFO_M_MCLK). Both profiles have the Trio64's PCI IDs (PCI_VENDOR,
 PCI_DEVICE), so both images run on either chip.

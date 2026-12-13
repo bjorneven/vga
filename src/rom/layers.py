@@ -48,7 +48,7 @@ SKIP_MD = ('standards', 'datasheets', 'cleanroom-facts', 'build', 'node_modules'
 # the plan of the move names the files it will make; layers-map.md is that plan, and these are the
 # files src/rom/CLAUDE.md names as examples of the layers. Take a path out once the move makes it.
 PLAN = os.path.join('.claude', 'skills', 'refactor-video-rom', 'layers-map.md')
-PLANNED = {'s3-trio64/765/ddcserial.inc'}
+PLANNED: set[str] = set()
 
 
 def code_of(line: str) -> str:

@@ -19,6 +19,8 @@
 ;   VESA_CHIP_LOCALS   the bytes of the chip's locals in the frame of the VESA text and pixel
 ;                      calls, below DV_CHIP (vga/gfx/vesa.inc)
 ;   DAC_BITS           the DAC's width in bits a colour (4F08h, VBE-24)
+;   DDC_CHIP_LOCALS    with HAS_DDC: the bytes of the chip's locals in 4F15h's frame, below
+;                      DDC_CHIP (vga/vbe/ddc.inc)
 ;   vbe_oem_string     the VbeInfoBlock's OEM string (VBE-23), a label in the mode data
 ; Hooks (in, out and kept registers; the move into layers adds the rest with their topics,
 ; .claude/skills/refactor-video-rom/layers-map.md):
@@ -70,6 +72,13 @@
 ;   chip_dpms_set, chip_dpms_get   VBE/PM's display power state (VBEPM 3.2.2, 3.2.3): set AL
 ;                    (00h on, 01h standby, 02h suspend, 04h off, checked), get it into AL, in
 ;                    the chip's sync controls; indexes and keys as found. Clobbers: AX, BX, CX, DX.
+;   chip_ddc_open, chip_ddc_close   with HAS_DDC, around 4F15h's transfers (VBE-105, VBE-113):
+;                    open: ZF = 1 when the chip reaches the DDC lines, both released, the caller's
+;                    IF back; ZF = 0 with nothing changed. close: the chip's registers and the
+;                    indexes as found. In: BP = 4F15h's frame. Clobbers: AX, BL, DX.
+;   chip_ddc_set, chip_ddc_get   with HAS_DDC: the lines from AL (DDC_SCL, DDC_SDA: 1 released, 0
+;                    LOW), or the pins as read into AL; one access each, interrupts off around it
+;                    only (VBE-105). Kept: everything but AL and the flags.
 ;   chip_open        the chip's extension registers open for one INT 10h call, as a program may
 ;                    have left them closed. Out: ESI, what chip_close puts back. Kept: all but ESI.
 ;   chip_close       the keys and the CRTC index back as chip_open found them (CONV-8, CONV-9).
