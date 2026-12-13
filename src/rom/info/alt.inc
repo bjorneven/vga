@@ -1,6 +1,7 @@
 ; info/alt.inc - INT 10h AH=12h, alternate select: EGA information, the scan lines, palette
 ; loading, grey summing and cursor emulation of the next mode set, video on and off, the display
 ; switch and the screen on and off; BL selects the subfunction.
+; Layer: mixed
 ;
 ; Why it is here: a system BIOS asks it at POST to find out whether the card has a VGA BIOS of
 ; its own; with no answer it tries to set the card up itself (a mainboard's POST was seen

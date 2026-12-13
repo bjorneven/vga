@@ -2,6 +2,7 @@
 ; pattern, step from one scan line of a cell to the next. gfx/gfx.inc holds the INT 10h functions
 ; and calls these in a CGA mode; its scroll moves and fills these modes' lines as plain bytes,
 ; each half of B800h on its own (bytes_move, bytes_fill).
+; Layer: generic
 ;
 ; Background: packed pixels at B800h, 2 bits a pixel in 04h/05h (320x200, 4 colours) and 1 bit in
 ; 06h (640x200, 2 colours), the leftmost pixel in the high bits of a byte, 80 bytes a scan line,

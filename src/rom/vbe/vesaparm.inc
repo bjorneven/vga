@@ -2,6 +2,7 @@
 ; ModeInfoBlock heads, the parameter table entries and the S3 register lists. Written by
 ; src/rom/vesaparm.py from DMT and IBM timings by spec B's rules (its header says which rule
 ; gives which value); do not edit: change the script and run it again.
+; Layer: mixed (the S3 register lists go to the family in the move into layers)
 ;
 ; A row (VM_*, modes.inc): bytes 0-7 a std_modes row (TM_*), then the VESA number, the
 ; ModeInfoBlock head, the parameter table entry, the CRTC and sequencer lists, and the bytes

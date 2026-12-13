@@ -1,6 +1,7 @@
 ; tables/tables.inc - the tables a VGA BIOS publishes through 0040:00A8h: the save pointer table,
 ; the secondary save pointer table, the display combination code (DCC) table, and the video
 ; parameter table (tables/vgaparm.inc); and the static functionality table AH=1Bh points to.
+; Layer: generic
 ;
 ; Why they exist: programs (and the mode set itself, B00-21) find the parameters of each mode and
 ; the font overrides through these pointers instead of through INT 10h, and may point 0040:00A8h

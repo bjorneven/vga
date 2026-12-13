@@ -1,8 +1,9 @@
 ; post/memsize.inc - the POST step that powers up the DRAM and finds how much memory the card
 ; has (POST-41, POST-14 to POST-17; T32/64 section 7). The order of all the steps is in
 ; post/chip.inc.
+; Layer: S3 Trio64 family
 ;
-; Routines: mem_size, mem_try; the table gr_plain (also used by state/hwstate.inc).
+; Routines: mem_size, mem_try.
 
 ; ---------------------------------------------------------------------------
 ; mem_size: the DRAM power-up and the memory size (POST-41, POST-14 to POST-17; T32/64 section 7).
@@ -73,18 +74,6 @@ mem_size:
 .found: SET_CR 0x31, 0x00       ; back to the POST values
         SET_CR 0x6A, 0x00
         ret
-
-; gr_plain: the graphics controller for plain CPU access to a 64 KB window at A0000h, for the
-; memory test and for loading the latches (latch_restore, state/hwstate.inc): GR01 = 00h no
-; set/reset, GR03 = 00h no rotate and no logical function, GR05 = 00h read and write mode 0, GR06 =
-; 05h graphics at A0000h-AFFFFh, GR08 = FFh every bit written (Ferraro 10.5).
-gr_plain:
-        db 0x01, 0x00
-        db 0x03, 0x00
-        db 0x05, 0x00
-        db 0x06, 0x05
-        db 0x08, 0xFF
-        db 0xFF
 
 ; mem_try: does the candidate size hold? In: AL = its CR36 bits 7-5 code, AH = its last 64 KB
 ; page; ES = A000h. Out: CF = 0 if it holds. Clobbers: EAX, BX, CX.

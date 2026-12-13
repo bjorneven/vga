@@ -3,6 +3,7 @@
 ; memory in a VESA graphics mode: by the graphics engine, or bank by bank by the CPU when the
 ; engine does not finish (Ferraro 6.4, 7.4; T32/64 CR6A, 13.3.3.3). The order of the mode set is
 ; in mode/modeset.inc.
+; Layer: mixed
 ;
 ; Routines: clear_buffer, engine_clear. The engine steps it shares (engine_idle, engine_abort,
 ; port_words, engine_fill_regs) are in hw/engine.inc.

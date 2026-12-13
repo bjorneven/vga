@@ -1,4 +1,5 @@
 ; vbe/pm.inc - INT 10h AX=4F10h, VBE/PM: the display power state through the sync signals.
+; Layer: mixed
 ;
 ; For a newcomer: a DPMS monitor reads its power state from the two sync lines of the VGA
 ; connector. Both running is On; the horizontal sync stopped is Standby, the vertical sync stopped

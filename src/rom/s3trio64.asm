@@ -221,6 +221,8 @@ section .text
 %error "PROFILE: build with build.py --chip, which passes the chip's profile"
 %endif
 %include PROFILE
+%include "vga/hooks.inc"         ; the contract: the capabilities and values every profile gives
+%include "s3-trio64/hooks.inc"   ; and the family's own
 %include "defs.inc"
 
 ; ---------------------------------------------------------------------------

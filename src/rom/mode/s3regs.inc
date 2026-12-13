@@ -2,6 +2,7 @@
 ; the enhanced memory mapping and clocks of a VESA mode, and the graphics engine's mode register
 ; (spec B MODE-104 to MODE-149; T32/64 sections 12 "VGA Compatibility" and 15-17 for the
 ; registers). The order of the mode set is in mode/modeset.inc.
+; Layer: S3 Trio64 family
 ;
 ; Routines: load_engine, load_dclk, load_s3; the tables mode_vga_cr, mode_vga_sr, mode_enh_cr,
 ; mode_enh_sr. No mode set writes the Trio64V+ streams FIFO register MM81EC: POST does

@@ -4,6 +4,7 @@
 ; 10/AH=0Eh, 13h). The teletype is the path DOS and the system BIOS print through, so it is the
 ; ROM's hot path, together with the scroll at the bottom of the screen (scroll_page_up,
 ; text/text.inc). In the graphics modes the same calls go on in gfx/gfx.inc.
+; Layer: generic
 ;
 ; Routines: i10_teletype, i10_write_string; tty_cursor, tty_control, tty_advance, tty_line_feed.
 

@@ -1,5 +1,6 @@
 ; mode/modes.inc - the standard modes this ROM sets, and what the rest of the ROM asks about the
 ; current mode: is it text or graphics, where is its video memory, where is a cell in it.
+; Layer: mixed
 ;
 ; Background: a VGA BIOS mode is more than its register values (those are the video parameter
 ; table, tables/vgaparm.inc). The BIOS must also know the memory model of each mode, because the

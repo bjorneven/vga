@@ -2,6 +2,7 @@
 ; 256 colour registers of 6-bit red, green and blue (AL=13h and 1Ah, the colour paging, are in
 ; palette/attr.inc: they are attribute controller registers). The dispatch by AL and the project
 ; choices of AH=10h are in palette/attr.inc.
+; Layer: generic
 ;
 ; The DAC is reached through a write index (3C8h), a read index (3C7h) and the data port (3C9h),
 ; red, green, blue of each entry in turn, the index stepping by itself (Ferraro 10.7). Reading:

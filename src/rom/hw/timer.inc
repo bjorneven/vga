@@ -1,4 +1,5 @@
 ; hw/timer.inc - waits and the speaker, on the 8254 programmable interval timer (PIT).
+; Layer: generic
 ;
 ; Routines:
 ;   pit_read     AX = the PIT channel 0 count (latched read)

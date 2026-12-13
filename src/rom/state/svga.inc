@@ -3,6 +3,7 @@
 ; (SS_BYTES in defs.inc). The function is vbe/vbe.inc's, the buffer and the other three classes
 ; are state/state.inc's: AH=1Ch saves the VGA's registers only, and VBE 1.2 adds this class so
 ; that CX = 000Fh saves the whole state but video memory (VBE12 6.6).
+; Layer: S3 Trio64 family
 ;
 ; What is in the block (project choice: VBE 1.2 leaves the contents to the BIOS):
 ;   the registers of s3_state_regs, a byte each in the list's order: every S3 register the

@@ -1,4 +1,5 @@
 ; hw/regs.inc - access to the VGA and S3 registers and to PCI configuration space.
+; Layer: mixed
 ;
 ; Routines:
 ;   crtc_port          DX = the CRTC index port the hardware decodes now (3D4h or 3B4h)
@@ -6,7 +7,8 @@
 ;   sr_get, sr_set, sr_mod     sequencer registers   BL = bits to set for the _mod forms)
 ;   gr_get, gr_set     graphics controller registers (AL = index; AH = value)
 ;   reg_table          apply a table of (index, clear, set) rows to the CRTC or the sequencer
-;   gr_table           write a table of (index, value) pairs to the graphics controller
+;   gr_table           write a table of (index, value) pairs to the graphics controller;
+;                      gr_plain, the one for plain CPU access to A0000h
 ;   load_regs, regs_save   write or read a run of registers from or to memory (mode set, AH=1Ch)
 ;   attr_get, attr_set, attr_done, attr_index_put   attribute controller registers (the
 ;                      index/data flip-flop)
@@ -138,6 +140,19 @@ gr_table:
         add si, 2
         jmp .next
 .done:  ret
+
+; gr_plain: the graphics controller for plain CPU access to a 64 KB window at A0000h, for the
+; memory test (mem_size, post/memsize.inc) and for loading the latches (latch_restore,
+; state/hwstate.inc): GR01 = 00h no set/reset, GR03 = 00h no rotate and no logical function, GR05
+; = 00h read and write mode 0, GR06 = 05h graphics at A0000h-AFFFFh, GR08 = FFh every bit written
+; (Ferraro 10.5).
+gr_plain:
+        db 0x01, 0x00
+        db 0x03, 0x00
+        db 0x05, 0x00
+        db 0x06, 0x05
+        db 0x08, 0xFF
+        db 0xFF
 
 ; load_regs: the registers CL to CH-1 behind the index port DX = the bytes at ES:DI on, one
 ; 16-bit write each. regs_save: the other way round, the registers CL to CH-1 behind the index

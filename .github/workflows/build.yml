@@ -68,6 +68,9 @@ jobs:
       - name: Check the Python code
         run: make typecheck
 
+      - name: Check the ROM's layers (src/rom/layers.py)
+        run: make layers
+
   tools:
     runs-on: ubuntu-26.04
     outputs:

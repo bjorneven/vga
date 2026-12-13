@@ -4,6 +4,7 @@
 ; controller and the graphics controller. The AH=1Ch hardware block has the entry's layout, so
 ; state/hwstate.inc restores it with the same routines. The order of the mode set is in
 ; mode/modeset.inc.
+; Layer: generic
 ;
 ; Speed: a mode set is mostly port writes, the slowest thing the BIOS does (hw/regs.inc), so a
 ; register block goes out as one 16-bit OUT per register, index and data together (load_regs).

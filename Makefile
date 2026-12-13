@@ -17,6 +17,8 @@
 #                 that depend on the chip again on the Trio64V+ model with 86c765.vbi (the 765
 #                 group), and the tests of the ROM's code on that image (765_rom, 765_tools); ROM=<image> and ROM765=<image> run it on other images, CHIP=764x another
 #                 Trio64 model for the other tests)
+#   make layers   (src/rom/layers.py: the ROM source against its layer rules, src/rom/CLAUDE.md
+#                 "Layers"; make check and CI run it)
 #   make rom-compare BASE=<git ref>   (a refactor: are this tree's ROMs the same as BASE's? byte for
 #                 byte, else every INT 10h call of src/emu/romcompare.py side by side in the emulator)
 #   make clean   (empty build/, so the next make rebuilds the tools and the ROM)
@@ -194,6 +196,9 @@ vbios: $(VBIOS) $(NOTICE)
 rom-bump:
 	python3 src/rom/build.py --bump
 
+layers:
+	python3 src/rom/layers.py
+
 # make rom-compare BASE=<git ref>: is the ROM of the working tree the same as BASE's? Both images of
 # each, built with one build number and this tree's VERSION, byte for byte, else side by side in the
 # emulator on every model of the chip (src/emu/romcompare.py; AGENTS.md, "Verifying a change")
@@ -233,6 +238,7 @@ typecheck:
 # XFAIL, so only a new failure fails (exit code 1); first, the generated tables must be what their
 # generators write from the public sources
 check: tools $(if $(ROM),,$(VBIOS764)) $(if $(ROM765),,$(VBIOS765)) | nasm-check
+	python3 src/rom/layers.py
 	python3 src/tools/validate/vgaref.py --check
 	python3 src/rom/vgaparm.py --check
 	python3 src/rom/vesaparm.py --check
@@ -246,4 +252,4 @@ clean:
 
 FORCE:
 
-.PHONY: all tools nasm-check clean FORCE fonts return-export return-export-test typecheck rom-bump rom-compare vbios vbios-test check
+.PHONY: all tools nasm-check clean FORCE fonts return-export return-export-test typecheck layers rom-bump rom-compare vbios vbios-test check

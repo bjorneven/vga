@@ -3,6 +3,7 @@
 ; controller registers, and the four latches, saved into and restored from the hardware block
 ; (HS_* in defs.inc). The function, the buffer and the other classes are in state/state.inc;
 ; the project choices for this class are listed there.
+; Layer: generic
 ;
 ; Reading: Ferraro chapter 10 (one section per register), Ferraro 10.5 and T32/64 CR22 for the
 ; latches.

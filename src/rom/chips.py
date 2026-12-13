@@ -3,7 +3,8 @@
 
 A profile is the one source of what differs by chip (src/rom/CLAUDE.md, "Layers"): the chip
 values (VALUES: the PCI IDs, the IDs ext_chip_match compares, CR54 of the VGA modes) and the
-capabilities HAS_x (CAPS), each 0 or 1, as %define lines. build.py passes the profile to NASM
+capabilities HAS_x (CAPS), each 0 or 1, as %define lines. Which names a profile must define is
+the contract's: the CAPABILITY and VALUE lines of vga/hooks.inc and s3-trio64/hooks.inc. build.py passes the profile to NASM
 (-DPROFILE) and takes what it writes for the chip from here (vesaparm.py's FIFO unit); nothing
 on the Python side decides by chip number.
 
@@ -18,10 +19,23 @@ import re
 ROM = os.path.dirname(os.path.abspath(__file__))
 FAMILY = 's3-trio64'                                # the one family so far
 DEFINE = re.compile(r'^%define\s+(\w+)\s+(\S+)')
-CAPS = ('HAS_DDC', 'HAS_DDC_SERIAL', 'HAS_3C3_WAKE', 'HAS_EDO1', 'HAS_4MB_EDO', 'HAS_STREAMS',
-        'HAS_FIFO_M_MCLK')
-# the chip values every profile gives: the PCI IDs, the IDs ext_chip_match compares, CR54 of the VGA modes
-VALUES = ('PCI_VENDOR', 'PCI_DEVICE', 'CHIP_CR30', 'CHIP_CR2E', 'CHIP_CR2F_MASK', 'CHIP_CR2F_BITS', 'VGA_CR54')
+# the contract files: the generic one and the family's, each with its CAPABILITY and VALUE lines
+HOOKS = ('vga/hooks.inc', FAMILY + '/hooks.inc')
+
+
+def contract_of(path: str, kind: str) -> tuple[str, ...]:
+    """The names of the CAPABILITY or VALUE lines of one contract file, in their order."""
+    with open(os.path.join(ROM, path)) as f:
+        return tuple(m.group(1) for m in (re.match(r'^%s\s+(\w+)' % kind, line) for line in f) if m)
+
+
+def contract(kind: str) -> tuple[str, ...]:
+    """The names of the CAPABILITY or VALUE lines of all the contract files."""
+    return tuple(n for path in HOOKS for n in contract_of(path, kind))
+
+
+CAPS = contract('CAPABILITY')                       # HAS_DDC, HAS_DDC_SERIAL, ...: 0 or 1
+VALUES = contract('VALUE')                          # the PCI IDs, the chip IDs, ...
 
 
 @dataclasses.dataclass(frozen=True)

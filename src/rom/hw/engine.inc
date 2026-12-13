@@ -2,6 +2,7 @@
 ; (gfx/vesascroll.inc) and POST (post/s3state.inc) share: the bounded wait for an idle engine,
 ; its reset, the register list writer, and the fill registers (T32/64 section 13 and the command
 ; registers of section 18; primary extract trio32-64-enhanced-mode-graphics-engine.md).
+; Layer: S3 Trio64 family
 ;
 ; Background: the engine draws inside the chip (rectangle fill, BitBLT) from commands written to
 ; its I/O registers. A command is queued in a FIFO and runs while the CPU goes on, so every step

@@ -1,5 +1,6 @@
 ; gfx/vesascroll.inc - the scroll of the VESA packed and direct colour modes: AH=06h/07h and the
 ; teletype's scroll below the last row (gfx/vesa.inc holds the INT 10h functions and their rules).
+; Layer: S3 Trio64 family
 ;
 ; Background: the lines of a window move with the graphics engine, which copies within video
 ; memory by x and y (T32/64 13.3.3.6 BitBLT), so the move needs no bank, which the CPU could not

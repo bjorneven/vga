@@ -1,6 +1,7 @@
 ; mode/bda.inc - the BIOS data area fields a mode set fills, and INT 43h in a graphics mode
 ; (B00-16 to B00-19, BDA-1 to BDA-14; IBM section 3 "BIOS Data Area", RBIL MEMORY.LST
 ; 0040:0049h-0089h; Ferraro 9.3.2). The order of the mode set is in mode/modeset.inc.
+; Layer: generic
 ;
 ; Routines: mode_bda.
 

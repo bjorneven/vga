@@ -1,4 +1,5 @@
 ; palette/cgapal.inc - INT 10h AH=0Bh, the CGA palette call.
+; Layer: generic
 ;
 ; AH=0Bh is the CGA's colour select register (3D9h) as a BIOS call: a background or border colour
 ; and the choice of the two 4-colour palettes of modes 04h/05h. A VGA has no such register, so

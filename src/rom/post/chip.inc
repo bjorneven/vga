@@ -1,5 +1,6 @@
 ; post/chip.inc - the power-on self test (POST) of the card: the steps init (s3trio64.asm) runs
 ; before it sets mode 03h, and the first of them, which bring the chip up.
+; Layer: S3 Trio64 family
 ;
 ; Steps, in the order init calls them (the order is spec A's, POST-40, because each step needs
 ; the one before; T32/64 section 11, "Software Setup", gives the chip's own start-up order):

@@ -1,5 +1,6 @@
 ; mode/modeset.inc - INT 10h AH=00h (set video mode) for the standard VGA modes 00h-07h and 0Dh-13h,
 ; and AH=0Fh (get mode).
+; Layer: mixed
 ;
 ; A newcomer's map of a VGA mode set: every standard mode is one 64-byte entry of the video
 ; parameter table (tables/tables.inc, PT_* in defs.inc): the values of the miscellaneous output

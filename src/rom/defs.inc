@@ -1,5 +1,6 @@
 ; defs.inc - the names the ROM uses for I/O ports, BIOS data area fields, interrupt
 ; vectors and the INT 10h caller frame, and the register access macros.
+; Layer: mixed
 ;
 ; No code and no data: only EQUs and macros, so every other file can use them. The names are
 ; this project's own; the port addresses, field offsets and bit meanings are public facts with

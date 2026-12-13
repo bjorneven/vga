@@ -1,6 +1,7 @@
 ; gfx/col256.inc - the text calls in the 256-colour mode 13h: draw a glyph, read a cell's pattern.
 ; gfx/gfx.inc holds the INT 10h functions and calls these in mode 13h; its scroll moves and fills
 ; this mode's lines as plain bytes (bytes_move, bytes_fill).
+; Layer: generic
 ;
 ; Background: one byte a pixel, 320 bytes a scan line at A0000h, chain 4 putting each byte in
 ; the plane its address picks without the program seeing planes (Ferraro 7.4.15-7.4.16), 40

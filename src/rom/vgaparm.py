@@ -138,6 +138,7 @@ def write_dac256(vgaref: str, path: str) -> None:
            '; it (dac_col), checked entry for entry against Ferraro Table 8.14 (cleanroom/primary-extracts).',
            '; 16 CGA colours, 16 greys, then nine hue rings. Written by src/rom/vgaparm.py --dac256; do not',
            '; edit.',
+           '; Layer: generic',
            'dac_col_tab:']
     for k in range(0, 256 * 3, 12):
         out.append('        db ' + ','.join('0x%02X' % b for b in col[k:k + 12]))
@@ -298,6 +299,7 @@ def generate(vgaref: str) -> str:
     assert entries[0x18][:5] == [80, 24, 16, 0x00, 0x10], entries[0x18][:5]   # 03h: 80x25, 9x16, 1000h
     out = ['; tables/vgaparm.inc - the video parameter table (bios-rules TAB-13 to TAB-15): 29 entries',
            '; of 64 bytes.',
+           '; Layer: generic',
            '; Written by src/rom/vgaparm.py from VGATEST\'s published tables (PC Tech Journal, November',
            '; 1988; src/tools/validate/vgaref.inc: MISC, CRTC and the geometry) and Ferraro Table 9.6',
            '; (SR, AR and GR; every register at 200 lines) with the errata of bios-rules "Sources',

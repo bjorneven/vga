@@ -1,4 +1,5 @@
 ; text/cursor.inc - INT 10h AH=01h-05h: cursor shape, cursor position, light pen, display page.
+; Layer: generic
 ;
 ; Background: the BIOS keeps a cursor position for each of the eight text pages in the BIOS data
 ; area (0040:0050h); only the active page's cursor is shown, by the CRTC's cursor location

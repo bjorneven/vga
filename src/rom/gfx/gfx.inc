@@ -1,6 +1,7 @@
 ; gfx/gfx.inc - INT 10h text output in the graphics modes 04h-06h and 0Dh-13h: AH=08h read
 ; character, 09h/0Ah write character, 0Eh teletype, 13h write string, the characters drawn as
 ; pixels; AH=06h/07h, the scroll, is in gfx/scroll.inc.
+; Layer: generic
 ;
 ; Background: a graphics mode has no text buffer; the BIOS draws each character's pattern from
 ; the graphics font as pixels and keeps the cursor in the BIOS data area only (B02-5, B01-8;

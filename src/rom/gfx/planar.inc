@@ -1,6 +1,7 @@
 ; gfx/planar.inc - the text calls in the planar graphics modes 0Dh-12h: draw a glyph, read a
 ; cell's pattern, move and blank the lines of a scroll. gfx/gfx.inc holds the INT 10h functions and
 ; calls these for a planar mode.
+; Layer: generic
 ;
 ; Background: four planes behind A0000h, one bit of each pixel's colour in each plane, 8 pixels a
 ; byte with the leftmost in bit 7, so a cell is one byte of each scan line and a scan line is the

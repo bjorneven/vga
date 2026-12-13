@@ -1,6 +1,7 @@
 ; state/state.inc - INT 10h AH=1Ch (save/restore video state), the state blocks AH=12h BL=35h
 ; (the display switch, info/alt.inc) keeps in its 128-byte buffer, and the same classes for VBE
 ; 4F04h (vbe/vbe.inc), which adds a fourth, the S3 registers (state/svga.inc).
+; Layer: mixed
 ;
 ; What it is for: a program that takes the screen over for a while (a TSR, a debugger, a task
 ; switcher) saves the whole video state into a buffer of its own, sets whatever mode it needs,

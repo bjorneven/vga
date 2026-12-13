@@ -1,6 +1,7 @@
 ; palette/attr.inc - INT 10h AH=10h, the calls that set and read the palette registers and the
 ; DAC: the dispatch by AL, and the subfunctions of the attribute controller (AL=00h-09h, and the
 ; colour paging AL=13h, 1Ah). The DAC subfunctions are in palette/dac.inc.
+; Layer: generic
 ;
 ; Background: a pixel or text attribute becomes a colour in two steps, the attribute
 ; controller's palette registers AR00-0Fh and then the DAC (palette/modepal.inc says more;

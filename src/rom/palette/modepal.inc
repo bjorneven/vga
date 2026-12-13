@@ -1,5 +1,6 @@
 ; palette/modepal.inc - the palette steps of a mode set: the default colour palettes loaded into the
 ; DAC, the copy of the palette registers in the dynamic save area, and the user palette profile.
+; Layer: generic
 ;
 ; Background: a VGA turns a pixel or text attribute into a colour in two steps. The attribute
 ; controller's 16 palette registers (AR00-0Fh, from the parameter table) map the attribute to a

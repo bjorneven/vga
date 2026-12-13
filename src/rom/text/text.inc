@@ -1,5 +1,6 @@
 ; text/text.inc - INT 10h text output in the text modes: AH=06h/07h scroll, 08h read, 09h/0Ah
 ; write; and the text buffer helpers they share with AH=0Eh and 13h (text/tty.inc).
+; Layer: mixed
 ;
 ; Background: in a text mode each screen cell is two bytes in the text buffer, the character
 ; code then its attribute (colours, blink), row after row; the buffer is at B800h in the colour

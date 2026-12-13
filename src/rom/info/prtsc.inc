@@ -1,4 +1,5 @@
 ; info/prtsc.inc - INT 10h AH=12h BL=20h and the INT 05h print-screen routine it installs.
+; Layer: generic
 ;
 ; INT 05h prints the screen on the first printer. The keyboard handler (INT 09h) calls it for the
 ; PrtSc key, and programs may call it themselves. The system BIOS has a routine of its own, which

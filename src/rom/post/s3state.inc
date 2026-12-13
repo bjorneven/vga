@@ -2,6 +2,7 @@
 ; after POST, the BIOS data area and video vectors, and the registers locked with the indexes
 ; on standard registers (POST-30 to POST-33, POST-36, POST-37, POST-8, CONV-14).
 ; The order of all the steps is in post/chip.inc.
+; Layer: mixed
 ;
 ; Routines: post_engine_wait and post_mmio_off (before the memory clock, post/chip.inc),
 ; post_engine, post_s3_state, post_streams (86c765.vbi), post_bda, post_lock.

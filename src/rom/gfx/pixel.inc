@@ -1,4 +1,5 @@
 ; gfx/pixel.inc - INT 10h AH=0Ch write pixel and AH=0Dh read pixel, in every graphics mode.
+; Layer: generic
 ;
 ; Background: a pixel is CX columns and DX rows from the screen's upper left corner, and where it
 ; is in video memory depends on the mode's memory model (mode/modes.inc; Ferraro 7.4.3-7.4.16):

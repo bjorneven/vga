@@ -2,6 +2,7 @@
 ; (TM_BANKED in mode/modes.inc: 100h, 101h, 103h, 105h and 107h at 8 bits a pixel, 10Dh-117h at
 ; 15, 16 and 32): AH=06h/07h, 08h, 09h/0Ah, 0Ch/0Dh, 0Eh and 13h, with ModeAttributes D2 = 1
 ; (issues #74, #77).
+; Layer: mixed
 ;
 ; Background: VBE 1.2 makes the BIOS output functions optional in a VESA mode, and a BIOS that
 ; reports D2 = 1 supports all of them (VBE12 6.3, VBE-31; spec C open question 16, Q-2026-11-25-6:

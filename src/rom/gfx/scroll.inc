@@ -4,6 +4,7 @@
 ; (scroll_page_up, text/text.inc). The CGA modes and 13h are plain memory to the CPU, so their
 ; lines move and fill as bytes here (bytes_move, bytes_fill); the planar modes go through the
 ; latches (gfx/planar.inc). The other text calls of the graphics modes are in gfx/gfx.inc.
+; Layer: generic
 ;
 ; Speed: the plain-memory scroll moves and fills 4 bytes at a time (REP MOVSD, REP STOSD; i486
 ; PRM).

@@ -1,5 +1,6 @@
 ; post/signon.inc - the sign-on POST prints (POST-39, decision M1-SIGNON), and the teletype output
 ; routines it uses.
+; Layer: mixed
 ;
 ; The sign-on is three lines, every chip value read while the S3 registers are unlocked:
 ;   S3 86C765 Video BIOS. Version 0.9.19

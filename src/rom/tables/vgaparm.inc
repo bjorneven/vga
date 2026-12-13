@@ -1,5 +1,6 @@
 ; tables/vgaparm.inc - the video parameter table (bios-rules TAB-13 to TAB-15): 29 entries
 ; of 64 bytes.
+; Layer: generic
 ; Written by src/rom/vgaparm.py from VGATEST's published tables (PC Tech Journal, November
 ; 1988; src/tools/validate/vgaref.inc: MISC, CRTC and the geometry) and Ferraro Table 9.6
 ; (SR, AR and GR; every register at 200 lines) with the errata of bios-rules "Sources

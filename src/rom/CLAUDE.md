@@ -140,8 +140,11 @@ general to the most specific. There is no vendor layer: nothing is shared betwee
 Until the move is done (the refactor-video-rom skill, its status in its layers-map.md), files
 stay in their topic folders under src/rom and the main file is [s3trio64.asm](s3trio64.asm). The
 profiles are in place: [s3-trio64/764.inc](s3-trio64/764.inc), [s3-trio64/765.inc](s3-trio64/765.inc)
-and [chips.py](chips.py); s3trio64.asm includes `PROFILE` first and expands the (still empty)
-`chip_code` and `chip_data`.
+and [chips.py](chips.py); s3trio64.asm includes `PROFILE` first, then the contract
+([vga/hooks.inc](vga/hooks.inc), [s3-trio64/hooks.inc](s3-trio64/hooks.inc): every capability and
+value a profile must define, checked as it assembles), and expands the (still empty) `chip_code`
+and `chip_data`. Every `.inc` has its `Layer:` line, `mixed` until it is split, and `make layers`
+([layers.py](layers.py)) checks the rules above on every file that is not mixed.
 
 ## Rules from card runs
 

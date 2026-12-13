@@ -1,6 +1,7 @@
 ; gfx/vesadraw.inc - the drawing of the VESA packed and direct colour modes (gfx/vesa.inc holds the
 ; INT 10h functions and their rules): the colours, a character cell drawn and read, the address of
 ; a pixel, the bank.
+; Layer: mixed
 ;
 ; Background: these modes put 1, 2 or 4 bytes a pixel in a line of video memory (the enhanced
 ; mapping, MODE-127), and the CPU sees 64 KB of it at a time at A0000h, the bank in CR6A bits 5-0
