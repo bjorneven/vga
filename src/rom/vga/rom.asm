@@ -406,7 +406,7 @@ set_vector:
 %include "vga/state/state.inc"
 %include "vga/state/hwstate.inc"
 %include "vga/vbe/vbe.inc"
-%include "vbe/pm.inc"
+%include "vga/vbe/pm.inc"
 %if HAS_DDC
 %include "vbe/ddc.inc"
 %else

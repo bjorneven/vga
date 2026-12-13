@@ -67,6 +67,9 @@
 ;   chip_start_set, chip_start_get   4F07h's CRTC start address EDX (units of 4 bytes of pixels):
 ;                    set, CF = 1 when past the chip's address; get. Inside chip_open. Clobbers:
 ;                    AX (set: BL, EDX too).
+;   chip_dpms_set, chip_dpms_get   VBE/PM's display power state (VBEPM 3.2.2, 3.2.3): set AL
+;                    (00h on, 01h standby, 02h suspend, 04h off, checked), get it into AL, in
+;                    the chip's sync controls; indexes and keys as found. Clobbers: AX, BX, CX, DX.
 ;   chip_open        the chip's extension registers open for one INT 10h call, as a program may
 ;                    have left them closed. Out: ESI, what chip_close puts back. Kept: all but ESI.
 ;   chip_close       the keys and the CRTC index back as chip_open found them (CONV-8, CONV-9).

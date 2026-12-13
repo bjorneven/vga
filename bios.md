@@ -227,7 +227,7 @@ Every mode is checked in the emulator (`bios.vbe.modes` in [src/emu/tests_bios_v
 ### VBE/PM (4F10h)
 
 VBE/PM 1.0 ([standards/vesa/VBEPM10.pdf](standards/vesa/VBEPM10.pdf), section 3.2), by spec C VBE-92 and
-VBE-133 to VBE-136 (decisions VBE-PM, PM-STATES, PM-LASTS, PM-SYNC; until 12 December 2026 VBE-92 refused it), in [src/rom/vbe/pm.inc](src/rom/vbe/pm.inc). The aim is a safe
+VBE-133 to VBE-136 (decisions VBE-PM, PM-STATES, PM-LASTS, PM-SYNC; until 12 December 2026 VBE-92 refused it), in [src/rom/vga/vbe/pm.inc](src/rom/vga/vbe/pm.inc). The aim is a safe
 answer to a power manager, so that no call leaves a screen only a reset brings back:
 
 - BL=00h reports VBE/PM 1.0 (BL = 10h) and standby, suspend and off (BH = 07h). Reduced On is for

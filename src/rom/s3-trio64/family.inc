@@ -19,3 +19,4 @@
 %include "s3-trio64/gfx/vesa.inc"       ; chip_vesa_open, chip_vesa_close, chip_bank: the VESA output
 %include "s3-trio64/gfx/vesascroll.inc" ; chip_vesa_scroll: its scroll with the graphics engine
 %include "s3-trio64/vbe/vbe.inc"        ; VBE's window, line, start, memory size, DAC width
+%include "s3-trio64/vbe/pm.inc"         ; chip_dpms_set, chip_dpms_get: VBE/PM's syncs

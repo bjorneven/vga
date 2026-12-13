@@ -54,7 +54,7 @@ Tests
       mode (VGA and S3 registers with CR67, SR15, SR18, 4AE8h, DAC, BIOS data, timing,
       the S3 keys as found, SR15 bit 5 pulsed), CX=08h restoring the S3 registers alone
   bios.vbe.pm
-      4F10h, VBE/PM 1.0 (spec C VBE-92 and VBE-133 to VBE-136; vbe/pm.inc): BL=00h
+      4F10h, VBE/PM 1.0 (spec C VBE-92 and VBE-133 to VBE-136; vga/vbe/pm.inc): BL=00h
       AX 004Fh, BL 10h, BH 07h; BL=01h with BH 00h, 01h, 02h and 04h sets SR0D bits 7-4 (VSYNC and
       HSYNC held at 0, T32/64 SR0D) with bits 3-0 kept, and BL=02h reads each state back, also one a
       program wrote to SR0D; BH 03h, 08h (reduced on), 10h, FFh and BL 03h, 80h, FFh refused (AX
@@ -1791,7 +1791,7 @@ def t_engine_clear(c: Ctx) -> str:
 
 
 def t_vbe_pm(c: Ctx) -> str:
-    """4F10h, VBE/PM 1.0 (VBE-92, VBE-133 to VBE-136; VBEPM 3.2; vbe/pm.inc): the capabilities, set and get
+    """4F10h, VBE/PM 1.0 (VBE-92, VBE-133 to VBE-136; VBEPM 3.2; vga/vbe/pm.inc): the capabilities, set and get
     of each state through SR0D bits 7-4 (T32/64 SR0D: bits 5-4 HSYNC, 7-6 VSYNC, 01b held at 0), the
     refusals, the keys and indexes as found. The state lasts (VBE-135, MODE-150; issue #365): after
     Standby, Suspend and Off, AH=00h 03h, 83h, 12h, 13h, 4F02h 0101h and 8103h (with Off every VESA mode
