@@ -13,7 +13,7 @@
 ;   0089h = 11h: 400 lines for the text modes (bits 7, 4 = 01b), VGA active (bit 0); default
 ;           palette loading on, grey summing off, colour display (bits 3-1 = 0) (BDA-16)
 ;   008Ah = 0Bh: the DCC table entry of a VGA with a colour display, no alternate (BDA-18, TAB-22)
-;   00A8h: the save pointer table in the ROM (BDA-19, TAB-16; tables/tables.inc)
+;   00A8h: the save pointer table in the ROM (BDA-19, TAB-16; vga/tables/tables.inc)
 ; INT 1Fh: the 8x8 glyphs of codes 80h-FFh; INT 43h: the 8x8 font (TAB-28).
 ; INT 6Dh: our INT 10h entry (TAB-30). INT 42h was set when init hooked INT 10h.
 ; Clobbers: AX, DX, DI.

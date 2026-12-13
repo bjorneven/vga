@@ -1,5 +1,5 @@
-; text/text.inc - INT 10h text output in the text modes: AH=06h/07h scroll, 08h read, 09h/0Ah
-; write; and the text buffer helpers they share with AH=0Eh and 13h (text/tty.inc).
+; vga/text/text.inc - INT 10h text output in the text modes: AH=06h/07h scroll, 08h read, 09h/0Ah
+; write; and the text buffer helpers they share with AH=0Eh and 13h (vga/text/tty.inc).
 ; Layer: mixed
 ;
 ; Background: in a text mode each screen cell is two bytes in the text buffer, the character
@@ -9,7 +9,7 @@
 ; Ferraro 11.6, 11.7, 11.9.3, 11.14). The teletype (AH=0Eh) is the path DOS and the system BIOS
 ; print through, so it interprets CR, LF, BS and BEL and scrolls at the bottom of the screen.
 ;
-; In the graphics modes (04h-06h, 0Dh-13h) these calls go on in gfx/gfx.inc, which draws the
+; In the graphics modes (04h-06h, 0Dh-13h) these calls go on in vga/gfx/gfx.inc, which draws the
 ; characters as pixels.
 ;
 ; Where a page and a cell are in the buffer: mode/modes.inc (text_seg, page_start, cell_offset).
@@ -118,7 +118,7 @@ i10_scroll:
 .all:   mov bh, bl              ; the whole window becomes blank
 .scroll:
         call text_wr
-        jc gfx_scroll           ; a graphics mode: gfx/scroll.inc
+        jc gfx_scroll           ; a graphics mode: vga/gfx/scroll.inc
         mov es, ax
         mov ah, [bp+CALLER_BH]  ; AH = the blank's attribute
         mov bl, [bp+CALLER_AH]  ; BL = 06h up, 07h down
@@ -196,7 +196,7 @@ scroll_window:
         ret
 
 ; scroll_lines: the order of a scroll's lines (scroll_window here, gfx_scroll_window in
-; gfx/scroll.inc). Up: line n + DX goes to line n, from the top down; down: line n - DX goes to line
+; vga/gfx/scroll.inc). Up: line n + DX goes to line n, from the top down; down: line n - DX goes to line
 ; n, from the bottom up, so no line is overwritten before it has moved. Once the CX lines have
 ; moved, DI is at the first line to blank, and the DX blank lines follow it in the same direction.
 ; In: DI = the window's top line, CX = the lines that move, DX = the lines that come in, AX = the

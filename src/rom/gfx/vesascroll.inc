@@ -21,7 +21,7 @@
 
 ; ---------------------------------------------------------------------------
 ; vesa_scroll: the window CH, CL (top, left) to DH, DL (bottom, right) by BH text rows (1 to its
-; height), up (BL = 06h) or down (07h), as scroll_lines orders it (text/text.inc): up, the lines
+; height), up (BL = 06h) or down (07h), as scroll_lines orders it (vga/text/text.inc): up, the lines
 ; BH rows below move to the top and the bottom ones come in; down the other way round. The lines
 ; that come in get DV_FILL. In: the locals of gfx/vesa.inc, DS = 0040h, ES = A000h.
 ; Clobbers: EAX, EBX, ECX, EDX, ESI, EDI.

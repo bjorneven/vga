@@ -1,10 +1,10 @@
-; palette/attr.inc - INT 10h AH=10h, the calls that set and read the palette registers and the
+; vga/palette/attr.inc - INT 10h AH=10h, the calls that set and read the palette registers and the
 ; DAC: the dispatch by AL, and the subfunctions of the attribute controller (AL=00h-09h, and the
-; colour paging AL=13h, 1Ah). The DAC subfunctions are in palette/dac.inc.
+; colour paging AL=13h, 1Ah). The DAC subfunctions are in vga/palette/dac.inc.
 ; Layer: generic
 ;
 ; Background: a pixel or text attribute becomes a colour in two steps, the attribute
-; controller's palette registers AR00-0Fh and then the DAC (palette/modepal.inc says more;
+; controller's palette registers AR00-0Fh and then the DAC (vga/palette/modepal.inc says more;
 ; Ferraro 8.1, 8.3). AH=10h lets a program change both: AL=00h-09h the attribute controller's
 ; registers, AL=10h-1Bh the DAC. Reading: Ferraro 11.10 (palette registers) and 11.11 (colour
 ; registers, the DAC), 10.6 (the attribute controller registers) and 10.7 (the DAC ports); RBIL
@@ -12,7 +12,7 @@
 ;
 ; Routines: i10_palette (AH=10h, the dispatch); pal_write (an attribute register and its copy in
 ; the dynamic save area); pal_set_reg, pal_set_border, pal_set_all, pal_blink, pal_get_reg,
-; pal_get_border, pal_get_all, pal_paging, pal_get_paging. attr_return is in palette/cgapal.inc,
+; pal_get_border, pal_get_all, pal_paging, pal_get_paging. attr_return is in vga/palette/cgapal.inc,
 ; the attribute controller access (attr_get, attr_set, attr_done) in vga/hw/regs.inc.
 
 ; ---------------------------------------------------------------------------
@@ -29,7 +29,7 @@
 ;
 ; The EGA's registers cannot be read, so programs find the last values written in the dynamic
 ; save area, when the save pointer table has one (B10-5, TAB-17). This ROM's own table has none
-; (tables/tables.inc); a program may install a RAM copy with one.
+; (vga/tables/tables.inc); a program may install a RAM copy with one.
 ;
 ; Project choices where the specification leaves a question open (bios-rules.md, "Open
 ; questions" of AH=10h), each the reading that changes the least:

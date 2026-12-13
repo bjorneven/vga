@@ -147,7 +147,7 @@ Besides the findings, the export's new rows VBE-132 (a second FFFFh after the mo
 
 **Asked:** the version of VALIDATE's `vgaref.inc` that holds every register of the standard modes,
 and the source file or files it was generated from, with its generator if there is one, so that the
-clean side can check [src/rom/tables/vgaparm.inc](../src/rom/tables/vgaparm.inc) against IBM's values. The owner is sure that
+clean side can check [src/rom/vga/tables/vgaparm.inc](../src/rom/vga/tables/vgaparm.inc) against IBM's values. The owner is sure that
 this file was made from data files of the VGATEST distribution.
 
 **Why:** [src/rom/vgaparm.py](../src/rom/vgaparm.py) builds the ROM's video parameter table
@@ -326,7 +326,7 @@ have to change with it.
 program sees.
 
 **Why:** both calls are in the ROM from 0.1.6 ([src/rom/vga/state/state.inc](../src/rom/vga/state/state.inc),
-[src/rom/info/alt.inc](../src/rom/info/alt.inc)), and the public sources leave the cases asked open. The
+[src/rom/vga/info/alt.inc](../src/rom/vga/info/alt.inc)), and the public sources leave the cases asked open. The
 ROM takes the project choices its header lists until the answers come back: offset 09h is MISC
 (it is offset 09h of a parameter table entry, which the rest of the block follows, and the
 restore needs the CRTC port and clock); the BIOS data class keeps the video fields only, as RBIL's

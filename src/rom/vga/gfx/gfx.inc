@@ -1,6 +1,6 @@
-; gfx/gfx.inc - INT 10h text output in the graphics modes 04h-06h and 0Dh-13h: AH=08h read
+; vga/gfx/gfx.inc - INT 10h text output in the graphics modes 04h-06h and 0Dh-13h: AH=08h read
 ; character, 09h/0Ah write character, 0Eh teletype, 13h write string, the characters drawn as
-; pixels; AH=06h/07h, the scroll, is in gfx/scroll.inc.
+; pixels; AH=06h/07h, the scroll, is in vga/gfx/scroll.inc.
 ; Layer: generic
 ;
 ; Background: a graphics mode has no text buffer; the BIOS draws each character's pattern from
@@ -11,12 +11,12 @@
 ;
 ; This file holds the INT 10h functions, the same for every graphics mode: the cursor, the page,
 ; the control codes, the font. What depends on the memory model (mode/modes.inc, TM_FLAGS) is in
-; a file per model, which the functions here and the scroll (gfx/scroll.inc) call: drawing a
+; a file per model, which the functions here and the scroll (vga/gfx/scroll.inc) call: drawing a
 ; glyph, reading a cell's pattern, moving and blanking the lines of a scroll.
-;   gfx/cga.inc      CGA (04h-06h): packed pixels at B800h, the even and odd lines in two halves
-;   gfx/planar.inc   planar (0Dh-12h): four planes behind A000h
-;   gfx/col256.inc   256-colour (13h): a byte a pixel at A000h
-; AH=0Ch and 0Dh, the pixel calls, are in gfx/pixel.inc and share gfx_begin and gfx_return.
+;   vga/gfx/cga.inc      CGA (04h-06h): packed pixels at B800h, the even and odd lines in two halves
+;   vga/gfx/planar.inc   planar (0Dh-12h): four planes behind A000h
+;   vga/gfx/col256.inc   256-colour (13h): a byte a pixel at A000h
+; AH=0Ch and 0Dh, the pixel calls, are in vga/gfx/pixel.inc and share gfx_begin and gfx_return.
 ;
 ; Why it is here: programs print with AH=09h and 0Eh in every graphics mode (a system BIOS setup
 ; or logo screen in mode 12h; CGA programs and test programs such as VGATEST, whose test 5 scrolls
@@ -44,7 +44,7 @@
 ; ---------------------------------------------------------------------------
 gfx_regs:                       ; set/reset, set/reset enable, colour compare, function, read
         db 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x07, 0x08       ; map, mode, colour don't care,
-GFX_NGR equ $ - gfx_regs                                        ; bit mask (gfx/pixel.inc uses
+GFX_NGR equ $ - gfx_regs                                        ; bit mask (vga/gfx/pixel.inc uses
                                                                 ;   00h, 04h)
 GFX_GR equ -3 - GFX_NGR         ; [bp-1] SR index, [bp-2] GR index, [bp-3] SR02, [bp+GFX_GR] on
 GFX_SAVED equ 12                ;   the GRs of gfx_regs: 3 + GFX_NGR bytes, rounded up to words

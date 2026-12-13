@@ -1,4 +1,4 @@
-; text/cursor.inc - INT 10h AH=01h-05h: cursor shape, cursor position, light pen, display page.
+; vga/text/cursor.inc - INT 10h AH=01h-05h: cursor shape, cursor position, light pen, display page.
 ; Layer: generic
 ;
 ; Background: the BIOS keeps a cursor position for each of the eight text pages in the BIOS data

@@ -1,5 +1,5 @@
 ; vga/state/state.inc - INT 10h AH=1Ch (save/restore video state), the state blocks AH=12h BL=35h
-; (the display switch, info/alt.inc) keeps in its 128-byte buffer, and the same classes for VBE
+; (the display switch, vga/info/alt.inc) keeps in its 128-byte buffer, and the same classes for VBE
 ; 4F04h (vbe/vbe.inc), which adds a fourth, the chip's registers (the Super VGA state: the hooks
 ; chip_state_save and chip_state_restore; s3-trio64/state/svga.inc).
 ; Layer: generic

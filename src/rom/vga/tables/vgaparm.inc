@@ -1,4 +1,4 @@
-; tables/vgaparm.inc - the video parameter table (bios-rules TAB-13 to TAB-15): 29 entries
+; vga/tables/vgaparm.inc - the video parameter table (bios-rules TAB-13 to TAB-15): 29 entries
 ; of 64 bytes.
 ; Layer: generic
 ; Written by src/rom/vgaparm.py from VGATEST's published tables (PC Tech Journal, November

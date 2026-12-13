@@ -1,5 +1,5 @@
-; gfx/cga.inc - the text calls in the CGA graphics modes 04h-06h: draw a glyph, read a cell's
-; pattern, step from one scan line of a cell to the next. gfx/gfx.inc holds the INT 10h functions
+; vga/gfx/cga.inc - the text calls in the CGA graphics modes 04h-06h: draw a glyph, read a cell's
+; pattern, step from one scan line of a cell to the next. vga/gfx/gfx.inc holds the INT 10h functions
 ; and calls these in a CGA mode; its scroll moves and fills these modes' lines as plain bytes,
 ; each half of B800h on its own (bytes_move, bytes_fill).
 ; Layer: generic
@@ -9,7 +9,7 @@
 ; the even lines from B800:0000h and the odd ones from B800:2000h (Ferraro 7.4.3, 7.4.4, 7.4.6).
 ; A cell is 8x8 pixels, 2 bytes wide in 04h/05h and 1 in 06h, its 8 lines alternating between
 ; the two halves. The font is split: codes 00h-7Fh at INT 43h, 80h-FFh at INT 1Fh (B08-3, B09-5;
-; gfx_draw in gfx/gfx.inc picks the half). These routines write video memory with plain CPU moves
+; gfx_draw in vga/gfx/gfx.inc picks the half). These routines write video memory with plain CPU moves
 ; and change no register.
 ;
 ; Routines: draw_cga, cga_pattern, cga_next_line.

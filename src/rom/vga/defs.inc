@@ -86,7 +86,7 @@ VGA_FLAGS_GREY     equ 0x02     ; 0089h bit 1: grey summing on (B12.33-1)
 ; ---------------------------------------------------------------------------
 ; Interrupt vectors, segment 0000h, 4 bytes each, offset first (RBIL INT 05, 1F, 42, 43, 6D; TAB-28, TAB-30)
 ; ---------------------------------------------------------------------------
-VEC_INT05       equ 0x05 * 4    ; print screen: our routine after AH=12h BL=20h (info/prtsc.inc)
+VEC_INT05       equ 0x05 * 4    ; print screen: our routine after AH=12h BL=20h (vga/info/prtsc.inc)
 VEC_INT10       equ 0x10 * 4    ; video services: our handler
 VEC_INT1F       equ 0x1F * 4    ; the 8x8 glyphs of codes 80h-FFh
 VEC_INT42       equ 0x42 * 4    ; the system BIOS's video handler that we replaced
@@ -98,7 +98,7 @@ ROMSEG          equ 0xC000
 
 ; ---------------------------------------------------------------------------
 ; The video parameter table entry: 64 bytes per mode (TAB-13 to TAB-15; RBIL #M0041;
-; Ferraro 9.2.2). tables/vgaparm.inc holds the table.
+; Ferraro 9.2.2). vga/tables/vgaparm.inc holds the table.
 ; ---------------------------------------------------------------------------
 PT_COLUMNS      equ 0x00        ; text columns
 PT_LAST_ROW     equ 0x01        ; text rows - 1
@@ -148,7 +148,7 @@ CR_LATCH        equ 0x22        ; CR22: the CPU latch GR04 bits 1-0 select, read
 
 ; ---------------------------------------------------------------------------
 ; The save pointer table at 0040:00A8h and the tables it leads to (TAB-16 to TAB-24; RBIL
-; #M0037, #M0038, #M0045-#M0049; Ferraro 9.2.2). tables/tables.inc holds the ROM's own; a program
+; #M0037, #M0038, #M0045-#M0049; Ferraro 9.2.2). vga/tables/tables.inc holds the ROM's own; a program
 ; may install a RAM copy with the optional ones (an override is used only in the modes it lists).
 ; ---------------------------------------------------------------------------
 SPT_PARMS       equ 0x00        ; far pointer: the video parameter table

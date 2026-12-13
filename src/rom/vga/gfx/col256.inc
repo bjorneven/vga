@@ -1,5 +1,5 @@
-; gfx/col256.inc - the text calls in the 256-colour mode 13h: draw a glyph, read a cell's pattern.
-; gfx/gfx.inc holds the INT 10h functions and calls these in mode 13h; its scroll moves and fills
+; vga/gfx/col256.inc - the text calls in the 256-colour mode 13h: draw a glyph, read a cell's pattern.
+; vga/gfx/gfx.inc holds the INT 10h functions and calls these in mode 13h; its scroll moves and fills
 ; this mode's lines as plain bytes (bytes_move, bytes_fill).
 ; Layer: generic
 ;

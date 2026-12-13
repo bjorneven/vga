@@ -1,6 +1,6 @@
-; font/font.inc - INT 10h AH=11h: load a text font, select the character blocks, set the
+; vga/font/font.inc - INT 10h AH=11h: load a text font, select the character blocks, set the
 ; graphics font, report the fonts. The fonts in plane 2 and the routines that load them are in
-; font/fontload.inc.
+; vga/font/fontload.inc.
 ; Layer: generic
 ;
 ; AH=11h lets a program put glyphs of its own into plane 2 (a system BIOS POST seen on a real

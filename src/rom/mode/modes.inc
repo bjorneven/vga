@@ -3,7 +3,7 @@
 ; Layer: mixed
 ;
 ; Background: a VGA BIOS mode is more than its register values (those are the video parameter
-; table, tables/vgaparm.inc). The BIOS must also know the memory model of each mode, because the
+; table, vga/tables/vgaparm.inc). The BIOS must also know the memory model of each mode, because the
 ; text calls work differently in each (Ferraro 7.1 "Graphics Modes" and the memory organization of
 ; each mode, 7.4.4-7.4.16; 6.4.8 for the text modes):
 ;   text            two bytes a cell, character then attribute, at B800h (B000h in mode 07h)
@@ -34,7 +34,7 @@ TM_CGA_MODE equ 4               ; 0040:0065h, the CGA mode select copy (BDA-10; 
                                 ;   blocks via VGATEST, vgaref.inc)
 TM_CGA_PAL  equ 5               ; 0040:0066h, the CGA colour select copy (B0B-8)
 TM_FLAGS    equ 6               ; the memory model and the palette, below
-TM_STATE    equ 7               ; colours, pages and scan lines for AH=1Bh (info/info.inc), below
+TM_STATE    equ 7               ; colours, pages and scan lines for AH=1Bh (vga/info/info.inc), below
 TM_ROW      equ 8               ; bytes per row
 TM_ROW_SHIFT equ 3              ; log2 TM_ROW
 TM_LAST     equ 0x13            ; the highest mode number with a row
@@ -226,7 +226,7 @@ text_seg:
 
 ; ---------------------------------------------------------------------------
 ; gfx_mode:  CF = 0 if the current mode is a graphics mode (the text calls draw in every one:
-;            gfx/gfx.inc), else CF = 1; also CF = 1 in a VESA graphics mode (TM_VESA) other than
+;            vga/gfx/gfx.inc), else CF = 1; also CF = 1 in a VESA graphics mode (TM_VESA) other than
 ;            102h (TM_OUTPUT) and the packed and direct colour ones (TM_BANKED, gfx/vesa.inc), that
 ;            is in 104h, where they draw nothing (ModeAttributes D2 = 0, spec C VBE-31). With
 ;            CF = 0, DI = the mode's row (the functions test TM_BANKED there).

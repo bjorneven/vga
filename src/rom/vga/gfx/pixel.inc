@@ -1,4 +1,4 @@
-; gfx/pixel.inc - INT 10h AH=0Ch write pixel and AH=0Dh read pixel, in every graphics mode.
+; vga/gfx/pixel.inc - INT 10h AH=0Ch write pixel and AH=0Dh read pixel, in every graphics mode.
 ; Layer: generic
 ;
 ; Background: a pixel is CX columns and DX rows from the screen's upper left corner, and where it
@@ -19,7 +19,7 @@
 ; first loads the latches. SR02 is left as the caller has it, so only the planes it enables
 ; change (B0C-4). A planar pixel is read one plane at a time with read mode 0 and the read map
 ; select GR04 (Ferraro 10.5). The graphics controller is put back as the caller had it (gfx_begin,
-; gfx_return in gfx/gfx.inc; the project choice described there).
+; gfx_return in vga/gfx/gfx.inc; the project choice described there).
 ;
 ; In a text mode both functions are not defined (B0C-7, B0D-3): they do nothing (project
 ; choice: no video memory or register changes where no rule says what to do).

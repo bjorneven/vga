@@ -1,7 +1,7 @@
-; palette/dac.inc - INT 10h AH=10h, AL=10h-1Bh: the subfunctions that set and read the DAC, the
+; vga/palette/dac.inc - INT 10h AH=10h, AL=10h-1Bh: the subfunctions that set and read the DAC, the
 ; 256 colour registers of 6-bit red, green and blue (AL=13h and 1Ah, the colour paging, are in
-; palette/attr.inc: they are attribute controller registers). The dispatch by AL and the project
-; choices of AH=10h are in palette/attr.inc.
+; vga/palette/attr.inc: they are attribute controller registers). The dispatch by AL and the project
+; choices of AH=10h are in vga/palette/attr.inc.
 ; Layer: generic
 ;
 ; The DAC is reached through a write index (3C8h), a read index (3C7h) and the data port (3C9h),
@@ -17,7 +17,7 @@
 ; also with a monochrome display (bit 2, B10-15, decision DAC-MONO).
 ;
 ; Routines: dac_set_one, dac_set_block, dac_get_one, dac_get_block, dac_set_mask, dac_get_mask,
-; dac_grey_block. dac_table, dac_rgb and dac_grey are in palette/modepal.inc.
+; dac_grey_block. dac_table, dac_rgb and dac_grey are in vga/palette/modepal.inc.
 
 ; AL=10h (B1010-1, B10-9, B10-15; Ferraro 11.11.1): DAC entry BL = red DH, green CH, blue CL; grey
 ; with grey summing on or a monochrome display (dac_rgb_if).
@@ -36,7 +36,7 @@ dac_set_one:
 ; AL=12h (B1012-1, B1012-2, B10-9, B10-13, B10-15; Ferraro 11.11.2): CX entries from BL = the red,
 ; green, blue triples at ES:DX; grey with grey summing on or a monochrome display; the screen off
 ; for the transfer. The DAC's write index steps by itself after each triple (Ferraro 10.7.1).
-; dac_table_if (palette/modepal.inc) sends them, as one REP OUTSB when it can.
+; dac_table_if (vga/palette/modepal.inc) sends them, as one REP OUTSB when it can.
 dac_set_block:
         mov cx, [bp+CALLER_CX]  ; CX = the count
         test cx, cx

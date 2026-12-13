@@ -1,6 +1,6 @@
-; font/fontload.inc - the fonts in video memory: the ROM font a text mode set loads into plane 2,
+; vga/font/fontload.inc - the fonts in video memory: the ROM font a text mode set loads into plane 2,
 ; the character set overrides a program may install for a mode set, and the routines that put
-; glyphs into plane 2, which AH=11h (font/font.inc) uses as well.
+; glyphs into plane 2, which AH=11h (vga/font/font.inc) uses as well.
 ; Layer: generic
 ;
 ; Background: in a VGA text mode the character generator reads the glyphs from plane 2 of video

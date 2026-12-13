@@ -1,4 +1,4 @@
-; palette/cgapal.inc - INT 10h AH=0Bh, the CGA palette call.
+; vga/palette/cgapal.inc - INT 10h AH=0Bh, the CGA palette call.
 ; Layer: generic
 ;
 ; AH=0Bh is the CGA's colour select register (3D9h) as a BIOS call: a background or border colour
@@ -7,7 +7,7 @@
 ; value in 0040:0066h (Ferraro 11.8, 9.3.2; RBIL INT 10/AH=0Bh). The rules are B0B-n.
 ;
 ; Routines: i10_cga_palette (AH=0Bh); attr_return (the end of a function that selected an
-; attribute register, here and in palette/attr.inc). pal_write is in palette/attr.inc, the
+; attribute register, here and in vga/palette/attr.inc). pal_write is in vga/palette/attr.inc, the
 ; attribute controller access (attr_get, attr_set, attr_done) in vga/hw/regs.inc.
 
 ; ---------------------------------------------------------------------------

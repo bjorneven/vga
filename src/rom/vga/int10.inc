@@ -8,17 +8,17 @@
 ; one family per AH).
 ;
 ; The functions, by the file that has them (in src/rom):
-;   00h set mode, 0Fh get mode     vga/mode/modeset.inc (the steps: mode/, palette/modepal.inc,
-;                                                     font/fontload.inc)
-;   01h-05h cursor and page        text/cursor.inc
-;   06h-0Ah text output            text/text.inc; in the graphics modes gfx/gfx.inc, gfx/scroll.inc
-;   0Bh CGA palette                palette/cgapal.inc
-;   0Ch, 0Dh write, read pixel     gfx/pixel.inc
-;   0Eh teletype, 13h string       text/tty.inc; in the graphics modes gfx/gfx.inc
-;   10h palette registers, DAC     palette/attr.inc, palette/dac.inc
-;   11h fonts                      font/font.inc
-;   12h alternate select           info/alt.inc; BL=20h, print screen, info/prtsc.inc
-;   1Ah display combination,       info/info.inc
+;   00h set mode, 0Fh get mode     vga/mode/modeset.inc (the steps: mode/, vga/palette/modepal.inc,
+;                                                     vga/font/fontload.inc)
+;   01h-05h cursor and page        vga/text/cursor.inc
+;   06h-0Ah text output            vga/text/text.inc; in the graphics modes vga/gfx/gfx.inc, vga/gfx/scroll.inc
+;   0Bh CGA palette                vga/palette/cgapal.inc
+;   0Ch, 0Dh write, read pixel     vga/gfx/pixel.inc
+;   0Eh teletype, 13h string       vga/text/tty.inc; in the graphics modes vga/gfx/gfx.inc
+;   10h palette registers, DAC     vga/palette/attr.inc, vga/palette/dac.inc
+;   11h fonts                      vga/font/font.inc
+;   12h alternate select           vga/info/alt.inc; BL=20h, print screen, vga/info/prtsc.inc
+;   1Ah display combination,       vga/info/info.inc
 ;   1Bh functionality/state
 ;   1Ch save/restore video state   vga/state/state.inc, vga/state/hwstate.inc
 ;   4Fh VBE 1.2                    vbe/vbe.inc

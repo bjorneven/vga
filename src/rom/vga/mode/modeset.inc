@@ -3,7 +3,7 @@
 ; Layer: generic
 ;
 ; A newcomer's map of a VGA mode set: every standard mode is one 64-byte entry of the video
-; parameter table (tables/tables.inc, PT_* in vga/defs.inc): the values of the miscellaneous output
+; parameter table (vga/tables/tables.inc, PT_* in vga/defs.inc): the values of the miscellaneous output
 ; register and of the sequencer, CRT controller, attribute controller and graphics controller
 ; registers, plus the text geometry for the BIOS data area. Setting a mode is writing those
 ; registers in a safe order (screen off, sequencer held in reset around MISC), loading the colour
@@ -30,13 +30,13 @@
 ; Every standard graphics mode (MODE-1): the CGA modes 04h-06h, the EGA and VGA planar modes
 ; 0Dh-12h and the 256-colour mode 13h. AH=00h programs their parameter table entry, palette, INT
 ; 43h font, video memory and BIOS data area as the B00 rules say; the text calls draw in all of
-; them (gfx/gfx.inc), and AH=0Ch/0Dh set and read their pixels (gfx/pixel.inc).
+; them (vga/gfx/gfx.inc), and AH=0Ch/0Dh set and read their pixels (vga/gfx/pixel.inc).
 
 ; The files of a mode set (src/rom/vga/mode/), in its order: this one (i10_set_mode, set_mode,
 ; program_mode, the outline; mode_entry, the parameter table entry; override_get, override2_get,
 ; the optional tables of 0040:00A8h; i10_get_mode, AH=0Fh), vgaregs.inc (the standard registers
 ; from the entry), clear.inc (video memory) and bda.inc (the BIOS data); the chip's registers are
-; its family's (s3-trio64/mode/s3regs.inc). The palette steps are in palette/modepal.inc, the font steps in font/fontload.inc, the
+; its family's (s3-trio64/mode/s3regs.inc). The palette steps are in vga/palette/modepal.inc, the font steps in vga/font/fontload.inc, the
 ; modes and their memory models in mode/modes.inc (std_modes).
 ;
 ; Speed: a mode set is mostly port writes, the slowest thing the BIOS does (vga/hw/regs.inc), so the
@@ -107,12 +107,12 @@ program_mode:
         call load_crtc          ; CR00-CR18
         call chip_mode_ext      ; the chip's registers of the mode, a VESA mode's clock
         call load_attr          ; AR00-AR14 (B00-7, B00-9, B00-10)
-        call save_area_fill     ; their copy in the dynamic save area (B00-12; palette/modepal.inc)
-        call load_palette       ; the DAC (B00-10, B00-11; palette/modepal.inc)
+        call save_area_fill     ; their copy in the dynamic save area (B00-12; vga/palette/modepal.inc)
+        call load_palette       ; the DAC (B00-10, B00-11; vga/palette/modepal.inc)
         call current_mode_row
         test byte [cs:di+TM_FLAGS], TM_GRAPHICS
         jnz .regs               ; text modes only (B00-14); graphics modes use INT 43h (B00-16)
-        call font_load          ; plane 2: the font (B00-14; font/fontload.inc)
+        call font_load          ; plane 2: the font (B00-14; vga/font/fontload.inc)
 .regs:  call load_seq          ; SR02-04 and GR00-08 from the entry: font_load changed them
         call load_gc
         call attr_done          ; video on: palette address source (AR index bit 5) = 1 (B00-8),
@@ -122,8 +122,8 @@ program_mode:
         jnz .keep
         call clear_buffer       ; B00-5
 .keep:  call mode_bda           ; B00-17 to B00-19
-        call font_overrides     ; the character set overrides (B00-15, B00-16; font/fontload.inc)
-        call pal_profile        ; the user palette profile (B00-13; palette/modepal.inc)
+        call font_overrides     ; the character set overrides (B00-15, B00-16; vga/font/fontload.inc)
+        call pal_profile        ; the user palette profile (B00-13; vga/palette/modepal.inc)
         mov al, 0x01            ; screen on: SR01 from the entry (B00-8)
         mov ah, [es:si+PT_SEQ]
         call sr_set

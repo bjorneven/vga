@@ -371,7 +371,7 @@ window_ctl:
 ; ("the next larger value", VBE12 6.8), so CX can come back larger; it writes CR43 bit 2 = 0, so
 ; CR51 alone gives bits 9-8. CX below the screen width (project choice: the lines would overlap
 ; on the screen) or past the 10-bit offset: 014Fh. The display start stays where it was. In
-; 102h, whose text and pixel calls step from line to line by 0040:004Ah (gfx/planar.inc), a set
+; 102h, whose text and pixel calls step from line to line by 0040:004Ah (vga/gfx/planar.inc), a set
 ; writes the new bytes per line there too.
 ; ---------------------------------------------------------------------------
 vbe_line_len:
@@ -411,7 +411,7 @@ vbe_line_len:
         call line_bytes
         test byte [cs:di+TM_FLAGS], TM_OUTPUT
         jz .put
-        mov [BDA_COLUMNS], ax   ; one byte a cell in 102h (gfx/planar.inc)
+        mov [BDA_COLUMNS], ax   ; one byte a cell in 102h (vga/gfx/planar.inc)
         jmp .put
 .get:   call line_bytes
         test eax, eax

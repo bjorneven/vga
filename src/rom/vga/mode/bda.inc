@@ -46,6 +46,6 @@ mode_bda:
         mov bh, [es:si+PT_CHAR_HEIGHT]  ; a graphics mode: INT 43h = the ROM font of the cell
         call rom_font                   ;   height, 8x16 in 11h and 12h, 8x14 in 0Fh and 10h,
         mov dx, ROMSEG                  ;   8x8 in the others (B00-16); AH=09h draws from it
-        mov di, VEC_INT43               ;   (gfx/gfx.inc)
+        mov di, VEC_INT43               ;   (vga/gfx/gfx.inc)
         call set_vector
 .done:  ret

@@ -1,5 +1,5 @@
-; gfx/planar.inc - the text calls in the planar graphics modes 0Dh-12h: draw a glyph, read a
-; cell's pattern, move and blank the lines of a scroll. gfx/gfx.inc holds the INT 10h functions and
+; vga/gfx/planar.inc - the text calls in the planar graphics modes 0Dh-12h: draw a glyph, read a
+; cell's pattern, move and blank the lines of a scroll. vga/gfx/gfx.inc holds the INT 10h functions and
 ; calls these for a planar mode.
 ; Layer: generic
 ;
@@ -11,7 +11,7 @@
 ; writes back to all four planes at once, and which the XOR function (GR03 = 18h) combines with
 ; the CPU's byte; read mode 1 returns, for each of a byte's 8 pixels, whether its colour equals
 ; GR02 in the planes GR07 names (colour compare). The registers changed here are put back by the
-; INT 10h function (gfx_begin, gfx_return in gfx/gfx.inc).
+; INT 10h function (gfx_begin, gfx_return in vga/gfx/gfx.inc).
 ;
 ; Routines: draw_planar, planar_pattern, planar_scroll_move, planar_scroll_fill.
 

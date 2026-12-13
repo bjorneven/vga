@@ -10,10 +10,10 @@
 ; output through AH=0Eh (RBIL INT 29h, the fast console output; issue #77 saw it in MS-DOS 7.10), so
 ; a program that ends or crashes in such a mode leaves its messages on the screen (Settlers II in
 ; 101h, issue #73). The rules of these calls are written for the standard modes; here they work
-; as in the 256-colour mode 13h (gfx/col256.inc, gfx/pixel.inc, gfx/scroll.inc; project choice,
+; as in the 256-colour mode 13h (vga/gfx/col256.inc, vga/gfx/pixel.inc, vga/gfx/scroll.inc; project choice,
 ; the owner's, issue #74, as the rules leave these modes open):
 ;   - one page: BH as a page selects nothing, the cursor is that of page 0 (gfx_cursor), and
-;     AH=05h changes nothing in these modes (text/cursor.inc)
+;     AH=05h changes nothing in these modes (vga/text/cursor.inc)
 ;   - a colour is a DAC entry, all 8 bits of it, no XOR (B09-8, B0C-2): at 8 bits a pixel it is
 ;     the pixel; in a direct colour mode its red, green and blue are packed into a pixel by the
 ;     mode's masks (direct_colour, gfx/vesadraw.inc), so DOS's 07h is light grey and 0Fh white as
@@ -37,7 +37,7 @@
 ; CR6A), set again where an address crosses into the next 64 KB (gfx/vesadraw.inc); the scroll
 ; moves the lines with the graphics engine (gfx/vesascroll.inc). The caller's CR6A, CR35, CR51,
 ; CR40, CR50, the CRTC index and the S3 keys come back as found (CONV-8, CONV-9). The DAC read
-; index is left after the last entry read, as AH=10h 15h leaves it (palette/dac.inc), and the
+; index is left after the last entry read, as AH=10h 15h leaves it (vga/palette/dac.inc), and the
 ; engine's drawing registers as the scroll left them (project choice: a program that draws with
 ; the engine does not print through the BIOS in the middle of a command).
 ;
@@ -51,7 +51,7 @@
 ; vesa_read_char, vesa_write_pixel, vesa_read_pixel, vesa_scroll_call.
 
 ; The locals of these functions, right below BP. AH=08h alone reserves the 32 bytes of the cell's
-; pattern below them (DV_PATTERN, for glyph_match in gfx/gfx.inc), so the other functions,
+; pattern below them (DV_PATTERN, for glyph_match in vga/gfx/gfx.inc), so the other functions,
 ; the deepest of them a line feed on the last row, take no stack for it.
 DV        equ 0
 DV_KEYS   equ DV - 4            ; dword: ESI of chip_open (the CRTC index and the keys)

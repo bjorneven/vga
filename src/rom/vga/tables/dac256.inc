@@ -1,4 +1,4 @@
-; tables/dac256.inc - the 256-colour default DAC palette of mode 13h (B00-10), entries
+; vga/tables/dac256.inc - the 256-colour default DAC palette of mode 13h (B00-10), entries
 ; 00h-FFh, red, green, blue (6 bits): VGATEST DAC.COL as src/tools/validate/vgaref.inc carries
 ; it (dac_col), checked entry for entry against Ferraro Table 8.14 (cleanroom/primary-extracts).
 ; 16 CGA colours, 16 greys, then nine hue rings. Written by src/rom/vgaparm.py --dac256; do not

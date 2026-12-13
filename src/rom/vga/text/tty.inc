@@ -1,9 +1,9 @@
-; text/tty.inc - INT 10h AH=0Eh (teletype) and AH=13h (write string) in the text modes, and the
+; vga/text/tty.inc - INT 10h AH=0Eh (teletype) and AH=13h (write string) in the text modes, and the
 ; teletype rules both follow: CR, LF, BS and BEL act as on a terminal, the cursor moves on after
 ; each character and the page scrolls up below the last row (Ferraro 11.9.3, 11.14; RBIL INT
 ; 10/AH=0Eh, 13h). The teletype is the path DOS and the system BIOS print through, so it is the
 ; ROM's hot path, together with the scroll at the bottom of the screen (scroll_page_up,
-; text/text.inc). In the graphics modes the same calls go on in gfx/gfx.inc.
+; vga/text/text.inc). In the graphics modes the same calls go on in vga/gfx/gfx.inc.
 ; Layer: generic
 ;
 ; Routines: i10_teletype, i10_write_string; tty_cursor, tty_control, tty_advance, tty_line_feed.

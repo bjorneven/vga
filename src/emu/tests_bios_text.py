@@ -365,7 +365,7 @@ def t_int10_sizes(c: RomCtx) -> None:
     """Text sizes other than 80x25 and windows past the screen: AX=0600h CX=0000h DX=184Fh (the
     common clear screen) in mode 01h, 13h and at 43 and 50 rows, DX=FFFFh and AL above the window's
     height (B06-1 to B06-4; a corner past the screen taken at its edge and AL above the height as AL = 0
-    are the ROM's choice, bios-rules.md open questions 10 and 11, i10_scroll in text/text.inc); AH=0Eh scrolls at row 50 after AX=1112h (B0E-10); AH=13h wraps at
+    are the ROM's choice, bios-rules.md open questions 10 and 11, i10_scroll in vga/text/text.inc); AH=0Eh scrolls at row 50 after AX=1112h (B0E-10); AH=13h wraps at
     column 39 in 40 columns and scrolls below the last row (B0E-5, B13-6)."""
     m, _ = c.hooked()
     m.far_call(b'\xB8\x01\x00\xCD\x10\xF4')     # mov ax,0001h ; int 10h ; hlt

@@ -1,9 +1,9 @@
-; gfx/scroll.inc - INT 10h AH=06h/07h in the graphics modes 04h-06h and 0Dh-13h: the cells of
+; vga/gfx/scroll.inc - INT 10h AH=06h/07h in the graphics modes 04h-06h and 0Dh-13h: the cells of
 ; a window move with all their scan lines and planes, and the new lines get a colour (B06-5 to
 ; B06-8; Ferraro 11.6). The teletype's scroll in a graphics mode comes here too
-; (scroll_page_up, text/text.inc). The CGA modes and 13h are plain memory to the CPU, so their
+; (scroll_page_up, vga/text/text.inc). The CGA modes and 13h are plain memory to the CPU, so their
 ; lines move and fill as bytes here (bytes_move, bytes_fill); the planar modes go through the
-; latches (gfx/planar.inc). The other text calls of the graphics modes are in gfx/gfx.inc.
+; latches (vga/gfx/planar.inc). The other text calls of the graphics modes are in vga/gfx/gfx.inc.
 ; Layer: generic
 ;
 ; Speed: the plain-memory scroll moves and fills 4 bytes at a time (REP MOVSD, REP STOSD; i486
@@ -30,7 +30,7 @@ gfx_scroll:
         call gfx_scroll_window
         jmp gfx_return
 
-; gfx_scroll_window: scroll_window (text/text.inc) for the graphics modes, in scan lines: a text row
+; gfx_scroll_window: scroll_window (vga/text/text.inc) for the graphics modes, in scan lines: a text row
 ; is 0040:0085h scan lines, a cell gfx_cw bytes of each. In: CH, CL = top, left; DH, DL =
 ; bottom, right (on the screen, not empty); BH = the text rows to scroll, 1 to the window's
 ; height; BL = 06h up or 07h down; AH = the colour of the new lines; DI = the start of the page;
@@ -97,7 +97,7 @@ gfx_scroll_window:
         ret
 
 ; .lines: the window's scan lines from DI on: CX move, DX come in; BL = 06h or 07h. The order
-; and the step are scroll_lines' (text/text.inc), with a scan line for a line.
+; and the step are scroll_lines' (vga/text/text.inc), with a scan line for a line.
 .lines: mov ax, [bp+GS_LINE]
         call scroll_lines       ; DI, SI, BX: the first line, its source, the step
         test cx, cx

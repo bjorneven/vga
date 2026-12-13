@@ -1,5 +1,5 @@
-; info/info.inc - INT 10h AH=1Ah (display combination code) and AH=1Bh (functionality/state
-; information). AH=12h is in info/alt.inc, AH=1Ch in vga/state/state.inc.
+; vga/info/info.inc - INT 10h AH=1Ah (display combination code) and AH=1Bh (functionality/state
+; information). AH=12h is in vga/info/alt.inc, AH=1Ch in vga/state/state.inc.
 ; Layer: generic
 ;
 ; AX=1A00h is the usual VGA presence test (RBIL INT 10/AX=1A00h; Ferraro 9.5.1 "Testing for
@@ -80,7 +80,7 @@ dcc_get:
 ; AH=1Bh, BX = 0000h (B1B-1 to B1B-14; Ferraro 11.15.2, Table 9.10; RBIL INT 10/AH=1Bh, #00040):
 ; the state of the current mode into the 64 bytes at ES:DI, and AL = 1Bh. Another BX (an
 ; implementation type no VGA defines) returns as it came (B1B-1). The block, by offset:
-;   00h  far pointer to the static functionality table (tables/tables.inc; B1B-2)
+;   00h  far pointer to the static functionality table (vga/tables/tables.inc; B1B-2)
 ;   04h  0040:0049h-0066h as they are: mode, columns, page length and start, the eight cursor
 ;        positions, cursor type, active page, CRTC port, CGA mode and colour copies (B1B-3)
 ;   22h  rows (0040:0084h + 1); 23h character height, word (B1B-4, B1B-5)

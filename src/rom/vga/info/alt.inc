@@ -1,4 +1,4 @@
-; info/alt.inc - INT 10h AH=12h, alternate select: EGA information, the scan lines, palette
+; vga/info/alt.inc - INT 10h AH=12h, alternate select: EGA information, the scan lines, palette
 ; loading, grey summing and cursor emulation of the next mode set, video on and off, the display
 ; switch and the screen on and off; BL selects the subfunction.
 ; Layer: mixed
@@ -6,7 +6,7 @@
 ; Why it is here: a system BIOS asks it at POST to find out whether the card has a VGA BIOS of
 ; its own; with no answer it tries to set the card up itself (a mainboard's POST was seen
 ; turning the screen off and on with BL=36h). Every subfunction not here returns as it came
-; (B12-1). BL=20h installs the print-screen routine of info/prtsc.inc; BL=35h keeps its state
+; (B12-1). BL=20h installs the print-screen routine of vga/info/prtsc.inc; BL=35h keeps its state
 ; with the routines of AH=1Ch (vga/state/state.inc).
 ; Reading: Ferraro 11.13 (one section per BL); RBIL INT 10/AH=12h.
 ;
@@ -116,7 +116,7 @@ alt_video_off:                  ; BL=35h comes here too
         jmp alt_done
 
 ; BL=33h (B12.33-1; Ferraro 11.13.6): AL = 00h, 01h: grey summing on, off for the next mode set;
-; 0040:0089h bit 1 = 1, 0 (dac_rgb, palette/modepal.inc).
+; 0040:0089h bit 1 = 1, 0 (dac_rgb, vga/palette/modepal.inc).
 alt_grey_summing:
         cmp ah, 0x01
         ja int10_return
@@ -127,7 +127,7 @@ alt_grey_summing:
         jmp alt_done
 
 ; BL=34h (B12.34-1; Ferraro 11.13.7): AL = 00h, 01h: cursor emulation on, off;
-; 0040:0087h bit 0 = AL (cursor_emulate, text/cursor.inc).
+; 0040:0087h bit 0 = AL (cursor_emulate, vga/text/cursor.inc).
 alt_cursor_emulation:
         cmp ah, 0x01
         ja int10_return

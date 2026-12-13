@@ -160,9 +160,9 @@
 ;   the mode data  std_modes (mode/modes.inc) and the VESA modes (vbe/vesaparm.inc, written by
 ;                  vesaparm.py from DMT and IBM timings), the S3 registers of a VGA mode and
 ;                  of the enhanced VESA modes (s3-trio64/mode/s3regs.inc), the VBE blocks (vbe/vbe.inc),
-;                  and tables/tables.inc: the published tables (save pointer table, DCC table,
-;                  the video parameter table tables/vgaparm.inc, the mode 13h palette
-;                  tables/dac256.inc)
+;                  and vga/tables/tables.inc: the published tables (save pointer table, DCC table,
+;                  the video parameter table vga/tables/vgaparm.inc, the mode 13h palette
+;                  vga/tables/dac256.inc)
 ;   the fonts      incbin, from build/fonts (the last lines of this file)
 ;
 ; How a call travels, for a first reading: int10 (vga/int10.inc) saves the caller's registers and
@@ -188,7 +188,7 @@
 ; Speed (src/assembly.md "CPU targets and fast code"): fast on the 486 first, then on the Pentium,
 ; correct up to the Pentium 4. Readability comes first everywhere but on the hot paths: the
 ; text output and scrolling (text/, gfx/), the clears, fills and block moves, the DAC and font
-; loads and the register writes of a mode set (mode/, palette/modepal.inc, font/fontload.inc,
+; loads and the register writes of a mode set (mode/, vga/palette/modepal.inc, vga/font/fontload.inc,
 ; vga/hw/regs.inc). There the faster form is used and its comment says why, citing i486 PRM, P5 opt or
 ; Agner: REP MOVSD/STOSD for blocks, one 16-bit OUT for index and data, REP OUTSB for a DAC
 ; table, DEC/JNZ for loops (LOOP is 6-7 clocks on a 486), TEST with a mask rather than BT, no
@@ -202,7 +202,7 @@ org 0
 
 ; The 32 KB image is three NASM sections (bin format, NASM manual 8.1.3 "Multisection Support"):
 ; the code from offset 0, the mode data (modedata: the mode table of mode/modes.inc and the
-; tables of tables/tables.inc) ending where the fonts start, and the fonts (at the end of this
+; tables of vga/tables/tables.inc) ending where the fonts start, and the fonts (at the end of this
 ; file) in the last bytes, up to 7FFFh. So the free space of the image is one block of 00h between
 ; the code and the mode data (project choice: room to grow in one place); build.py prints its size
 ; after each build, from NASM's section map. If the code grows into the
@@ -383,27 +383,27 @@ set_vector:
 %include "vga/mode/vgaregs.inc"
 %include "vga/mode/clear.inc"
 %include "vga/mode/bda.inc"
-%include "palette/modepal.inc"
-%include "palette/cgapal.inc"
-%include "palette/attr.inc"
-%include "palette/dac.inc"
-%include "font/fontload.inc"
-%include "font/font.inc"
-%include "text/cursor.inc"
-%include "text/text.inc"
-%include "text/tty.inc"
-%include "gfx/gfx.inc"
-%include "gfx/scroll.inc"
-%include "gfx/planar.inc"
-%include "gfx/col256.inc"
-%include "gfx/cga.inc"
-%include "gfx/pixel.inc"
+%include "vga/palette/modepal.inc"
+%include "vga/palette/cgapal.inc"
+%include "vga/palette/attr.inc"
+%include "vga/palette/dac.inc"
+%include "vga/font/fontload.inc"
+%include "vga/font/font.inc"
+%include "vga/text/cursor.inc"
+%include "vga/text/text.inc"
+%include "vga/text/tty.inc"
+%include "vga/gfx/gfx.inc"
+%include "vga/gfx/scroll.inc"
+%include "vga/gfx/planar.inc"
+%include "vga/gfx/col256.inc"
+%include "vga/gfx/cga.inc"
+%include "vga/gfx/pixel.inc"
 %include "gfx/vesa.inc"
 %include "gfx/vesadraw.inc"
 %include "gfx/vesascroll.inc"
-%include "info/alt.inc"
-%include "info/info.inc"
-%include "info/prtsc.inc"
+%include "vga/info/alt.inc"
+%include "vga/info/info.inc"
+%include "vga/info/prtsc.inc"
 %include "vga/state/state.inc"
 %include "vga/state/hwstate.inc"
 %include "vbe/vbe.inc"
@@ -413,7 +413,7 @@ set_vector:
 %endif
 chip_code                       ; the profile's family and chip code (empty so far)
 section modedata
-%include "tables/tables.inc"
+%include "vga/tables/tables.inc"
 chip_data                       ; the profile's family mode data (empty so far)
 section .text
 
@@ -437,7 +437,7 @@ section modedata
 MODEDATA_BYTES equ $ - modedata_start
 ;
 ; The alternate tables come first, so the three full fonts, 9728 bytes together, end at 7FFFh and
-; each starts on a multiple of 4: font_copy loads them into plane 2 as dwords (font/fontload.inc).
+; each starts on a multiple of 4: font_copy loads them into plane 2 as dwords (vga/font/fontload.inc).
 section fonts
 alt9x14:  incbin "ALT9X14.BIN"   ; 9x14 alternates (AX=1130h BH=05h)
 alt9x16:  incbin "ALT9X16.BIN"   ; 9x16 alternates (AX=1130h BH=07h): Gil's wide glyphs

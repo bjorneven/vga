@@ -11,7 +11,7 @@ Maybe to implement.
    JLOAD module, or QEMM's port trapping, as SBEMU uses them for the Sound Blaster), the TSR
    would translate the writes:
    - 3D9h: background, border, foreground and palette into the attribute registers, as the ROM's
-     AH=0Bh does ([src/rom/palette/cgapal.inc](src/rom/palette/cgapal.inc));
+     AH=0Bh does ([src/rom/vga/palette/cgapal.inc](src/rom/vga/palette/cgapal.inc));
    - 3D8h: blink into AR10 bit 3, video enable, and the 40/80-column and text/graphics switches
      as mode sets;
    - 3D4h/3D5h: the CGA timing values scaled to the VGA (character height and vertical registers
