@@ -77,9 +77,9 @@ engine_close:
 .lock:  MOD_CR 0x40, 0x01, 0x00
         ret
 
-%ifdef CHIP_765
+%if HAS_STREAMS
 ; ---------------------------------------------------------------------------
-; post_streams (86c765.vbi): the Trio64V+ streams FIFO register MM81EC = 00003000h, its power-on
+; post_streams (HAS_STREAMS, 86c765.vbi): the Trio64V+ streams FIFO register MM81EC = 00003000h, its power-on
 ; value (all 24 slots to the primary stream, its threshold 12, none of the timing overrides; V+
 ; MM81EC, POST-49), so that a warm boot does not keep an allocation a display driver left (spec A
 ; open question 16). On the V+ these thresholds, not the display FIFO M of CR54, keep the display

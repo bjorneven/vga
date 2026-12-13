@@ -46,7 +46,7 @@
 ;          25 November 2026, past VBE-3's milestone set)
 ;   4F10h  VBE/PM 1.0, the display power state: standby, suspend and off through the sync
 ;          signals (vbe/pm.inc; VBE-92 to VBE-136, decision VBE-PM)
-;   4F15h  VBE/DDC, the monitor's EDID. The 86c765.vbi image (CHIP_765, vbe/ddc.inc): on a
+;   4F15h  VBE/DDC, the monitor's EDID. The 86c765.vbi image (HAS_DDC, vbe/ddc.inc): on a
 ;          Trio64V+ BL=00h reports DDC2 when a monitor answers at A0h and BL=01h reads block 0 over
 ;          DDC2B through the serial port register MMFF20 (VBE-100 to VBE-115, issue #136). The
 ;          86c764.vbi image (below), and the 765 image on a Trio64 or with no monitor: the answers of
@@ -109,11 +109,11 @@ vbe_ok:
         mov word [bp+CALLER_AX], 0x004F ; supported, done (VBE-1)
         jmp int10_return
 
-%ifndef CHIP_765
+%if HAS_DDC == 0
 ; ---------------------------------------------------------------------------
-; 4F15h (VBE/DDC, RBIL INT 10h AX=4F15h) in the 86c764.vbi image, for boards whose DDC lines the
-; BIOS cannot reach (VBE-84): BL=00h reports no DDC level, every other subfunction fails, and
-; nothing else changes. The 86c765.vbi image has vbe/ddc.inc in its place.
+; 4F15h (VBE/DDC, RBIL INT 10h AX=4F15h) in an image whose profile has no HAS_DDC (86c764.vbi), for
+; boards whose DDC lines the BIOS cannot reach (VBE-84): BL=00h reports no DDC level, every other
+; subfunction fails, and nothing else changes. With HAS_DDC (86c765.vbi) vbe/ddc.inc is in its place.
 ; ---------------------------------------------------------------------------
 vbe_ddc:
         cmp byte [bp+CALLER_BL], 0

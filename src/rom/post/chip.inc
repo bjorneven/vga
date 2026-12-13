@@ -37,8 +37,8 @@
 ; (vga_enable, which also wakes a board whose setup register is 3C3h, issue #58).
 ; A Trio64V+ wakes by 3C3h = 01h (video subsystem enabled; V+ 13.1, its book has no setup mode),
 ; and POST-46 asks for 3C3h bit 0 = 1 after POST on it whatever the sequencer answered before, so
-; the 86c765.vbi image (CHIP_765) always writes it after the unlock. The 86c764.vbi image writes it
-; only from vga_enable when the chip does not answer: 3C3h may reach a second VGA card (spec A
+; an image whose profile has HAS_3C3_WAKE (86c765.vbi) always writes it after the unlock. The
+; others (86c764.vbi) write it only from vga_enable when the chip does not answer: 3C3h may reach a second VGA card (spec A
 ; open question 3).
 ; Clobbers: AX, BL, DX.
 ; ---------------------------------------------------------------------------
@@ -51,7 +51,7 @@ post_wake:
         out dx, al
         call vga_enable         ; operational mode, address decoders on
         call s3_unlock          ; POST-3
-%ifdef CHIP_765
+%if HAS_3C3_WAKE
         mov dx, VGA_ENABLE
         mov al, 0x01            ; video subsystem enabled (POST-46)
         out dx, al
@@ -62,12 +62,13 @@ post_wake:
 ; ---------------------------------------------------------------------------
 ; vplus_id: ZF = 1 on a Trio64V+ (POST-44): CR30 = E1h and CR2E = 11h, as on a Trio64, and CR2F
 ; bit 6 = 1 (a Trio64 reads 0; every CR2F with bit 6 set is a Trio64V+, the two boards read 41h
-; and 54h). 4F15h uses it (vbe/ddc.inc); CR38 = 48h is enough. POST does not ask: the Trio64V+
-; rows of spec A are built into the 86c765.vbi image (CHIP_765), which never reads CR6F for
-; LPB mode either (on both of our V+ boards a CR6F read leaves CR38 = CR39 = 10h until the next
-; POST, issue #267). In the 86c765.vbi image only, the one with 4F15h. Clobbers: AX.
+; and 54h). 4F15h (vbe/ddc.inc) and post_streams (post/s3state.inc) use it; CR38 = 48h is enough. POST does not ask: the Trio64V+
+; rows of spec A are built into the 86c765.vbi image (its profile's HAS_x), which never reads CR6F
+; for LPB mode either (on both of our V+ boards a CR6F read leaves CR38 = CR39 = 10h until the
+; next POST, issue #267). Only in an image whose profile has HAS_DDC_SERIAL or HAS_STREAMS
+; (86c765.vbi). Clobbers: AX.
 ; ---------------------------------------------------------------------------
-%ifdef CHIP_765
+%if HAS_DDC_SERIAL || HAS_STREAMS
 vplus_id:
         mov al, 0x30
         call cr_get
@@ -86,8 +87,8 @@ vplus_id:
 %endif
 
 ; ---------------------------------------------------------------------------
-; post_pci: if the device at the PCI address the system BIOS passed in AX is ours (vendor 5333h,
-; device 8811h, PCI-IDS), set its command register bits 0 and 1 (I/O and memory space decoding)
+; post_pci: if the device at the PCI address the system BIOS passed in AX is ours (the profile's
+; PCI_VENDOR and PCI_DEVICE, 5333h and 8811h; PCI-IDS), set its command register bits 0 and 1 (I/O and memory space decoding)
 ; and keep every other bit (POST-1, POST-9; PCI 2.3 6.2.2 "Device Control"). If another device
 ; is there, or none (FFFFFFFFh), the PCI side is left as found and the base address is unknown:
 ; CF = 1 tells post_linear to leave CR5A as found too (POST-1). Only the low 16-bit command word
@@ -98,7 +99,7 @@ vplus_id:
 post_pci:
         xor cl, cl
         call pci_read           ; register 00h: vendor (bits 15-0), device (31-16)
-        cmp eax, 0x88115333
+        cmp eax, PCI_DEVICE << 16 | PCI_VENDOR
         stc
         jne .done               ; not ours: CF = 1
         mov cl, 0x04

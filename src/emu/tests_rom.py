@@ -944,7 +944,7 @@ def t_engine_warm(c: RomCtx) -> None:
 
 def t_vplus(c: RomCtx) -> None:
     """rom.post.trio64vplus: vplus is the S3 86C765 (Trio64V+), trio64 the S3 86C764 (Trio64; vgaemu.CHIPS).
-    The Trio64V+ rows of POST, built into 86c765.vbi (CHIP_765) and run on the Trio64V+ model
+    The Trio64V+ rows of POST, built into 86c765.vbi (its profile's HAS_x) and run on the Trio64V+ model
     (--chip 765) with CR2F 40h, 41h, 54h and CR6F bit 0 = 0 and 1: POST never reads CR6F (#267),
     so the Trio64-compatible mode takes the same rows. 3C3h = 01h is written after the unlock even
     though the chip answered the 46E8h wake-up (POST-46); CR65 bits 4-3 cleared from 18h

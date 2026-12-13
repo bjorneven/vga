@@ -112,7 +112,7 @@ general to the most specific. There is no vendor layer: nothing is shared betwee
   Generic ones (in `vga/hooks.inc`; `HAS_DDC`: the family provides the DDC hooks, else
   `vga/vbe/ddcnone.inc` answers 4F15h) are tested by generic code; a family's own (in
   `s3-trio64/hooks.inc`; `HAS_DDC_SERIAL`, `HAS_EDO1`, `HAS_4MB_EDO`, `HAS_3C3_WAKE`,
-  `HAS_FIFO_M_MCLK`) only by its code, with `%error` where one needs a generic one. Every
+  `HAS_STREAMS`, `HAS_FIFO_M_MCLK`) only by its code, with `%error` where one needs a generic one. Every
   profile defines all of them.
 - `vga/hooks.inc` is the contract: every routine generic code calls in a family, with its in,
   out and kept registers. Every family provides every hook (those of a generic capability where
@@ -138,7 +138,10 @@ general to the most specific. There is no vendor layer: nothing is shared betwee
   family, after the data book's.
 
 Until the move is done (the refactor-video-rom skill, its status in its layers-map.md), files
-stay in their topic folders under src/rom and the main file is [s3trio64.asm](s3trio64.asm).
+stay in their topic folders under src/rom and the main file is [s3trio64.asm](s3trio64.asm). The
+profiles are in place: [s3-trio64/764.inc](s3-trio64/764.inc), [s3-trio64/765.inc](s3-trio64/765.inc)
+and [chips.py](chips.py); s3trio64.asm includes `PROFILE` first and expands the (still empty)
+`chip_code` and `chip_data`.
 
 ## Rules from card runs
 

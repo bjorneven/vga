@@ -6,9 +6,10 @@
 
 The display FIFO M depends on the MCLK the ROM loads (build.py --mclk), so the vesaparm.inc in the
 tree is the one for the default MCLK (50.11 MHz, build.py MCLK_DEFAULT) and build.py writes the one
-for the MCLK of each build itself (generate()); --mclk takes the PLL's output in MHz. The M is in
-the image's chip too (--chip, build.py --chip: the Trio64V+ has one M for all modes), so the file
-in the tree is the 86c764.vbi one.
+for the MCLK of each build itself (generate()); --mclk takes the PLL's output in MHz. The M depends
+on the unit of the image's chip too, its profile's HAS_FIFO_M_MCLK (--chip reads the profile
+through chips.py, as build.py does: the Trio64V+ counts M in MCLKs and has one M for all modes), so
+the file in the tree is the 86c764.vbi one.
 
 Every VBE 1.2 mode (VBE12 4, standards/vesa/vbe12.txt) this ROM lists, with its registers derived
 here by the formulas of spec B (cleanroom-facts/s3/cleanroom/spec-b-modeset.md, MODE-104 to
@@ -144,6 +145,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import chips  # noqa: E402
 import vgaparm  # noqa: E402
 
 OUT = os.path.join(HERE, 'vbe', 'vesaparm.inc')
@@ -245,9 +247,9 @@ class Mode:
     source: str                                             # the timing's source, set by generate()
 
     def __init__(self, s: vgaparm.Sources, number: int, ah00: int, kind: str, x: int, y: int, depth: int,
-                 timing: Timing, extra: dict[str, int], mclk: float = MCLK_DEFAULT, chip: str = '764') -> None:
+                 timing: Timing, extra: dict[str, int], mclk: float = MCLK_DEFAULT, fifo_m_mclk: bool = False) -> None:
         self.number, self.ah00, self.kind, self.x, self.y = number, ah00, kind, x, y
-        self.chip = chip
+        self.fifo_m_mclk = fifo_m_mclk                     # the profile's HAS_FIFO_M_MCLK
         pclk, (ha, hfp, hs, hbp), hpol, (va, vfp, vs, vbp), vpol = timing
         self.text = kind == 'text'
         self.cell = depth if self.text else None
@@ -316,7 +318,7 @@ class Mode:
         self.output = number == 0x102                       # TM_OUTPUT (modes.inc)
         self.enhanced = kind in ('packed', 'direct')
         self.refresh = next(n for n in (1, 2, 3) if n * self.hz_line * 0.008 >= 512)  # MODE-130
-        if chip == '765':
+        if fifo_m_mclk:
             # the Trio64V+ in LPB mode: one M in every mode and memory size, 6 MCLKs (MODE-153; issue #364)
             self.fifo_m = self.fifo_m1 = VPLUS_M
             assert not self.enhanced or self.rate < (120 if self.fits1mb else 240), 'fill bandwidth (T64-MEM-1)'
@@ -418,7 +420,7 @@ class Mode:
                      else 'CR3B: FIFO fetch start, CR02 + 4, not CR00 - 5 (issue #165)'),
                     (0x3A, 0xBF, 0x14 | self.refresh, 'CR3A: 8-bit path, %d refreshes a line (MODE-130)' % self.refresh),
                     (0x54, 0xFF, cr54(self.fifo_m), 'CR54: FIFO M = %d with 2 or 4 MB (%s)'
-                     % (self.fifo_m, 'MODE-153' if self.chip == '765' else 'issue #156'))]
+                     % (self.fifo_m, 'MODE-153' if self.fifo_m_mclk else 'issue #156'))]
         rows = []
         if self.kind == 'planar':
             rows.append((0x31, 0xFF, 0x05, 'CR31: the bank in CR6A, IBM mapping, 16-bit path (#99, #186)'))
@@ -521,14 +523,15 @@ class Mode:
 HELD: tuple[int, ...] = ()
 
 
-def generate(vgaref: str, mclk: float = MCLK_DEFAULT, chip: str = '764') -> str:
-    """vesaparm.inc's text, the display FIFO M for an MCLK of mclk MHz in the units of chip's image."""
+def generate(vgaref: str, mclk: float = MCLK_DEFAULT, fifo_m_mclk: bool = False) -> str:
+    """vesaparm.inc's text, the display FIFO M for an MCLK of mclk MHz: by MODE-137's bound in each
+    mode, or with fifo_m_mclk (a profile's HAS_FIFO_M_MCLK, the Trio64V+) one M in MCLKs in all."""
     s = vgaparm.Sources(vgaref)
     ms = []
     for row in modes(s):
         if row[0] in HELD:
             continue
-        m = Mode(s, *row, mclk=mclk, chip=chip)
+        m = Mode(s, *row, mclk=mclk, fifo_m_mclk=fifo_m_mclk)
         t = row[6]
         m.source = ('DMT' if t in (DMT_640_480, DMT_800_600, DMT_1024_768, DMT_1280_1024) else
                     'TEXT132' if m.text and m.x == 132 else 'IBM 400 lines / 2' if m.double else 'IBM')
@@ -559,7 +562,7 @@ def generate(vgaref: str, mclk: float = MCLK_DEFAULT, chip: str = '764') -> str:
            '; ModeInfoBlock head, the parameter table entry, the CRTC and sequencer lists, and the bytes',
            '; of one image (all planes; 0 in a text mode, whose pages are in the head).',
            '; The display FIFO M for an MCLK of %.2f MHz (build.py --mclk writes this file for its MCLK).' % mclk]
-    if chip == '765':
+    if fifo_m_mclk:
         out += ["; The FIFO M on the Trio64V+: %d MCLKs in every mode, CR54 = %02Xh (86c765.vbi, MODE-153)."
                 % (VPLUS_M, cr54(VPLUS_M))]
     out += [';']
@@ -590,7 +593,7 @@ def generate(vgaref: str, mclk: float = MCLK_DEFAULT, chip: str = '764') -> str:
         out.append('        dw 0x%04X, ' % m.number + ', '.join(names))
         out.append('        dd %d' % (0 if m.text else m.image))
         out.append('        db 0x%02X                 ; CR54 with 1 MB: FIFO M = %d (%s)'
-                   % (cr54(m.fifo_m1), m.fifo_m1, 'MODE-153' if chip == '765' else 'issue #156'))
+                   % (cr54(m.fifo_m1), m.fifo_m1, 'MODE-153' if fifo_m_mclk else 'issue #156'))
         blocks.append((names, (info, parms, cr, sr), m))
     out += ['VESA_MODES equ ($ - vesa_modes) / VM_ROW', '%if ($ - vesa_modes) % VM_ROW', '%error "vesa_modes: rows of VM_ROW bytes"', '%endif']
     done = set()
@@ -612,10 +615,10 @@ def main() -> None:
     ap.add_argument('--check', action='store_true', help='exit 1 when -o differs from what is generated')
     ap.add_argument('--mclk', type=float, default=MCLK_DEFAULT,
                     help='the MCLK in MHz the FIFO M is for, the PLL output (default %.2f)' % MCLK_DEFAULT)
-    ap.add_argument('--chip', choices=('764', '765'), default='764',
-                    help='the image whose units the FIFO M is in (build.py --chip; default 764)')
+    ap.add_argument('--chip', choices=chips.codes(), default='764',
+                    help='the image whose profile gives the unit of the FIFO M (build.py --chip; default 764)')
     a = ap.parse_args()
-    text = generate(vgaparm.VGAREF, a.mclk, a.chip)
+    text = generate(vgaparm.VGAREF, a.mclk, chips.load(a.chip).has('HAS_FIFO_M_MCLK'))
     if a.check:
         if not os.path.exists(a.o) or open(a.o).read() != text:
             print('vesaparm.py: %s differs from what vesaparm.py generates' % a.o)

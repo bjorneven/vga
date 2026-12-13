@@ -9,7 +9,7 @@ topic moves; "probably" marks a split not yet read closely. Remove this file whe
 | Stage | State |
 | --- | --- |
 | first task of SKILL.md "Doing it" (GFX_PATTERN) | done (issue #307): the deepest stack 200 to 162 bytes, `STACK_LIMIT` 176 |
-| 1. profiles | open; a dry run on 5 December 2026 gave byte-identical images for both chips and free space unchanged (764: 2785 bytes, 765: 1954) |
+| 1. profiles | done (issue #307): byte-identical images for both chips, free space unchanged (764: 2425 bytes, 765: 1546); a tenth block, `post_streams`, got `HAS_STREAMS`, and `vplus_id` is built with `HAS_DDC_SERIAL` or `HAS_STREAMS` |
 | 2. tools and contract | open |
 | 3a. moves: POST and the mode set | open |
 | 3b. moves: text and graphics output | open |
@@ -22,10 +22,12 @@ topic moves; "probably" marks a split not yet read closely. Remove this file whe
 | `%ifdef CHIP_765` s3trio64.asm, includes vbe/ddc.inc | `%if HAS_DDC` in the main file |
 | `%ifndef CHIP_765` vbe/vbe.inc, 4F15h "no DDC" | `%if HAS_DDC == 0` (later `vga/vbe/ddcnone.inc`) |
 | `%ifdef CHIP_765` post/chip.inc, the 3C3h write | `%if HAS_3C3_WAKE` |
-| `%ifdef CHIP_765` post/chip.inc, `vplus_id` | `%if HAS_DDC_SERIAL`; later `ext_chip_match` with the IDs from the profile |
+| `%ifdef CHIP_765` post/chip.inc, `vplus_id` | `%if HAS_DDC_SERIAL \|\| HAS_STREAMS`; later `ext_chip_match` with the IDs from the profile |
 | `--chip 765` in build.py and vesaparm.py (`chip == '765'`) | the profile's values through `chips.py`; vesaparm.py's `generate` takes the FIFO unit |
 | `%ifdef CHIP_765` post/signon.inc (twice), 1-cycle EDO and its string | `%if HAS_EDO1` |
 | `%ifndef CHIP_765` post/memsize.inc, 4 MB tried on fast page only | `%if HAS_4MB_EDO == 0` |
+| `%ifdef CHIP_765` post/s3state.inc, `post_streams`, and its call in s3trio64.asm | `%if HAS_STREAMS` (`post_streams` calls `vplus_id`) |
+| `%ifdef CHIP_765` mode/s3regs.inc, the VGA modes' CR54 (30h on the V+, F8h) | `%if HAS_FIFO_M_MCLK` |
 
 ## The files (stage 3)
 

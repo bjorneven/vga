@@ -107,9 +107,9 @@ signon_chip:
 
 ; signon_memory: the size POST found, CR36 bits 7-5 (110b 1 MB, 100b 2 MB, 000b 4 MB; POST-15) and the
 ; strapped type, CR36 bits 3-2 (10b EDO, 11b fast page; POST-14, T64-MEM-5). 00b is 1-cycle EDO
-; on a Trio64V+ (the 86c765.vbi image, CHIP_765; POST-47, VP-MEM-3), whose 10b is 2-cycle EDO,
-; shown as "EDO" as POST-47 names it. The reserved codes show no type: 01b, and 00b in the
-; 86c764.vbi image.
+; on a Trio64V+ (the 86c765.vbi image, HAS_EDO1; POST-47, VP-MEM-3), whose 10b is 2-cycle EDO,
+; shown as "EDO" as POST-47 names it. The reserved codes show no type: 01b, and 00b without
+; HAS_EDO1 (86c764.vbi).
 signon_memory:
         mov al, 0x36
         call cr_get
@@ -134,7 +134,7 @@ signon_memory:
         mov si, s_fpm
         cmp ah, 0x0C
         je .type
-%ifdef CHIP_765
+%if HAS_EDO1
         test ah, ah
         jnz .done               ; 01b: reserved
         mov si, s_edo1          ; 00b: 1-cycle EDO (POST-47)
@@ -269,7 +269,7 @@ s_2mb:        db ", 2MB", 0
 s_4mb:        db ", 4MB", 0
 s_unknown_mb: db ", ?MB", 0
 s_edo:        db " EDO", 0
-%ifdef CHIP_765
+%if HAS_EDO1
 s_edo1:       db " 1-cycle EDO", 0
 %endif
 s_fpm:        db " FPM", 0

@@ -21,11 +21,17 @@ clean-room distribution: its contents and the emulator setup.
 
 - The VBIOS is two files, `build/video/rein/86c764.vbi` for the Trio64 cards and
   `build/video/rein/86c765.vbi` for the Trio64V+ cards, built from the same source by
-  `build.py --chip 764` and `--chip 765`: the 765 image adds VBE/DDC (`CHIP_765`,
-  [src/rom/vbe/ddc.inc](src/rom/vbe/ddc.inc)), the 764 image answers 4F15h as a board without DDC
-  lines. The Trio64V+ rows of POST are in the 765 image alone, chosen at build time with no chip
-  test and no CR6F read: 3C3h = 01h after the unlock (POST-46), 4 MB tried with EDO memory too
-  (POST-48) and CR36 bits 3-2 = 00b shown as "1-cycle EDO" (POST-47). Each is a 64 KB file: the 32 KB ROM image (assembled
+  `build.py --chip 764` and `--chip 765`. Each chip has a profile,
+  [src/rom/s3-trio64/764.inc](src/rom/s3-trio64/764.inc) and
+  [src/rom/s3-trio64/765.inc](src/rom/s3-trio64/765.inc): the PCI IDs and the capabilities
+  (`HAS_x`, 0 or 1) that choose the chip's code; build.py passes it to NASM as `PROFILE`, and
+  [src/rom/chips.py](src/rom/chips.py) reads it for build.py and vesaparm.py. The 765 image adds
+  VBE/DDC (`HAS_DDC`, [src/rom/vbe/ddc.inc](src/rom/vbe/ddc.inc)), the 764 image answers 4F15h as a
+  board without DDC lines. The Trio64V+ rows of POST are in the 765 image alone, chosen at build
+  time with no chip test and no CR6F read: 3C3h = 01h after the unlock (`HAS_3C3_WAKE`, POST-46),
+  4 MB tried with EDO memory too (`HAS_4MB_EDO`, POST-48), CR36 bits 3-2 = 00b shown as "1-cycle
+  EDO" (`HAS_EDO1`, POST-47) and the streams FIFO MM81EC written at POST (`HAS_STREAMS`, POST-49);
+  its mode sets write CR54 = 30h, the display FIFO M in MCLKs (`HAS_FIFO_M_MCLK`, MODE-153). Each is a 64 KB file: the 32 KB ROM image (assembled
   from [src/rom/s3trio64.asm](src/rom/s3trio64.asm) and the `.inc` files it includes, one topic each
   (the file map, the provenance statement and the citation legend are in its header), by
   [src/rom/build.py](src/rom/build.py), checksum patched) twice, at 0000h and 8000h (ROM-4 in
@@ -36,7 +42,8 @@ clean-room distribution: its contents and the emulator setup.
   [src/rom/s3trio64.asm](src/rom/s3trio64.asm)). Both images run on the 86C764-P, the 86C764X and
   the Trio64V+ (86C765): they share the PCI IDs 5333:8811, and the sign-on names the chip by CR2F
   (POST-43, POST-44), but each image takes the POST rows of its own chip.
-  Later chip-specific parts go into the 765 image the same way (`%ifdef CHIP_765`).
+  Later chip-specific parts go into the image the same way: a capability in every profile, tested
+  with `%if HAS_x` ([src/rom/CLAUDE.md](src/rom/CLAUDE.md), "Layers").
 
 ## Fonts
 

@@ -20,10 +20,13 @@ on the MCLK too, so vbe/vesaparm.inc is written here for that MCLK (vesaparm.gen
 temporary folder NASM runs in: NASM looks for an include in its current folder before the -i ones
 (NASM manual 4.6.1), so the build takes that file, not the tree's (the default MCLK's).
 
---chip picks the image: 764 (86c764.vbi, the default) or 765 (86c765.vbi), the same source with
-CHIP_765 defined, which adds VBE/DDC through the Trio64V+ serial port (vbe/ddc.inc, issue #136); the
-764 image answers 4F15h as a board without DDC lines (VBE-84). Both keep the Trio64's PCI IDs and
-run on either chip.
+--chip picks the image by its profile, s3-trio64/<chip>.inc: 764 (86c764.vbi, the default) or 765
+(86c765.vbi), the same source. NASM gets the profile as -DPROFILE and the main file includes it
+first; its capabilities (HAS_x) choose the chip's code, so the 765 image adds VBE/DDC through the
+Trio64V+ serial port (HAS_DDC, vbe/ddc.inc, issue #136) and the 764 image answers 4F15h as a board
+without DDC lines (VBE-84). chips.py reads the profile for this script: the unit of the display
+FIFO M for vesaparm.py (HAS_FIFO_M_MCLK). Both profiles have the Trio64's PCI IDs (PCI_VENDOR,
+PCI_DEVICE), so both images run on either chip.
 
 A PCI 2.1 POST skips an image whose vendor/device IDs do not match the
 card (PCI 2.3 section 6.3.2), so pass the card's real IDs when it is not
@@ -52,6 +55,7 @@ import tempfile
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "s3trio64.asm")
 sys.path.insert(0, os.path.dirname(SRC))
+import chips  # noqa: E402
 import vesaparm  # noqa: E402
 import vgaparm  # noqa: E402
 FONT_FILES = ("VGA-ROM.F08", "VGA-ROM.F14", "ROM8X16.BIN", "ALT9X14.BIN", "ALT9X16.BIN")
@@ -201,8 +205,9 @@ def main() -> None:
                          " this file and stop; a and b are set by hand")
     ap.add_argument("--fonts", default=os.path.join("build", "fonts"),
                     help="folder of the fonts and alternate tables (gilfonts.py -o)")
-    ap.add_argument("--chip", choices=("764", "765"), default="764",
-                    help="the image: 764 (the default) or 765, which adds VBE/DDC (CHIP_765)")
+    ap.add_argument("--chip", choices=chips.codes(), default="764",
+                    help="the image, by its profile s3-trio64/<chip>.inc: 764 (the default) or 765,"
+                         " which adds VBE/DDC (HAS_DDC)")
     ap.add_argument("--vendor", help="vendor ID to write (hex, e.g. 0x8086)")
     ap.add_argument("--device", help="device ID to write (hex, e.g. 0x1229)")
     ap.add_argument("--sha", help="the commit for the sign-on (default: the last commit that"
@@ -240,6 +245,7 @@ def main() -> None:
                 % (name, args.fonts, args.fonts))
 
     ver = version(args.sha)
+    profile = chips.load(args.chip)
     with tempfile.TemporaryDirectory() as td:
         binfile = os.path.join(td, "hello.bin")
         mapfile = os.path.join(td, "hello.map")
@@ -247,12 +253,12 @@ def main() -> None:
         font_bytes = sum(os.path.getsize(os.path.join(args.fonts, n)) for n in FONT_FILES)
         os.mkdir(os.path.join(td, "vbe"))
         with open(os.path.join(td, "vbe", "vesaparm.inc"), "w") as f:
-            f.write(vesaparm.generate(vgaparm.VGAREF, mhz, args.chip))
+            f.write(vesaparm.generate(vgaparm.VGAREF, mhz, profile.has("HAS_FIFO_M_MCLK")))
         r = subprocess.run([nasm, "-f", "bin", "-DFONT_BYTES=%d" % font_bytes]
                            + ['-DREIN_VERSION="%s"' % field(ver), '-DREIN_ABC="%s"' % abc_field(ver)]
                            + ["-DMCLK_SR10=0x%02X" % sr10, "-DMCLK_SR11=0x%02X" % sr11]
                            + ["-DMCLK_SRA=0x%02X" % mclk_sra(mhz)]
-                           + (["-DCHIP_765"] if args.chip == "765" else [])
+                           + ['-DPROFILE="%s"' % profile.path]
                            + ["--before", "[map sections %s]" % mapfile] + [
                             "-i", os.path.abspath(args.fonts) + os.sep,
                             "-i", os.path.dirname(SRC) + os.sep,     # the topic folders

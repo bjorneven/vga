@@ -158,7 +158,7 @@ mode_vga_cr:
                                 ;   1-0 = 0, as POST leaves them (they count only with bit 2 = 1,
                                 ;   which the enhanced VESA modes set): the same state as from
                                 ;   power-on (MODE-144)
-%ifdef CHIP_765
+%if HAS_FIFO_M_MCLK
         db 0x54, 0xFF, 0x30     ; CR54 = 30h: M = 6 MCLKs, one value in every mode on the Trio64V+
                                 ;   (MODE-153, decision VP-FIFO-2, screen off; issue #364)
 %else

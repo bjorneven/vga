@@ -150,7 +150,10 @@
 ;     vbe.inc           the functions 4F00h-4F08h and the dispatch
 ;     pm.inc            4F10h, VBE/PM: the display power state through the syncs (SR0D)
 ;     ddc.inc           4F15h, VBE/DDC: the monitor's EDID through the Trio64V+ serial port
-;                       (86c765.vbi only: build.py --chip 765 defines CHIP_765)
+;                       (in an image whose profile has HAS_DDC, 86c765.vbi)
+;   s3-trio64/          the chip profiles: what each image does differently (build.py --chip
+;     764.inc, 765.inc  passes one as PROFILE, included first): the PCI IDs and the HAS_x
+;                       capabilities
 ; and at the end of the image, below 8000h:
 ;   the mode data  std_modes (mode/modes.inc) and the VESA modes (vbe/vesaparm.inc, written by
 ;                  vesaparm.py from DMT and IBM timings), the S3 registers of a VGA mode and
@@ -210,6 +213,13 @@ modedata_start:
 section fonts start=(IMAGE_BYTES-FONT_BYTES)
 section .text
 
+; The chip profile (s3-trio64/764.inc or 765.inc, build.py --chip): the PCI IDs and the HAS_x
+; capabilities that choose the chip's code, so no file tests a chip number (src/rom/CLAUDE.md,
+; "Layers").
+%ifndef PROFILE
+%error "PROFILE: build with build.py --chip, which passes the chip's profile"
+%endif
+%include PROFILE
 %include "defs.inc"
 
 ; ---------------------------------------------------------------------------
@@ -236,8 +246,8 @@ section .text
 ; copies it to C0000h and runs it first.
 ; ---------------------------------------------------------------------------
 pcir:   db "PCIR"               ; 00h: signature
-        dw 0x5333               ; 04h: vendor ID, S3 (build.py --vendor overrides)
-        dw 0x8811               ; 06h: device ID, 86C764 Trio64 (build.py --device overrides)
+        dw PCI_VENDOR           ; 04h: vendor ID, the profile's (build.py --vendor overrides)
+        dw PCI_DEVICE           ; 06h: device ID, the profile's (build.py --device overrides)
         dw 0                    ; 08h: reserved (VPD pointer in PCI 2.0)
         dw 0x18                 ; 0Ah: length of this data structure
         db 0                    ; 0Ch: revision of this data structure
@@ -310,7 +320,7 @@ init:   pusha
         call mem_size           ; POST-41, POST-14 to POST-17
         call post_engine        ; POST-30 to POST-33
         call post_s3_state      ; POST-36
-%ifdef CHIP_765
+%if HAS_STREAMS
         call post_streams       ; POST-49: MM81EC, at POST only (#372)
 %endif
         call post_bda           ; POST-37
@@ -423,11 +433,13 @@ set_vector:
 %include "state/svga.inc"
 %include "vbe/vbe.inc"
 %include "vbe/pm.inc"
-%ifdef CHIP_765
+%if HAS_DDC
 %include "vbe/ddc.inc"
 %endif
+chip_code                       ; the profile's family and chip code (empty so far)
 section modedata
 %include "tables/tables.inc"
+chip_data                       ; the profile's family mode data (empty so far)
 section .text
 
 ; ---------------------------------------------------------------------------

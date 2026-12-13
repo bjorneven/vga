@@ -105,7 +105,7 @@ file comes on top of its stage, not instead of it. One stage (or one PR of stage
 the PR updates the status.
 
 1. **Profiles.** `s3-trio64/764.inc` and `765.inc` with every capability and the chip values
-   (PCI IDs), `chips.py` reading them, `-DPROFILE` instead of `-DCHIP_765`, the seven
+   (PCI IDs), `chips.py` reading them, `-DPROFILE` instead of `-DCHIP_765`, the ten
    `CHIP_765` blocks as capability tests, and vesaparm.py taking the FIFO unit, not the chip.
    `chip_code` and `chip_data` stay empty macros until stage 3. Rewrite the comments that name
    `CHIP_765` (the code they describe changed). Check: each chip's image built before and after

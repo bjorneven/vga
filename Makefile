@@ -45,9 +45,11 @@ VBIOS764 = build/video/rein/86c764.vbi
 VBIOS765 = build/video/rein/86c765.vbi
 VBIOS = $(VBIOS764) $(VBIOS765)
 # the ROM source: s3trio64.asm and the .inc files it includes, in src/rom and its topic folders
+# (the chip profiles in src/rom/s3-trio64/ among them)
 ROM_INCS = $(wildcard src/rom/*.inc src/rom/*/*.inc)
-# build.py and what it writes vbe/vesaparm.inc with for the build's MCLK (the display FIFO M, MODE-137)
-ROM_GEN = src/rom/build.py src/rom/vesaparm.py src/rom/vgaparm.py src/tools/validate/vgaref.inc
+# build.py, chips.py (it reads the profiles) and what it writes vbe/vesaparm.inc with for the
+# build's MCLK (the display FIFO M, MODE-137)
+ROM_GEN = src/rom/build.py src/rom/chips.py src/rom/vesaparm.py src/rom/vgaparm.py src/tools/validate/vgaref.inc
 # PAD (the file size in KB, the image in every 32 KB block) is not a prerequisite of $(VBIOS):
 # after changing it, make clean first
 PAD ?= 64
