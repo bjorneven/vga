@@ -38,6 +38,10 @@ on:
       - 'cleanroom-facts/**'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+    
 env:
   # each input and the file in the release with its SHA-256 (sha256sum format)
   NASM_TGZ: nasm-3.02-linux-x86_64.tgz
