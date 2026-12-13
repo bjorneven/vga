@@ -10,7 +10,8 @@ first compared byte for byte; a pair that differs is run in the emulator on ever
 (86c764.vbi: the 86C764-P with 2 and 1 MB and the 86C764X; 86c765.vbi: the Trio64V+ with 2 and 1 MB),
 one process each, both images side by side: POST, then in every standard and VESA mode and with each
 graphics font the calls of mode_calls, then the calls of GLOBAL_CALLS in mode 03h. After each call the
-returned registers, the register and port writes in their order (OrderRecorder), video memory (the
+returned registers, the register and port writes in their order (OrderRecorder), the DDC monitor's
+acknowledged addresses on a model with MMFF20 (a monitor with a fixed EDID is on the lines), video memory (the
 card's and the A0000h-BFFFFh window), the DAC, the register model, the engine, the BIOS data, the
 vectors and the caller's buffer segment must be equal. A far
 pointer into the ROM (segment C000h) may differ in its offset, as code moves (vectors, 4F01h's window
@@ -157,7 +158,8 @@ def state(m: Any) -> dict[str, Any]:
     writes, m.writes = tuple(m.writes), []
     return {'writes': writes, 'vram': bytes(m.vram), 'window': m.mem(0xA0000, 0x20000), 'dac': m.dac_bytes(), 'r': r,
             'bda': m.mem(0x400, 0x100), 'ivt': m.mem(0, 0x400), 'buf': m.mem(BUF * 16, 0x10000),
-            'ge': m.ge_cmds, 'eng': repr(sorted(vars(m.engine).items()))}
+            'ge': m.ge_cmds, 'eng': repr(sorted(vars(m.engine).items())),
+            'ddc': tuple(getattr(m, 'ddc_acks', None) or ())}
 
 
 def run(rom: bytes) -> Iterator[tuple[str, Any]]:
@@ -165,11 +167,20 @@ def run(rom: bytes) -> Iterator[tuple[str, Any]]:
     from testkit import Recorder
 
     class Machine(OrderRecorder, Recorder):
+        ddc_acks: list[int] | None = None       # the DDC monitor's acknowledged addresses
+
         def _out(self, uc: Any, port: int, size: int, val: int, ud: Any) -> None:
             self.log_out(port, size, val)
             Recorder._out(self, uc, port, size, val, ud)
     m = Machine(rom)
     m.writes = []
+    from vgaemu import CHIPS, DdcMonitor, Machine as Model
+    if CHIPS[Model.chip]['mmff20']:             # a monitor on the DDC lines: 4F15h's transfers run
+        edid = bytearray(range(128))
+        edid[127] = -sum(edid[:127]) & 0xFF     # its sum 00h, a valid block
+        monitor = DdcMonitor(bytes(edid))
+        m.attach_ddc(monitor)
+        m.ddc_acks = monitor.acks
     m.post()
     m.mu.mem_write(BUF * 16, bytes(b for i in range(0x8000) for b in (0x40 + i % 40, 0x10 + i % 0x70)))
     yield 'post', ({}, state(m))
