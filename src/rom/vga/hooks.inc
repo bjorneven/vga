@@ -25,8 +25,7 @@
 ;   DDC_CHIP_LOCALS    with HAS_DDC: the bytes of the chip's locals in 4F15h's frame, below
 ;                      DDC_CHIP (vga/vbe/ddc.inc)
 ;   vbe_oem_string     the VbeInfoBlock's OEM string (VBE-23), a label in the mode data
-; Hooks (in, out and kept registers; the move into layers adds the rest with their topics,
-; .claude/skills/refactor-video-rom/layers-map.md):
+; Hooks (in, out and kept registers):
 ;   chip_post        the chip's POST steps, from the power-up pause to its registers after POST
 ;                    (POST-40), before init fills the BIOS data. In: BX = the card's PCI address
 ;                    as the system BIOS passed it, DS = CS. Clobbers: EAX, EBX, ECX, EDX, SI, DI,

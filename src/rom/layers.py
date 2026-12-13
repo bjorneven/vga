@@ -45,10 +45,6 @@ EXT_MACRO = re.compile(r'\b(SET|MOD)_(CR|SR)\s+(0x[0-9A-Fa-f]+|\d+)')
 LABEL = re.compile(r'^([A-Za-z_]\w*):|^([A-Za-z_]\w*)\s+equ\b', re.I)
 INC_PATH = re.compile(r'(?<![\w/.-])((?:[\w.-]+/)*[\w-]+\.inc)\b')
 SKIP_MD = ('standards', 'datasheets', 'cleanroom-facts', 'build', 'node_modules', '.git')
-# the plan of the move names the files it will make; layers-map.md is that plan, and these are the
-# files src/rom/CLAUDE.md names as examples of the layers. Take a path out once the move makes it.
-PLAN = os.path.join('.claude', 'skills', 'refactor-video-rom', 'layers-map.md')
-PLANNED: set[str] = set()
 
 
 def code_of(line: str) -> str:
@@ -191,14 +187,14 @@ def md_files() -> list[str]:
 
 def check_paths(err: list[str]) -> None:
     """Every .inc path named in the ROM sources, our Markdown files and the tests exists."""
-    named = [os.path.join(ROM, p) for p in sources()] + [f for f in md_files() if not f.endswith(PLAN)]
+    named = [os.path.join(ROM, p) for p in sources()] + md_files()
     named += [os.path.join(REPO, 'src', 'emu', f) for f in os.listdir(os.path.join(REPO, 'src', 'emu')) if f.endswith('.py')]
     named += [os.path.join(ROM, f) for f in os.listdir(ROM) if f.endswith('.py')]
     for f in named:
         for n, line in enumerate(open(f, encoding='utf-8', errors='replace'), 1):
             for m in INC_PATH.finditer(line):
                 p = m.group(1)
-                if '/' not in p or p in PLANNED:
+                if '/' not in p:
                     continue                             # a bare name: the file's own folder or a -i one
                 bases = (REPO, ROM, os.path.join(REPO, 'src', 'tools'), os.path.dirname(f))
                 if not any(os.path.exists(os.path.normpath(os.path.join(b, p))) for b in bases):

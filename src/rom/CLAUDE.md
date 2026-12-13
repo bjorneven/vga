@@ -137,14 +137,18 @@ general to the most specific. There is no vendor layer: nothing is shared betwee
   `<code>/` by the NEXTNAME chip code ([tools.md](../../tools.md)); one name per register in a
   family, after the data book's.
 
-Until the move is done (the refactor-video-rom skill, its status in its layers-map.md), files
-stay in their topic folders under src/rom and the main file is [vga/rom.asm](vga/rom.asm). The
-profiles are in place: [s3-trio64/764.inc](s3-trio64/764.inc), [s3-trio64/765.inc](s3-trio64/765.inc)
-and [chips.py](chips.py); vga/rom.asm includes `PROFILE` first, then the contract
-([vga/hooks.inc](vga/hooks.inc), [s3-trio64/hooks.inc](s3-trio64/hooks.inc): every capability and
-value a profile must define, checked as it assembles), and expands the (still empty) `chip_code`
-and `chip_data`. Every `.inc` has its `Layer:` line, `mixed` until it is split, and `make layers`
-([layers.py](layers.py)) checks the rules above on every file that is not mixed.
+**What the move taught** (issue #307)
+
+- A hook is a near call; most cost 3 to 10 bytes where they replace code in place. The whole move
+  cost 99 bytes in 86c764.vbi and 131 in 86c765.vbi; a split that needs a hook per line or per
+  bit belongs inside the family instead (`chip_clear_vram` takes the whole VESA clear,
+  `chip_window` the whole bank set and get).
+- Where generic code and the family share a frame (the VESA output, 4F15h), the generic locals
+  come first and the family's below a `*_CHIP` mark; the size of the family's part is a family
+  value, so the frame and the stack stay as they were.
+- A family routine may call a hook of its own family (`chip_post` runs `chip_video_on`).
+- A refactor is checked by `make rom-compare BASE=<ref>`: the writes to the registers in their
+  order too, not only the state they leave (issue #220 was an order of a mode set's steps).
 
 ## Rules from card runs
 
