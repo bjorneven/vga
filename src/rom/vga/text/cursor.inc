@@ -37,7 +37,8 @@ i10_cursor_shape:
 ;   e = H - 1 with H = 8 or 16, a shape already made for this cell: unchanged (B01-9, CUR-0F);
 ;   an overbar (e <= 3): unchanged (B01-5);
 ;   an underline (s + 2 >= e): the same thickness, ending on line H - 2 (0607h -> 0D0Eh at 16
-;     lines, 0B0Ch at 14: IBM's defaults, B00-18), on H - 1 in an 8-line cell (B01-5, CUR-8);
+;     lines, VGATEST's IBM default, B00-18; 0B0Ch at 14, the project's 350-line default,
+;     B00-18), on H - 1 in an 8-line cell (B01-5, CUR-8);
 ;   a full block (s <= 2): from the start to the last line;
 ;   otherwise a half block: from line H / 2 to the last line.
 ; The 8-line cell of the 200-line modes is adjusted too (B01-5, decision CUR-8).
@@ -193,7 +194,8 @@ cursor_of_page:
 
 ; crtc_write_pair: CR(AL) = CH, CR(AL+1) = CL, the high and low halves of a CRTC address
 ; (cursor shape, start address, cursor location), at the CRTC port in 0040:0063h, its index kept
-; (CONV-9). Nothing is written if 0040:0063h holds neither 3D4h nor 3B4h.
+; (CONV-9). Nothing is written if 0040:0063h holds neither 3D4h nor 3B4h (project choice: no
+; rule covers a corrupt CRTC port).
 ; Kept: everything but AX, DX.
 crtc_write_pair:
         mov dx, [BDA_CRTC_PORT]

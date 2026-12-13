@@ -8,7 +8,8 @@
 ; Ferraro 8.1, 8.3). AH=10h lets a program change both: AL=00h-09h the attribute controller's
 ; registers, AL=10h-1Bh the DAC. Reading: Ferraro 11.10 (palette registers) and 11.11 (colour
 ; registers, the DAC), 10.6 (the attribute controller registers) and 10.7 (the DAC ports); RBIL
-; INT 10/AX=1000h-101Bh. The rules are B10-n and B10xx-n of bios-rules.md.
+; INT 10/AX=1000h-101Bh; IBM section 2, "Interrupt 10H - Video" (AH=10h from page 2-20). The
+; rules are B10-n and B10xx-n of bios-rules.md.
 ;
 ; Routines: i10_palette (AH=10h, the dispatch); pal_write (an attribute register and its copy in
 ; the dynamic save area); pal_set_reg, pal_set_border, pal_set_all, pal_blink, pal_get_reg,
@@ -31,17 +32,19 @@
 ; save area, when the save pointer table has one (B10-5, TAB-17). This ROM's own table has none
 ; (vga/tables/tables.inc); a program may install a RAM copy with one.
 ;
-; Project choices where the specification leaves a question open (bios-rules.md, "Open
-; questions" of AH=10h), each the reading that changes the least:
+; Project choices where the specification leaves a question open (bios-rules open question n
+; (AH=10h), given as (n) below), each the reading that changes the least:
 ;   AL=00h, 07h with BL above 14h: nothing written or returned, as for an unsupported AL (15).
 ;   AL=00h, 02h, 13h in mode 13h: carried out like in every other mode (13, 21).
 ;   AL=00h with BL=10h-14h: only the overscan, BL=11h, goes into the save area, at offset 10h,
 ;     where AX=1001h puts it (14); AR10 and AR12-14 have no place there (TAB-17).
 ;   AL=03h, 13h with BL other than 00h/01h: nothing (16, 21); AX=1013h BL=00h uses BH bit 0, and
 ;     the page of BL=01h is masked to the 2 or 4 bits of the paging mode (21).
-;   AL=10h, 12h, 15h, 17h, 1Bh: BL is the DAC entry and BH is ignored, as the DAC has 256 (17).
-;   No wait for the vertical retrace and no screen blanking (11, 12): the hardware takes the
-;     writes at any time (Ferraro 10.6.1, 10.7).
+;   No wait for the vertical retrace in AH=0Bh and AX=1000h-1003h (11; project choice: the
+;     attribute registers take writes at any time, Ferraro 10.6.1); the DAC block calls turn the
+;     screen off instead (B10-13, vga/palette/dac.inc).
+; Settled by rules: AL=10h, 12h, 15h, 17h, 1Bh: BL is the DAC entry and BH is ignored (B10-14,
+; decision DAC-BH).
 ; ---------------------------------------------------------------------------
 i10_palette:
         mov al, [bp+CALLER_AL]

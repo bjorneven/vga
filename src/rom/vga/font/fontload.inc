@@ -5,11 +5,12 @@
 ;
 ; Background: in a VGA text mode the character generator reads the glyphs from plane 2 of video
 ; memory, not from ROM: the BIOS copies them there at every mode set. Each glyph has a 32-byte
-; slot (one byte per scan line, up to 32 lines), 256 slots make a block (Ferraro 6.4.4 "Fonts in
-; Display Memory", 6.7.2, 6.7.11 "Loading Character Sets Into Display Memory"). In the 9-dot
-; modes a few glyphs (the ones drawn better nine columns wide) are replaced by wider forms from
-; the alternate tables (TAB-10; Ferraro 6.2.8, 6.2.10; which glyphs: src/rom/gilfonts.py).
-; The fonts themselves are at the end of the image (vga/rom.asm).
+; slot (one byte per scan line, up to 32 lines), 256 slots make a block (B1100-2, B1100-3;
+; Ferraro 6.4.4 "Fonts in Display Memory", 6.7.2, 11.12.1 "Display Memory Affected"). In the
+; 9-dot modes a few glyphs (the ones drawn better nine columns wide) are replaced by wider forms
+; from the alternate tables (TAB-10; Ferraro 6.2.8, 6.2.10; which glyphs: src/rom/gilfonts.py).
+; The fonts themselves are Gil's FNTCOL16 1.6 (allowlist.md, "Public sources cleared to cross";
+; fetched by src/rom/gilfonts.py), at the end of the image (vga/rom.asm).
 ;
 ; Routines: font_load, font_overrides (mode set steps); rom_font, font_put, plane2_open,
 ; font_copy.
@@ -58,7 +59,7 @@ font_load:
 ; characters with attribute bit 3 set, block 0 staying for the others (B1103-1), so 512
 ; characters show. A graphics mode: the graphics override (TAB-20) sets INT 43h, 0040:0085h and
 ; 0040:0084h = rows - 1.
-; Project choices for the open questions 13-15 of the AH=00h rules, each the reading that adds
+; Project choices for bios-rules open questions 13-15 (AH=00h), each the reading that adds
 ; no condition the tables do not state: an override is loaded whatever its height and the scan
 ; line choice; the graphics override applies in 04h-06h too; a height of 0 loads nothing, as
 ; AX=1110h with BH = 0 (font_text).
@@ -163,8 +164,8 @@ font_put:
         jmp load_gc             ; vga/mode/vgaregs.inc
 
 ; plane2_open: plane 2 for the CPU at A000h, byte for byte: SR02 = 04h write plane 2 only, SR04 =
-; 07h no odd/even, no chain 4, extended memory, and the graphics controller of font_load_gr.
-; Clobbers: AX, DX.
+; 07h no odd/even, no chain 4, extended memory (Ferraro 10.3.3 Map Mask, 10.3.5 Memory Mode), and
+; the graphics controller of font_load_gr. Clobbers: AX, DX.
 plane2_open:
         SET_SR 0x02, 0x04
         SET_SR 0x04, 0x07
@@ -174,7 +175,9 @@ plane2_open:
         pop si
         ret
 
-; The graphics controller for writing plane 2 byte for byte (Ferraro 10.5): GR04 = 02h read
+; The graphics controller for writing plane 2 byte for byte (Ferraro 10.5.4 Enable Set/Reset,
+; 10.5.6 Data Rotate, 10.5.7 Read Map Select, 10.5.8 Mode, 10.5.9 Miscellaneous, 10.5.11 Bit
+; Mask): GR04 = 02h read
 ; plane 2, GR05 = 00h write mode 0, GR06 = 04h A0000h with no odd/even, GR01 = 00h no
 ; set/reset, GR03 = 00h no rotate and replace, GR08 = FFh every bit from the CPU. A program may
 ; have left any of them changed; a stale bit mask would keep most of each glyph byte from the

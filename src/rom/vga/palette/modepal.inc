@@ -44,7 +44,8 @@ load_palette:
         jnz .cga
         test byte [cs:di+TM_FLAGS], TM_GRAPHICS | TM_VESA
         jnz .ega                ; a VESA text mode has its own lines: the EGA palette its
-                                ;   entry's AR00-0Fh name (vesaparm.py)
+                                ;   entry's AR00-0Fh name (project choice: they are EGA
+                                ;   values, vesaparm.py)
         mov al, [BDA_VGA_FLAGS] ; a text mode: at 200 lines (bits 7 and 4 = 10b) ...
         and al, VGA_FLAGS_200 | VGA_FLAGS_400
         cmp al, VGA_FLAGS_200
@@ -55,8 +56,10 @@ load_palette:
 .mono:  jmp dac_mono
 .done:  ret
 
-; dac_start: PEL mask FFh (every DAC address bit used), write index 0, DX = the data port, ready
-; for red, green, blue of entry 0, 1, ... (Ferraro 10.7.1, 10.7.3, 10.7.5). Clobbers: AL, DX.
+; dac_start: PEL mask FFh (every DAC address bit used; B1018-2: the BIOS initialises it to FFh;
+; at every palette load of a mode set and not with default palette loading off: project choice
+; for bios-rules open question 5 (AH=00h)), write index 0, DX = the data port, ready for red,
+; green, blue of entry 0, 1, ... (Ferraro 10.7.1, 10.7.3, 10.7.5). Clobbers: AL, DX.
 dac_start:
         mov dx, DAC_MASK
         mov al, 0xFF
@@ -248,8 +251,9 @@ dac_table_if:
         ret
 
 ; save_area_fill: the mode's AR00-0Fh and overscan AR11 (the entry at ES:SI) into the dynamic
-; save area, when there is one and default palette loading is on (B00-12, B10-7, TAB-17): what
-; load_attr just wrote. In: ES:SI = the entry, DS = 0040h. Clobbers: AX, BX, CX, DI.
+; save area, when there is one and default palette loading is on (B00-12, B10-7, TAB-17; not
+; filled with it off: project choice for bios-rules open question 23 (AH=10h)): what load_attr
+; just wrote. In: ES:SI = the entry, DS = 0040h. Clobbers: AX, BX, CX, DI.
 save_area_fill:
         test byte [BDA_VGA_FLAGS], VGA_FLAGS_NO_PAL
         jnz .done
@@ -277,7 +281,7 @@ save_area_fill:
 ; summing on, dac_rgb), and in a text mode the underline (CR14 bits 4-0): 01h on, at the bottom
 ; line of the cell (0040:0085h - 1), FFh off (1Fh), 00h as the mode set it (the parameter table
 ; has it on in the monochrome text mode only). The dynamic save area keeps the defaults (B10-7).
-; Project choices for the open question 16 of the AH=00h rules: with default palette loading
+; Project choices for bios-rules open question 16 (AH=00h): with default palette loading
 ; off the whole profile is left out, as the palette is (B12.31-2); "on" is the cell's last line,
 ; as in the parameter table's monochrome text entries (CR14 = 0Dh with 14-line cells), "off" the
 ; colour text entries' 1Fh; the attribute registers stop at index 16 and the DAC entries at FFh;

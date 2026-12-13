@@ -1,7 +1,7 @@
-; reinVGA, the clean-room video BIOS for the S3 Trio64 (86C764) and Trio64V+ (86C765): a PCI option
-; ROM that brings the chip up at power-on and provides the INT 10h video services of a VGA BIOS.
-; One source, an image for each chip by its profile (s3-trio64/764.inc, 765.inc; build.py --chip),
-; each running on either chip of the family.
+; vga/rom.asm - reinVGA, the clean-room video BIOS for the S3 Trio64 (86C764) and Trio64V+
+; (86C765): a PCI option ROM that brings the chip up at power-on and provides the INT 10h video
+; services of a VGA BIOS. One source, an image for each chip by its profile (s3-trio64/764.inc,
+; 765.inc; build.py --chip), each running on either chip of the family.
 ; Layer: generic
 ;
 ; ===========================================================================================
@@ -23,15 +23,21 @@
 ; Every "why" in the comments points at its source, so a reader (or a leak reviewer) can check
 ; that each choice comes from the clean side. The citation forms:
 ;   POST-n, CONV-n, ROM-n         spec A: cleanroom-facts/s3/cleanroom/spec-a-post.md
-;   MODE-101 to MODE-151          spec B: cleanroom-facts/s3/cleanroom/spec-b-modeset.md
-;   VBE-n                         spec C: cleanroom-facts/s3/cleanroom/spec-c-vbe.md
+;   MODE-101 to MODE-162          spec B: cleanroom-facts/s3/cleanroom/spec-b-modeset.md
+;   MQ-n                          spec B's open questions (its section "Open questions")
+;   VBE-n, S3M-n, OEM-n           spec C: cleanroom-facts/s3/cleanroom/spec-c-vbe.md
 ;   Bxx-n (B00-, B0E-, B12.30-...), the standard VGA BIOS rules, one family per INT 10h function:
-;   MODE-1 to MODE-16, TAB-n,     cleanroom-facts/s3/bios-rules.md
+;   MODE-1 to MODE-28, TAB-n,     cleanroom-facts/s3/bios-rules.md
 ;   BDA-n
-;   T64-ID-n, T64-MEM-n, PLL-n,   chip rules: cleanroom-facts/s3/chip-rules.md
-;   REG-n, MEM-n
-;   decision X, A-n, M1-xxx       owner decisions as the rules above record them (spec A
-;                                 "Open questions"; cleanroom/milestone-calls.md)
+;   T64-xxx-n, VP-xxx-n,          chip rules: cleanroom-facts/s3/chip-rules.md ("Conventions",
+;   PLL-n, CLK-n, MEM-n,          IDs: T64- the Trio32/64 book, VP- the Trio64V+ book, no prefix
+;   REG-n, ENG-n, PCI-IDS         more than one chip; PCI-IDS the pci.ids database, readings.md
+;                                 row 2a)
+;   FD-n                          FreeDOS 1.4's needs: cleanroom-facts/s3/cleanroom/freedos-1.4.md
+;   decision X, A-n, M1-xxx       an owner decision, as the rule that cites it records it (spec A,
+;                                 bios-rules); M1-xxx also cleanroom/milestone-calls.md
+;   open question n               an open question of a rule file, named with its file and
+;                                 section; the code's answer is a project choice
 ;   T32/64 n.n, T32/64 CRnn       S3 Trio32/Trio64 data book, March 1995, section or register
 ;                                 (datasheets/s3/pdf/DB014-B_Trio32_Trio64_Graphics_Accelerators_
 ;                                 Mar1995.pdf)
@@ -45,11 +51,12 @@
 ;   PCI 2.3 n.n                   PCI Local Bus Specification 2.3 (standards/pci/pci23.pdf;
 ;                                 extract cleanroom-facts/s3/cleanroom/primary-extracts/)
 ;   Ferraro n.n                   R. F. Ferraro, Programmer's Guide to the EGA, VGA, and Super
-;                                 VGA Cards, 3rd edition, 1994, section or table
+;                                 VGA Cards, 3rd edition, 1994, section, table or figure
 ;   RBIL                          Ralf Brown's Interrupt List, release 61 (standards/rbil-all/):
 ;                                 INTERRUP.A for INT 10h, MEMORY.LST for the BIOS data area
-;   IBM                           IBM PS/2 and PC BIOS Interface Technical Reference, April 1987
-;   VBE12 n, VBE20 n.n            VESA BIOS Extension 1.2 (standards/vesa/vbe12.txt), and 2.0
+;   IBM                           IBM PS/2 and PC BIOS Interface Technical Reference, April 1987,
+;                                 section, page or figure
+;   VBE12 n.n, VBE20 n.n          VESA BIOS Extension 1.2 (standards/vesa/vbe12.txt), and 2.0
 ;                                 (standards/vesa/vbe20.pdf) for the definitions 1.2 shares
 ;   VBEPM n.n.n                   VESA BIOS Extensions / Power Management 1.0, February 1994
 ;                                 (standards/vesa/VBEPM10.pdf), section
@@ -59,18 +66,27 @@
 ;   DMT                           VESA Display Monitor Timing 1.0 rev. 13 (standards/vesa/
 ;                                 VESA-DMT-1.13.pdf; public copy at glenwing.github.io/docs)
 ;   VGATEST                       PC Tech Journal's VGA Compatibility Test, November 1988
-;   VGADOC xx.TXT                 Finn Thoegersen's VGADOC 4b (standards/vgadoc4b.zip), the chip's
-;                                 file (S3.TXT), as spec B cites it (MODE-131)
-;   V53C16256H                    the card's DRAM data sheet (datasheets/dram/)
+;   VGADOC xx.TXT                 Finn Thoegersen's VGADOC 4b (standards/thoegersen/, readings.md
+;                                 row 11), the chip's file (S3.TXT), as spec B cites it (MODE-131)
+;   V53C16256H, V53C16258H, ...   the DRAM data sheets of the parts fitted on the cards
+;                                 (datasheets/dram/; POST-41)
+;   PoC notes                     cleanroom-facts/s3/86c764-rom.md, the allowlisted notes of the
+;                                 project's first option ROM (the init call, the PIT, port 61h)
+;   project choice                no public source settles it; the rule says why it was chosen
+;   owner, date                   an owner's choice, recorded in the issue or the notes
+;   issue #n                      the project's GitHub issue: a card run with this ROM or an
+;                                 owner's choice
+;   Q-yyyy-mm-dd-n                a question to the dirty side about that choice
+;                                 (return/dirty-side-questions.md)
+; CPU and assembler references, for speed and syntax choices only (not behaviour sources):
+;   src/assembly.md "section"     the project's CPU and coding rules
 ;   i486 PRM                      Intel486 Microprocessor Family Programmer's Reference Manual,
 ;                                 the instruction timing appendix and the real-address mode
 ;                                 chapter (why a faster instruction form is chosen)
 ;   P5 opt                        Intel's Pentium processor optimization manual (pairing, branch
 ;                                 prediction)
 ;   Agner                         Agner Fog, "Instruction tables" (clock counts across CPUs)
-;   project choice                no public source settles it; the rule says why it was chosen
-;   Q-yyyy-mm-dd-n                a question to the dirty side about that choice
-;                                 (return/dirty-side-questions.md)
+;   NASM manual n.n.n             the NASM 3.02 manual (the output format and its sections)
 ;
 ; ===========================================================================================
 ; For a newcomer: what this program is, and where to read about it
@@ -84,10 +100,10 @@
 ;
 ; A VGA BIOS also carries the older adapters' interfaces: the CGA and EGA modes (00h-06h,
 ; 0Dh-10h), the BIOS data area fields they defined, and their palettes, because DOS programs
-; still use them (Ferraro chapters 1-2 for the history; chapter 6 text modes, chapter 7 graphics
-; modes, chapter 8 colour, chapter 10 the registers, chapter 11 the BIOS calls). A chip is a VGA
-; with extensions; its data book says how to start it and which extensions must be put back to
-; VGA values (on the S3 Trio64: T32/64 section 11 "Software Setup", section 12 "VGA
+; still use them (Ferraro chapter 2 and 3.2 for the adapters; chapter 6 text modes, chapter 7
+; graphics modes, chapter 8 colour, chapter 10 the registers, chapter 11 the BIOS calls). A chip
+; is a VGA with extensions; its data book says how to start it and which extensions must be put
+; back to VGA values (on the S3 Trio64: T32/64 section 11 "Software Setup", section 12 "VGA
 ; Compatibility"), which its family's code does (s3-trio64/).
 ;
 ; ===========================================================================================
@@ -229,9 +245,9 @@ section .text
         times 17 db 0           ; 07h-17h: reserved (application unique data)
         dw pcir                 ; 18h: offset of the PCI data structure
         times 4 db 0            ; 1Ah-1Dh
-; The IBM mark at 1Eh (Ferraro 9, Table 9.23 "IBM Logo"): programs that test for an EGA or a
-; compatible read it there. Project choice (owner, 13 December 2026), allowed by the test of ROM-14;
-; asked as Q-2026-12-13-1.
+; The IBM mark at 1Eh (Ferraro 9.5.1, Table 9.23 "IBM Logo"): programs that test for an EGA or a
+; compatible read it there. Project choice (owner, 13 December 2026): ROM-9 prescribes no mark;
+; whether ROM-10 and ROM-14 allow it is asked in Q-2026-12-13-1.
         db "IBM"                ; 1Eh-20h
         times 3 db 0            ; 21h-23h: pad to the DWORD-aligned PCIR
 
@@ -239,12 +255,12 @@ section .text
 ; PCI data structure (PCI 2.3 6.3.1.2; ROM-2): 18h bytes, DWORD aligned. One 32 KB x86 image,
 ; the last (only) one. The class code 030000h is a VGA-compatible display controller, the chip's
 ; own class (T32/64 section 19): the system BIOS takes the image for the card's video BIOS,
-; copies it to C0000h and runs it first.
+; copies it to C0000h (PCI 2.3 6.3.3.1.1) and scans it first (IBM page 4-12: C0000h-C7FFFh).
 ; ---------------------------------------------------------------------------
 pcir:   db "PCIR"               ; 00h: signature
         dw PCI_VENDOR           ; 04h: vendor ID, the profile's (build.py --vendor overrides)
         dw PCI_DEVICE           ; 06h: device ID, the profile's (build.py --device overrides)
-        dw 0                    ; 08h: reserved (VPD pointer in PCI 2.0)
+        dw 0                    ; 08h: reserved (the VPD pointer in earlier PCI revisions)
         dw 0x18                 ; 0Ah: length of this data structure
         db 0                    ; 0Ch: revision of this data structure
         db 0x00                 ; 0Dh: class code, programming interface 00h (VGA)
@@ -257,9 +273,10 @@ pcir:   db "PCIR"               ; 00h: signature
         dw 0                    ; 16h: reserved
 
 ; ---------------------------------------------------------------------------
-; init: the entry the system BIOS far-calls at offset 3 (PCI 2.3 6.3.3.1.2). In real mode, from
-; the RAM copy; AX = the card's PCI address (bus in AH, device/function in AL). Every register is
-; kept; returns by RETF with CF = 0 (success).
+; init: the entry the system BIOS far-calls at offset 3 (PCI 2.3 6.3.3.1, 6.3.3.1.1). In real
+; mode, from the RAM copy; AX = the card's PCI address (bus in AH, device/function in AL; PCI 2.3
+; 6.3.3.1.2). Every register is kept; returns by RETF with CF = 0, success (project choice, as the
+; PoC notes, "What the code relies on").
 ;
 ; The steps: hook INT 10h, run the chip's POST steps (chip_post, the family's: the power-up pause
 ; and the steps of POST-40), fill the BIOS data (POST-37), set mode 03h through our own INT 10h
@@ -270,13 +287,14 @@ pcir:   db "PCIR"               ; 00h: signature
 ;
 ; Every call runs the whole POST, cold or warm (POST-27, POST-34): the memory clock, the chip's state
 ; and mode 03h are set again even when INT 10h already points at an int10 of ours (a BIOS may call
-; the entry twice, the old PCI BIOS convention). Two steps are first-call only, by init_once: the
-; INT 10h hook, because hooking again would save our own handler as the system BIOS's (INT 42h,
-; TAB-30) and AH values we pass on would loop; and the 1.9 s hold, because the sign-on of the first
-; call has been read by then (project choice). The entry does not test CF, because not every
-; system BIOS sets it for the first call (project choice; PCI 2.3 6.3.3.1.2). A warm reset puts the
-; system BIOS's INT 10h vector back, so the next call is a first call again. No flag in RAM: the
-; BIOS data area outside the video fields is not ours (BDA-20, issue #86).
+; the entry twice, the old PCI BIOS convention of the PoC notes). Two steps are first-call only, by
+; init_once: the INT 10h hook, because hooking again would store our own handler as the system
+; BIOS's in INT 42h (TAB-30); and the 4 s hold, because the sign-on of the first call has been read
+; by then (project choice). The entry does not test CF, because not every system BIOS sets it for
+; the first call (project choice, as the PoC notes; PCI 2.3 6.3.3.1.2 gives only the AX contents,
+; nothing of CF). A warm reset puts the system BIOS's INT 10h vector back, so the next call is a
+; first call again. No flag in RAM: the BIOS data area outside the video fields is not ours
+; (BDA-20, issue #86).
 ; The image is never written (ROM-6): all state lives in RAM or on the stack.
 ; ---------------------------------------------------------------------------
 INIT_AX equ 18                  ; [bp+INIT_AX] = AX at entry: PUSHA (8 words), DS, ES
@@ -305,7 +323,8 @@ init:   pusha
         jne .done               ; a repeated call: no second hold
         mov cx, 73              ; 73 x 54.9 ms: 4.01 s, so the sign-on can be read on an LCD that
                                 ;   takes a second or two to show the picture after power-on
-                                ;   (owner, 13 December 2026; 1.92 s from 28 November)
+                                ;   (project choice: owner, 13 December 2026; 1.92 s from 28
+                                ;   November)
         call hold
 .done:  mov sp, bp              ; drop INIT_AGAIN
         pop es

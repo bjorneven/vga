@@ -10,18 +10,18 @@
 ; (an 86C764-P: "S3 86C764-P ...", "Trio64 rev 02, 1MB EDO at 50.1MHz").
 ; Line 1 names the chip maker and the chip part so hardware information tools identify the card
 ; (ROM-10 allows the chip names) and gives the version a.b.c; line 2 the chip family, its revision
-; (CR2F), the memory and its clock (POST-39); line 3 the build: the ROM's name, the version and the
-; short SHA of the last commit that changed src/rom, "+" when src/rom had changes not committed
-; (build.py; ROM-8), the identification the tools read (s_build). The version and the build are
-; padded with trailing spaces to a fixed width, so the sign-on's length never changes (build.py
-; ABC_FIELD, VERSION_FIELD). The wording is a project choice (owner, 13 December 2026; ROM-8
-; prescribes none).
-; Why print it at all: the system BIOS clears the screen soon after the option ROM returns, so
-; init holds the screen for about 4 s (hold, vga/hw/timer.inc) to make the sign-on readable, also on an
+; (T32/64 CR2F), the memory and its clock (POST-39); line 3 the build: the ROM's name, the version
+; and the short SHA of the last commit that changed src/rom, "+" when src/rom had changes not
+; committed (build.py; ROM-8), the identification the tools read (s_build). The version and the
+; build are padded with trailing spaces to a fixed width, so the sign-on's length never changes
+; (build.py ABC_FIELD, VERSION_FIELD). The wording is a project choice (owner, 13 December 2026;
+; ROM-8 prescribes none).
+; Why the hold: the system BIOS clears the screen soon after the option ROM returns, so init
+; holds the screen for about 4 s (hold, vga/hw/timer.inc) to make the sign-on readable, also on an
 ; LCD that takes a second or two to show the picture after power-on.
 ;
 ; Routines: signon; puts, putc, putdec, puthex, puthex2 (all print with INT 10h AH=0Eh, which is
-; this ROM's own handler by then).
+; this ROM's own handler by then; Ferraro 11.9.3).
 
 ; ---------------------------------------------------------------------------
 ; signon: the three lines; the chip's part of the first two is the family's (chip_signon_name,

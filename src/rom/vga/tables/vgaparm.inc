@@ -8,6 +8,7 @@
 ; entry is named in its comment. Do not edit: change the script and run it again.
 ; Entry: 00h columns, 01h rows - 1, 02h character height, 03h-04h page length, 05h-08h SR01-04,
 ; 09h MISC, 0Ah-22h CR00-18, 23h-36h AR00-13, 37h-3Fh GR00-08.
+; For a newcomer: the table and its pointers are Ferraro 9.2.2 and 9.5.5, Tables 9.29-9.31.
 vgaparm:
         ; 00h: mode 00h at 200 lines (vgaparm.py text200)
         db 0x28,0x18,0x08,0x00,0x08,0x09,0x03,0x00,0x02,0x63,0x2D,0x27,0x28,0x90,0x2B,0xA0

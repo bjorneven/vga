@@ -6,7 +6,8 @@
 ;
 ; Background: VBE 1.2 makes the BIOS output functions optional in a VESA mode, and a BIOS that
 ; reports D2 = 1 supports all of them (VBE12 6.3, VBE-31; spec C open question 16, Q-2026-11-25-6:
-; a BIOS that draws in these modes reports D2 = 1 and supports all of them). DOS prints its console
+; no function has to draw there, but a BIOS that draws anyway reports D2 = 1 and supports all of
+; them; drawing is the owner's choice, issue #74). DOS prints its console
 ; output through AH=0Eh (RBIL INT 29h, the fast console output; issue #77 saw it in MS-DOS 7.10), so
 ; a program that ends or crashes in such a mode leaves its messages on the screen (Settlers II in
 ; 101h, issue #73). The rules of these calls are written for the standard modes; here they work
@@ -24,15 +25,16 @@
 ;   - AH=08h: the code of the first glyph whose pattern the cell matches, a pixel being set when
 ;     it is not 0 (B08-5); 00h when none does
 ;   - AH=0Ch, 0Dh: the pixel at column CX, row DX; nothing is written or read past the installed
-;     video memory (AH=0Dh then returns AL as given). AH=0Dh returns the byte at 8 bits a pixel,
+;     video memory (AH=0Dh then returns AL as given; project choice: bios-rules open question 23
+;     (AH=01h-0Eh, 13h) leaves it open). AH=0Dh returns the byte at 8 bits a pixel,
 ;     and in a direct colour mode the first DAC entry whose colour packs to the pixel (its red,
 ;     green and blue fields; 00h when no entry does)
 ;   - AH=06h, 07h: the cells of the window move with all their lines, the new lines get colour BH
 ;     (B06-7); the teletype's scroll gives them pixel 0, as the other graphics modes colour 0
 ;   - where: a cell's top line is row x 0040:0085h lines x the bytes of a line (the CRTC offset,
-;     as 4F06h reads it) + column x the bytes of 8 pixels, a pixel row DX x the bytes of a line +
-;     column CX x the bytes of a pixel, from video memory offset 0. The display start (4F07h) is
-;     not followed (project choice, as 102h draws from bank 0)
+;     as 4F06h reads it, VBE-60) + column x the bytes of 8 pixels, a pixel row DX x the bytes
+;     of a line + column CX x the bytes of a pixel, from video memory offset 0. The display start
+;     (4F07h) is not followed (project choice, as 102h draws from bank 0)
 ; The CPU reaches video memory through the 64 KB window at A0000h, its bank the chip's (chip_bank;
 ; on the S3 Trio64 CR6A, T32/64 CR6A), set again where an address crosses into the next 64 KB
 ; (vga/gfx/vesadraw.inc); the scroll is the chip's (chip_vesa_scroll; on the S3 Trio64 with the
@@ -228,7 +230,7 @@ vesa_write_pixel:
         jmp vesa_return
 
 ; ---------------------------------------------------------------------------
-; AH=0Dh (B0D-1, B0D-2): from i10_read_pixel. AL = the pixel at column CX, row DX: the byte at 8
+; AH=0Dh (B0Dh-1, B0D-2): from i10_read_pixel. AL = the pixel at column CX, row DX: the byte at 8
 ; bits a pixel; in a direct colour mode the first DAC entry whose pixel (vesa_pixel) equals its
 ; red, green and blue fields (the ModeInfoBlock's MaskSize and FieldPosition, VBE12 6.3; the
 ; reserved bits do not count), 00h when none does. AH comes back as given.

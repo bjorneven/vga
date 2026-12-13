@@ -3,12 +3,14 @@
 ; chip up.
 ; Layer: S3 Trio64 family
 ;
-; Steps, in the order chip_post calls them (the order is spec A's, POST-40, because each step
-; needs the one before; T32/64 section 11, "Software Setup", gives the chip's own start-up order):
+; Steps, in the order chip_post calls them: an order that meets POST-40's preconditions (each step
+; needs the ones before it; POST-40 prescribes no total order; T32/64 section 11, "Software
+; Setup", gives the chip's own start-up order):
 ;   (first the power-up pause, at least 2 ms, below; POST-41)
 ;   post_wake      wake the chip up and open its registers         (POST-2, POST-3, POST-35,
 ;                  POST-46)
-;   post_dclk_pll  restart the pixel clock PLL                      (project choice, issue #182)
+;   post_dclk_pll  restart the pixel clock PLL                      (project choice, issue #182;
+;                  departs from POST-28)
 ;   post_pci       turn on the card's PCI I/O and memory decoding  (POST-1, POST-9)
 ;   post_linear    linear addressing off                            (POST-11, POST-13)
 ;   post_engine_wait  wait for a running engine command (warm boot) (project choice)
@@ -20,7 +22,8 @@
 ;   post_engine    reset and idle the graphics engine, then close   (POST-30 to POST-33)
 ;                  its registers (engine_close, s3-trio64/hw/engine.inc)
 ;   post_s3_state  the S3 registers after POST                      (POST-36)
-;   post_streams   the Trio64V+ streams FIFO (HAS_STREAMS)          (POST-49, issue #372)
+;   post_streams   the Trio64V+ streams FIFO (HAS_STREAMS)          (POST-49's value; issue #372,
+;                  Q-2026-12-12-2)
 ;                  the last three: s3-trio64/post/s3state.inc
 ; Then init fills the BIOS data (post_bda, POST-37), sets mode 03h and signs on
 ; (vga/post/signon.inc, with chip_signon_name and chip_signon below); chip_lock
@@ -67,7 +70,7 @@ chip_post:
         call post_engine        ; POST-30 to POST-33
         call post_s3_state      ; POST-36
 %if HAS_STREAMS
-        call post_streams       ; POST-49: MM81EC, at POST only (#372)
+        call post_streams       ; MM81EC = POST-49's value, at POST only (#372)
 %endif
         ret
 
@@ -136,7 +139,8 @@ ext_chip_match:
 ; (I/O and memory space decoding) and keep every other bit (POST-1, POST-9; PCI 2.3 6.2.2 "Device Control"). If another device
 ; is there, or none (FFFFFFFFh), the PCI side is left as found and the base address is unknown:
 ; CF = 1 tells post_linear to leave CR5A as found too (POST-1). Only the low 16-bit command word
-; is written: the status word above it has write-1-to-clear bits that must not be touched.
+; is written: the status word above it has write-1-to-clear bits that must not be touched (PCI
+; 2.3 6.2.3).
 ; In: BX = the PCI address (bus in BH, device/function in BL). Out: CF = 1 if it is not our
 ; device. Clobbers: EAX, CL, DX.
 ; ---------------------------------------------------------------------------
@@ -177,23 +181,24 @@ post_linear:
 ; MCLK_SR10/MCLK_SR11. The default of both images, 41h/28h (N = 1, R = 2, M = 40), gives 50.11 MHz
 ; (50 MHz asked; owner decisions of 13 December 2026: the 765 image for issue #378, windowed video
 ; lines on the 1 MB Trio64V+ at the earlier 54.89 MHz, decision MCLK-55, and the 764 image for the
-; same reason, video playback streaks on the 1 MB Trio64 at 54.89 MHz). It is
-; under the data book's 60 MHz maximum and below the 55-57 MHz range that
-; no build loads (POST-23, decision MCLK-SKIP: the data book asks for SR15 bit 7 there with SRA
-; bit 7 and linear addressing, T64-MEM-4); above 60 MHz is the project's optional board overclock
-; (POST-22).
+; same reason, video playback streaks on the 1 MB Trio64 at 54.89 MHz). This departs from
+; POST-23's default of 54.89 MHz; asked back as Q-2026-12-13-2. It is under the data book's 60 MHz
+; maximum and below the 55-57 MHz range that no build loads (POST-23, decision MCLK-SKIP: the data
+; book asks for SR15 bit 7 there with SRA bit 7 and linear addressing, T64-MEM-4); above 60 MHz
+; is the project's optional board overclock (POST-22).
 ;   1. a fixed VGA pixel clock is selected first (MISC bit 3 = 0: 25.175 or 28.322 MHz), so
 ;      the pixel clock stays above half the PCI clock while the MCLK changes (POST-26);
 ;   2. SR15 = 02h (POST-25);
 ;   3. SR12, SR13 = a valid pixel clock, 61h/28h (25.057 MHz, the MODE-119 values of 101h), not
 ;      loaded now: MISC selects a fixed clock. With SR15 bit 1 = 1 any later MISC write with clock
 ;      select 11b loads SR12/SR13 into the DCLK PLL (T64-PLL-1, POST-24). The cards read 00h/00h
-;      there after POST (every card run), an invalid setting (N = 0, PLL-2; a VCO of about 14 MHz),
-;      and the Hercules Terminator 64's PLL stopped on it when a mode set wrote MISC before SR12
-;      and SR13 slowly enough (single-stepped by VGALOG /T), and started only at the next POST
-;      (issue #320, as #182). The mode set now writes them before MISC (MODE-121, load_dclk in
-;      s3-trio64/mode/s3regs.inc); these values keep any other MISC write safe, a program's or the 4F04h
-;      restore's (project choice: POST-36f does not need them in mode 03h);
+;      there after our POST (every card run with our ROM before issue #320), an invalid setting
+;      (N = 0, PLL-2; a VCO of about 14 MHz), and the Hercules Terminator 64's PLL stopped on it
+;      when a mode set wrote MISC before SR12 and SR13 slowly enough (single-stepped by VGALOG
+;      /T), and started only at the next POST (issue #320, as #182). The mode set now writes them
+;      before MISC (MODE-121, load_dclk in s3-trio64/mode/s3regs.inc); these values keep any other
+;      MISC write safe, a program's or the 4F04h restore's (project choice: POST-36f does not need
+;      them in mode 03h);
 ;   4. SR10, SR11 = the PLL values (POST-23);
 ;   5. SR15 bit 0 written 1, then 0, loads them (POST-24);
 ;   6. a pause of MCLK_PAUSE, 600 counts of PIT channel 0: at least 250 us, 500 us when channel 0
@@ -211,8 +216,9 @@ DCLK_POST_SR13 equ 0x28         ; SR13: M = 40: 25.057 MHz, VCO 200.5 MHz (MODE-
 %define MCLK_SR11 0x28
 %endif
 %ifndef MCLK_SRA
-%define MCLK_SRA 0x80           ; SRA bit 7, 2-MCLK CPU writes below 57 MHz (build.py mclk_sra;
-                                ;   POST writes it, post_sr in s3-trio64/post/s3state.inc)
+%define MCLK_SRA 0x80           ; SRA bit 7, 2-MCLK CPU writes below 57 MHz (T64-MEM-4; POST-20,
+                                ;   its open question 5; build.py mclk_sra; POST writes it,
+                                ;   post_sr in s3-trio64/post/s3state.inc)
 %endif
 post_mclk:
         mov dx, MISC_READ
@@ -234,7 +240,8 @@ post_mclk:
 ; post_dclk_pll: restart the pixel clock (DCLK) PLL: power it down (SR14 bit 0 = 1) for at least
 ; 10 ms, power it up again and wait at least 10 ms for it to run (T32/64 SR14, V+ SR14: DPLL PD,
 ; "used for S3 test purposes only"). Project choice (owner, 29 November 2026, issue #182), on
-; every chip: no data book asks for it or gives a PLL start-up rule.
+; every chip: no data book asks for it or gives a PLL start-up rule. This departs from POST-28
+; (should: "POST does not use SR14 bits 0-4 ... to time or reset the PLLs").
 ; The fault: on the Hercules Terminator 64 (Trio64V+) the DCLK PLL does not run after some
 ; power-ons. Then the CRTC, the attribute palette and the RAMDAC's look-up table, which run on
 ; DCLK, stand still (a black picture with sync), while the registers, video memory and the

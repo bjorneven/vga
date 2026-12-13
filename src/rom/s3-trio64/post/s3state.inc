@@ -3,6 +3,10 @@
 ; POST-36, POST-8). The order of all the steps is chip_post's (s3-trio64/post/chip.inc).
 ; Layer: S3 Trio64 family
 ;
+; For a reader new to the chip: T32/64 sections 14-18 (the registers with their power-on
+; values; section 18 the engine's command registers) and 13 (the graphics engine); on the
+; Trio64V+, V+ 21 (MM81EC) and 7.5 (the streams FIFO).
+;
 ; Routines: post_engine_wait and post_mmio_off (before the memory clock), post_engine,
 ; post_s3_state, post_streams (HAS_STREAMS), chip_lock (a hook, after the sign-on).
 
@@ -72,12 +76,14 @@ post_engine:
 ; CR40 bit 0 = 1; then CR53 = 00h (POST-50 (a)) and CR40 bit 0 = 0 again (engine_close). The
 ; register is never read, and no other streams register is written (POST-61).
 ; Here, and in no mode set: project choice (issue #372) against MODE-153, which has every mode set
-; write it. ROM 0.9.18 did (#364); on the STB Powergraph 64 (1 MB) Windows 98 then locked hard at or
+; write it, and against POST-49, which has POST write neither MM81EC nor MMFF00 (should). ROM 0.9.18
+; wrote it in the mode set (#364); on the STB Powergraph 64 (1 MB) Windows 98 then locked hard at or
 ; a second after the login, with the write first in the mode set and with it after CR67, CR54 and
 ; CR60 alike, and logged in with the write at POST only (test images w365a, w365d, w365e, 13
-; December 2026). The Trio64V+ BIOSes of the MODE-153 evidence write it at POST too. Asked back as
-; Q-2026-12-12-2. On a chip that is not a Trio64V+ (ext_chip_match, s3-trio64/post/chip.inc; the image may boot on
-; a Trio64, which shares its PCI ID) nothing is written.
+; December 2026). The Trio64V+ BIOSes of the MODE-153 evidence write it at POST too (MODE-153's
+; black-box observation). Asked back as Q-2026-12-12-2. On a chip that is not a Trio64V+
+; (ext_chip_match, s3-trio64/post/chip.inc; the image may boot on a Trio64, which shares its PCI ID)
+; nothing is written.
 ; In: the S3 registers unlocked (CR38 = 48h). Clobbers: AX, BL, CX, DX.
 post_streams:
         call ext_chip_match
@@ -95,14 +101,14 @@ post_streams:
 %endif
 
 ; ---------------------------------------------------------------------------
-; post_s3_state: the S3 registers after POST that no step above set (POST-36, rows b to z: the
-; data book's power-on values, T32/64 sections 15-17). The mode set (vga/mode/modeset.inc) writes the
+; post_s3_state: the S3 registers after POST that no step above set (POST-36, rows b to z: the data
+; book's power-on values, T32/64 sections 14-18). The mode set (vga/mode/modeset.inc) writes the
 ; rest. The Trio64V+ forms of the rows (POST-50) are in the same tables: CR65 bits 4-3 (the BLANK
-; delay, 00b, POST-50d) are cleared on every chip, power-on 00h on both; bit 2, the Trio64's
-; setup port select, stays as the chip's own reset leaves it (spec A open question 3), and bits
-; 2-0 are reserved on the V+. CR66 bit 3 (V+) is cleared in a write of its own before bits 7-6,
-; the order REG-2 asks for (bit 3 = 1 with bit 7 = 0 hangs the system); on the Trio64 it is one
-; of the reserved bits 5-0, 0 at power-on (POST-36x). Clobbers: AX, BX, DX, SI.
+; delay, 00b, POST-50d) are cleared on every chip, power-on 00h on both; bit 2, the Trio64's setup
+; port select, stays as the chip's own reset leaves it (spec A open question 3), and bits 2-0 are
+; reserved on the V+. CR66 bit 3 (V+) is cleared in a write of its own before bits 7-6, the order
+; REG-2 asks for (bit 3 = 1 with bit 7 = 0 hangs the system); on the Trio64 it is one of the
+; reserved bits 5-0, 0 at power-on (POST-36x). Clobbers: AX, BX, DX, SI.
 ; ---------------------------------------------------------------------------
 post_s3_state:
         call crtc_port
@@ -143,8 +149,9 @@ post_sr:
         db 0x09, 0xFF, 0x00     ; SR09 = 00h (36b)
         db 0x0A, 0xBF, MCLK_SRA ; SRA bits 5-0 = 0; bit 6 as mem_size left it, 1 for 4 MB (36c);
                                 ;   bit 7, open in POST-20 (its open question 5): 2-MCLK CPU writes
-                                ;   below 57 MHz MCLK (project choice, issue #186; s3-trio64/mode/s3regs.inc
-                                ;   says why), here since the mode set writes no SRA (#365)
+                                ;   below 57 MHz MCLK (T64-MEM-4; project choice, issue #186;
+                                ;   s3-trio64/mode/s3regs.inc says why), here since the mode set
+                                ;   writes no SRA (#365)
         db 0x0B, 0xFF, 0x00     ; SRB = 00h (36d)
         db 0x0D, 0xFF, 0x00     ; SRD = 00h: syncs normal, feature connector off (36e)
         db 0x14, 0xFF, 0x00     ; SR14 = 00h: both PLLs on (36g)

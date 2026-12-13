@@ -1,5 +1,6 @@
 ; s3-trio64/gfx/vesa.inc - the chip's part of the VESA text and pixel calls (vga/gfx/vesa.inc): its
-; registers opened and put back around each call, and the bank of the window at A0000h.
+; registers opened and put back around each call, and the bank of the window at A0000h
+; (T32/64 CR6A, CR35, CR51; VBE-53, VBE-55; CONV-8, CONV-9).
 ; Layer: S3 Trio64 family
 ;
 ; Routines: chip_vesa_open, chip_vesa_close, chip_bank (hooks of vga/hooks.inc). The chip's locals

@@ -6,8 +6,10 @@
 ; Every capability is 0 or 1 and is tested with %if HAS_x (or %if HAS_x == 0), never %ifdef;
 ; every profile defines all of them, with the same meaning (src/rom/CLAUDE.md, "Layers").
 ; src/rom/chips.py reads these %define lines for build.py, vesaparm.py and the tests.
-; The Trio64V+ rows of POST are built in with no chip test and no CR6F read (#267): each
-; capability below names its rule.
+; The Trio64V+ rows of POST are built in with no chip test and no CR6F read: a CR6F read changes
+; CR38/CR39 on both boards (issue #267, decision LOCK-READ), and no project V+ runs in
+; Trio64-compatible mode (VBE-119); this departs from POST-44's CR6F test. Each capability below
+; names its rule.
 
 ; The PCI IDs of the PCIR header and post_pci: S3, 86C764 Trio64, which the Trio64V+ shares
 ; (PCI-IDS; ROM-2), so this image also boots on a Trio64 (bios.md).
@@ -26,11 +28,13 @@
 %define HAS_3C3_WAKE     1      ; 3C3h = 01h after the unlock, whatever the chip answered (POST-46)
 %define HAS_EDO1         1      ; CR36 bits 3-2 = 00b is 1-cycle EDO (POST-47)
 %define HAS_4MB_EDO      1      ; 4 MB tried with either memory type (POST-48)
-%define HAS_STREAMS      1      ; the streams FIFO MM81EC written at POST (POST-49, issue #372)
+%define HAS_STREAMS      1      ; the streams FIFO MM81EC = 00003000h (POST-49's power-on value)
+                                ;   written at POST, which POST-49 does not ask, instead of in
+                                ;   each mode set as MODE-153 asks (issue #372, Q-2026-12-12-2)
 %define HAS_FIFO_M_MCLK  1      ; the display FIFO M in MCLKs, one value in every mode (MODE-153)
 
 ; CR54 in the VGA modes (s3-trio64/mode/s3regs.inc): 30h, M = 6 MCLKs, the value of every mode on the
-; Trio64V+ (CR54 bit 2 the sixth bit, db018 CR54; MODE-153, decision VP-FIFO-2; issue #364), as
+; Trio64V+ (CR54 bit 2 the sixth bit, V+ CR54, 7.5; MODE-153, decision VP-FIFO-2; issue #364), as
 ; vesaparm.py writes it for the VESA modes (VPLUS_M).
 %define VGA_CR54         0x30
 

@@ -1,14 +1,16 @@
-; vga/vbe/ddc.inc - INT 10h AX=4F15h, VBE/DDC: the monitor's EDID over DDC2B. In an image whose
-; profile has HAS_DDC (86c765.vbi), with the lines the chip's (chip_ddc_open, chip_ddc_close,
-; chip_ddc_set, chip_ddc_get; on the Trio64V+ its serial port, s3-trio64/765/ddcserial.inc); the
-; others (86c764.vbi) answer as a board without DDC lines (vga/vbe/ddcnone.inc).
+; vga/vbe/ddc.inc - INT 10h AX=4F15h, VBE/DDC: the monitor's EDID over DDC2B (VBE-103). In an
+; image whose profile has HAS_DDC (86c765.vbi), with the lines the chip's (chip_ddc_open,
+; chip_ddc_close, chip_ddc_set, chip_ddc_get; on the Trio64V+ its serial port,
+; s3-trio64/765/ddcserial.inc); the others (86c764.vbi) answer as a board without DDC lines
+; (vga/vbe/ddcnone.inc).
 ; Layer: generic
 ;
 ; For a newcomer: a DDC2B monitor holds a 128-byte description of itself (the EDID: its name, its
 ; sizes, the timings it takes) in a small memory on the two DDC lines of the VGA connector, pin 15
-; the clock (SCL) and pin 12 the data (SDA). The lines are an I2C bus: the BIOS is the only
-; controller, the monitor answers at the address A0h (write) and A1h (read). Each line is pulled
-; HIGH by a resistor and driven only LOW, so either side can hold it down. A transfer is START
+; the clock (SCL) and pin 12 the data (SDA) (VBE-103, VGADOC PINOUT.TXT). The lines are an I2C
+; bus: the BIOS is the only controller, the monitor answers at the address A0h (write) and A1h
+; (read) (VBE-103). Each line is pulled HIGH by a resistor and driven only LOW, so either side can
+; hold it down (I2C 3.1.1). A transfer is START
 ; (SDA falls while SCL is HIGH), bytes of eight bits, most significant first, each followed by an
 ; acknowledge bit from the receiver (LOW = ACK), then STOP (SDA rises while SCL is HIGH). The
 ; I2C-bus specification (extract cleanroom-facts/s3/cleanroom/primary-extracts/i2c-bus-standard-mode.md)
@@ -34,14 +36,15 @@
 ; (otherwise VBE-4). With the caller's IF = 1 they are on between the accesses to the lines, so
 ; the BIOS clock and serial input keep running during the call; the chip turns them off around
 ; each access of its own (chip_ddc_set, chip_ddc_get) and finds every register a program reads as
-; the caller left it (VBE-112). With the caller's IF = 0 they stay off. The IRET gives the caller's
-; IF back.
+; the caller left it (VBE-106, VBE-112). With the caller's IF = 0 they stay off. The IRET gives the
+; caller's IF back.
 ;
 ; Timing (VBE-104): every wait is at least 12 units of PIT channel 0 (pit_read, vga/hw/timer.inc),
-; 6 PIT clocks or more whether channel 0 counts by 1 (mode 2) or by 2 (mode 3), so 5.0 us or more:
-; past the 4.7 us of tLOW, tSU;STA and tBUF, and the 4.0 us of tHIGH, tHD;STA and tSU;STO. The
+; 6 PIT clocks or more whether channel 0 counts by 1 (mode 2) or by 2 (mode 3, timer.inc
+; pit_delay), so 5.0 us or more: past the 4.7 us of tLOW, tSU;STA and tBUF, the 4.0 us of tHIGH,
+; tHD;STA and tSU;STO, and the 3.45 us of tVD;DAT (I2C 6.1 table 11). The
 ; clock runs below 100 kHz on any CPU, and no wait depends on IRQ 0 or the BIOS tick (CONV-5). A
-; wait ends after a bounded number of PIT reads, a stopped counter included (CONV-6). A clock a
+; wait ends after a bounded number of PIT reads, a stopped counter included (CONV-5). A clock a
 ; device holds LOW (clock stretching) is waited for 400 waits, 2 ms or more, then the transfer
 ; fails; before each read a data line held LOW gets up to nine clock pulses and a STOP (bus clear,
 ; I2C 3.1.16). The read of 128 bytes takes a few tens of milliseconds.
@@ -59,7 +62,7 @@ EDID_WRITE      equ 0xA0        ; the EDID device's address, write (VBE-103)
 EDID_READ       equ 0xA1        ;   read
 EDID_SIZE       equ 128         ; block 0 (RBIL table 00127)
 DDC_UNITS       equ 12          ; PIT units in a wait: 5.0 us or more (header)
-DDC_WAIT_READS  equ 1000        ; the bound on PIT reads in a wait
+DDC_WAIT_READS  equ 1000        ; the bound on PIT reads in a wait (CONV-5)
 DDC_STRETCH     equ 400         ; waits for a clock held LOW: 2 ms or more (VBE-104)
 
 ; The call's locals, below the caller frame (int10_return drops them): the lines as last set, then
@@ -271,10 +274,10 @@ i2c_get:
         mov bh, ah
         call sda_hi                     ; SDA to the device
         mov cx, 8
-.bit:   call ddc_wait                   ; tLOW
+.bit:   call ddc_wait                   ; tLOW, and the device's bit valid (tVD;DAT)
         call scl_hi
         jc .x
-        call ddc_wait                   ; tHIGH, the bit valid (tVD;DAT)
+        call ddc_wait                   ; tHIGH
         call chip_ddc_get
         and al, DDC_SDA
         add al, 0x100 - DDC_SDA       ; CF = 1 when SDA was HIGH

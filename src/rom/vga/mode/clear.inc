@@ -21,7 +21,8 @@
 ; PRM: about a dword per clock plus the bus).
 ; A VESA text mode clears its 32 KB buffer as the standard text modes do: the font is in plane 2
 ; by now (project choice). The standard modes keep the CPU clear: 32 to 64 KB, where the engine
-; gains about a millisecond and in mode 12h was slower (ENGPOC: 5 ms against 2 ms).
+; gains about a millisecond and in mode 12h was slower: 5 ms against 2 ms (card run with our ROM
+; on both 764 cards, the engine test tool ENGPOC, 25 November 2026; issue #72, PR #134).
 ; Clobbers: EAX, ECX, DI.
 clear_buffer:
         call current_mode_row

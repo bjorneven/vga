@@ -2,6 +2,9 @@
 ; video vectors (POST-37), and the index registers on standard registers at its end (CONV-14).
 ; Layer: generic
 ;
+; For a newcomer: the BIOS data area is IBM section 3, "BIOS Data Area" (page 3-3), Ferraro 9.3.2
+; and Table 9.8, and RBIL MEMORY.LST #M0024-#M0027.
+;
 ; Routines: post_bda, post_indexes.
 
 ; ---------------------------------------------------------------------------
@@ -9,9 +12,11 @@
 ; fills the fields that belong to a mode; these are the ones that describe the adapter.
 ;   0087h = 60h: 256 KB (bits 6-5, POST-19), colour display (bit 1 = 0, POST-42), cursor
 ;           emulation on (bit 0 = 0), the video system active (BDA-14)
-;   0088h = 09h: switch setting 9h, no feature connector bits (BDA-15)
+;   0088h = 09h: switch setting 9h (BDA-15: RBIL and VGADOC give 9h on a VGA); bits 7-4, the
+;           feature connector bits, 0: POST reads no feature connector (project choice)
 ;   0089h = 11h: 400 lines for the text modes (bits 7, 4 = 01b), VGA active (bit 0); default
-;           palette loading on, grey summing off, colour display (bits 3-1 = 0) (BDA-16)
+;           palette loading on, grey summing off, colour display (bits 3-1 = 0) (BDA-16,
+;           POST-42)
 ;   008Ah = 0Bh: the DCC table entry of a VGA with a colour display, no alternate (BDA-18, TAB-22)
 ;   00A8h: the save pointer table in the ROM (BDA-19, TAB-16; vga/tables/tables.inc)
 ; INT 1Fh: the 8x8 glyphs of codes 80h-FFh; INT 43h: the 8x8 font (TAB-28).

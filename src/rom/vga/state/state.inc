@@ -26,32 +26,37 @@
 ; across the end (assembly.md).
 ;
 ; The cases the rules settle (B1C-1 to B1C-5, B1C00-2, answering the AH=1Ch open questions of
-; bios-rules.md), and the project choices where they still leave one open:
+; bios-rules.md, section AH=11h-1Ch), and the project choices where they still leave one open
+; (the open questions below are that section's):
 ;   Hardware offset 09h: the miscellaneous output register, not SR00 (B1C-3 allows it; RBIL and
 ;     VGADOC name SR00). It is offset 09h of a parameter table entry, which the rest of the block
 ;     follows byte for byte, and the restore puts MISC back with its CRTC address (3B4h/3D4h) and
 ;     clock (B1C-2). SR00 needs no saving: the restore leaves the sequencer running (03h), as
-;     every mode does.
-;   The attribute index (open question 26) is saved and restored with its palette address source
-;     bit (project choice); the index/data flip-flop is left at "index", as every call here
-;     leaves it (B10-4).
+;     every mode does (B00-8: "the sequencer runs (SR00=03h)").
+;   The attribute index (bios-rules open question 26 (AH=11h-1Ch)) is saved and restored with
+;     its palette address source bit (project choice); the index/data flip-flop is left at
+;     "index", as every call here leaves it (B10-4).
 ;   BIOS data (B1C-4): not RBIL's 96 bytes from 0040:0049h as they are. That range holds the
 ;     timer count (006Ch), the keyboard buffer pointers (0080h-0083h) and the disk status bytes
 ;     too, and putting old values back into them would stop the clock and lose keys. Kept
 ;     instead: the video fields 0049h-0066h, 0084h-008Ah, the save pointer 00A8h, the equipment
-;     word's video bits (0010h bits 5-4: the mode set writes them, B00-18) and the font pointers
-;     INT 1Fh and INT 43h (the mode set writes INT 43h, B00-16).
+;     word's video bits (0010h bits 5-4: the mode set writes them, B00-19, BDA-1; B1C-4 names
+;     them) and the font pointers INT 1Fh and INT 43h (TAB-11, B1C-4; the mode set writes
+;     INT 43h, B00-16).
 ;   DAC (B1C-5): the restore leaves the DAC in the saved mode with the saved pixel address; a
 ;     triple the caller had half read or written starts again at red. In read mode, which entry
-;     the next read gives is open (open question 29); this gives the saved address.
+;     the next read gives is open (bios-rules open question 29 (AH=11h-1Ch)); this gives the
+;     saved address.
 ;   CX (B1C-1): only bits 0-2 count; the reserved bits 3-15 are ignored (B1C-1 allows it; bit 3,
 ;     the Super VGA class, is 4F04h's alone: AH=1Ch keeps the VGA's buffer, VBE12 6.6 notes). With
 ;     none of bits 0-2 set, AX=1C00h returns BX = 0 (B1C-1 leaves it open, project choice) and
 ;     AX=1C01h, 1C02h touch nothing; all return AL = 1Ch.
 ;   The sizes (B1C00-2): no fixed BX is required; each class is as long as its layout.
-;   Saving changes nothing (open question 27, B1C-7): every index register and the DAC state are put back.
-;   The latches are read through CR22 (T32/64 14-32) without a memory read; the restore loads
-;     them with a read of A000:FFFFh in planar mode and puts the four bytes there back (open question 27).
+;   Saving changes nothing (bios-rules open question 27 (AH=11h-1Ch), B1C-7): every index
+;     register and the DAC state are put back.
+;   The latches are read through CR22 (T32/64 CR22) without a memory read; the restore loads
+;     them with a read of A000:FFFFh in planar mode and puts the four bytes there back
+;     (bios-rules open question 27 (AH=11h-1Ch)).
 ;   The chip's registers are not saved: the classes are the VGA's (B1C-2). A state saved in a VGA
 ;     mode restores in any VGA mode, as each VGA mode set puts the chip's registers back to their VGA
 ;     values (vga/mode/modeset.inc); one saved in a VESA mode restores its VGA part only.
@@ -200,8 +205,8 @@ bda_restore:
 ; ---------------------------------------------------------------------------
 
 ; dac_save: the DAC block at ES:DI: the DAC's mode (3C7h bits 1-0: 00b write, 11b read, T32/64
-; DAC_STS; Ferraro 10.7.4 has the two values the other way round, the data book is the chip's),
-; the pixel address (3C8h, T32/64 DAC_WR_AD), the mask, the 256 colours, and AR14. The colours are read
+; 3C7h; Ferraro 10.7.4 has the two values the other way round, the data book is the chip's),
+; the pixel address (3C8h, T32/64 3C8h), the mask, the 256 colours, and AR14. The colours are read
 ; through the read index, so the mode and address are put back after (dac_state). Kept: DI.
 ; Clobbers: AX, CX, DX.
 dac_save:
@@ -279,7 +284,7 @@ bda_fields:
         dw BDA_SEG * 16 + BDA_MODE, 0x67 - BDA_MODE     ; 0049h-0066h: mode to CGA palette (BDA-2 to BDA-11)
         dw BDA_SEG * 16 + BDA_LAST_ROW, 0x8B - BDA_LAST_ROW     ; 0084h-008Ah: rows to DCC index (BDA-12 to BDA-18)
         dw BDA_SEG * 16 + BDA_SAVE_PTR, 4               ; the save pointer (BDA-19)
-        dw VEC_INT1F, 4                                 ; INT 1Fh, INT 43h: the font pointers (TAB-28)
+        dw VEC_INT1F, 4                                 ; INT 1Fh, INT 43h: the font pointers (TAB-11, B1C-4)
         dw VEC_INT43, 4
         dw 0, 0
 section .text

@@ -14,13 +14,14 @@
 ; SR01 bit 5 back as the caller had it (B10-13, decision DAC-BLANK; screen_off, screen_set in
 ; vga/hw/regs.inc): a screen that AH=12h BL=36h turned off stays off. AL=10h and 15h, one entry each,
 ; do not touch SR01. AL=10h and 12h sum to grey with grey summing on (0040:0089h bit 1, B10-9) and
-; also with a monochrome display (bit 2, B10-15, decision DAC-MONO).
+; also with a monochrome display (bit 2, B10-15, decision DAC-MONO). AL=10h, 12h, 15h, 17h and
+; 1Bh take the entry from BL alone and ignore BH (B10-14, decision DAC-BH).
 ;
 ; Routines: dac_set_one, dac_set_block, dac_get_one, dac_get_block, dac_set_mask, dac_get_mask,
 ; dac_grey_block. dac_table, dac_rgb and dac_grey are in vga/palette/modepal.inc.
 
-; AL=10h (B1010-1, B10-9, B10-15; Ferraro 11.11.1): DAC entry BL = red DH, green CH, blue CL; grey
-; with grey summing on or a monochrome display (dac_rgb_if).
+; AL=10h (B1010-1, B10-9, B10-14, B10-15; Ferraro 11.11.1): DAC entry BL = red DH, green CH,
+; blue CL; grey with grey summing on or a monochrome display (dac_rgb_if).
 dac_set_one:
         mov dx, DAC_WRITE_INDEX
         mov al, [bp+CALLER_BL]
@@ -33,10 +34,10 @@ dac_set_one:
         call dac_rgb_if
         jmp int10_return
 
-; AL=12h (B1012-1, B1012-2, B10-9, B10-13, B10-15; Ferraro 11.11.2): CX entries from BL = the red,
-; green, blue triples at ES:DX; grey with grey summing on or a monochrome display; the screen off
-; for the transfer. The DAC's write index steps by itself after each triple (Ferraro 10.7.1).
-; dac_table_if (vga/palette/modepal.inc) sends them, as one REP OUTSB when it can.
+; AL=12h (B1012-1, B1012-2, B10-9, B10-13, B10-14, B10-15; Ferraro 11.11.2): CX entries from BL
+; = the red, green, blue triples at ES:DX; grey with grey summing on or a monochrome display; the
+; screen off for the transfer. The DAC's write index steps by itself after each triple (Ferraro
+; 10.7.1). dac_table_if (vga/palette/modepal.inc) sends them, as one REP OUTSB when it can.
 dac_set_block:
         mov cx, [bp+CALLER_CX]  ; CX = the count
         test cx, cx
@@ -53,7 +54,8 @@ dac_set_block:
         call dac_table_if
         jmp dac_block_end
 
-; AL=15h (B1015-1; Ferraro 11.11.4): DH = red, CH = green, CL = blue of DAC entry BL, 6 bits.
+; AL=15h (B1015-1, B10-14; Ferraro 11.11.4): DH = red, CH = green, CL = blue of DAC entry BL,
+; 6 bits.
 dac_get_one:
         mov dx, DAC_READ_INDEX
         mov al, [bp+CALLER_BL]
@@ -70,9 +72,9 @@ dac_get_one:
         mov [bp+CALLER_CL], al
         jmp int10_return
 
-; AL=17h (B1017-1, B1017-2, B10-13; Ferraro 11.11.5): ES:DX -> 3 x CX bytes = red, green, blue of
-; CX entries from BL, the screen off for the transfer. The DAC's read index steps by itself after
-; each triple (Ferraro 10.7.2).
+; AL=17h (B1017-1, B1017-2, B10-13, B10-14; Ferraro 11.11.5): ES:DX -> 3 x CX bytes = red,
+; green, blue of CX entries from BL, the screen off for the transfer. The DAC's read index steps
+; by itself after each triple (Ferraro 10.7.2).
 dac_get_block:
         mov bx, [bp+CALLER_CX]  ; BX = the count
         or bx, bx
@@ -112,9 +114,9 @@ dac_get_mask:
         mov [bp+CALLER_BL], al
         jmp int10_return
 
-; AL=1Bh (B101Bh-1, B101B-2, B101B-3, B10-11, B10-13; Ferraro 11.11.7): CX entries from BL become grey,
-; whether grey summing is on or not: each entry is read, summed (dac_grey) and written back, the
-; screen off for the transfer.
+; AL=1Bh (B101Bh-1, B101B-2, B101B-3, B10-11, B10-13, B10-14; Ferraro 11.11.7): CX entries
+; from BL become grey, whether grey summing is on or not: each entry is read, summed (dac_grey)
+; and written back, the screen off for the transfer.
 dac_grey_block:
         mov si, [bp+CALLER_CX]  ; SI = the count
         or si, si

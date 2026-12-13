@@ -3,6 +3,11 @@
 ; and sequencer lists. Written by src/rom/vesaparm.py with vga/vbe/vesamodes.inc; do not edit.
 ; Layer: S3 Trio64 family
 ;
+; Sources: spec B MODE-104 to MODE-137 and MODE-148, MODE-153 (each row names its rule), from
+; the DMT and IBM timings of vga/vbe/vesamodes.inc (vesaparm.py's header).
+; For a reader new to these registers: T32/64 9.1 (the PLL, SR12/SR13), 7.4 (the display FIFO,
+; CR54 and CR60) and 11.4.2 with table 11-4 (an enhanced mode's registers in order).
+;
 ; A row: its CRTC and its sequencer list (reg_table lists, vga/hw/regs.inc) and CR54 with 1 MB.
 ; The display FIFO M for an MCLK of 50.11 MHz (build.py --mclk writes this file for its MCLK).
 ;
@@ -105,51 +110,51 @@
 
 ext_modes:
         dw vesa_cr_0, vesa_sr_0                 ; 100h
-        db 0x68                 ; CR54 with 1 MB: FIFO M = 13 (issue #156)
+        db 0x68                 ; CR54 with 1 MB: FIFO M = 13 (MODE-137; issue #156)
         dw vesa_cr_0, vesa_sr_0                 ; 101h
-        db 0x68                 ; CR54 with 1 MB: FIFO M = 13 (issue #156)
+        db 0x68                 ; CR54 with 1 MB: FIFO M = 13 (MODE-137; issue #156)
         dw vesa_cr_1, vesa_sr_1                 ; 102h
-        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (issue #156)
+        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (MODE-148)
         dw vesa_cr_2, vesa_sr_2                 ; 103h
-        db 0x38                 ; CR54 with 1 MB: FIFO M = 7 (issue #156)
+        db 0x38                 ; CR54 with 1 MB: FIFO M = 7 (MODE-137; issue #156)
         dw vesa_cr_1, vesa_sr_3                 ; 104h
-        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (issue #156)
+        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (MODE-148)
         dw vesa_cr_3, vesa_sr_4                 ; 105h
-        db 0x20                 ; CR54 with 1 MB: FIFO M = 4 (issue #156)
+        db 0x20                 ; CR54 with 1 MB: FIFO M = 4 (MODE-137; issue #156)
         dw vesa_cr_4, vesa_sr_5                 ; 107h
-        db 0x28                 ; CR54 with 1 MB: FIFO M = 5 (issue #156)
+        db 0x28                 ; CR54 with 1 MB: FIFO M = 5 (MODE-137; issue #156)
         dw vesa_cr_5, vesa_sr_6                 ; 108h
-        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (issue #156)
+        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (MODE-148)
         dw vesa_cr_5, vesa_sr_7                 ; 109h
-        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (issue #156)
+        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (MODE-148)
         dw vesa_cr_5, vesa_sr_7                 ; 10Ah
-        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (issue #156)
+        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (MODE-148)
         dw vesa_cr_5, vesa_sr_7                 ; 10Bh
-        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (issue #156)
+        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (MODE-148)
         dw vesa_cr_5, vesa_sr_7                 ; 10Ch
-        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (issue #156)
+        db 0xF8                 ; CR54 with 1 MB: FIFO M = 31 (MODE-148)
         dw vesa_cr_6, vesa_sr_8                 ; 10Dh
-        db 0x68                 ; CR54 with 1 MB: FIFO M = 13 (issue #156)
+        db 0x68                 ; CR54 with 1 MB: FIFO M = 13 (MODE-137; issue #156)
         dw vesa_cr_7, vesa_sr_8                 ; 10Eh
-        db 0x68                 ; CR54 with 1 MB: FIFO M = 13 (issue #156)
+        db 0x68                 ; CR54 with 1 MB: FIFO M = 13 (MODE-137; issue #156)
         dw vesa_cr_8, vesa_sr_8                 ; 10Fh
-        db 0x30                 ; CR54 with 1 MB: FIFO M = 6 (issue #156)
+        db 0x30                 ; CR54 with 1 MB: FIFO M = 6 (MODE-137; issue #156)
         dw vesa_cr_9, vesa_sr_0                 ; 110h
-        db 0x30                 ; CR54 with 1 MB: FIFO M = 6 (issue #156)
+        db 0x30                 ; CR54 with 1 MB: FIFO M = 6 (MODE-137; issue #156)
         dw vesa_cr_10, vesa_sr_0                 ; 111h
-        db 0x30                 ; CR54 with 1 MB: FIFO M = 6 (issue #156)
+        db 0x30                 ; CR54 with 1 MB: FIFO M = 6 (MODE-137; issue #156)
         dw vesa_cr_11, vesa_sr_0                 ; 112h
-        db 0x30                 ; CR54 with 1 MB: FIFO M = 6 (issue #156)
+        db 0x30                 ; CR54 with 1 MB: FIFO M = 6 (MODE-137; issue #156)
         dw vesa_cr_12, vesa_sr_2                 ; 113h
-        db 0x18                 ; CR54 with 1 MB: FIFO M = 3 (issue #156)
+        db 0x18                 ; CR54 with 1 MB: FIFO M = 3 (MODE-137; issue #156)
         dw vesa_cr_13, vesa_sr_2                 ; 114h
-        db 0x18                 ; CR54 with 1 MB: FIFO M = 3 (issue #156)
+        db 0x18                 ; CR54 with 1 MB: FIFO M = 3 (MODE-137; issue #156)
         dw vesa_cr_14, vesa_sr_2                 ; 115h
-        db 0x18                 ; CR54 with 1 MB: FIFO M = 3 (issue #156)
+        db 0x18                 ; CR54 with 1 MB: FIFO M = 3 (MODE-137; issue #156)
         dw vesa_cr_15, vesa_sr_4                 ; 116h
-        db 0x20                 ; CR54 with 1 MB: FIFO M = 4 (issue #156)
+        db 0x20                 ; CR54 with 1 MB: FIFO M = 4 (MODE-137; issue #156)
         dw vesa_cr_16, vesa_sr_4                 ; 117h
-        db 0x20                 ; CR54 with 1 MB: FIFO M = 4 (issue #156)
+        db 0x20                 ; CR54 with 1 MB: FIFO M = 4 (MODE-137; issue #156)
 %if $ - ext_modes != VESA_MODES * EXT_ROW
 %error "ext_modes: one row of EXT_ROW bytes for each row of vesa_modes"
 %endif
@@ -161,7 +166,7 @@ vesa_cr_0:                ; S3 CRTC registers of 100h, 101h
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0x5A     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x17     ; CR3A: 8-bit path, 3 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0xD8     ; CR54: FIFO M = 27 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0xD8     ; CR54: FIFO M = 27 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_sr_0:                ; S3 sequencer registers of 100h, 101h, 110h, 111h, 112h
         db 0x15, 0x51, 0x02     ; SR15: bits 6, 0 = 0, bit 1 = 1, bit 4 = 0 (MODE-121, MODE-122, CLK-7)
@@ -189,7 +194,7 @@ vesa_cr_2:                ; S3 CRTC registers of 103h
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0x7A     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x16     ; CR3A: 8-bit path, 2 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0x80     ; CR54: FIFO M = 16 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0x80     ; CR54: FIFO M = 16 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_sr_2:                ; S3 sequencer registers of 103h, 113h, 114h, 115h
         db 0x15, 0x51, 0x02     ; SR15: bits 6, 0 = 0, bit 1 = 1, bit 4 = 0 (MODE-121, MODE-122, CLK-7)
@@ -212,7 +217,7 @@ vesa_cr_3:                ; S3 CRTC registers of 105h
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0x9E     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x16     ; CR3A: 8-bit path, 2 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0x48     ; CR54: FIFO M = 9 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0x48     ; CR54: FIFO M = 9 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_sr_4:                ; S3 sequencer registers of 105h, 116h, 117h
         db 0x15, 0x51, 0x02     ; SR15: bits 6, 0 = 0, bit 1 = 1, bit 4 = 0 (MODE-121, MODE-122, CLK-7)
@@ -229,7 +234,7 @@ vesa_cr_4:                ; S3 CRTC registers of 107h
         db 0x5E, 0xFF, 0x51     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0xC9     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x15     ; CR3A: 8-bit path, 1 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0x28     ; CR54: FIFO M = 5 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0x28     ; CR54: FIFO M = 5 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_sr_5:                ; S3 sequencer registers of 107h
         db 0x15, 0x51, 0x12     ; SR15: bits 6, 0 = 0, bit 1 = 1, bit 4 = 1 (MODE-121, MODE-122, CLK-7)
@@ -257,7 +262,7 @@ vesa_cr_6:                ; S3 CRTC registers of 10Dh
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0x5A     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x17     ; CR3A: 8-bit path, 3 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0xD8     ; CR54: FIFO M = 27 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0xD8     ; CR54: FIFO M = 27 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_sr_8:                ; S3 sequencer registers of 10Dh, 10Eh, 10Fh
         db 0x15, 0x51, 0x12     ; SR15: bits 6, 0 = 0, bit 1 = 1, bit 4 = 1 (MODE-121, MODE-122, CLK-7)
@@ -274,7 +279,7 @@ vesa_cr_7:                ; S3 CRTC registers of 10Eh
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0x5A     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x17     ; CR3A: 8-bit path, 3 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0xD8     ; CR54: FIFO M = 27 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0xD8     ; CR54: FIFO M = 27 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_cr_8:                ; S3 CRTC registers of 10Fh
         db 0x67, 0xFF, 0xD0     ; CR67: colour mode 13 (MODE-124, T32/64 table 8-1)
@@ -284,7 +289,7 @@ vesa_cr_8:                ; S3 CRTC registers of 10Fh
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0x2C     ; CR3B: FIFO fetch start, CR02 + 4, not CR00 - 5 (issue #165)
         db 0x3A, 0xBF, 0x17     ; CR3A: 8-bit path, 3 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0x68     ; CR54: FIFO M = 13 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0x68     ; CR54: FIFO M = 13 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_cr_9:                ; S3 CRTC registers of 110h
         db 0x67, 0xFF, 0x30     ; CR67: colour mode 3 (MODE-124, T32/64 table 8-1)
@@ -294,7 +299,7 @@ vesa_cr_9:                ; S3 CRTC registers of 110h
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0xBE     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x17     ; CR3A: 8-bit path, 3 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0x68     ; CR54: FIFO M = 13 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0x68     ; CR54: FIFO M = 13 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_cr_10:                ; S3 CRTC registers of 111h
         db 0x67, 0xFF, 0x50     ; CR67: colour mode 5 (MODE-124, T32/64 table 8-1)
@@ -304,7 +309,7 @@ vesa_cr_10:                ; S3 CRTC registers of 111h
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0xBE     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x17     ; CR3A: 8-bit path, 3 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0x68     ; CR54: FIFO M = 13 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0x68     ; CR54: FIFO M = 13 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_cr_11:                ; S3 CRTC registers of 112h
         db 0x67, 0xFF, 0xD0     ; CR67: colour mode 13 (MODE-124, T32/64 table 8-1)
@@ -314,7 +319,7 @@ vesa_cr_11:                ; S3 CRTC registers of 112h
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0x5A     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x17     ; CR3A: 8-bit path, 3 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0x30     ; CR54: FIFO M = 6 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0x30     ; CR54: FIFO M = 6 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_cr_12:                ; S3 CRTC registers of 113h
         db 0x67, 0xFF, 0x30     ; CR67: colour mode 3 (MODE-124, T32/64 table 8-1)
@@ -324,7 +329,7 @@ vesa_cr_12:                ; S3 CRTC registers of 113h
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0xFE     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x16     ; CR3A: 8-bit path, 2 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0x38     ; CR54: FIFO M = 7 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0x38     ; CR54: FIFO M = 7 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_cr_13:                ; S3 CRTC registers of 114h
         db 0x67, 0xFF, 0x50     ; CR67: colour mode 5 (MODE-124, T32/64 table 8-1)
@@ -334,7 +339,7 @@ vesa_cr_13:                ; S3 CRTC registers of 114h
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0xFE     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x16     ; CR3A: 8-bit path, 2 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0x38     ; CR54: FIFO M = 7 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0x38     ; CR54: FIFO M = 7 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_cr_14:                ; S3 CRTC registers of 115h
         db 0x67, 0xFF, 0xD0     ; CR67: colour mode 13 (MODE-124, T32/64 table 8-1)
@@ -344,7 +349,7 @@ vesa_cr_14:                ; S3 CRTC registers of 115h
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0x7A     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x16     ; CR3A: 8-bit path, 2 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0x18     ; CR54: FIFO M = 3 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0x18     ; CR54: FIFO M = 3 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_cr_15:                ; S3 CRTC registers of 116h
         db 0x67, 0xFF, 0x30     ; CR67: colour mode 3 (MODE-124, T32/64 table 8-1)
@@ -354,7 +359,7 @@ vesa_cr_15:                ; S3 CRTC registers of 116h
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0x46     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x16     ; CR3A: 8-bit path, 2 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0x20     ; CR54: FIFO M = 4 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0x20     ; CR54: FIFO M = 4 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF
 vesa_cr_16:                ; S3 CRTC registers of 117h
         db 0x67, 0xFF, 0x50     ; CR67: colour mode 5 (MODE-124, T32/64 table 8-1)
@@ -364,5 +369,5 @@ vesa_cr_16:                ; S3 CRTC registers of 117h
         db 0x5E, 0xFF, 0x40     ; CR5E: vertical bits 10 (MODE-115, MODE-116)
         db 0x3B, 0xFF, 0x46     ; CR3B: FIFO fetch start, CR00 - 5 (MODE-134)
         db 0x3A, 0xBF, 0x16     ; CR3A: 8-bit path, 2 refreshes a line (MODE-130)
-        db 0x54, 0xFF, 0x20     ; CR54: FIFO M = 4 with 2 or 4 MB (issue #156)
+        db 0x54, 0xFF, 0x20     ; CR54: FIFO M = 4 with 2 or 4 MB (MODE-137; issue #156)
         db 0xFF

@@ -16,7 +16,9 @@
 ; How the PIT is used: channel 0 is the system timer; we only latch and read it (command 00h to
 ; port 43h), never reprogram it, because its mode and divisor belong to the system BIOS. Channel 2
 ; drives the speaker; we program it for the tone and for the exact hold, and put the speaker gate
-; (port 61h) back as found. The 8254's command word and latch protocol: RBIL PORTS.A, port 0043h.
+; (port 61h) back as found. The 8254's command word and latch protocol: the PoC notes ("What the
+; code relies on": the latch command, the command word to 43h before the count at 42h, port 61h as
+; found) and the allowlist's public PC facts (the 8254 PIT, port 61h).
 
 ; pit_read: AX = the current count of channel 0 (it counts down). Kept: everything but AX.
 pit_read:
@@ -106,6 +108,9 @@ hold:   in al, SPEAKER_PORT
 ; 54.9 ms wrap), the speaker bits as found afterwards (B0E-9). Channel 2 gets the command word
 ; first: it selects channel 2, mode 3 (square wave) and the low-then-high byte order, so the
 ; count bytes that follow land as meant whatever the system BIOS left in channel 2.
+; The tone: B0E-9 prescribes none. 896 Hz (count 1331) is the bell of IBM's PC system BIOS, kept
+; by the owner's choice (13 December 2026: IBM may be named and followed, as the IBM mark of the
+; header); the IBM reference we hold (IBM) does not give it.
 ; Clobbers: AX, BX, CX.
 BEEP_HZ equ 896
 

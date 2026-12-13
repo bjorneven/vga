@@ -24,10 +24,11 @@
 ; scroll_window, scroll_lines, scroll_page_up.
 
 ; text_wr: text_seg for the functions that write the text buffer; in a text mode it also sets
-; SR02 (map mask) to 03h, the value of every text mode, so the writes land in planes 0 and 1 only
-; and never in the font in plane 2. Why: a system BIOS POST seen on a real mainboard drew its
-; logo with SR02 = 0Fh in mode 03h and then printed with AH=09h; without this its text would
-; overwrite the font, as any program's that leaves SR02 changed in a text mode (project choice).
+; SR02 (map mask) to 03h, the value of every text mode (MODE-18), so the writes land in planes 0
+; and 1 only and never in the font in plane 2. Why: a system BIOS POST seen on a real mainboard
+; drew its logo with SR02 = 0Fh in mode 03h and then printed with AH=09h; without this its text
+; would overwrite the font, as any program's that leaves SR02 changed in a text mode (project
+; choice).
 ; The sequencer index comes back as found (CONV-9): a program may have set 3C4h for its own
 ; writes to 3C5h before it prints.
 ; Clobbers: AX.
@@ -89,7 +90,9 @@ fill_words:
 ; to DH, DL (lower right) of the active page up (06h) or down (07h) by AL lines; the lines that
 ; come in are blanks (20h) in attribute BH. AL = 0, or AL at least the window's height, blanks
 ; the whole window. A corner beyond the screen is taken at the screen's edge; cells outside the
-; window keep their values. In a graphics mode gfx_scroll moves the pixels of the window's cells.
+; window keep their values (B06-4). AL above the height and the corner beyond the screen are
+; project choices: bios-rules open questions 10 and 11 (AH=01h-0Eh, 13h) leave both open.
+; In a graphics mode gfx_scroll moves the pixels of the window's cells.
 ; ---------------------------------------------------------------------------
 i10_scroll:
         mov cx, [bp+CALLER_CX]  ; CH, CL = top, left
@@ -300,7 +303,8 @@ i10_read_char:
 ; AH=09h, 0Ah (B09-1 to B09-4, B0A-1; Ferraro 11.7.2, 11.7.3), text modes: the character AL, CX
 ; times, from the cursor of page BH on, the cells following each other in memory (past the end
 ; of a row into the next); 09h with the attribute BL, 0Ah keeps each cell's attribute. Control
-; codes are written as characters, and the cursor stays. Graphics modes: gfx_write_char.
+; codes are written as characters, and the cursor stays. CX = 0 writes nothing (project choice:
+; bios-rules open question 16 (AH=01h-0Eh, 13h) leaves it open). Graphics modes: gfx_write_char.
 ; ---------------------------------------------------------------------------
 i10_write_char:
         call text_wr

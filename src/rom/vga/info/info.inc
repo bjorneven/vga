@@ -19,11 +19,13 @@
 ; AX=1A00h (B1A00-1 to B1A00-3): AL = 1Ah, BL = the active display code, BH = the alternate one:
 ; the pair 0040:008Ah selects in the DCC table, found through 0040:00A8h -> the secondary save
 ; pointer table (offset 10h) -> the DCC table (offset 02h). An index past the table's end gives
-; FFh, FFh (unknown).
+; FFh, FFh (unknown, B1A00-2's code; project choice: bios-rules open question 19 (AH=11h-1Ch)
+; leaves it open).
 ;
 ; AX=1A01h (B1A01-1, BDA-18): BL = the active, BH = the alternate display code. 0040:008Ah = the
 ; number of the table entry that holds the pair, and AL = 1Ah. An entry stores the alternate
-; display type, then the active one (TAB-22), so the pair has to match in that order. A pair no
+; display type, then the active one (TAB-22; primary-extracts/ibm-bios-dcc-table.md), so the
+; pair has to match in that order. A pair no
 ; entry holds also returns AL = 1Ah but records nothing: 0040:008Ah keeps its value (B1A01-1).
 ; ---------------------------------------------------------------------------
 i10_dcc:
@@ -62,7 +64,7 @@ dcc_table_ptr:
         ret
 
 ; dcc_get: AL = the active display code, AH = the alternate one, from the DCC table (FFh, FFh
-; past its end). In: DS = 0040h. Clobbers: BX, SI.
+; past its end: project choice, above). In: DS = 0040h. Clobbers: BX, SI.
 dcc_get:
         push es
         call dcc_table_ptr
@@ -79,7 +81,9 @@ dcc_get:
 ; ---------------------------------------------------------------------------
 ; AH=1Bh, BX = 0000h (B1B-1 to B1B-14; Ferraro 11.15.2, Table 9.10; RBIL INT 10/AH=1Bh, #00040):
 ; the state of the current mode into the 64 bytes at ES:DI, and AL = 1Bh. Another BX (an
-; implementation type no VGA defines) returns as it came (B1B-1). The block, by offset:
+; implementation type no VGA defines) returns as it came (project choice: B1B-1 defines
+; BX = 0000h only, and bios-rules open question 21 (AH=11h-1Ch) leaves the rest open). The
+; block, by offset:
 ;   00h  far pointer to the static functionality table (vga/tables/tables.inc; B1B-2)
 ;   04h  0040:0049h-0066h as they are: mode, columns, page length and start, the eight cursor
 ;        positions, cursor type, active page, CRTC port, CGA mode and colour copies (B1B-3)

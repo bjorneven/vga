@@ -3,11 +3,11 @@
 ;
 ; For a newcomer: a DPMS monitor reads its power state from the two sync lines of the VGA
 ; connector. Both running is On; the horizontal sync stopped is Standby, the vertical sync stopped
-; Suspend, both stopped Off (DPMS page: standards/vesa/DPMS monitor specification.html, the table
-; of the X.Org DPMS extension; readings.md row 15). A power manager asks the BIOS for a state with
-; 4F10h (VBEPM 3.2; VBE20 5.7.1, appendix 3; RBIL INT 10h AX=4F10h) and needs no knowledge of
-; the chip. The chip holds or runs the syncs (chip_dpms_set, chip_dpms_get; on the S3 Trio64 in
-; SR0D, s3-trio64/vbe/pm.inc).
+; Suspend, both stopped Off (DPMS page: standards/vesa/DPMS monitor specification.html, its sync
+; table; readings.md row 15; the level names X11's, row 14). A power manager asks the BIOS for a
+; state with 4F10h (VBEPM 3.2; VBE20 5.7.1, appendix 3; RBIL INT 10h AX=4F10h) and needs no
+; knowledge of the chip. The chip holds or runs the syncs (chip_dpms_set, chip_dpms_get; on the
+; S3 Trio64 in SR0D, s3-trio64/vbe/pm.inc).
 ;
 ; Offered by spec C VBE-92 (decision VBE-PM; VBE-3's refusal does not apply to 4F10h): a power
 ; manager that calls 4F10h gets a picture back from it, and does not leave a screen that only a
@@ -47,13 +47,13 @@ vbe_pm:
         mov word [bp+CALLER_BX], (PM_STATES << 8) | PM_VERSION
         jmp vbe_ok
 .regs:  cmp cl, 2
-        ja vbe_fail                     ; BL=03h-FFh: not defined (VBEPM 3.2)
+        ja vbe_fail                     ; BL=03h-FFh: not defined (VBEPM 3.2), refused (VBE-136)
         je .get                         ; BL=02h: get
         mov al, ch
         cmp al, 2
         jbe .set                        ; 00h on, 01h standby, 02h suspend
         cmp al, 4
-        jne vbe_fail                    ; 03h, 08h reduced on, the rest (VBEPM 3.2.2)
+        jne vbe_fail                    ; 03h, 08h reduced on, the rest (VBE-136; VBEPM 3.2.2)
 .set:   call chip_dpms_set              ; a set: BH as the caller gave it (VBEPM 3.2.2)
         jmp vbe_ok
 .get:   call chip_dpms_get

@@ -4,7 +4,8 @@
 ; AH=0Bh is the CGA's colour select register (3D9h) as a BIOS call: a background or border colour
 ; and the choice of the two 4-colour palettes of modes 04h/05h. A VGA has no such register, so
 ; the BIOS puts the colours into the attribute controller's palette registers and keeps the CGA
-; value in 0040:0066h (Ferraro 11.8, 9.3.2; RBIL INT 10/AH=0Bh). The rules are B0B-n.
+; value in 0040:0066h (Ferraro 11.8, 9.3.2; RBIL INT 10/AH=0Bh; IBM section 2, "Interrupt 10H -
+; Video", page 2-10 on). The rules are B0B-n.
 ;
 ; Routines: i10_cga_palette (AH=0Bh); attr_return (the end of a function that selected an
 ; attribute register, here and in vga/palette/attr.inc). pal_write is in vga/palette/attr.inc, the

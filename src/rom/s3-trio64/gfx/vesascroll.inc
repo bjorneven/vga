@@ -7,12 +7,12 @@
 ; do with one window for reading and writing. The engine runs at 1 byte a pixel on lines of one
 ; of CR50's widths: the widest w that divides the bytes of a scan line, which is then k = bytes / w
 ; engine lines (640 bytes: one line 640 wide; 2560: two lines 1280 wide; 2048: two 1024 wide). At
-; 1 byte a pixel a pixel of any depth moves as its bytes, and that is the engine setup
-; engine_clear runs on both 764 cards (vga/mode/clear.inc; MODE-151); the engine's own 16 and 32 bits
-; a pixel are not used (the plan of issue #76). With k = 1 the window's lines are one rectangle
-; and move in one BitBLT; otherwise each line moves on its own, in pieces that end where an
-; engine line ends. The lines that come in are filled by the CPU through the window (any colour at
-; any depth; the engine's colour at 1 byte a pixel is one byte).
+; 1 byte a pixel a pixel of any depth moves as its bytes, and that is the engine setup engine_clear
+; runs on both 764 cards (s3-trio64/mode/clear.inc; MODE-151); the engine's own 16 and 32 bits a
+; pixel are not used (the plan of issue #76). With k = 1 the window's lines are one rectangle and
+; move in one BitBLT; otherwise each line moves on its own, in pieces that end where an engine line
+; ends. The lines that come in are filled by the CPU through the window (any colour at any depth;
+; the engine's colour at 1 byte a pixel is one byte).
 ; Not scrolled (project choice: the text drawn on, rather than the CPU copying through the banks):
 ; a line no width divides (4F06h counts 8 bytes), a window past video memory or past the engine's
 ; 4096 lines, and an engine that never goes idle (reset then, as engine_clear does).

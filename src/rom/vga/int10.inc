@@ -24,8 +24,10 @@
 ;   4Fh VBE 1.2                    vga/vbe/vbe.inc
 ; Most functions first ask what the current mode is (vga/mode/modes.inc): text or graphics, its memory
 ; model, where its pages and cells are.
-; An AH it does not handle, or a subfunction it does not handle, returns with every register
-; and flag as the caller gave them (B12-1, B1A-1: change nothing).
+; An AH it does not handle returns with every register and flag as the caller gave them, not
+; passed to INT 42h as TAB-30 describes (project choice: the system BIOS's handler knows no VGA
+; function; TAB-30's test t_errors checks this); an unhandled subfunction of AH=12h or 1Ah
+; likewise (B12-1, B1A-1: change nothing).
 ;
 ; Register convention (CONV-4): the handler saves all registers (32 bits) and DS, ES, FS and GS
 ; on entry and restores them on exit. FS and GS: CONV-4 names only DS and ES, but spec C's

@@ -29,12 +29,14 @@ CRTC_MONO       equ 0x03B4      ; CRT controller index when MISC bit 0 = 0 (Ferr
 CRTC_COLOR      equ 0x03D4      ; CRT controller index when MISC bit 0 = 1
 CRTC_TO_STATUS1 equ 6           ; input status 1 = CRTC index + 6 (3DAh/3BAh); reading it resets
                                 ; the attribute controller's index/data flip-flop (Ferraro 10.2.4)
-VGA_ENABLE      equ 0x03C3      ; video subsystem enable, bit 0 (Ferraro 3.x); on the S3 Trio64 the
-                                ; setup register instead of 46E8h when CR65 bit 2 = 1 (T32/64 14.6)
+VGA_ENABLE      equ 0x03C3      ; video subsystem enable, bit 0 (Ferraro 3.1.1, Figure 3.1); on the
+                                ; S3 Trio64 the setup register instead of 46E8h when CR65 bit 2 = 1
+                                ; (T32/64 14.6)
 
 ; ---------------------------------------------------------------------------
 ; PC platform ports: the PIT (8254), the speaker gate, PCI configuration mechanism 1
-; (PIT and speaker: RBIL PORTS.A 0040h-0043h, 0061h; PCI: PCI 2.3 section 3.2.2.3.2)
+; (PIT and speaker: the PoC notes, "What the code relies on", and the allowlist's public PC facts,
+; the 8254 PIT and port 61h; PCI: PCI 2.3 section 3.2.2.3.2)
 ; ---------------------------------------------------------------------------
 PIT_CH0         equ 0x40        ; PIT channel 0 counter (the system timer, never reprogrammed here)
 PIT_CH2         equ 0x42        ; PIT channel 2 counter (the speaker tone; free for our timing)
@@ -91,14 +93,14 @@ VEC_INT10       equ 0x10 * 4    ; video services: our handler
 VEC_INT1F       equ 0x1F * 4    ; the 8x8 glyphs of codes 80h-FFh
 VEC_INT42       equ 0x42 * 4    ; the system BIOS's video handler that we replaced
 VEC_INT43       equ 0x43 * 4    ; the 8x8 font
-VEC_INT6D       equ 0x6D * 4    ; our INT 10h entry again (many VGA BIOSes provide it)
+VEC_INT6D       equ 0x6D * 4    ; our INT 10h entry again (TAB-30; RBIL INT 6D)
 
 ; The ROM is copied to and run at C000h (PCI 2.3 6.3.3.1); the far pointers it publishes use it.
 ROMSEG          equ 0xC000
 
 ; ---------------------------------------------------------------------------
-; The video parameter table entry: 64 bytes per mode (TAB-13 to TAB-15; RBIL #M0041;
-; Ferraro 9.2.2). vga/tables/vgaparm.inc holds the table.
+; The video parameter table entry: 64 bytes per mode (TAB-13 to TAB-15; RBIL #M0041, #M0042;
+; Ferraro 9.2.2, Tables 9.30, 9.31). vga/tables/vgaparm.inc holds the table.
 ; ---------------------------------------------------------------------------
 PT_COLUMNS      equ 0x00        ; text columns
 PT_LAST_ROW     equ 0x01        ; text rows - 1
@@ -144,7 +146,8 @@ DS_COLOURS      equ 0x03        ;   256 colours, red, green, blue each
 DS_COLOUR_SEL   equ 0x303       ;   AR14, the colour select
 DS_BYTES        equ 0x304
 FEATURE_READ    equ 0x03CA      ; feature control, read; written at input status 1's port (Ferraro 10.2.2)
-CR_LATCH        equ 0x22        ; CR22: the CPU latch GR04 bits 1-0 select, read only (T32/64 14-32)
+CR_LATCH        equ 0x22        ; CR22: the CPU latch GR04 bits 1-0 select, read only (T32/64 CR22,
+                                ; page 14-32)
 
 ; ---------------------------------------------------------------------------
 ; The save pointer table at 0040:00A8h and the tables it leads to (TAB-16 to TAB-24; RBIL

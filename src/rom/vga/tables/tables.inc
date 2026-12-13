@@ -6,7 +6,7 @@
 ; Why they exist: programs (and the mode set itself, B00-21) find the parameters of each mode and
 ; the font overrides through these pointers instead of through INT 10h, and may point 0040:00A8h
 ; at a RAM copy to change a mode. The layouts are IBM's published ones (RBIL MEMORY.LST #M0037-
-; #M0040 at 0040:00A8h; Ferraro 9.3 "Reading BIOS Tables from Memory"; TAB-13 to TAB-26).
+; #M0040 at 0040:00A8h; Ferraro 9.2.2, 9.5.5 Tables 9.29-9.31; TAB-13 to TAB-26).
 ; All pointers are far pointers, offset first, into the ROM at ROMSEG.
 
 ; The save pointer table (TAB-16). No dynamic save area and no character set overrides are
@@ -76,7 +76,8 @@ static_func_table:
                                 ;   #00047): the 512-character set and second font override,
                                 ;   dynamic save area, both font overrides, palette profile and
                                 ;   a DCC table of the program's (vga/font/fontload.inc,
-                                ;   vga/palette/modepal.inc, vga/info/info.inc)
+                                ;   vga/palette/modepal.inc, vga/info/info.inc); project choice
+                                ;   over Ferraro's 00h: the functions this ROM implements
         db 0                    ; 0Fh: reserved (TAB-3)
 
 ; The video parameter table: 64 bytes per mode (PT_* in vga/defs.inc), the register values of the

@@ -7,8 +7,10 @@
 ; mapping, MODE-127), and the CPU sees 64 KB of it at a time at A0000h, the bank the chip's
 ; (chip_bank; VBE-53). A pixel's bytes never cross a bank (64 KB is a multiple of 4), nor do a
 ; cell line's dwords: a cell line starts at a multiple of 8 bytes (4F06h counts lines in 8 bytes,
-; a cell column is 8, 16 or 32 bytes). A line of a cell can cross a bank between two pixels,
-; where the bank is set again.
+; VBE-61: the bytes rounded up to a multiple of 8; a cell column is 8, 16 or 32 bytes). A line
+; of a cell can cross a bank between two pixels, where the bank is set again.
+; Reading: VBE12 5 (CPU video memory windows), 6.3 (the ModeInfoBlock, its direct colour
+; fields); T32/64 CR31, CR6A.
 ;
 ; All routines here use the locals of vga/gfx/vesa.inc (vesa_begin) and run with DS = 0040h and
 ; ES = A000h.

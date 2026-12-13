@@ -19,9 +19,10 @@
 ;   VESA_CHIP_LOCALS   the bytes of the chip's locals in the frame of the VESA text and pixel
 ;                      calls, below DV_CHIP (vga/gfx/vesa.inc)
 ;   DAC_BITS           the DAC's width in bits a colour (4F08h, VBE-24)
-;   AH00_101_ALIAS     a second AH=00h number of 101h, set as 40h (mode_row)
-;   VESA_ALIAS_101     VESA numbers that give 0101h and 0103h, each 100h above its mode (vesa_row)
-;   VESA_ALIAS_103     (both: the chip's drivers' numbers, on the S3 Trio64 S3M-2, S3M-7)
+;   AH00_101_ALIAS     a second AH=00h number of 101h, set as 40h (mode_row; on the S3 Trio64
+;                      S3M-2)
+;   VESA_ALIAS_101     VESA numbers that give 0101h and 0103h, each 100h above its mode (vesa_row;
+;   VESA_ALIAS_103     on the S3 Trio64 S3M-7)
 ;   DDC_CHIP_LOCALS    with HAS_DDC: the bytes of the chip's locals in 4F15h's frame, below
 ;                      DDC_CHIP (vga/vbe/ddc.inc)
 ;   vbe_oem_string     the VbeInfoBlock's OEM string (VBE-23), a label in the mode data
@@ -37,8 +38,9 @@
 ;                    Clobbers: EAX, EBX, ECX, EDX, SI.
 ;   chip_lock        the chip's registers locked again at the end of POST (POST-8). Clobbers: AX.
 ;   chip_mode_prepare  a mode set's first chip steps, before MISC and the standard registers
-;                    (the S3 family: its engine's mode, issue #220; a VESA mode's pixel clock,
-;                    MODE-121). In: DS = 0040h, inside chip_open_call. Clobbers: AX, BX, CX, DX, DI.
+;                    (the S3 family: its engine's mode 4AE8h, MODE-132, first by issue #220; a
+;                    VESA mode's pixel clock, MODE-121). In: DS = 0040h, inside chip_open_call.
+;                    Clobbers: AX, BX, CX, DX, DI.
 ;   chip_mode_ext    the chip's registers of the mode, after CR00-CR18 (spec B). In: DS = 0040h,
 ;                    inside chip_open_call. Kept: ES, SI. Clobbers: AX, BX, CX, DX, DI.
 ;   chip_clear_vram  all of video memory to 00h in a VESA graphics mode (B00-5, VBE-43). In: DI =

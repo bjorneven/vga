@@ -11,7 +11,7 @@
 ;                     planes at A000h, bit 7 - (CX mod 8) (B0C-4), on page BH in the modes with
 ;                     more than one page (B0C-6, gfx_page)
 ; Reading: Ferraro 11.9.1 (AH=0Ch), 11.9.2 (AH=0Dh); RBIL INT 10/AH=0Ch, 0Dh. The rules are
-; B0C-n and B0D-n of bios-rules.md.
+; B0C-n and B0Dh-1, B0D-2, B0D-3 of bios-rules.md.
 ;
 ; A planar pixel is written through the set/reset registers (Ferraro 10.5): GR00 holds the
 ; colour, GR01 = 0Fh takes every plane's bit from it, the bit mask GR08 leaves the byte's other
@@ -143,9 +143,10 @@ i10_write_pixel:
 .done:  jmp gfx_return
 
 ; ---------------------------------------------------------------------------
-; AH=0Dh (B0D-1 to B0D-3): AL = the colour of the pixel at column CX, row DX (of page BH in the
-; modes with more than one page, B0D-2): the byte in 13h, 0-3 in 04h/05h, 0-1 in 06h, the bits
-; of planes 0-3 as bits 0-3 in the planar modes. AH comes back as given (no rule names it).
+; AH=0Dh (B0Dh-1, B0D-2, B0D-3): AL = the colour of the pixel at column CX, row DX (of page BH in
+; the modes with more than one page, B0D-2): the byte in 13h, 0-3 in 04h/05h, 0-1 in 06h, the
+; bits of planes 0-3 as bits 0-3 in the planar modes. AH comes back as given (project choice:
+; bios-rules open question 24 (AH=01h-0Eh, 13h) leaves it open).
 ; ---------------------------------------------------------------------------
 i10_read_pixel:
         call gfx_mode

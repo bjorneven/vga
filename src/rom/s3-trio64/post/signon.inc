@@ -12,12 +12,12 @@
 ; A Trio64 with CR2F bit 6 = 1 is the Trio64V+ (86C765), named as such (POST-44, POST-39; V+
 ; 13.3: the data book's own test masks bit 6 alone). The name takes the ID alone: a Trio64V+ in
 ; the Trio64-compatible mode (CR6F bit 0 = 1) is still a Trio64V+, in either image.
-; The Trio64 part from CR2F: 20h the 86C764X, 02h the 86C764-P, as our card runs of 25 November
-; 2026 read them (ExpertColor DSP-3364P; two plain 86C764-P cards). The data book gives no
-; per-part values (T64-ID-1) and the ROM need not tell them apart (POST-6): this is a project
-; choice (owner, 25 November 2026, issue #109), so a card run log names its part; the answer to
-; Q-2026-11-25-2 confirms that no data book register tells the two apart (T64-MEM-7). Any other
-; CR2F shows the plain "86C764".
+; The Trio64 part from CR2F: 20h the 86C764X, 02h the 86C764-P, as card runs with our ROM (0.1.19,
+; 25 November 2026, issue #109) read them (ExpertColor DSP-3364P; two plain 86C764-P cards). The
+; data book gives no per-part values (T64-ID-1) and the ROM need not tell them apart (POST-6): this
+; is a project choice (owner, 25 November 2026, issue #109), so a card run log names its part; the
+; answer to Q-2026-11-25-2 confirms that no data book register tells the two apart (T64-MEM-7). Any
+; other CR2F shows the plain "86C764".
 chip_signon_name:
         mov si, s_s3
         call puts

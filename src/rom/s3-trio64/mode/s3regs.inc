@@ -1,6 +1,6 @@
 ; s3-trio64/mode/s3regs.inc - the S3 registers of a mode set: back to the VGA values for a standard mode,
 ; the enhanced memory mapping and clocks of a VESA mode, and the graphics engine's mode register
-; (spec B MODE-104 to MODE-149; T32/64 sections 12 "VGA Compatibility" and 15-17 for the
+; (spec B MODE-104 to MODE-153; T32/64 sections 12 "VGA Compatibility" and 15-17 for the
 ; registers). The order of the mode set is in vga/mode/modeset.inc.
 ; Layer: S3 Trio64 family
 ;
@@ -149,7 +149,7 @@ ext_row:
 ; wrap, no extended timing, the display FIFO. Register meanings: T32/64 sections 15-17.
 ;
 ; Two speed bits for CPU access to video memory (issue #186), both measured with VIDSPEED on the
-; VI-940 (1 MB, 55 MHz MCLK), each alone and both together, against main 0.8.5 and the stock ROM:
+; VI-940 (1 MB, 55 MHz MCLK) with our ROM, each alone and both together, against ROM 0.8.5 without them:
 ;   CR31 bit 2, the 16-bit VGA memory path: with it 0, "8-bit memory bus operation", and the data
 ;     book gives it for the text modes (T32/64 CR31; MODE-146: bits 0 and 2 may be 1; MQ-8: safe
 ;     in the planar modes). It doubled the 16- and 32-bit writes and the reads of the text modes,
@@ -164,8 +164,8 @@ ext_row:
 ;     00h from there on (build.py mclk_sra). A mode set never writes SRA (MODE-150, issue #365;
 ;     from ROM 0.8.9 to 0.9.17 both tables wrote bit 7), so a value a driver left there stays.
 ;     SR15 bit 7, its pair for linear addressing, stays 0 (POST-25): the ROM has no linear window.
-;   Both on: 16- and 32-bit writes at or above the stock ROM's in every standard mode (32-bit
-;   writes in text +17 %, 13h +8 %, 12h +7 %); 8-bit writes the same, at the bus limit.
+;   Both on: 16- and 32-bit writes faster than with either alone in every standard mode; 8-bit
+;   writes the same, at the bus limit.
 section modedata
 mode_vga_cr:
         db 0x67, 0xFF, 0x00     ; CR67 = 00h: colour mode 0 (MODE-145)
@@ -192,12 +192,12 @@ mode_vga_cr:
         db 0x54, 0xFF, VGA_CR54 ; CR54: the display FIFO M of the profile, F8h (M = 31, MODE-148)
                                 ;   or on the Trio64V+ 30h (M = 6 MCLKs, MODE-153), screen off
         db 0x60, 0xFF, 0xFF     ; CR60 = FFh (MODE-148)
-        db 0x45, 0xFF, 0x00     ; CR45 = 00h: hardware cursor off, as POST leaves it (project
-                                ;   choice: a driver's cursor must not outlive our mode set; the
-                                ;   whole byte is written, as reading CR45 moves the cursor stack,
+        db 0x45, 0xFF, 0x00     ; CR45 = 00h: hardware cursor off, as POST leaves it (MODE-152:
+                                ;   a driver's cursor must not outlive our mode set; the whole
+                                ;   byte is written, as reading CR45 moves the cursor stack,
                                 ;   T32/64 CR45; issue #149)
-        db 0x53, 0xFF, 0x00     ; CR53 = 00h: no memory-mapped I/O, as POST leaves it (project
-                                ;   choice: with bit 4 on, writes to A0000h-A7FFFh go to the
+        db 0x53, 0xFF, 0x00     ; CR53 = 00h: no memory-mapped I/O, as POST leaves it (MODE-152:
+                                ;   with bit 4 on, writes to A0000h-A7FFFh go to the
                                 ;   graphics engine, T32/64 13.3.1, so the font load to plane 2
                                 ;   never reached memory after Windows 98's S3 driver; issue #153)
         db 0xFF
@@ -237,10 +237,10 @@ mode_enh_cr:
         db 0x34, 0x10, 0x10     ; CR34 bit 4 = 1: the FIFO fetch start of CR3B on (MODE-134)
         db 0x60, 0xFF, 0xFF     ; CR60 = FFh: N (MODE-135)
         db 0x45, 0xFF, 0x00     ; CR45 = 00h: hardware cursor off, as in the VGA table above
-                                ;   (project choice; issue #149)
+                                ;   (MODE-152; issue #149)
         db 0x53, 0xFF, 0x00     ; CR53 = 00h: no memory-mapped I/O, so the bank window at A0000h
-                                ;   holds video memory, as in the VGA table above (project
-                                ;   choice; T32/64 13.3.1; issue #153)
+                                ;   holds video memory, as in the VGA table above (MODE-152;
+                                ;   T32/64 13.3.1; issue #153)
         db 0xFF
 mode_enh_sr:
         db 0x18, 0x80, 0x00     ; SR18 bit 7 = 0: no clock doubling (MODE-122; 107h sets it again)

@@ -4,8 +4,8 @@
 ;
 ; Background: a VGA BIOS mode is more than its register values (those are the video parameter
 ; table, vga/tables/vgaparm.inc). The BIOS must also know the memory model of each mode, because the
-; text calls work differently in each (Ferraro 7.1 "Graphics Modes" and the memory organization of
-; each mode, 7.4.4-7.4.16; 6.4.8 for the text modes):
+; text calls work differently in each (Ferraro chapter 7 "Graphics Processing": 7.4 "Graphics
+; Display Modes" and the memory organization of each mode, 7.4.3-7.4.16; 6.4.8 for the text modes):
 ;   text            two bytes a cell, character then attribute, at B800h (B000h in mode 07h)
 ;   CGA graphics    2 or 1 bits a pixel, at B800h, the even and odd lines in two halves (04h-06h)
 ;   planar          four planes behind A0000h, one bit of a pixel's colour in each (0Dh-12h)
@@ -30,9 +30,12 @@ TM_MODE     equ 0               ; the mode number (FFh: not a mode)
 TM_ENTRY400 equ 1               ; its parameter table entry at 400 scan lines (TAB-15)
 TM_ENTRY350 equ 2               ; its entry at 350 scan lines
 TM_ENTRY200 equ 3               ; its entry at 200 scan lines
-TM_CGA_MODE equ 4               ; 0040:0065h, the CGA mode select copy (BDA-10; IBM's state
-                                ;   blocks via VGATEST, vgaref.inc)
-TM_CGA_PAL  equ 5               ; 0040:0066h, the CGA colour select copy (B0B-8)
+TM_CGA_MODE equ 4               ; 0040:0065h, the CGA mode select copy (BDA-10 for 00h-07h;
+                                ;   0Dh-13h IBM's, VGATEST DSTATE.COL/.MON offset 20h, as
+                                ;   src/tools/validate/vgaref.inc carries it)
+TM_CGA_PAL  equ 5               ; 0040:0066h, the CGA colour select copy (BDA-11, B0B-8; but 07h
+                                ;   and 0Fh take 30h from VGATEST DSTATE.MON offset 21h, where
+                                ;   B0B-8 gives DSTATE.COL's 48h and 75h: issue #389)
 TM_FLAGS    equ 6               ; the memory model and the palette, below
 TM_STATE    equ 7               ; colours, pages and scan lines for AH=1Bh (vga/info/info.inc), below
 TM_ROW      equ 8               ; bytes per row
@@ -86,11 +89,13 @@ ST_PAGES4   equ 0x02
 ST_PAGES8   equ 0x03
 ; Modes 00h-03h at 200 lines are entries 00h-03h (8x8 cells, Ferraro Table 9.6 with its errata,
 ; TAB-31; vgaparm.py text200). Mode 07h at 350 lines is entry 07h (720x350, 9x14 cells; vgaparm.py builds it);
-; 07h has no 200-line form (MODE-3, B12.30-4), so the 200-line choice sets it at 400 lines. A
+; 07h has no 200-line form (MODE-3, B12.30-4); with the 200-line choice it is set at 400 lines
+; (project choice: 400 is the VGA default, MODE-3). A
 ; graphics mode has one entry whatever the scan line choice (MODE-13), so all three columns
 ; name it: 0Fh and 10h use entries 11h and 12h, those of a VGA with more than 64 KB, and 11h
 ; uses 1Ah (TAB-15). The CGA copies of the graphics modes are IBM's state block bytes 20h and
-; 21h (vgaref.inc).
+; 21h (VGATEST DSTATE.COL/.MON offsets 20h, 21h; src/tools/validate/vgaref.inc carries them;
+; 07h and 0Fh: TM_CGA_PAL above, issue #389).
 section modedata                ; the mode data sits below the fonts (vga/rom.asm)
 std_modes:
         db 0x00, 0x17, 0x13, 0x00, 0x2C, 0x30, 0, ST_COL16 | ST_PAGES8
@@ -167,7 +172,8 @@ mode_row:
 ; (VBE-30, VBE-41: no VESA number has them). The family's alias numbers VESA_ALIAS_101 and
 ; VESA_ALIAS_103, each 100h above its mode (on the S3 Trio64 0201h and 0203h, S3M-7, owner decision
 ; S3-2XX), give the rows of 0101h and 0103h, so 4F01h and 4F02h take them as those; 4F03h then
-; returns 0101h or 0103h (owner decision of 5 December 2026, issue #280: no BIOS data or register
+; returns 0101h or 0103h (owner decision S3-2XX-2, Q-2026-12-05-1, spec C open question 17;
+; issue #280: no BIOS data or register
 ; may tell the two sets apart, S3M-7, and MODE-150 keeps the BIOS flag registers out of a mode set).
 ; Kept: everything but DI.
 vesa_row:

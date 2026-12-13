@@ -14,12 +14,12 @@
 ; Reading: Ferraro 11.2.1 (AH=00h) and chapter 10 (the registers, one section each); chapter 6
 ; (text modes: 6.4 display memory and planes, 6.5 the text modes, 6.7 fonts); chapter 7 (graphics
 ; modes: 7.4.10-7.4.14 the planar modes, four planes behind A0000h, 8 pixels a byte); RBIL INT
-; 10/AH=00h.
+; 10/AH=00h; IBM section 2, "Interrupt 10H - Video" (page 2-10 on, AH=00h and AH=0Fh).
 ; A chip adds its own registers, which its family's steps put back to VGA values or set for a
 ; VESA mode (the hooks chip_mode_prepare and chip_mode_ext; on the S3 Trio64 T32/64 12.1 "VGA
 ; Compatibility", spec B "Return to a standard VGA mode", s3-trio64/mode/s3regs.inc).
 ;
-; The same mode set also sets the VESA modes (4F02h, or AH=00h with the ROM's own numbers 40h-55h
+; The same mode set also sets the VESA modes (4F02h, or AH=00h with the ROM's own numbers 40h-56h
 ; and 6Ah; spec B, spec C VBE-44/VBE-45, vesaparm.py): the standard registers of each are one
 ; entry in the parameter table's layout (vga/vbe/vesamodes.inc), its chip registers the family's
 ; (chip_mode_ext), and the clear of a graphics one covers all of video memory (chip_clear_vram).

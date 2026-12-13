@@ -19,7 +19,7 @@ hw_save:
         mov dx, GC_INDEX
         in al, dx
         mov [es:di+HS_GC_INDEX], al
-        mov dx, ATTR_PORT       ; a read of 3C0h gives the index (T32/64 ATR_AD)
+        mov dx, ATTR_PORT       ; a read of 3C0h gives the index (T32/64 3C0h)
         in al, dx
         mov [es:di+HS_ATTR_INDEX], al
         mov dx, FEATURE_READ
@@ -51,7 +51,7 @@ hw_save:
         inc bx
         cmp bl, 0x14
         jb .attr
-        xor bx, bx              ; the latches: CR22 reads the one GR04 selects (T32/64 14-32)
+        xor bx, bx              ; the latches: CR22 reads the one GR04 selects (T32/64 CR22)
 .latch: mov al, 0x04
         mov ah, bl
         call gr_set
@@ -117,11 +117,13 @@ hw_indexes:
 ; bytes back. The video memory ends as it was. The registers set here are the block's own
 ; afterwards (hw_restore). Kept: DI. Clobbers: EAX, BX, ECX, DX, SI, FS.
 LATCH_ADDR equ 0xFFFF           ; the last byte of the 64 KB at A0000h: past the text pages and
-                                ; the graphics screens of every VGA mode (MODE-1)
+                                ; the graphics screens of every VGA mode (MODE-1; MODE-8 page
+                                ; lengths x B05-5 pages: every planar mode's last displayed
+                                ; byte is below FF40h)
 latch_restore:
         SET_SR 0x04, 0x06       ; planar: no chain 4, no odd/even (Ferraro 10.3.5)
         mov si, gr_plain        ; read and write mode 0, A0000h-AFFFFh, every bit from the CPU
-        call gr_table           ;   (s3-trio64/post/memsize.inc)
+        call gr_table           ;   (vga/hw/regs.inc)
         push word 0xA000
         pop fs
         xor bx, bx              ; ECX = the four bytes at LATCH_ADDR, plane 0 in CL

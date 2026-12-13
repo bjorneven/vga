@@ -9,7 +9,7 @@
 
 ; chip_clear_vram: all of video memory to 00h in a VESA graphics mode: engine_clear (MODE-151: the
 ; engine writes memory inside the chip, about 10 ms for 2 MB on both 764 cards against 151 ms for
-; the CPU loop, ENGPOC, 25 November 2026), else the CPU
+; the CPU loop, ENGPOC, card runs with our ROM, 25 November 2026, issue #72), else the CPU
 ; through every 64 KB bank of the window at A0000h (CR6A; CR31 bit 0 = 1 by now; bit 3 in the
 ; packed and direct colour modes, not in the planar ones, whose window wrapped at 256 KB with bit 3
 ; or bit 6 on, on the cards, issue #99), and bank 0 in the window again at the end (MODE-128). In a
@@ -59,8 +59,9 @@ chip_clear_vram:
 ; (blocks x 64) lines high from 0,0 covers all of memory, at most 4096 lines (4 MB), the reach of
 ; the 12-bit height. The destination MB fields (MULT_MISC2 bits 2-0, MULT_MISC bits 1-0) are left
 ; at 0: on both 2 MB 764 cards a fill reached the 2nd MB by its lines only and ignored them (ENGMB,
-; 25 November 2026). The engine draws only in enhanced mode (T32/64 11.4.2), so a planar mode,
-; which runs with 4AE8h = 0000h (MODE-146), gets 0001h for the fill; the screen is off (MODE-140).
+; card runs with our ROM, 25 November 2026, issue #72). The engine draws only in enhanced mode
+; (T32/64 11.4.2), so a planar mode, which runs with 4AE8h = 0000h (MODE-146), gets 0001h for the
+; fill; the screen is off (MODE-140).
 ; Each step waits for the engine to be idle first (ENG-3), with a bound (POST-33); if it never is,
 ; the engine is reset (42E8h bits 15-14 = 10b, then 01b, POST-30) and CF = 1, for the CPU clear.
 ; Every command has bit 0 = 1 (T64-ENG-1); BEE8h index D and E are written before it (POST-32,

@@ -23,12 +23,13 @@
 ;
 ; Port I/O is the slowest thing the BIOS does: an IN or OUT takes 14 to 16 clocks on a 486 in
 ; real mode before the bus cycle, which costs more (i486 PRM, instruction timing appendix). So an
-; index register is written together with its data by one 16-bit OUT (index in AL, data in AH,
-; T32/64 14.1; Ferraro 10.1.2), and the routines that run many times per mode set select the
-; port once.
+; index register is written together with its data by one 16-bit OUT (index in AL, data in AH;
+; Ferraro 10.1.2 the index/data pairs, 12.9 an OUT DX,AX example), and the routines that run many
+; times per mode set select the port once.
 
 ; crtc_port: DX = the CRTC index port, 3D4h when MISC bit 0 = 1, else 3B4h (MISC is 00h at
-; power-on, so before the first mode set the CRTC is at 3B4h). Kept: everything but DX.
+; power-on, T32/64 14.1 MISC, so before the first mode set the CRTC is at 3B4h). Kept: everything
+; but DX.
 crtc_port:
         push ax
         mov dx, MISC_READ
@@ -240,9 +241,10 @@ attr_index_put:
         pop ax
         ret
 
-; screen_off: SR01 bit 5 (Screen Off; Ferraro 11.13.9) = 1 by read-modify-write, the other SR01
-; bits and the sequencer index as found (CONV-9): the screen off, for a DAC block transfer (B10-13,
-; decision DAC-BLANK). Out: AL = SR01 bit 5 as found (20h or 00h), for screen_set.
+; screen_off: SR01 bit 5 (Screen Off; Ferraro 10.3.2, 11.13.9) = 1 by read-modify-write, the
+; other SR01 bits and the sequencer index as found (CONV-9): the screen off, for a DAC block
+; transfer (B10-13, decision DAC-BLANK). Out: AL = SR01 bit 5 as found (20h or 00h), for
+; screen_set.
 ; screen_set: SR01 bit 5 = AL (20h off, 00h on), the rest as screen_off: the end of a DAC block
 ; transfer, and AH=12h BL=36h. Kept: everything but AX.
 screen_off:

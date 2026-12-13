@@ -140,10 +140,11 @@ ext_old_bank_off:
 ; CR65 bit 2 = 1 the setup register is 3C3h instead and the 46E8h write reaches nothing (T32/64
 ; 14.6, CR65), but CR65 cannot be read while the chip is off, so the sequencer index is the test:
 ; written 01h, it reads back 01h in bits 4-0 from an awake chip and FFh from no chip at all. Only
-; when the test fails is 3C3h = 01h written (video subsystem enabled, Ferraro 3.x), so a board
-; that wakes through 46E8h never sees a 3C3h write (project choice: 3C3h may reach a second VGA
-; card, spec A open question 3). The data book gives CR65 = 00h at power-on; the DSP-3364P
-; (86C764X PnP) comes up with 04h and woke on 3C3h = 01h alone (card run, issue #58).
+; when the test fails is 3C3h = 01h written (Video Subsystem Enable, Ferraro 3.1.1 and Figure 3.1;
+; V+ 13.1, 3C3h; POST-46), so a board that wakes through 46E8h never sees a 3C3h write (project
+; choice: 3C3h may reach a second VGA card, spec A open question 3). The data book gives CR65 =
+; 00h at power-on; the DSP-3364P (86C764X PnP) comes up with 04h and woke on 3C3h = 01h alone
+; (card run, issue #58).
 ; The 86c765.vbi image's POST writes 3C3h = 01h after the unlock as well (post_wake, POST-46).
 ; The sequencer index is kept. Clobbers: AL, DX.
 chip_video_on:

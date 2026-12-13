@@ -10,47 +10,46 @@
 ;
 ; For a newcomer: a VGA reaches its memory through a 64 KB window at A0000h, enough for 320x200 at
 ; a byte a pixel (mode 13h) but not for 640x480 (307200 bytes). VBE gives such modes numbers of
-; 100h and up and lets a program move the window over video memory one bank at a time (VBE 1.2,
-; standards/vesa/vbe12.txt: 4 mode numbers, 5 windows, 6 the functions; VBE 2.0 4.2-4.3 for the
-; two information blocks, the same layout in 1.2). How the chip banks the window, and its
+; 100h and up and lets a program move the window over video memory one bank at a time (VBE12,
+; standards/vesa/vbe12.txt: 4 mode numbers, 5 windows, 6 the functions; VBE20 4.3-4.4 for the
+; two information blocks, the same layout in 1.2; Ferraro 13.5 for functions 00h-05h, tables
+; 13.9-13.12, and 13.8.1 for a single window). How the chip banks the window, and its
 ; registers of the logical line and the display start, are its family's (s3-trio64/vbe/vbe.inc).
 ; The mode set itself is
 ; vga/mode/modeset.inc's: every VESA mode has an AH=00h number of this ROM there (vga/mode/modes.inc,
 ; vesa_modes).
 ;
-; What this ROM offers (spec C; the modes past 101h, and 100h settable, by the owner's decision of
-; 24 November 2026 to add every VBE 1.2 mode left, which replaces decision Q100):
+; What this ROM offers (spec C; the modes past 101h, and 100h settable: VBE-10, MODE-102 (all
+; modes), decision VBE-LATER, which ends Q100's milestone 1-4 limit; the functions past 00h-02h
+; and 05h as VBE-3 allows them for the later milestones, each as its rows say):
 ;   4F00h  the VbeInfoBlock: version 1.2, the mode list of vga/vbe/vesamodes.inc (VBE-10, VBE-20 to
-;          VBE-27)
+;          VBE-28)
 ;   4F01h  the ModeInfoBlock of a listed mode (VBE-30 to VBE-37); D0 = 0 for a mode whose picture
 ;          does not fit the memory (VBE-11, VBE-12)
 ;   4F02h  set a listed mode that fits (VBE-40 to VBE-47); its AH=00h number sets the same mode
 ;          (VBE-45, S3M-1), through 4F02h with BH = 00h too (S3M-4); 0201h and 0203h set 0101h and
 ;          0103h (S3M-7)
 ;   4F03h  the current mode in BX: its VESA number in a VESA mode, else its standard number (VBE12
-;          6.5; added by the owner's decision of 24 November 2026, past VBE-3's milestone set:
-;          FreeDOS MODE asks for it, issue #81)
+;          6.5; VBE-46, VBE-48; FreeDOS MODE asks for it, issue #81)
 ;   4F04h  save/restore the video state: the three classes of AH=1Ch and the S3 registers
-;          (VBE12 6.6; the owner's decision of 24 November 2026, which takes 4F04h out of VBE-3's
-;          refused functions; vga/state/state.inc, s3-trio64/state/svga.inc)
+;          (VBE12 6.6; VBE-70 to VBE-75; vga/state/state.inc, s3-trio64/state/svga.inc)
 ;   4F05h  set or get the bank of window A, in the VESA graphics modes (VBE-50 to VBE-57); the
 ;          window function does the same by a far call
-;   4F06h  set or get the logical scan line, in the VESA graphics modes (VBE12 6.8, VBE-6)
-;   4F07h  set or get the display start, in the VESA graphics modes (VBE12 6.9, VBE-6)
-;          4F06h and 4F07h: added by the owner's decision of 24 November 2026, past VBE-3's
-;          milestone set
-;   4F08h  set or get the DAC width: always 6 bits (VBE12 6.10; added by the owner's decision of
-;          25 November 2026, past VBE-3's milestone set)
+;   4F06h  set or get the logical scan line, in the VESA graphics modes (VBE12 6.8; VBE-6, VBE-60
+;          to VBE-63)
+;   4F07h  set or get the display start, in the VESA graphics modes (VBE12 6.9; VBE-6, VBE-64 to
+;          VBE-68)
+;   4F08h  set or get the DAC width: always 6 bits (VBE12 6.10; VBE-80 to VBE-83)
 ;   4F10h  VBE/PM 1.0, the display power state: standby, suspend and off through the sync
-;          signals (vga/vbe/pm.inc; VBE-92 to VBE-136, decision VBE-PM)
-;   4F15h  VBE/DDC, the monitor's EDID. The 86c765.vbi image (HAS_DDC, vga/vbe/ddc.inc): on a
-;          Trio64V+ BL=00h reports DDC2 when a monitor answers at A0h and BL=01h reads block 0 over
-;          DDC2B through the serial port register MMFF20 (VBE-100 to VBE-115, issue #136). The
-;          86c764.vbi image (below), and the 765 image on a Trio64 or with no monitor: the answers of
-;          a board without DDC lines (VBE-84, owner decision DDC-NONE): BL=00h AX = 004Fh, BX =
-;          0000h; BL=01h and 02h-FFh AX = 014Fh, the buffer untouched. None of the project's 764
-;          boards wires DDC lines (VBE-119). 4F15h was added by the owner's decision of 25 November
-;          2026, past VBE-3's milestone set, and BL=00h answered 014Fh before VBE-84 (issue #189 H)
+;          signals (vga/vbe/pm.inc; VBE-91, VBE-92, VBE-133 to VBE-136, decision VBE-PM)
+;   4F15h  VBE/DDC, the monitor's EDID (VBE-3: milestone 7's rows; decision M7-DDC). The
+;          86c765.vbi image (HAS_DDC, vga/vbe/ddc.inc): on a Trio64V+ BL=00h reports DDC2 when a
+;          monitor answers at A0h and BL=01h reads block 0 over DDC2B through the serial port
+;          register MMFF20 (VBE-100 to VBE-115, issue #136). The 86c764.vbi image (below), and the
+;          765 image on a Trio64 or with no monitor: the answers of a board without DDC lines
+;          (VBE-84, owner decision DDC-NONE): BL=00h AX = 004Fh, BX = 0000h; BL=01h and 02h-FFh
+;          AX = 014Fh, the buffer untouched. None of the project's 764 boards wires DDC lines
+;          (VBE-119). BL=00h answered 014Fh before VBE-84 (issue #189 H)
 ;   others AX = 0100h: AL is not 4Fh, the function is not supported (VBE-1, VBE-3)
 ; The status (VBE-1): AX = 004Fh success, 014Fh failure, and a failed call changes nothing
 ; (VBE-2). The int10 frame gives every register a function does not name back as the caller gave
@@ -107,7 +106,7 @@ vbe_ok:
         jmp int10_return
 
 ; ---------------------------------------------------------------------------
-; 4F00h (VBE 1.2 6.2): the VbeInfoBlock, 256 bytes at ES:DI, whatever signature the caller put in
+; 4F00h (VBE12 6.2): the VbeInfoBlock, 256 bytes at ES:DI, whatever signature the caller put in
 ; it (VBE-21: a 1.2 BIOS writes no 512-byte VBE 2.0 block). Works in every mode and changes no
 ; video state (VBE-27).
 ; ---------------------------------------------------------------------------
@@ -121,15 +120,15 @@ vbe_info:
         jmp vbe_ok
 
 ; ---------------------------------------------------------------------------
-; 4F01h (VBE 1.2 6.3): the ModeInfoBlock of mode CX, 256 bytes at ES:DI. CX a listed mode, bit 15
+; 4F01h (VBE12 6.3): the ModeInfoBlock of mode CX, 256 bytes at ES:DI. CX a listed mode, bit 15
 ; accepted too (VBE-30, project extension), or 0201h or 0203h, the blocks of 0101h and 0103h
 ; (S3M-7, vga/mode/modes.inc vesa_row); any other number, or reserved bits 9-14 set: AX =
 ; 014Fh and the buffer untouched. The block is the mode's head (vga/vbe/vesamodes.inc, bytes 00h-27h),
 ; then 00h. A graphics mode's head has D0 = 1 and no pages; here D0 stays 1 when one picture fits
 ; the memory (VBE-11, VBE-31) and NumberOfImagePages is the complete pictures in video memory
 ; minus 1, at most 255 (VBE-34); with no complete picture D0 = 0 and the pages 0 (VBE-12). A text
-; mode's head has both already (its pages count the 32 KB at B800h, as VBE 2.0's examples of the
-; text modes do).
+; mode's head has both already (its pages count the 32 KB at B800h, as the ModeInfoBlocks of the
+; VGA text modes in VBE20 appendix 2 do; spec C open question 1: the B800h window of 32 KB).
 ; ---------------------------------------------------------------------------
 vbe_mode_info:
         mov bx, [bp+CALLER_CX]
@@ -156,7 +155,7 @@ vbe_mode_info:
         jmp vbe_ok
 
 ; ---------------------------------------------------------------------------
-; 4F02h (VBE 1.2 6.4): set mode BX bits 8-0; bit 15 = 1 keeps video memory; bits 14-9 reserved.
+; 4F02h (VBE12 6.4): set mode BX bits 8-0; bit 15 = 1 keeps video memory; bits 14-9 reserved.
 ; A listed mode that fits sets the mode (VBE-41), and so do the S3 numbers 0201h and 0203h, as
 ; 0101h and 0103h (S3M-7, vga/mode/modes.inc vesa_row). BH = 00h (bit 15 apart) sets mode BL as AH=00h
 ; sets it (VBE-42): VBE12 4 lets "regular VGA modes" be set "by placing the mode number in BL and
@@ -165,9 +164,9 @@ vbe_mode_info:
 ; function; issue #223) and the ROM's own AH=00h numbers of the VESA modes (S3M-4, issue #280),
 ; with their memory check (S3M-3). Anything else, a listed mode too large for the memory (VBE-12),
 ; BL bit 7 with BH = 00h (open question 5), a number AH=00h does not set (08h-0Ch, 14h-7Fh but the
-; ROM's own): AX = 014Fh, nothing changed (VBE-2). The mode set is the AH=00h one of the mode's own
-; number (vga/mode/modeset.inc), which also keeps or clears the memory and sets 0040:0087h bit 7 as the
-; bit 15 says (VBE-43).
+; ROM's own; VBE-42, S3M-6): AX = 014Fh, nothing changed (VBE-2). The mode set is the AH=00h one
+; of the mode's own number (vga/mode/modeset.inc), which also keeps or clears the memory and sets
+; 0040:0087h bit 7 as the bit 15 says (VBE-43).
 ; ---------------------------------------------------------------------------
 vbe_set_mode:
         mov bx, [bp+CALLER_BX]
@@ -193,12 +192,12 @@ vbe_set_mode:
         jmp vbe_ok
 
 ; ---------------------------------------------------------------------------
-; 4F03h (VBE 1.2 6.5): BX = the current mode, the mode in 0040:0049h (spec C "Current mode": the
-; last successful AH=00h or 4F02h). A VESA mode is kept there as its AH=00h number (VBE-45), so
-; its row gives BX the VESA number (40h gives 101h; after 0201h or 0203h 0101h or 0103h, vesa_row);
-; a standard mode is its own number. Bit 15,
-; the memory clear bit, is never set: VBE12 6.5 leaves it to AH=0Fh. A number in 0040:0049h this
-; ROM does not set (a program wrote it): AX = 014Fh and BX as it came (VBE-2).
+; 4F03h (VBE12 6.5, VBE-48): BX = the current mode, the mode in 0040:0049h (spec C "Current
+; mode": the last successful AH=00h or 4F02h). A VESA mode is kept there as its AH=00h number
+; (VBE-45), so its row gives BX the VESA number (40h gives 101h; after 0201h or 0203h 0101h or
+; 0103h, vesa_row); a standard mode is its own number. Bit 15, the memory clear bit, is never set
+; (VBE-48): VBE12 6.5 leaves it to AH=0Fh. A number in 0040:0049h this ROM does not set (a
+; program wrote it): AX = 014Fh and BX as it came (VBE-2).
 ; ---------------------------------------------------------------------------
 vbe_current:
         call current_mode_row   ; AL = the mode, DI = its row (vga/mode/modes.inc)
@@ -211,12 +210,13 @@ vbe_current:
         jmp vbe_ok
 
 ; ---------------------------------------------------------------------------
-; 4F04h (VBE12 6.6): DL = 00h BX = the 64-byte blocks the buffer needs, 01h save, 02h restore;
-; CX = the classes: bit 0 the VGA registers, 1 the BIOS data, 2 the DAC (those of AH=1Ch, in
-; its blocks), 3 the S3 registers; ES:BX = the buffer. The work is vga/state/state.inc's. Project
-; choices: the reserved CX bits 4-15 are ignored, as AH=1Ch ignores its own; CX = 0 sizes 0
-; blocks and saves or restores nothing, with AX = 004Fh; any other DL is AX = 014Fh with nothing
-; changed (VBE-1, VBE-2).
+; 4F04h (VBE12 6.6; VBE-70 to VBE-75): DL = 00h BX = the 64-byte blocks the buffer needs, 01h
+; save, 02h restore; CX = the classes: bit 0 the VGA registers, 1 the BIOS data, 2 the DAC (those
+; of AH=1Ch, in its blocks), 3 the S3 registers (VBE-73, VBE-74); ES:BX = the buffer. The work is
+; vga/state/state.inc's. This departs from VBE-70 (should: a CX bit of 15-4 set gives 014Fh): the
+; reserved CX bits 4-15 are ignored, as AH=1Ch ignores its own; issue #390. Project choice (VBE-70
+; leaves it to its open question 8): CX = 0 sizes 0 blocks and saves or restores nothing, with
+; AX = 004Fh. Any other DL is AX = 014Fh with nothing changed (VBE-70, VBE-2).
 ; ---------------------------------------------------------------------------
 vbe_state:
         mov al, [bp+CALLER_DL]
@@ -228,7 +228,7 @@ vbe_state:
         jmp vbe_ok
 
 ; ---------------------------------------------------------------------------
-; 4F05h (VBE 1.2 6.7): BH = 00h set window BL to the bank DX, 01h get its bank into DX. The work
+; 4F05h (VBE12 6.7): BH = 00h set window BL to the bank DX, 01h get its bank into DX. The work
 ; is window_ctl's; a refusal is AX = 014Fh with nothing changed.
 ; ---------------------------------------------------------------------------
 vbe_window:
@@ -280,19 +280,23 @@ window_ctl:
         ret
 
 ; ---------------------------------------------------------------------------
-; 4F06h (VBE 1.2 6.8): the logical scan line, wider than the screen for panning with 4F07h.
-; BL = 00h set: CX = the pixels wanted; BL = 01h get. Both return BX = the bytes per line (the
-; step from one line to the next in video memory, in each plane of a planar mode), CX = the
-; pixels it holds and DX = the lines that fit the memory with it, at most FFFFh. BL 02h and up
-; (VBE 2.0's additions) and any mode but a VESA graphics mode (VBE-6; the VESA text modes too,
-; as 4F05h, project choice: the text calls take their line from 0040:004Ah) refuse with nothing
-; changed (VBE-2).
+; 4F06h (VBE12 6.8; VBE-60 to VBE-63): the logical scan line, wider than the screen for panning
+; with 4F07h. BL = 00h set: CX = the pixels wanted; BL = 01h get. Both return BX = the bytes per
+; line (the step from one line to the next in video memory, in each plane of a planar mode), CX =
+; the pixels it holds and DX = the lines that fit the memory with it, at most FFFFh (VBE-60). BL
+; 02h and up (VBE20's additions, VBE-63) and any mode but a VESA graphics mode (VBE-6; the VESA
+; text modes too, as 4F05h, project choice: the text calls take their line from 0040:004Ah)
+; refuse with nothing changed (VBE-2).
 ; The line is the CRTC offset, in units of 8 bytes of pixels (CH of vbe_geometry: the enhanced
 ; mapping counts 8 bytes, spec B MODE-125; the planar modes' byte mode 2 bytes of each plane);
 ; the chip writes and reads it (chip_line_set, chip_line_get; on the S3 Trio64 CR13 with CR51 and
 ; CR43). A set takes the smallest offset whose line holds CX pixels ("the next larger value",
-; VBE12 6.8), so CX can come back larger. CX below the screen width (project choice: the lines
-; would overlap on the screen) or past the chip's offset: 014Fh. The display start stays where it was. In
+; VBE12 6.8; VBE-61), so CX can come back larger. CX past the chip's offset: 014Fh (VBE-62). This
+; departs from VBE-61 (must: a CX below XResolution gets a line of the screen's width): a CX below
+; the screen width is refused with 014Fh, as its lines would overlap on the screen; issue #390.
+; It departs from VBE-62 too (should: refuse a line whose YResolution lines do not fit the
+; memory): such a line is set, and DX then gives fewer lines than the screen has; issue #390.
+; The display start stays where it was (VBE-61). In
 ; 102h, whose text and pixel calls step from line to line by 0040:004Ah (vga/gfx/planar.inc), a set
 ; writes the new bytes per line there too.
 ; ---------------------------------------------------------------------------
@@ -350,21 +354,21 @@ vbe_line_len:
         jmp vbe_fail
 
 ; ---------------------------------------------------------------------------
-; 4F07h (VBE 1.2 6.9): the display start, pixel CX of line DX of the logical screen at the top
-; left. BX = 0000h set (BH is reserved and 0); BL = 01h get, which gives BH = 00h back. Only in a
-; VESA graphics mode, as 4F06h; anything else, VBE 2.0's BL = 80h (set at the vertical retrace)
-; among it: 014Fh with nothing changed (VBE-2).
+; 4F07h (VBE12 6.9; VBE-64 to VBE-68): the display start, pixel CX of line DX of the logical
+; screen at the top left. BX = 0000h set (BH is reserved and 0); BL = 01h get, which gives BH =
+; 00h back (VBE-67). Only in a VESA graphics mode, as 4F06h; anything else, VBE20's BL = 80h (set
+; at the vertical retrace) among it: 014Fh with nothing changed (VBE-68, open question 12; VBE-2).
 ; The lines are the CRTC offset's (4F06h). The start is the CRTC's start address, which the chip
 ; writes and reads (chip_start_set, chip_start_get; on the S3 Trio64 20 bits in CR0D, CR0C and
 ; CR69, spec B MODE-128). The address counts 4 bytes in the enhanced
 ; mapping (doubleword addressing, T32/64 CR31 bit 3) and 1 byte of each plane in the planar
 ; modes' byte mode, so a set starts at the address at or before pixel CX: in steps of 4 pixels
-; at 8 bits a pixel, 2 at 16, 1 at 32 and 8 in the planar modes (project choice: no pixel
-; panning, AR13 stays 0), and a get returns that pixel. A start address past the chip's bits:
-; 014Fh with nothing changed. A start inside the 20 bits but past the
+; at 8 bits a pixel, 2 at 16, 1 at 32 and 8 in the planar modes (VBE-64, open question 10: no
+; pixel panning, AR13 stays 0), and a get returns that pixel (VBE-67). A start address past the
+; chip's bits: 014Fh with nothing changed (VBE-65). A start inside the 20 bits but past the
 ; installed memory (that of each plane in a planar mode) is set (VBE-65; the picture then wraps or
-; shows undefined memory). The set does not wait for the vertical retrace (VBE12 6.9 asks for
-; none); the CRTC takes the new start at the next frame.
+; shows undefined memory). The set does not wait for the vertical retrace (VBE-66; VBE12 6.9 asks
+; for none); the CRTC takes the new start at the next frame.
 ; ---------------------------------------------------------------------------
 vbe_start:
         call vbe_geometry       ; CL, CH, DI
@@ -416,13 +420,13 @@ vbe_start:
         jmp vbe_fail
 
 ; ---------------------------------------------------------------------------
-; 4F08h (VBE 1.2 6.10): BL = 00h set the DAC width to BH bits a colour, 01h get it; both give the
-; width in BH. The chip's DAC width is a family value, DAC_BITS (the Trio64's 6, its look-up
-; tables, s3-trio64/vbe/vbe.inc), the only width, as VbeInfoBlock Capabilities bit 0 = 0 says
-; (VBE-24). A set asking for more gets the next lower width the hardware has, 6, with AX =
-; 004Fh (VBE12 6.10 notes); project choice: a set asking for fewer than 6 bits gets 6 as well, the
-; width there is. Any other BL: 014Fh with BH as it came (VBE-2). Every mode, the direct colour ones
-; among them: VBE 2.0's AH = 03h there is past VBE 1.2 (VBE-1 asks for no 034Fh).
+; 4F08h (VBE12 6.10; VBE-80 to VBE-83): BL = 00h set the DAC width to BH bits a colour, 01h get
+; it; both give the width in BH. The chip's DAC width is a family value, DAC_BITS (the Trio64's 6,
+; its look-up tables, s3-trio64/vbe/vbe.inc), the only width, as VbeInfoBlock Capabilities bit 0
+; = 0 says (VBE-24). A set gets 6 whatever BH asks, with AX = 004Fh: more than 6 gets the next
+; lower width the hardware has (VBE12 6.10 notes), and nothing below 6 exists (VBE-80). Any other
+; BL: 014Fh with BH as it came (VBE-83, VBE-2). Every mode, the direct colour ones among them:
+; VBE20's AH = 03h there is past VBE 1.2 (VBE-82).
 ; ---------------------------------------------------------------------------
 vbe_dac:
         cmp byte [bp+CALLER_BL], 0x01
@@ -494,7 +498,7 @@ vbe_block:
 ; ---------------------------------------------------------------------------
 section modedata
 
-; The VbeInfoBlock up to TotalMemory (VBE 1.2 6.2); vbe_info puts TotalMemory in, the 236
+; The VbeInfoBlock up to TotalMemory (VBE12 6.2); vbe_info puts TotalMemory in, the 236
 ; reserved bytes are 00h.
 vbe_info_head:
         db "VESA"               ; 00h: VESASignature (VBE-22)
@@ -506,7 +510,7 @@ vbe_info_head:
 VBE_INFO_HEAD equ $ - vbe_info_head     ; 12h: TotalMemory follows
 
 ; The ModeInfoBlock bytes 00h-27h, up to DirectColorModeInfo, of each mode are in vga/vbe/vesamodes.inc
-; (VBE 1.2 6.3; offsets of VBE 2.0 4.3 and VGADOC VESA.TXT, spec C "Sources disagree"); bytes
+; (VBE12 6.3; offsets of VBE20 4.4 and VGADOC VESA.TXT, spec C "Sources disagree"); bytes
 ; 28h-FFh are 00h (VBE12 6.3 notes).
 VBE_MODE_HEAD equ 0x28
 section .text

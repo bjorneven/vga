@@ -43,7 +43,8 @@ load_gc:
         jmp load_regs
 
 ; load_crtc: CR00-CR18 from the entry. CR11 bit 7 protects CR00-CR07 and is cleared first
-; (Ferraro 10.4.18, "Vertical Retrace End Register"); the entry's CR11 sets it again.
+; (MODE-139: 0 while CR00-CR07 are written, 1 at the end; Ferraro 10.4.18, "Vertical Retrace End
+; Register"); the entry's CR11 sets it again.
 ; In: ES:SI = the entry. Clobbers: AX, BL, CX, DX, DI.
 load_crtc:
         MOD_CR 0x11, 0x80, 0x00

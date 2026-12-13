@@ -3,6 +3,9 @@
 ; s3-trio64/post/chip.inc.
 ; Layer: S3 Trio64 family
 ;
+; For a reader new to the chip: T32/64 7.1 and table 7-1 (the memory configurations and the bus
+; width by size), CR36 (the size code and the strapped memory type), SRA bit 6 (pin 50).
+;
 ; Routines: mem_size, mem_try.
 
 ; ---------------------------------------------------------------------------
@@ -10,9 +13,13 @@
 ;
 ; Power-up: the DRAM data sheets ask for a pause after power-on, then eight initialisation cycles
 ; before the memory is relied on (POST-41; V53C16256H "Power-On", primary extract
-; v53c16256h-power-up-and-refresh.md). The pause, at least 2 ms, is init's (vga/rom.asm), before
-; the first access to the chip. The eight cycles are eight reads 8 KB apart, so each falls in a
-; different DRAM row and needs a new RAS cycle (a read inside an open row would not; decision A-1).
+; v53c16256h-power-up-and-refresh.md). The pause, at least 2 ms, is chip_post's
+; (s3-trio64/post/chip.inc), before the first access to the chip. The eight cycles are eight reads
+; 8 KB apart, so each falls in a different DRAM row and needs a new RAS cycle (a read inside an
+; open row would not): RAS cycles, which the Vitelic sheets accept (V53C16256H "Power-On"). This
+; departs from POST-41's qualifying sequence, decision A-1: eight CAS-before-RAS refresh cycles,
+; the kind every fitted sheet accepts; POST-41 counts ordinary reads for the Vitelic parts only
+; (issue #388).
 ;
 ; Size: 4 MB is tried, then 2 MB, then 1 MB (mem_try; POST-15). If none holds, the 1 MB code
 ; stays (decision A-5b), and the ROM stays installed with no report of its own, also when less
@@ -51,7 +58,7 @@ mem_size:
         SET_CR 0x6A, 0x00       ; page 0
         mov ax, 0xA000
         mov es, ax
-        xor si, si              ; eight reads 8 KB apart: the DRAM initialisation cycles
+        xor si, si              ; eight reads 8 KB apart: RAS cycles (Vitelic only, #388)
 .ras:   mov al, [es:si]
         add si, 0x2000
         jnz .ras
@@ -77,8 +84,10 @@ mem_size:
 
 ; mem_try: does the candidate size hold? In: AL = its CR36 bits 7-5 code, AH = its last 64 KB
 ; page; ES = A000h. Out: CF = 0 if it holds. Clobbers: EAX, BX, CX.
-; The test: pattern A goes to the last page first, then pattern B (its complement) to the middle
-; page (the last page of the next smaller size) and to page 0; then all three are read back. The
+; The test is POST-16's: distinct patterns of at least 8 bytes (both 32-bit halves of the 64-bit
+; memory word) at the last page and page 0, read back unchanged, with no wrap. Pattern A goes to
+; the last page first, then pattern B (its complement) to the middle page (the last page of the
+; next smaller size) and to page 0; then all three are read back. The
 ; order matters on a card with less memory: a page that is not there may echo what the data bus
 ; last carried, which is B, not A; and a last page that wraps onto the middle page or page 0 has
 ; been overwritten with B. Either way the last page no longer reads A.

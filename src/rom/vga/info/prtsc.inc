@@ -15,7 +15,8 @@
 
 ; ---------------------------------------------------------------------------
 ; AH=12h BL=20h (B12.20-1; RBIL INT 10/AH=12h/BL=20h): INT 05h = print_screen. Returns nothing:
-; every register as it came, AL too (RBIL "Return: nothing"; B12-1 is for BL=30h-36h).
+; every register as it came, AL too (RBIL "Return: nothing"; B12-1 is for BL=30h-36h; project
+; choice: bios-rules open question 13 (AH=11h-1Ch) leaves AL open).
 ; ---------------------------------------------------------------------------
 alt_print_screen:
         xor ax, ax
@@ -32,7 +33,7 @@ alt_print_screen:
 ; prints, then 00h, or FFh when the printer reported an error (B12.20-2). The cursor of the page
 ; is put back where it was. Every register and flag is kept.
 ;
-; Project choices (bios-rules.md open question 18 leaves these open):
+; Project choices (bios-rules open question 18 (AH=11h-1Ch) leaves these open):
 ; - A call while the status is 01h returns at once: the PrtSc key pressed again during a print
 ;   does not start a second print inside the first.
 ; - An INT 05h raised by a failed BOUND instruction (80186 and later) is not a print request: the

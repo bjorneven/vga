@@ -5,7 +5,8 @@
 ; The Trio64V+ in LPB mode drives the lines from its Serial Port register MMFF20 (V+ 12.6, 22
 ; MMFF20; extract trio64vplus-serial-port-and-mmio-window.md; VBE-110): bit 4 enables the port,
 ; bit 0 and bit 1 drive the clock and data pins LOW when 0 and release them when 1, bits 2 and 3
-; read the two pins. Both of our V+ boards strap CR6F bit 2 = 1, so MMFF20 has no I/O port there
+; read the two pins. Both of our V+ boards strap CR6F bit 2 = 1 (VBE-111's black-box
+; observation), so MMFF20 has no I/O port there
 ; and is reached through the Trio64-type MMIO window only: CR53 bits 5-3 = 010b puts the registers
 ; at A8000h-AFFFFh and MMFF20 at A000:FF20h (V+ 15.3.1, CR53; VBE-111 (a), VBE-125). The STB
 ; Powergraph 64 wires the pins to the connector directly, the Hercules Terminator 64 through a

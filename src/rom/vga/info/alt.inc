@@ -38,14 +38,17 @@ i10_alt_select:
         dw alt_display_switch   ; 35h
         dw 0                    ; the table's end, for src/emu/codemap.py (vga/int10.inc)
 
-; The BL=30h-36h calls return AL = 12h when they did what was asked (B12-1).
+; The BL=30h-36h calls return AL = 12h when they did what was asked (B12-1). An AL above the
+; values each lists returns as it came (project choice: bios-rules open questions 14 and 15
+; (AH=11h-1Ch) leave it open).
 alt_done:
         mov byte [bp+CALLER_AL], 0x12
         jmp int10_return
 
 ; BL=10h (B12.10-1 to B12.10-3; Ferraro 11.13.1), EGA information: BH = 00h with the CRTC at
 ; 3Dxh, 01h at 3Bxh; BL = the memory code, 0040:0087h bits 6-5 (03h, 256 KB, on a VGA);
-; CH = 0040:0088h bits 7-4 (feature bits), CL = bits 3-0 (switches). AL and AH are kept.
+; CH = 0040:0088h bits 7-4 (feature bits), CL = bits 3-0 (switches). AL and AH are kept
+; (project choice; B12.10-4: callers cannot rely on AH; bios-rules open question 13 (AH=11h-1Ch)).
 alt_ega_info:
         xor ah, ah              ; AH = BH: 00h colour
         cmp word [BDA_CRTC_PORT], CRTC_MONO
@@ -65,7 +68,9 @@ alt_ega_info:
 
 ; BL=30h (B12.30-1, B12.30-3; Ferraro 11.13.3): AL = 00h 200, 01h 350, 02h 400 scan lines for
 ; the next text mode set: 0040:0089h bits 7 and 4 = 10b, 00b, 01b; for 200 and 350 lines the
-; switch nibble 0040:0088h bits 3-0 = 8h (CGA emulation) or 9h (EGA). In: AH = the caller's AL.
+; switch nibble 0040:0088h bits 3-0 = 9h (EGA; BDA-15: the VGA's value after a mode set) or 8h
+; (CGA emulation, any value but 3h and 9h, B12.30-3; 8h a project choice). In: AH = the
+; caller's AL.
 alt_scan_lines:
         cmp ah, 0x02
         ja int10_return

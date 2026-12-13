@@ -8,7 +8,8 @@
 ; another ROM font with the rows and the CRTC recalculated for its height (43- and 50-line text,
 ; MODE-16), choose the blocks of plane 2 the characters come from (SR03), point the graphics
 ; modes at another font (INT 43h, INT 1Fh), and find the ROM fonts (AX=1130h). Reading: Ferraro
-; 11.12 (one section per AL); RBIL INT 10/AH=11h; the rules B1100-n to B1130-n, B11-1.
+; 11.12 (one section per AL); RBIL INT 10/AH=11h; IBM section 2, "Interrupt 10H - Video" (page
+; 2-10 on); the rules B1100-n to B1130-n, B11-1.
 ;
 ; Routines: i10_font, font_text, font_recalc, font_block, font_graphics, font_info; the table
 ; font_ptrs.
@@ -201,8 +202,8 @@ font_graphics:
         mov ax, [bp+CALLER_BP]
         mov dx, [bp+CALLER_ES]
         jmp .set
-.rom:   mov cl, 14              ; the ROM fonts, as POST points at them (TAB-28): AL = 2 8x14,
-        cmp al, 0x02            ;   3 8x8, 4 8x16
+.rom:   mov cl, 14              ; the ROM fonts (B1120-2: the tables of AX=1130h BH=02h, 03h,
+        cmp al, 0x02            ;   06h): AL = 2 8x14, 3 8x8, 4 8x16
         je .height
         mov cl, 8
         cmp al, 0x03

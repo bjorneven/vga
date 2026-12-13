@@ -34,8 +34,9 @@ The modes (VBE12 4) and why some are not listed:
   10Dh-10Fh 320x200 in 15, 16, 32 bpp: IBM 400 lines, double-scanned, the pixel at DCLK / 2 (CLK-7)
   110h-117h 640x480, 800x600, 1024x768 in 15, 16, 32 bpp (no 1024x768x32)
   not listed: 106h (1280x1024x4 needs 108 MHz; a planar mode runs in colour mode 0, 80 MHz at most,
-  T32/64 table 8-1, CLK-1; MODE-102 (all modes), answering Q-2026-11-24-4), 118h (65 MHz above the 50 MHz of 32 bpp, colour mode 13), 119h-11Bh
-  (108 MHz above 80 MHz in 15/16 bpp and 50 MHz in 32 bpp; 11Bh needs more than 4 MB as well). The
+  T32/64 table 8-1, CLK-1; MODE-102 (all modes), answering Q-2026-11-24-4), 118h (65 MHz above the
+  50 MHz of 32 bpp, colour mode 13, CLK-1), 119h-11Bh (108 MHz above 80 MHz in 15/16 bpp and 50 MHz
+  in 32 bpp, CLK-1; 11Bh needs more than 4 MB as well). The
   data book's resolution table (T32/64 1.6, table 1-2) lists 1024x768x32 and 1280x1024x16 only
   interlaced, which these modes may not be (MODE-105).
   109h-10Ch run at a DCLK of 40 MHz or below (spec C open question 18, answering Q-2026-11-24-5):
@@ -69,7 +70,7 @@ The rules each value follows (spec B unless named):
 - The memory refresh count n in CR3A (MODE-130) from the line rate of the DCLK produced.
 - The display FIFO M, two values a mode, by the installed memory (MODE-137, answering
   Q-2026-11-26-2; issue #156; #157 plans a measured one). The bound: each of
-  the M + 1 cycles an entry cycle of 9 MCLKs, the slowest T32/64 7.4 gives ("6-9 MCLKs"), at the
+  the M + 1 cycles an entry cycle of 9 MCLKs, the slowest T32/64 7.4 gives ("6-9 MCLKs", T64-MEM-8), at the
   MCLK the build loads (POST-23; ROM 0.1.29 to 0.8.9 used the slowest a build may load, 50.11 MHz,
   for every build, which is the default build's MCLK again from 0.9.23), within the time the FIFO
   lasts at the mode's
@@ -84,15 +85,17 @@ The rules each value follows (spec B unless named):
   #366). From 0.9.23 the default build loads 50.11 MHz, as the 765 image does for issue #378, and
   every mode and memory size takes the bound, with no exception (owner, 13 December 2026). The fill bandwidth
   (120 MB/s with 1 MB, 240 MB/s with 2 MB) is checked to exceed the drain.
-  The 86c765.vbi image (the Trio64V+ in LPB mode, the only mode db018 describes and the strapping
-  of both our V+ boards, #208) writes one M in every mode, VGA and VESA, with every memory size:
-  CR54 = 30h (MODE-153, decision VP-FIFO-2; issue #364). db018 CR54 and 7.5 make bits 2 and 7-3
-  one 6-bit value (bit 2 the high bit), the MCLKs the LPB, CPU and Graphics Engine may hold the
-  memory before it goes back to FIFO filling, so 30h is M = 6 MCLKs. It follows neither MODE-137's
-  bound nor MODE-148: on the V+ the underrun protection is the streams FIFO threshold in MM81EC,
-  which POST writes (V+ 7.5: "the FIFO threshold values have by far the greatest effect";
-  s3-trio64/post/s3state.inc post_streams; no mode set writes it, issue #372). Both V+ boards read 30h after POST and in
-  101h with their own BIOSes. From ROM 0.9.10 to 0.9.17 this image wrote the Trio64's bound
+  The 86c765.vbi image (the Trio64V+ in LPB mode, the only mode the V+ book describes and the
+  strapping of both our V+ boards, #208) writes one M in every mode, VGA and VESA, with every
+  memory size: CR54 = 30h (MODE-153, decision VP-FIFO-2; issue #364). V+ CR54 and V+ 7.5 make bits
+  2 and 7-3 one 6-bit value (bit 2 the high bit, VP-MEM-5), the MCLKs the LPB, CPU and Graphics
+  Engine may hold the memory before it goes back to FIFO filling, so 30h is M = 6 MCLKs. It
+  follows neither MODE-137's bound nor MODE-148: on the V+ the underrun protection is the streams
+  FIFO threshold in MM81EC (V+ 7.5: "the FIFO threshold values have by far the greatest effect").
+  This departs from MODE-153, which has the mode set write MM81EC back to 00003000h too: the ROM
+  writes it at POST only (POST-49; s3-trio64/post/s3state.inc post_streams), since issue #372,
+  asked back as Q-2026-12-12-2. Both V+ boards read 30h after POST and in 101h (MODE-153's
+  black-box observation). From ROM 0.9.10 to 0.9.17 this image wrote the Trio64's bound
   converted to MCLKs, up to 63 (issue #293), which findings.md flagged. N (CR60) stays FFh in every
   mode on both chips (MODE-135, MODE-148). The entry cycle of the Trio64's bound stays the slowest
   of T32/64 7.4, 9 MCLKs, until #157 measures the card's.
@@ -154,12 +157,12 @@ OUT = (os.path.join('vga', 'vbe', 'vesamodes.inc'), os.path.join('s3-trio64', 'v
 FREF = 14.31818                         # MHz, PLL-1
 MCLK_DEFAULT = FREF * (0x28 + 2) / ((1 + 2) << 2)   # 50.11 MHz, SR10 41h / SR11 28h (build.py MCLK_DEFAULT)
 CLK_LIMIT = {0: 80.0, 1: 135.0, 3: 80.0, 5: 80.0, 13: 50.0}     # CR67 colour mode -> MHz (CLK-1)
-ENTRY = 9                               # MCLKs of an entry cycle, the slowest of T32/64 7.4 ("6-9 MCLKs")
+ENTRY = 9                               # MCLKs of an entry cycle, the slowest of T32/64 7.4 ("6-9 MCLKs", T64-MEM-8)
 VPLUS_M = 6                             # the Trio64V+'s M in every mode, CR54 = 30h (MODE-153; issue #364)
 
 
 def cr54(m: int) -> int:
-    """CR54 for a display FIFO M: bits 7-3 its low 5 bits, bit 2 the sixth (db018 CR54; 0 below 32,
+    """CR54 for a display FIFO M: bits 7-3 its low 5 bits, bit 2 the sixth (V+ CR54, VP-MEM-5; 0 below 32,
     as the Trio64's 5-bit field, T32/64 CR54)."""
     return (m & 0x1F) << 3 | (m >> 5) << 2
 
@@ -401,7 +404,7 @@ class Mode:
         return -(-self.x * self.y * 2 // 256) * 256
 
     def text_pages(self) -> int:
-        """Text: the pages of 32 KB at B800h, at most 8 (B05; VBE20's text examples count 32 KB)."""
+        """Text: the pages of 32 KB at B800h, at most 8 (B05-5: 8 in 03h; VBE20 appendix 2 counts 32 KB)."""
         return min(8, 0x8000 // self.page_len())
 
     def cr_rows(self) -> list[tuple[int, int, int, str]]:
@@ -422,7 +425,7 @@ class Mode:
                      else 'CR3B: FIFO fetch start, CR02 + 4, not CR00 - 5 (issue #165)'),
                     (0x3A, 0xBF, 0x14 | self.refresh, 'CR3A: 8-bit path, %d refreshes a line (MODE-130)' % self.refresh),
                     (0x54, 0xFF, cr54(self.fifo_m), 'CR54: FIFO M = %d with 2 or 4 MB (%s)'
-                     % (self.fifo_m, 'MODE-153' if self.fifo_m_mclk else 'issue #156'))]
+                     % (self.fifo_m, 'MODE-153' if self.fifo_m_mclk else 'MODE-137; issue #156'))]
         rows = []
         if self.kind == 'planar':
             rows.append((0x31, 0xFF, 0x05, 'CR31: the bank in CR6A, IBM mapping, 16-bit path (#99, #186)'))
@@ -479,10 +482,11 @@ class Mode:
         return '%s | %s | %s' % (col, lines, pages)
 
     def info_head(self) -> list[str]:
-        """The ModeInfoBlock up to 27h (VBE12 6.3; offsets VBE20 4.3) as NASM lines."""
+        """The ModeInfoBlock up to 27h (VBE12 6.3; offsets VBE20 4.4) as NASM lines."""
         attr = 0x0F if self.text else 0x1F if self.output or self.enhanced else 0x1B   # D2 (VBE-31, vga/gfx/vesa.inc)
         if self.text:
-            # VBE20's text examples: window at B800h, 32 KB, D0 = 0; no window function
+            # VBE20 appendix 2's ModeInfoBlocks of the VGA text modes, spec C open question 1: window
+            # at B800h, 32 KB, WinAAttributes 06h (D0 = 0); no window function
             win = ['db 0x06, 0x00', 'dw 32, 32', 'dw 0xB800, 0x0000', 'dw 0, 0']
             planes, bpp, model, pages = 1, 4, 0x00, self.text_pages() - 1
         else:
@@ -490,7 +494,7 @@ class Mode:
             planes = 4 if self.kind == 'planar' else 1
             # BitsPerPixel: VBE12 6.3 "the total number of bits that define the color", 15 for
             # 1:5:5:5 (VALIDATE's layout check asks the same: red + green + blue = BitsPerPixel);
-            # but 32 for 8:8:8 in four bytes, the pixel's size in memory as VBE20 4.3 defines the
+            # but 32 for 8:8:8 in four bytes, the pixel's size in memory as VBE20 4.4 defines the
             # field: 24 would describe 3-byte pixels, which a Trio64 has not (CLK-2)
             bpp = {4: 4, 8: 8, 15: 15, 16: 16, 32: 32}[self.depth]
             model = {'planar': 0x03, 'packed': 0x04, 'direct': 0x06}[self.kind]
@@ -582,6 +586,11 @@ def write_out(s: vgaparm.Sources, ms: list[Mode], mclk: float, fifo_m_mclk: bool
             '; and sequencer lists. Written by src/rom/vesaparm.py with vga/vbe/vesamodes.inc; do not edit.',
             '; Layer: S3 Trio64 family',
             ';',
+            '; Sources: spec B MODE-104 to MODE-137 and MODE-148, MODE-153 (each row names its rule), from',
+            '; the DMT and IBM timings of vga/vbe/vesamodes.inc (vesaparm.py\'s header).',
+            '; For a reader new to these registers: T32/64 9.1 (the PLL, SR12/SR13), 7.4 (the display FIFO,',
+            '; CR54 and CR60) and 11.4.2 with table 11-4 (an enhanced mode\'s registers in order).',
+            ';',
             '; A row: its CRTC and its sequencer list (reg_table lists, vga/hw/regs.inc) and CR54 with 1 MB.',
             '; The display FIFO M for an MCLK of %.2f MHz (build.py --mclk writes this file for its MCLK).' % mclk]
     if fifo_m_mclk:
@@ -612,7 +621,8 @@ def write_out(s: vgaparm.Sources, ms: list[Mode], mclk: float, fifo_m_mclk: bool
         out.append('        dd %d' % (0 if m.text else m.image))
         regs.append('        dw %s, %s                 ; %03Xh' % (names[2], names[3], m.number))
         regs.append('        db 0x%02X                 ; CR54 with 1 MB: FIFO M = %d (%s)'
-                    % (cr54(m.fifo_m1), m.fifo_m1, 'MODE-153' if fifo_m_mclk else 'issue #156'))
+                    % (cr54(m.fifo_m1), m.fifo_m1, 'MODE-153' if fifo_m_mclk
+                       else 'MODE-137; issue #156' if m.enhanced else 'MODE-148'))
         blocks.append((names, (info, parms, cr, sr), m))
     out += ['VESA_MODES equ ($ - vesa_modes) / VM_ROW', '%if ($ - vesa_modes) % VM_ROW', '%error "vesa_modes: rows of VM_ROW bytes"', '%endif']
     regs += ['%if $ - ext_modes != VESA_MODES * EXT_ROW', '%error "ext_modes: one row of EXT_ROW bytes for each row of vesa_modes"', '%endif']
