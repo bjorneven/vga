@@ -112,7 +112,7 @@ PT_GC           equ 0x37        ; GR00-GR08
 PT_ENTRY_SIZE   equ 64
 
 ; ---------------------------------------------------------------------------
-; The AH=1Ch state classes (B1C-1; RBIL INT 10/AH=1Ch, #00048-#00050) and the blocks state/state.inc
+; The AH=1Ch state classes (B1C-1; RBIL INT 10/AH=1Ch, #00048-#00050) and the blocks vga/state/state.inc
 ; keeps them in. The hardware block is RBIL's #00049 (B1C-3); from 05h to 3Fh it has the layout
 ; of a parameter table entry (PT_SEQ to PT_GC above), so the mode set's loaders restore it.
 ; ---------------------------------------------------------------------------
@@ -120,7 +120,7 @@ STATE_HW        equ 0x01        ; CX bit 0: the video hardware
 STATE_BDA       equ 0x02        ; CX bit 1: the BIOS data
 STATE_DAC       equ 0x04        ; CX bit 2: the DAC and the colour select
 STATE_ALL       equ 0x07
-STATE_S3        equ 0x08        ; 4F04h CX bit 3: the Super VGA state, the S3 registers (VBE12 6.6)
+STATE_SVGA        equ 0x08        ; 4F04h CX bit 3: the Super VGA state, the S3 registers (VBE12 6.6)
 STATE_VBE       equ 0x0F        ; the classes of 4F04h
 HS_SEQ_INDEX    equ 0x00        ; hardware block: the sequencer index
 HS_CRTC_INDEX   equ 0x01        ;   the CRTC index
@@ -129,14 +129,14 @@ HS_ATTR_INDEX   equ 0x03        ;   the attribute controller index, palette addr
 HS_FEATURE      equ 0x04        ;   feature control
 HS_SEQ          equ PT_SEQ      ;   SR01-SR04
 HS_MISC         equ PT_MISC     ;   the miscellaneous output register (project choice,
-                                ;   state/state.inc)
+                                ;   vga/state/state.inc)
 HS_CRTC         equ PT_CRTC     ;   CR00-CR18
 HS_ATTR         equ PT_ATTR     ;   AR00-AR13
 HS_GC           equ PT_GC       ;   GR00-GR08
 HS_CRTC_PORT    equ 0x40        ;   word: the CRTC index port, 3D4h or 3B4h
 HS_LATCH        equ 0x42        ;   the latches of planes 0-3
 HS_BYTES        equ 0x46
-BS_BYTES        equ 0x32        ; BIOS data block (state/state.inc, bda_fields)
+BS_BYTES        equ 0x32        ; BIOS data block (vga/state/state.inc, bda_fields)
 DS_MODE         equ 0x00        ; DAC block (B1C-5): 00h DAC in write mode, 03h in read mode
 DS_INDEX        equ 0x01        ;   the pixel address
 DS_MASK         equ 0x02        ;   the pixel mask

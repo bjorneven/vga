@@ -1,7 +1,7 @@
-; state/hwstate.inc - the hardware class of AH=1Ch (B1C-2, B1C-3; RBIL #00049): the VGA's index
+; vga/state/hwstate.inc - the hardware class of AH=1Ch (B1C-2, B1C-3; RBIL #00049): the VGA's index
 ; registers, MISC, feature control, the sequencer, CRT controller, attribute and graphics
 ; controller registers, and the four latches, saved into and restored from the hardware block
-; (HS_* in vga/defs.inc). The function, the buffer and the other classes are in state/state.inc;
+; (HS_* in vga/defs.inc). The function, the buffer and the other classes are in vga/state/state.inc;
 ; the project choices for this class are listed there.
 ; Layer: generic
 ;

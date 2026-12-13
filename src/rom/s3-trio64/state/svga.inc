@@ -1,8 +1,9 @@
-; state/svga.inc - the Super VGA class of VBE 4F04h (CX bit 3, VBE12 6.6): the S3 registers a
-; mode set writes (s3-trio64/mode/s3regs.inc, vbe/vesaparm.inc), saved into and restored from the S3 block
-; (SS_BYTES in s3-trio64/defs.inc). The function is vbe/vbe.inc's, the buffer and the other three classes
-; are state/state.inc's: AH=1Ch saves the VGA's registers only, and VBE 1.2 adds this class so
-; that CX = 000Fh saves the whole state but video memory (VBE12 6.6).
+; s3-trio64/state/svga.inc - the Super VGA class of VBE 4F04h (CX bit 3, VBE12 6.6): the S3
+; registers a mode set writes (s3-trio64/mode/s3regs.inc, vbe/vesaparm.inc), saved into and
+; restored from the S3 block (SVGA_STATE_BYTES in s3-trio64/defs.inc). The function is
+; vbe/vbe.inc's, the buffer and the other three classes are vga/state/state.inc's: AH=1Ch saves the
+; VGA's registers only, and VBE 1.2 adds this class so that CX = 000Fh saves the whole state but
+; video memory (VBE12 6.6).
 ; Layer: S3 Trio64 family
 ;
 ; What is in the block (project choice: VBE 1.2 leaves the contents to the BIOS):
@@ -26,14 +27,15 @@
 ; a pulse of SR15 bit 5 (MODE-121, REG-1: the bit never stays 1), and writes 4AE8h with CR40 bit
 ; 0 open for the write (MODE-132), then CR40 as saved.
 ;
-; Routines: s3_save, s3_restore, s3_regs_save, s3_regs_restore, s3_list_save, s3_list_load.
+; Routines: chip_state_save, chip_state_restore (hooks of vga/hooks.inc), s3_regs_save,
+; s3_regs_restore, s3_list_save, s3_list_load.
 
-; s3_save / s3_restore: the S3 block at ES:DI to / from the registers. In: DS = 0040h.
-; Kept: DI. Clobbers: AX, BX, DX, SI.
-s3_save:
+; chip_state_save / chip_state_restore: the S3 block at ES:DI to / from the registers.
+; In: DS = 0040h. Kept: DI. Clobbers: AX, BX, DX, SI.
+chip_state_save:
         mov bx, s3_regs_save
         jmp chip_open_call      ; s3-trio64/hw/ext.inc
-s3_restore:
+chip_state_restore:
         mov bx, s3_regs_restore
         jmp chip_open_call
 

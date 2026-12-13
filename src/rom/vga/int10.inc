@@ -1,4 +1,4 @@
-; int10.inc - the INT 10h handler: entry, dispatch by AH, exit.
+; vga/int10.inc - the INT 10h handler: entry, dispatch by AH, exit.
 ; Layer: generic
 ;
 ; INT 10h is the video BIOS's interface to programs: AH selects the function, the other
@@ -20,7 +20,7 @@
 ;   12h alternate select           info/alt.inc; BL=20h, print screen, info/prtsc.inc
 ;   1Ah display combination,       info/info.inc
 ;   1Bh functionality/state
-;   1Ch save/restore video state   state/state.inc, state/hwstate.inc
+;   1Ch save/restore video state   vga/state/state.inc, vga/state/hwstate.inc
 ;   4Fh VBE 1.2                    vbe/vbe.inc
 ; Most functions first ask what the current mode is (mode/modes.inc): text or graphics, its memory
 ; model, where its pages and cells are.

@@ -2,7 +2,7 @@
 ; the video parameter table (PT_* in vga/defs.inc; Ferraro 9.2.2, chapter 10 for the registers):
 ; MISC and the sequencer with the sequencer held in reset, the CRT controller, the attribute
 ; controller and the graphics controller. The AH=1Ch hardware block has the entry's layout, so
-; state/hwstate.inc restores it with the same routines. The order of the mode set is in
+; vga/state/hwstate.inc restores it with the same routines. The order of the mode set is in
 ; vga/mode/modeset.inc.
 ; Layer: generic
 ;
@@ -29,7 +29,7 @@ load_seq_misc:
         ret
 
 ; load_seq: SR02-SR04 from the entry at ES:SI. load_gc: GR00-GR08 from it. The AH=1Ch hardware
-; block has the entry's layout there (state/hwstate.inc), so they load it too. Clobbers: AX, CX, DX,
+; block has the entry's layout there (vga/state/hwstate.inc), so they load it too. Clobbers: AX, CX, DX,
 ; DI.
 load_seq:
         mov dx, SEQ_INDEX

@@ -1089,7 +1089,7 @@ def _s3_regs(m: Machine) -> dict[str, Any]:
 
 
 def t_vbe_state(c: Ctx) -> str:
-    """VBE 4F04h save/restore state (VBE12 6.6; state/svga.inc, the owner's decision of 24 November
+    """VBE 4F04h save/restore state (VBE12 6.6; s3-trio64/state/svga.inc, the owner's decision of 24 November
     2026): DL=00h sizes per CX 0-0Fh (the AH=1Ch blocks and 1Fh bytes for the S3 class), reserved CX bits
     ignored; DL=03h refused with nothing changed (VBE-2); for 101h, 103h, 102h (planar), 03h, 107h (CR67
     10h) and the direct colour modes 10Dh, 112h and 117h (CR67, SR15, SR18; those that fit), with a

@@ -137,7 +137,7 @@ gr_table:
 
 ; gr_plain: the graphics controller for plain CPU access to a 64 KB window at A0000h, for the
 ; memory test (mem_size, s3-trio64/post/memsize.inc) and for loading the latches (latch_restore,
-; state/hwstate.inc): GR01 = 00h no set/reset, GR03 = 00h no rotate and no logical function, GR05
+; vga/state/hwstate.inc): GR01 = 00h no set/reset, GR03 = 00h no rotate and no logical function, GR05
 ; = 00h read and write mode 0, GR06 = 05h graphics at A0000h-AFFFFh, GR08 = FFh every bit written
 ; (Ferraro 10.5).
 gr_plain:
@@ -228,7 +228,7 @@ attr_done:
         ret
 
 ; attr_index_put: the attribute index = AL as it is (palette address source included), and the
-; flip-flop at "index" again (AH=1Ch puts a saved index back, state/state.inc). Kept: everything.
+; flip-flop at "index" again (AH=1Ch puts a saved index back, vga/state/state.inc). Kept: everything.
 attr_index_put:
         call attr_index         ; flip-flop to "index", index = AL; the flip-flop is at "data" now
         push ax

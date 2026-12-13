@@ -17,7 +17,7 @@
 
 ; ---------------------------------------------------------------------------
 ; AH=10h: the subfunction is in AL (B10-1). Only the registers a subfunction names as outputs
-; change (B10-2: the caller frame, int10.inc). Default palette loading (0040:0089h bit 3) is for
+; change (B10-2: the caller frame, vga/int10.inc). Default palette loading (0040:0089h bit 3) is for
 ; mode sets only: every subfunction writes with it off as well (B10-12).
 ;
 ; The attribute controller has one port for index and data, and a flip-flop says which a write
@@ -78,7 +78,7 @@ i10_palette:
         dw dac_get_mask         ; 19h
         dw pal_get_paging       ; 1Ah
         dw dac_grey_block       ; 1Bh
-        dw 0                    ; the table's end, for src/emu/codemap.py (int10.inc)
+        dw 0                    ; the table's end, for src/emu/codemap.py (vga/int10.inc)
 
 ; pal_write: the attribute register AL (00h-14h) = AH through attr_set, and the value into the
 ; dynamic save area when there is one (B10-5, TAB-17; RBIL #M0045): AR00-0Fh at offsets

@@ -14,6 +14,8 @@
 ;               board without DDC lines (VBE-84)
 ; Values (every profile defines them):
 ;   PCI_VENDOR, PCI_DEVICE   the PCI IDs of the PCIR header (PCI 2.3 6.3.1.2; ROM-2)
+; Family values (EQUs the family defines; generic code may use these names of the family alone):
+;   SVGA_STATE_BYTES   the bytes of 4F04h's Super VGA class (VBE12 6.6), chip_state_save's block
 ; Hooks (in, out and kept registers; the move into layers adds the rest with their topics,
 ; .claude/skills/refactor-video-rom/layers-map.md):
 ;   chip_post        the chip's POST steps, from the power-up pause to its registers after POST
@@ -33,6 +35,9 @@
 ;                    inside chip_open_call. Kept: ES, SI. Clobbers: AX, BX, CX, DX, DI.
 ;   chip_clear_vram  all of video memory to 00h in a VESA graphics mode (B00-5, VBE-43). In: DI =
 ;                    the mode's row, DS = 0040h, the mode's registers loaded. Clobbers: EAX, ECX, DI.
+;   chip_state_save, chip_state_restore   4F04h's Super VGA class (VBE12 6.6): the chip's
+;                    registers into or from the SVGA_STATE_BYTES at ES:DI. In: DS = 0040h.
+;                    Kept: DI. Clobbers: AX, BX, DX, SI.
 ;   chip_open        the chip's extension registers open for one INT 10h call, as a program may
 ;                    have left them closed. Out: ESI, what chip_close puts back. Kept: all but ESI.
 ;   chip_close       the keys and the CRTC index back as chip_open found them (CONV-8, CONV-9).

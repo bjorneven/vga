@@ -109,7 +109,7 @@
 ;     s3state.inc       the graphics engine, the S3 registers after POST (on the V+ also
 ;                       MM81EC), the BIOS data, the locks and indexes POST leaves
 ;     signon.inc        the sign-on and the teletype print routines
-;   int10.inc           the INT 10h entry and the dispatch table by AH
+;   vga/int10.inc           the INT 10h entry and the dispatch table by AH
 ;   mode/               the modes and AH=00h, 0Fh, the mode set
 ;     modes.inc         the standard modes and their memory models (std_modes), the VESA modes'
 ;                       rows; where a page, a cell or a character cell is in video memory; the
@@ -165,7 +165,7 @@
 ;                  tables/dac256.inc)
 ;   the fonts      incbin, from build/fonts (the last lines of this file)
 ;
-; How a call travels, for a first reading: int10 (int10.inc) saves the caller's registers and
+; How a call travels, for a first reading: int10 (vga/int10.inc) saves the caller's registers and
 ; jumps by AH to a function; the function asks mode/modes.inc what the current mode is, works on
 ; the registers through vga/hw/regs.inc or on video memory directly, writes its results into the
 ; saved registers, and returns through int10_return.
@@ -377,7 +377,7 @@ set_vector:
 %include "vga/hw/timer.inc"
 %include "vga/post/bda.inc"
 %include "vga/post/signon.inc"
-%include "int10.inc"
+%include "vga/int10.inc"
 %include "mode/modes.inc"
 %include "vga/mode/modeset.inc"
 %include "vga/mode/vgaregs.inc"
@@ -404,9 +404,8 @@ set_vector:
 %include "info/alt.inc"
 %include "info/info.inc"
 %include "info/prtsc.inc"
-%include "state/state.inc"
-%include "state/hwstate.inc"
-%include "state/svga.inc"
+%include "vga/state/state.inc"
+%include "vga/state/hwstate.inc"
 %include "vbe/vbe.inc"
 %include "vbe/pm.inc"
 %if HAS_DDC

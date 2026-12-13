@@ -47,7 +47,7 @@ before speed and size there.
   topic folders sit inside the folder of their layer ("Layers" below). Each
   `.inc` file starts with its path, what it holds and the sources it rests on. A file that grows
   past about 400 lines and holds more than one topic is split at its topic seams. A new INT 10h
-  function goes into the file of its group and into `int10_table` ([int10.inc](int10.inc)).
+  function goes into the file of its group and into `int10_table` ([vga/int10.inc](vga/int10.inc)).
 - The image layout is fixed and stays so (owner's decision): the code from offset 0, then the one
   block of free space (00h), then the mode data (the `modedata` section: the mode tables and the
   published tables of tables/), and the fonts last, ending at 7FFFh. New code goes in `.text`, new
@@ -77,7 +77,7 @@ general to the most specific. There is no vendor layer: nothing is shared betwee
 
 - In the most general layer that covers every chip using it. What the code relies on decides,
   not which images need it today, and not a citation's ID (POST-46 is an 86C765 row). A generic
-  file may cite a chip's book for how a VGA register behaves there (CR22 in state/hwstate.inc).
+  file may cite a chip's book for how a VGA register behaves there (CR22 in vga/state/hwstate.inc).
 - Generic code touches no register or port the IBM VGA lacks: on the Trio64 CR2D and up, SR08
   and up, 46E8h, 4AE8h and the engine (CR22, CR24, CR26 are the VGA's). It calls a hook. The
   access macros and helpers (`SET_CR`, `cr_get`, ...) are generic.

@@ -325,7 +325,7 @@ have to change with it.
 **Asked:** the open questions 17 and 24-29 of bios-rules.md for AH=1Ch and BL=35h, as behaviour a
 program sees.
 
-**Why:** both calls are in the ROM from 0.1.6 ([src/rom/state/state.inc](../src/rom/state/state.inc),
+**Why:** both calls are in the ROM from 0.1.6 ([src/rom/vga/state/state.inc](../src/rom/vga/state/state.inc),
 [src/rom/info/alt.inc](../src/rom/info/alt.inc)), and the public sources leave the cases asked open. The
 ROM takes the project choices its header lists until the answers come back: offset 09h is MISC
 (it is offset 09h of a parameter table entry, which the rest of the block follows, and the

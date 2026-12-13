@@ -25,6 +25,8 @@ S3_WRT_MASK      equ 0xAAE8     ; bit plane write mask (section 18)
 S3_FRGD_MIX      equ 0xBAE8     ; foreground mix: colour source and mix type (section 18)
 
 ; ---------------------------------------------------------------------------
-; The save/restore block of the S3 registers (VBE 4F04h CX bit 3, state/svga.inc)
+; The save/restore block of the S3 registers (VBE 4F04h CX bit 3, s3-trio64/state/svga.inc)
 ; ---------------------------------------------------------------------------
-SS_BYTES        equ S3_STATE_REGS + 1   ; the registers of s3_state_regs, then the byte 4AE8h was set to
+SVGA_STATE_BYTES equ S3_STATE_REGS + 1  ; the block of 4F04h's Super VGA class (a value of the contract,
+                                        ;   vga/hooks.inc): the registers of s3_state_regs, then
+                                        ;   the byte 4AE8h was set to

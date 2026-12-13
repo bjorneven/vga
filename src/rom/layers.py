@@ -15,8 +15,9 @@ or mixed while it still holds more than one layer. Checked, each failure printed
   - code in a generic file names nothing of the S3 family: no S3_/s3_ name, no CRTC register from
     CR2D up or sequencer register from SR08 up in SET_CR/MOD_CR/SET_SR/MOD_SR, no label of a
     family or chip file but a chip_ hook, no capability of the family's own (s3-trio64/hooks.inc)
-  - every hook the contract lists (vga/hooks.inc, "Hooks") is a label of the family, and every
-    chip_ label is in the contract
+  - every hook the contract lists (vga/hooks.inc, "Hooks") is a label of the family, every
+    chip_ label is in the contract, and every family value it lists ("Family values", the only
+    names of the family generic code may use besides the hooks) is defined by the family
   - every profile defines every capability and value of the contract (chips.py)
   - every .inc path a ROM source, a Markdown file or a test names exists (relative to the repository,
     src/rom or the naming file's folder): the move renames files, and a stale path is a broken link
@@ -117,7 +118,9 @@ def labels(src: dict[str, list[str]]) -> dict[str, str]:
 def check_code(src: dict[str, list[str]], layers: dict[str, str], err: list[str]) -> None:
     """Conditionals everywhere; what generic code may name."""
     where = labels(src)
-    family_labels = {n for n, p in where.items() if layers.get(p, '') == FAMILY or CHIP.match(layers.get(p, ''))}
+    values = family_values(src)
+    family_labels = {n for n, p in where.items() if (layers.get(p, '') == FAMILY or CHIP.match(layers.get(p, '')))
+                     and n not in values}
     family_caps = set(chips.contract_of(chips.FAMILY + '/hooks.inc', 'CAPABILITY'))
     for p, lines in src.items():
         generic = layers.get(p) == GENERIC
@@ -143,16 +146,29 @@ def check_code(src: dict[str, list[str]], layers: dict[str, str], err: list[str]
                     err.append('%s:%d: generic code tests %s, a capability of the family' % (p, n, name))
 
 
+def family_values(src: dict[str, list[str]]) -> set[str]:
+    """The names of the contract's family values (vga/hooks.inc, "Family values"), which generic code
+    may use."""
+    text = '\n'.join(src.get('vga/hooks.inc', []))
+    block = text.split('; Family values', 1)[1].split('\n; Hooks', 1)[0] if '; Family values' in text else ''
+    return set(re.findall(r'^;\s+([A-Z][A-Z0-9_]+)\b', block, re.M))
+
+
 def check_hooks(src: dict[str, list[str]], layers: dict[str, str], err: list[str]) -> None:
     """The contract's hooks against the chip_ labels; the profiles against the contract."""
     text = '\n'.join(src.get('vga/hooks.inc', []))
     block = text.split('; Hooks', 1)[1].split('\n\n', 1)[0] if '; Hooks' in text else ''
-    contract = set(re.findall(r'^;\s+(chip_\w+)', block, re.M))
+    contract = {n for names in re.findall(r'^;\s+(chip_\w+(?:,\s*chip_\w+)*)', block, re.M)
+                for n in re.split(r',\s*', names)}
     where = labels(src)
     for hook in sorted(contract):
         p = where.get(hook)
         if p is None or not (layers.get(p) == FAMILY or CHIP.match(layers.get(p, ''))):
             err.append('vga/hooks.inc: the hook %s is not a label of the family (%s)' % (hook, p or 'not defined'))
+    for value in sorted(family_values(src)):
+        p = where.get(value)
+        if p is None or not (layers.get(p) == FAMILY or CHIP.match(layers.get(p, ''))):
+            err.append('vga/hooks.inc: the family value %s is not defined by the family (%s)' % (value, p or 'not defined'))
     for name, p in sorted(where.items()):
         if name.startswith('chip_') and name not in contract:
             err.append('%s: %s is named chip_ but is no hook of the contract (vga/hooks.inc)' % (p, name))

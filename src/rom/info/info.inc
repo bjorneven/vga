@@ -1,5 +1,5 @@
 ; info/info.inc - INT 10h AH=1Ah (display combination code) and AH=1Bh (functionality/state
-; information). AH=12h is in info/alt.inc, AH=1Ch in state/state.inc.
+; information). AH=12h is in info/alt.inc, AH=1Ch in vga/state/state.inc.
 ; Layer: generic
 ;
 ; AX=1A00h is the usual VGA presence test (RBIL INT 10/AX=1A00h; Ferraro 9.5.1 "Testing for

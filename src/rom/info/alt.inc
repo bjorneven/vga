@@ -7,7 +7,7 @@
 ; its own; with no answer it tries to set the card up itself (a mainboard's POST was seen
 ; turning the screen off and on with BL=36h). Every subfunction not here returns as it came
 ; (B12-1). BL=20h installs the print-screen routine of info/prtsc.inc; BL=35h keeps its state
-; with the routines of AH=1Ch (state/state.inc).
+; with the routines of AH=1Ch (vga/state/state.inc).
 ; Reading: Ferraro 11.13 (one section per BL); RBIL INT 10/AH=12h.
 ;
 ; Routines: i10_alt_select (the dispatch), alt_done, and one routine per subfunction.
@@ -36,7 +36,7 @@ i10_alt_select:
         dw alt_grey_summing     ; 33h
         dw alt_cursor_emulation ; 34h
         dw alt_display_switch   ; 35h
-        dw 0                    ; the table's end, for src/emu/codemap.py (int10.inc)
+        dw 0                    ; the table's end, for src/emu/codemap.py (vga/int10.inc)
 
 ; The BL=30h-36h calls return AL = 12h when they did what was asked (B12-1).
 alt_done:
@@ -143,7 +143,7 @@ alt_cursor_emulation:
 ; the decoders on through ext_wake, as BL=32h does, and the state back from ES:DX, the BIOS data
 ; included (B12.35-4 allows it). A board whose setup register is 3C3h (CR65 bit 2 = 1, the
 ; DSP-3364P) ignores 46E8h, so both ports are needed (T32/64 14.6; issue #143). The state
-; is the hardware and BIOS data blocks of AH=1Ch (state/state.inc), 78h bytes (B12.35-2: no more
+; is the hardware and BIOS data blocks of AH=1Ch (vga/state/state.inc), 78h bytes (B12.35-2: no more
 ; than 128). AL = 01h (initial planar video on) and 80h return as they came, as this card has no
 ; planar video to switch (B12.35-4); any other AL too (B12-1). In: AH = the caller's AL.
 alt_display_switch:

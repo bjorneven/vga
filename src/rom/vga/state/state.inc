@@ -1,7 +1,8 @@
-; state/state.inc - INT 10h AH=1Ch (save/restore video state), the state blocks AH=12h BL=35h
+; vga/state/state.inc - INT 10h AH=1Ch (save/restore video state), the state blocks AH=12h BL=35h
 ; (the display switch, info/alt.inc) keeps in its 128-byte buffer, and the same classes for VBE
-; 4F04h (vbe/vbe.inc), which adds a fourth, the S3 registers (state/svga.inc).
-; Layer: mixed
+; 4F04h (vbe/vbe.inc), which adds a fourth, the chip's registers (the Super VGA state: the hooks
+; chip_state_save and chip_state_restore; s3-trio64/state/svga.inc).
+; Layer: generic
 ;
 ; What it is for: a program that takes the screen over for a while (a TSR, a debugger, a task
 ; switcher) saves the whole video state into a buffer of its own, sets whatever mode it needs,
@@ -17,7 +18,8 @@
 ;   hardware   HS_BYTES (46h) bytes, RBIL #00049 (B1C-2, B1C-3; HS_* in vga/defs.inc)
 ;   BIOS data  BS_BYTES (32h) bytes, bda_fields below (B1C-4)
 ;   DAC        DS_BYTES (304h) bytes, RBIL #00050 (B1C-5; DS_* in vga/defs.inc)
-;   S3         SS_BYTES (1Fh) bytes, 4F04h only (CX bit 3, VBE12 6.6; state/svga.inc)
+;   Super VGA  SVGA_STATE_BYTES bytes, the family's (1Fh on the S3 Trio64), 4F04h only (CX bit 3,
+;              VBE12 6.6; s3-trio64/state/svga.inc)
 ; The three of AH=1Ch: 37Ch bytes, 14 blocks of 64 (B1C00-1, B1C00-2); all four: 39Bh bytes, 15
 ; blocks. Every access to the buffer is a
 ; byte access, so a buffer that runs past offset FFFFh wraps in its segment with no word access
@@ -43,15 +45,15 @@
 ;     triple the caller had half read or written starts again at red. In read mode, which entry
 ;     the next read gives is open (open question 29); this gives the saved address.
 ;   CX (B1C-1): only bits 0-2 count; the reserved bits 3-15 are ignored (B1C-1 allows it; bit 3,
-;     the S3 class, is 4F04h's alone: AH=1Ch keeps the VGA's buffer, VBE12 6.6 notes). With
+;     the Super VGA class, is 4F04h's alone: AH=1Ch keeps the VGA's buffer, VBE12 6.6 notes). With
 ;     none of bits 0-2 set, AX=1C00h returns BX = 0 (B1C-1 leaves it open, project choice) and
 ;     AX=1C01h, 1C02h touch nothing; all return AL = 1Ch.
 ;   The sizes (B1C00-2): no fixed BX is required; each class is as long as its layout.
 ;   Saving changes nothing (open question 27, B1C-7): every index register and the DAC state are put back.
 ;   The latches are read through CR22 (T32/64 14-32) without a memory read; the restore loads
 ;     them with a read of A000:FFFFh in planar mode and puts the four bytes there back (open question 27).
-;   The S3 registers are not saved: the classes are the VGA's (B1C-2). A state saved in a VGA mode
-;     restores in any VGA mode, as each VGA mode set puts the S3 registers back to their VGA
+;   The chip's registers are not saved: the classes are the VGA's (B1C-2). A state saved in a VGA
+;     mode restores in any VGA mode, as each VGA mode set puts the chip's registers back to their VGA
 ;     values (vga/mode/modeset.inc); one saved in a VESA mode restores its VGA part only.
 
 ; ---------------------------------------------------------------------------
@@ -86,9 +88,9 @@ state_call:
         mov [bp+CALLER_BX], ax
         ret
 
-; The classes in the order of the buffer (above): the S3 class last, so a restore writes the S3
-; write protections (CR33, CR35) after the VGA registers and the DAC they guard (project choice;
-; T32/64 11.2.3). state_classes: a row of two words a class, its CX bit and its bytes;
+; The classes in the order of the buffer (above): the Super VGA class last, so a restore writes
+; the chip's write protections (on the S3 Trio64 CR33, CR35) after the VGA registers and the DAC
+; they guard (project choice; T32/64 11.2.3). state_classes: a row of two words a class, its CX bit and its bytes;
 ; state_fns: the same rows, the routine that saves it and the one that restores it (column
 ; STATE_SAVE or STATE_RESTORE).
 STATE_SAVE      equ 0
@@ -97,13 +99,13 @@ state_classes:
         dw STATE_HW,  HS_BYTES
         dw STATE_BDA, BS_BYTES
         dw STATE_DAC, DS_BYTES
-        dw STATE_S3,  SS_BYTES
+        dw STATE_SVGA,  SVGA_STATE_BYTES
 STATE_ROWS equ $ - state_classes
 state_fns:
         dw hw_save,  hw_restore
         dw bda_save, bda_restore
         dw dac_save, dac_restore
-        dw s3_save,  s3_restore
+        dw chip_state_save,  chip_state_restore
         dw 0
 %if $ - 2 - state_fns != STATE_ROWS
 %error "state_fns: one row for each row of state_classes"
@@ -139,8 +141,8 @@ state_walk:
         jb .next
         ret
 
-; The hardware class (B1C-2, B1C-3; RBIL #00049): state/hwstate.inc. The S3 class (4F04h):
-; state/svga.inc.
+; The hardware class (B1C-2, B1C-3; RBIL #00049): vga/state/hwstate.inc. The Super VGA class
+; (4F04h): the family's, s3-trio64/state/svga.inc.
 
 ; ---------------------------------------------------------------------------
 ; The BIOS data class (B1C-4; the fields: above).

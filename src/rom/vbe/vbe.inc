@@ -36,7 +36,7 @@
 ;          FreeDOS MODE asks for it, issue #81)
 ;   4F04h  save/restore the video state: the three classes of AH=1Ch and the S3 registers
 ;          (VBE12 6.6; the owner's decision of 24 November 2026, which takes 4F04h out of VBE-3's
-;          refused functions; state/state.inc, state/svga.inc)
+;          refused functions; vga/state/state.inc, s3-trio64/state/svga.inc)
 ;   4F05h  set or get the bank of window A, in the VESA graphics modes (VBE-50 to VBE-57); the
 ;          window function does the same by a far call
 ;   4F06h  set or get the logical scan line, in the VESA graphics modes (VBE12 6.8, VBE-6)
@@ -230,7 +230,7 @@ vbe_current:
 ; ---------------------------------------------------------------------------
 ; 4F04h (VBE12 6.6): DL = 00h BX = the 64-byte blocks the buffer needs, 01h save, 02h restore;
 ; CX = the classes: bit 0 the VGA registers, 1 the BIOS data, 2 the DAC (those of AH=1Ch, in
-; its blocks), 3 the S3 registers; ES:BX = the buffer. The work is state/state.inc's. Project
+; its blocks), 3 the S3 registers; ES:BX = the buffer. The work is vga/state/state.inc's. Project
 ; choices: the reserved CX bits 4-15 are ignored, as AH=1Ch ignores its own; CX = 0 sizes 0
 ; blocks and saves or restores nothing, with AX = 004Fh; any other DL is AX = 014Fh with nothing
 ; changed (VBE-1, VBE-2).
