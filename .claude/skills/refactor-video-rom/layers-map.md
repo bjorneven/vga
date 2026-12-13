@@ -9,7 +9,7 @@ topic moves; "probably" marks a split not yet read closely. Remove this file whe
 | Stage | State |
 | --- | --- |
 | first task of SKILL.md "Doing it" (GFX_PATTERN) | done (issue #307): the deepest stack 200 to 162 bytes, `STACK_LIMIT` 176 |
-| 1. profiles | done (issue #307): byte-identical images for both chips, free space unchanged (764: 2425 bytes, 765: 1546); a tenth block, `post_streams`, got `HAS_STREAMS`, and `vplus_id` is built with `HAS_DDC_SERIAL` or `HAS_STREAMS` |
+| 1. profiles | done (issue #307), checked by `make rom-compare`: free space 764 2425 bytes, 765 1547; a tenth block, `post_streams`, got `HAS_STREAMS`; `vplus_id` is `ext_chip_match` with the profile's IDs, built with `HAS_DDC_SERIAL` or `HAS_STREAMS`; the VGA modes' CR54 is the profile's `VGA_CR54` |
 | 2. tools and contract | open |
 | 3a. moves: POST and the mode set | open |
 | 3b. moves: text and graphics output | open |
@@ -22,12 +22,12 @@ topic moves; "probably" marks a split not yet read closely. Remove this file whe
 | `%ifdef CHIP_765` s3trio64.asm, includes vbe/ddc.inc | `%if HAS_DDC` in the main file |
 | `%ifndef CHIP_765` vbe/vbe.inc, 4F15h "no DDC" | `%if HAS_DDC == 0` (later `vga/vbe/ddcnone.inc`) |
 | `%ifdef CHIP_765` post/chip.inc, the 3C3h write | `%if HAS_3C3_WAKE` |
-| `%ifdef CHIP_765` post/chip.inc, `vplus_id` | `%if HAS_DDC_SERIAL \|\| HAS_STREAMS`; later `ext_chip_match` with the IDs from the profile |
+| `%ifdef CHIP_765` post/chip.inc, `vplus_id` | `ext_chip_match` with the profile's `CHIP_CR30`, `CHIP_CR2E`, `CHIP_CR2F_MASK`, `CHIP_CR2F_BITS`, under `%if HAS_DDC_SERIAL \|\| HAS_STREAMS` |
 | `--chip 765` in build.py and vesaparm.py (`chip == '765'`) | the profile's values through `chips.py`; vesaparm.py's `generate` takes the FIFO unit |
 | `%ifdef CHIP_765` post/signon.inc (twice), 1-cycle EDO and its string | `%if HAS_EDO1` |
 | `%ifndef CHIP_765` post/memsize.inc, 4 MB tried on fast page only | `%if HAS_4MB_EDO == 0` |
-| `%ifdef CHIP_765` post/s3state.inc, `post_streams`, and its call in s3trio64.asm | `%if HAS_STREAMS` (`post_streams` calls `vplus_id`) |
-| `%ifdef CHIP_765` mode/s3regs.inc, the VGA modes' CR54 (30h on the V+, F8h) | `%if HAS_FIFO_M_MCLK` |
+| `%ifdef CHIP_765` post/s3state.inc, `post_streams`, and its call in s3trio64.asm | `%if HAS_STREAMS` (`post_streams` calls `ext_chip_match`) |
+| `%ifdef CHIP_765` mode/s3regs.inc, the VGA modes' CR54 (30h on the V+, F8h) | the profile's `VGA_CR54` |
 
 ## The files (stage 3)
 
@@ -38,7 +38,7 @@ topic moves; "probably" marks a split not yet read closely. Remove this file whe
 | defs.inc | ports, BDA, caller frame, access macros | `defs.inc`: S3 ports and register names |
 | hw/regs.inc | the access helpers, `pci_read` | `hw/ext.inc`: `ext_unlock` (`s3_unlock`), `chip_open`/`chip_close` (`s3_open_call`, `s3_open`, `s3_close`), `chip_std_unlock` (`s3_vga_writable`), `ext_wake` (`vga_enable`) |
 | hw/engine.inc, post/memsize.inc, mode/s3regs.inc (`chip_mode_ext`), state/svga.inc (`chip_state_save`/`chip_state_restore`, `ext_list_*`) | | moved whole |
-| post/chip.inc | | `chip_post` (CF = 1: not our device): the pause, `post_wake`, `post_dclk_pll`, `post_pci` (BX in; the profile's PCI IDs), `post_linear`, `post_engine_wait`, `post_mclk`, `mem_size`, `post_engine`, `post_ext_state`; `ext_chip_match` (`vplus_id`) |
+| post/chip.inc | | `chip_post` (CF = 1: not our device): the pause, `post_wake`, `post_dclk_pll`, `post_pci` (BX in; the profile's PCI IDs), `post_linear`, `post_engine_wait`, `post_mclk`, `mem_size`, `post_engine`, `post_ext_state`; `ext_chip_match` |
 | post/s3state.inc | `post_bda` | the engine and S3 register steps; `chip_lock` (`post_lock`) |
 | post/signon.inc | `signon`, the print routines | `chip_signon`: ID, revision, memory type, MCLK |
 | mode/modeset.inc, mode/modes.inc, state/state.inc | moved, calling the hooks | |

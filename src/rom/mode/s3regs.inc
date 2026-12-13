@@ -158,12 +158,8 @@ mode_vga_cr:
                                 ;   1-0 = 0, as POST leaves them (they count only with bit 2 = 1,
                                 ;   which the enhanced VESA modes set): the same state as from
                                 ;   power-on (MODE-144)
-%if HAS_FIFO_M_MCLK
-        db 0x54, 0xFF, 0x30     ; CR54 = 30h: M = 6 MCLKs, one value in every mode on the Trio64V+
-                                ;   (MODE-153, decision VP-FIFO-2, screen off; issue #364)
-%else
-        db 0x54, 0xFF, 0xF8     ; CR54 = F8h: M = 31 (MODE-148, screen off)
-%endif
+        db 0x54, 0xFF, VGA_CR54 ; CR54: the display FIFO M of the profile, F8h (M = 31, MODE-148)
+                                ;   or on the Trio64V+ 30h (M = 6 MCLKs, MODE-153), screen off
         db 0x60, 0xFF, 0xFF     ; CR60 = FFh (MODE-148)
         db 0x45, 0xFF, 0x00     ; CR45 = 00h: hardware cursor off, as POST leaves it (project
                                 ;   choice: a driver's cursor must not outlive our mode set; the

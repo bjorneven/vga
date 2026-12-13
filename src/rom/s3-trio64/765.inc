@@ -14,13 +14,25 @@
 %define PCI_VENDOR       0x5333
 %define PCI_DEVICE       0x8811
 
+; The chip IDs ext_chip_match compares (post/chip.inc), after CR38 is unlocked: CR30 = E1h and
+; CR2E = 11h on the Trio64 and the Trio64V+ alike (T64-ID-1, POST-44); CR2F bit 6 = 1 on a Trio64V+, whatever its other bits (POST-44).
+%define CHIP_CR30        0xE1
+%define CHIP_CR2E        0x11
+%define CHIP_CR2F_MASK   0x40
+%define CHIP_CR2F_BITS   0x40
+
 %define HAS_DDC          1      ; 4F15h reads the monitor's EDID (vbe/ddc.inc, issue #136)
-%define HAS_DDC_SERIAL   1      ; through the serial port, on a Trio64V+ alone (vplus_id, POST-44)
+%define HAS_DDC_SERIAL   1      ; through the serial port, on a Trio64V+ alone (ext_chip_match, POST-44)
 %define HAS_3C3_WAKE     1      ; 3C3h = 01h after the unlock, whatever the chip answered (POST-46)
 %define HAS_EDO1         1      ; CR36 bits 3-2 = 00b is 1-cycle EDO (POST-47)
 %define HAS_4MB_EDO      1      ; 4 MB tried with either memory type (POST-48)
 %define HAS_STREAMS      1      ; the streams FIFO MM81EC written at POST (POST-49, issue #372)
 %define HAS_FIFO_M_MCLK  1      ; the display FIFO M in MCLKs, one value in every mode (MODE-153)
+
+; CR54 in the VGA modes (mode/s3regs.inc): 30h, M = 6 MCLKs, the value of every mode on the
+; Trio64V+ (CR54 bit 2 the sixth bit, db018 CR54; MODE-153, decision VP-FIFO-2; issue #364), as
+; vesaparm.py writes it for the VESA modes (VPLUS_M).
+%define VGA_CR54         0x30
 
 ; The family's and the chip's code and mode data: empty until the code moves into its layer
 ; (.claude/skills/refactor-video-rom, stage 3).

@@ -93,11 +93,11 @@ engine_close:
 ; a second after the login, with the write first in the mode set and with it after CR67, CR54 and
 ; CR60 alike, and logged in with the write at POST only (test images w365a, w365d, w365e, 13
 ; December 2026). The Trio64V+ BIOSes of the MODE-153 evidence write it at POST too. Asked back as
-; Q-2026-12-12-2. On a chip that is not a Trio64V+ (vplus_id, post/chip.inc; the image may boot on
+; Q-2026-12-12-2. On a chip that is not a Trio64V+ (ext_chip_match, post/chip.inc; the image may boot on
 ; a Trio64, which shares its PCI ID) nothing is written.
 ; In: the S3 registers unlocked (CR38 = 48h). Clobbers: AX, BL, CX, DX.
 post_streams:
-        call vplus_id
+        call ext_chip_match
         jnz .done
         MOD_CR 0x40, 0x00, 0x01 ; the enhanced registers open (V+ 15.3.1)
         push es

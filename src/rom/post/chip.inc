@@ -60,36 +60,39 @@ post_wake:
         ret
 
 ; ---------------------------------------------------------------------------
-; vplus_id: ZF = 1 on a Trio64V+ (POST-44): CR30 = E1h and CR2E = 11h, as on a Trio64, and CR2F
-; bit 6 = 1 (a Trio64 reads 0; every CR2F with bit 6 set is a Trio64V+, the two boards read 41h
-; and 54h). 4F15h (vbe/ddc.inc) and post_streams (post/s3state.inc) use it; CR38 = 48h is enough. POST does not ask: the Trio64V+
-; rows of spec A are built into the 86c765.vbi image (its profile's HAS_x), which never reads CR6F
-; for LPB mode either (on both of our V+ boards a CR6F read leaves CR38 = CR39 = 10h until the
-; next POST, issue #267). Only in an image whose profile has HAS_DDC_SERIAL or HAS_STREAMS
-; (86c765.vbi). Clobbers: AX.
+; ext_chip_match: ZF = 1 when the chip is the profile's: CR30 = CHIP_CR30, CR2E = CHIP_CR2E and
+; CR2F's CHIP_CR2F_MASK bits = CHIP_CR2F_BITS. For the Trio64V+ (765.inc, POST-44) CR30 = E1h and
+; CR2E = 11h, as on a Trio64, and CR2F bit 6 = 1 (a Trio64 reads 0; every CR2F with bit 6 set is
+; a Trio64V+, the two boards read 41h and 54h). The image may boot on another chip of the family,
+; which shares its PCI IDs (POST-43), so a chip-only feature asks first and acts as if its
+; capability were 0 when the chip is not the profile's (src/rom/CLAUDE.md, "Layers"): 4F15h
+; (vbe/ddc.inc) and post_streams (post/s3state.inc). CR38 = 48h is enough. POST does not ask: the
+; Trio64V+ rows of spec A are built into the 86c765.vbi image (its profile's HAS_x), which never
+; reads CR6F for LPB mode either (on both of our V+ boards a CR6F read leaves CR38 = CR39 = 10h
+; until the next POST, issue #267). Only in an image with a capability that asks (HAS_DDC_SERIAL,
+; HAS_STREAMS). Clobbers: AX.
 ; ---------------------------------------------------------------------------
 %if HAS_DDC_SERIAL || HAS_STREAMS
-vplus_id:
+ext_chip_match:
         mov al, 0x30
         call cr_get
-        cmp ah, 0xE1
+        cmp ah, CHIP_CR30
         jne .done
         mov al, 0x2E
         call cr_get
-        cmp ah, 0x11
+        cmp ah, CHIP_CR2E
         jne .done
         mov al, 0x2F
         call cr_get
-        not ah                  ; bit 6 = 0 on a Trio64V+
-        test ah, 0x40
-        jnz .done               ; a Trio64: ZF = 0, else ZF = 1
+        and ah, CHIP_CR2F_MASK
+        cmp ah, CHIP_CR2F_BITS
 .done:  ret
 %endif
 
 ; ---------------------------------------------------------------------------
 ; post_pci: if the device at the PCI address the system BIOS passed in AX is ours (the profile's
-; PCI_VENDOR and PCI_DEVICE, 5333h and 8811h; PCI-IDS), set its command register bits 0 and 1 (I/O and memory space decoding)
-; and keep every other bit (POST-1, POST-9; PCI 2.3 6.2.2 "Device Control"). If another device
+; PCI_VENDOR and PCI_DEVICE, 5333h and 8811h; PCI-IDS), set its command register bits 0 and 1
+; (I/O and memory space decoding) and keep every other bit (POST-1, POST-9; PCI 2.3 6.2.2 "Device Control"). If another device
 ; is there, or none (FFFFFFFFh), the PCI side is left as found and the base address is unknown:
 ; CF = 1 tells post_linear to leave CR5A as found too (POST-1). Only the low 16-bit command word
 ; is written: the status word above it has write-1-to-clear bits that must not be touched.

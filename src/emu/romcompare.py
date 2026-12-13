@@ -47,11 +47,14 @@ MODELS = {'764': [('764p', 2), ('764p', 1), ('764x', 2)], '765': [('765', 2), ('
 Call = dict[str, int]
 
 
-def mode_calls(rows: int, cols: int) -> list[Call]:
-    """The calls of one mode: cells written and read back at the corners and the middle, the teletype
-    with its control codes and on the last row, AH=13h in its four forms and across the end of the
-    buffer segment, scrolls of the whole screen and of windows, pixels in and past the screen, the
-    cursor and the page."""
+def mode_calls(rows: int, cols: int, height: int) -> list[Call]:
+    """The calls of one mode of rows + 1 rows of cols cells of height lines: cells written and read
+    back at the corners and the middle, the teletype with its control codes and on the last row,
+    AH=13h in its four forms and across the end of the buffer segment, scrolls of the whole screen
+    and of windows, pixels at the corners of the screen, one past its edge and far below it, the
+    cursor and the page. The pixels are the mode's own: a point of another mode's screen can lie
+    past the window (B800:C0EFh in mode 04h is C40EFh), where AH=0Dh reads the ROM's own bytes,
+    which move with the code."""
     corner = rows << 8 | (cols - 1) & 0xFF
     mid = (rows // 2) << 8 | (cols // 2)
     c: list[Call] = []
@@ -67,7 +70,8 @@ def mode_calls(rows: int, cols: int) -> list[Call]:
     c += [{'ax': 0x0601, 'bx': 0x0700, 'cx': 0x0000, 'dx': corner}, {'ax': 0x0703, 'bx': 0x1A00, 'cx': 0x0102, 'dx': mid},
           {'ax': 0x0600, 'bx': 0x0500, 'cx': 0x0203, 'dx': 0x0510}, {'ax': 0x0702, 'bx': 0x2200, 'cx': 0, 'dx': corner},
           {'ax': 0x06FF, 'bx': 0x0700, 'cx': 0x0000, 'dx': 0xFFFF}]
-    for x, y, col in ((0, 0, 5), (10, 10, 0xFF), (639, 479, 0x81), (1023, 767, 7), (1279, 1023, 3), (300, 7000, 9)):
+    w, h = cols * 8, (rows + 1) * height
+    for x, y, col in ((0, 0, 5), (10, 10, 0xFF), (w - 1, h - 1, 0x81), (w - 1, 0, 7), (w, h, 3), (300, 7000, 9)):
         c += [{'ax': 0x0C00 | col, 'cx': x, 'dx': y}, {'ax': 0x0D00, 'cx': x, 'dx': y}]
     c += [{'ax': 0x0103, 'cx': 0x0607}, {'ax': 0x0300}, {'ax': 0x0501}, {'ax': 0x0500}, {'ax': 0x0F00},
           {'ax': 0x0B00, 'bx': 0x0003}, {'ax': 0x0B00, 'bx': 0x0101}]
@@ -140,7 +144,7 @@ def run(rom: bytes) -> Iterator[tuple[str, Any]]:
             if font is not None:
                 yield name + ' font', (call({'ax': font, 'bx': 0, 'dx': 24}), state(m))
             rows, cols = m.mem(0x484, 1)[0], struct.unpack('<H', m.mem(0x44A, 2))[0]
-            for i, regs in enumerate(mode_calls(rows, cols)):
+            for i, regs in enumerate(mode_calls(rows, cols, max(1, m.mem(0x485, 1)[0]))):
                 yield '%s #%d AX=%04Xh' % (name, i, regs['ax']), (call(regs), state(m))
     for i, regs in enumerate(GLOBAL_CALLS):
         yield 'global #%d AX=%04Xh' % (i, regs['ax']), (call(regs), state(m))
@@ -178,18 +182,21 @@ def compare(old: str, new: str, chip: str, mb: int, show: int = 12) -> tuple[boo
     from vgaemu import Machine, CHIP_CODES, CHIP_CR2F
     Machine.chip, Machine.vram, Machine.cr2f = CHIP_CODES[chip], mb, CHIP_CR2F.get(chip)
     roms = [open(p, 'rb').read()[:0x8000] for p in (old, new)]
-    steps, bad = 0, 0
+    steps, bad, calls_moved = 0, 0, 0
     moved: list[str] = []
     lines: list[str] = []
     for (name, sa), (_, sb) in zip(run(roms[0]), run(roms[1])):
         steps += 1
-        d = diff(sa, sb, '', moved)
+        here: list[str] = []
+        d = diff(sa, sb, '', here)
+        calls_moved += bool(here)
+        moved += here
         if d:
             bad += 1
             if bad <= show:
                 lines.append('  %s: %s' % (name, '; '.join(d[:4])))
-    head = '%s %s, %d MB: %d calls, %d differ; ROM pointers that moved: %d (%s)' % (
-        os.path.basename(new), chip, mb, steps, bad, len(moved), ', '.join(sorted(set(moved)))[:200] or '-')
+    head = '%s %s, %d MB: %d calls, %d differ; after %d calls a pointer into the ROM moved (%s)' % (
+        os.path.basename(new), chip, mb, steps, bad, calls_moved, ', '.join(sorted(set(moved)))[:200] or '-')
     return bad == 0, '\n'.join([head] + lines)
 
 

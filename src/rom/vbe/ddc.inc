@@ -42,7 +42,7 @@
 ; Trio64 boards wires the General Output and Input Ports to the connector (VBE-116, VBE-119), so
 ; they keep VBE-84's answers above, with no register touched.
 ;
-; The Trio64V+ is told by vplus_id (post/chip.inc: CR30, CR2E, CR2F bit 6) and taken to be in
+; The Trio64V+ is told by ext_chip_match (post/chip.inc: CR30, CR2E, CR2F bit 6) and taken to be in
 ; LPB mode without a read of CR6F (VBE-110, decision DDC-LPB-1): on both of our boards a CR6F
 ; read leaves CR38 = CR39 = 10h until the next POST (issue #267; VBE-113, decision LOCK-READ),
 ; and no project V+ runs in Trio64-compatible mode (VBE-119). On such a chip there is no MMFF20,
@@ -146,7 +146,7 @@ vbe_ddc:
         jmp vbe_ok
 
 ; ddc_open: with interrupts off, keep what the call changes (the indexes, CR39, CR53, SR08, SR0D)
-; in the locals, tell the chip (vplus_id: CR38 = 48h around it), turn the feature connector off
+; in the locals, tell the chip (ext_chip_match: CR38 = 48h around it), turn the feature connector off
 ; (SR0D bits 1-0 = 0, VBE-131; SR08 = 06h around the write), give the caller's IF back
 ; (VBE-105), then enable MMFF20 with both lines released, its reserved bits as found. Out: ZF = 1
 ; on a Trio64V+, FS = A000h; ZF = 0 on any other chip, with every register back as found.
@@ -163,7 +163,7 @@ ddc_open:
         call cr_get
         push ax                         ; CR38 as found
         SET_CR 0x38, 0x48               ; CR2E-CR30 readable (POST-3)
-        call vplus_id
+        call ext_chip_match
         pop ax
         pushf                           ; ZF: a Trio64V+
         mov al, 0x38

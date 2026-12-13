@@ -12,13 +12,23 @@
 %define PCI_VENDOR       0x5333
 %define PCI_DEVICE       0x8811
 
+; The chip IDs ext_chip_match compares (post/chip.inc), after CR38 is unlocked: CR30 = E1h and
+; CR2E = 11h on the Trio64 and the Trio64V+ alike (T64-ID-1, POST-44); a Trio64 reads CR2F bit 6 = 0 (POST-44).
+%define CHIP_CR30        0xE1
+%define CHIP_CR2E        0x11
+%define CHIP_CR2F_MASK   0x40
+%define CHIP_CR2F_BITS   0x00
+
 %define HAS_DDC          0      ; 4F15h answers as a board without DDC lines (VBE-84, vbe/vbe.inc)
-%define HAS_DDC_SERIAL   0      ; no serial port for the DDC lines (V+ only: vplus_id, vbe/ddc.inc)
+%define HAS_DDC_SERIAL   0      ; no serial port for the DDC lines (V+ only, vbe/ddc.inc)
 %define HAS_3C3_WAKE     0      ; 3C3h only when the chip does not answer 46E8h (vga_enable, #58)
 %define HAS_EDO1         0      ; CR36 bits 3-2 = 00b is reserved, not 1-cycle EDO (POST-14, T64-MEM-5)
 %define HAS_4MB_EDO      0      ; 4 MB tried on fast page memory only (T64-MEM-3)
 %define HAS_STREAMS      0      ; no streams processor: no MM81EC at POST
 %define HAS_FIFO_M_MCLK  0      ; the display FIFO M by MODE-137's bound per mode (CR54 bits 7-3)
+
+; CR54 in the VGA modes (mode/s3regs.inc): F8h, the display FIFO M = 31 (MODE-148).
+%define VGA_CR54         0xF8
 
 ; The family's and the chip's code and mode data: empty until the code moves into its layer
 ; (.claude/skills/refactor-video-rom, stage 3).
