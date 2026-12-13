@@ -122,11 +122,8 @@ assert len(TAGS) == len(TESTS), 'a test name used twice'
 
 # The tests and checks (Ctx.sub) that are expected to fail on the current ROM level, as fnmatch
 # patterns, with what they need: a FAIL they name is XFAIL, a PASS XPASS. An XPASS fails the run
-# like a FAIL, so a fixed failure has its entry removed and cannot come back unseen. One now: S3M-7's 4F03h.
-EXPECTED_FAIL = {
-    'bios.vbe.s3_mode_numbers.s3m7_4f03': 'S3M-7: 4F03h returns 0101h/0103h after 0201h/0203h, owner decision S3-2XX-2 of 5 December '
-                                '2026 (issue #280): no register or BIOS data may tell the two sets apart, and MODE-150 '
-                                'keeps the BIOS flag registers out of a mode set (asked back as Q-2026-12-05-1)',
+# like a FAIL, so a fixed failure has its entry removed and cannot come back unseen. None now.
+EXPECTED_FAIL: dict[str, str] = {
 }
 
 

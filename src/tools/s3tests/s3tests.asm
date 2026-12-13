@@ -56,9 +56,8 @@
 ;     vesamodes  the Trio64V2 mode list rule, every listed VESA mode banked and linear against the
 ;                data book rules, the S3 mode 6Ah via AH=00h on the Trio64V2, 49h and 4Bh on the
 ;                other chips (issue #280); there also 4F02h with BH = 0 and 49h, 4Bh (S3M-4) and the
-;                S3 VBE numbers 0201h, 0203h (S3M-7). Expected on the current ROM: WARN 02 on the
-;                0201h and 0203h lines, 4F03h returning 0101h/0103h (owner decision S3-2XX-2, asked
-;                back as Q-2026-12-05-1, open)
+;                S3 VBE numbers 0201h, 0203h (S3M-7). Expected on the current ROM: PASS, 4F03h
+;                returning 0101h/0103h (S3M-7 amended by decision S3-2XX-2, Q-2026-12-05-1)
 ;     vesafn     4F08 6 bits, 4F06 pitch, 4F07 start, 4F04 S3 registers, the VRAM test (unless /Q),
 ;                window B and 4F05h-4F07h in standard modes, DPMS sync, 4F14h, the DCLK VCO
 ;     bench      the 4F07 start near the end of memory in the CRTC, the planar 102h pages in CR6A
@@ -76,7 +75,7 @@
 ;   Setup (the initial S3 state, the mode 03h S3 baseline, VRAM zeroed) and cleanup (mode 03h S3
 ;   registers vs the baseline, the S3 extensions off) run in every run. Every line but the INFO
 ;   lines is expected to PASS on the current ROM (it does not offer 0106, whose DCLK is above the
-;   Trio64 maximum), but for '4F02 0201h' and '4F02 0203h': WARN 02 (vesamodes above).
+;   Trio64 maximum).
 ;
 ; Usage
 ;   S3TESTS [/Q] [/V] [/S] [/G tag[,tag...]] [/O reg] > S3TESTS.LOG
@@ -2926,16 +2925,17 @@ s3m4_one:
 ; (0101h, 0103h). Spec C S3M-7 from RBIL table 00084 ("Values for S3 OEM video mode": 201h
 ; 640x480x256, 203h 800x600x256); the Windows 98 SE S3 driver asks for 8201h before 8101h (spec A
 ; CONV-3 (b)). A "should": a BIOS without the number (4F02h not 004Fh) is a WARN, a wrong set a FAIL.
-; 4F03h afterwards must return the number set (0201h, 0203h: S3M-7). The VESA number (0101h, 0103h)
-; is a WARN for now: our ROM returns it by the owner decision S3-2XX-2 of 5 December 2026 (issue
-; #280: no register or BIOS data tells the two sets apart, MODE-150), asked back to the dirty side
-; as Q-2026-12-05-1 (return/dirty-side-questions.md), still open. The next number ([s3n] + 1: 0202h, 0204h) must be refused with
-; nothing changed (S3M-7: every other number from 0200h to 02FFh gives 014Fh; VBE-30, VBE-41).
+; 4F03h afterwards must return the VESA number of the mode set (0101h, 0103h: S3M-7 as amended by
+; decision S3-2XX-2, the answer to Q-2026-12-05-1, issue #369: the state after 0201h equals the
+; state after 0101h and MODE-150 leaves no register to record the difference, so 4F03h follows
+; VBE-48). The S3 number itself (0201h, 0203h, the rule before the amendment) is a WARN. The next
+; number ([s3n] + 1: 0202h, 0204h) must be refused with nothing changed (S3M-7: every other number
+; from 0200h to 02FFh gives 014Fh; VBE-30, VBE-41).
 ; Warn bits: 1 4F02h [s3n] did not return AX = 004Fh (the other bits but 20 are then not tested),
-; 2 4F03h returned the VESA number [vm] (S3-2XX-2, Q-2026-12-05-1 open).
+; 2 4F03h returned the S3 number [s3n], not the VESA number [vm] (S3M-7 before S3-2XX-2).
 ; Fail bits: 2 registers (extlist) or 0040:0049h differ from the 4F02h [vm] set, 4 4F01h [s3n] not
 ; 004Fh or its 256 bytes differ from 4F01h [vm]'s, 8 4F02h [s3n] with bit 15 not 004Fh or video
-; memory not kept (a dword at offset 0 of window A, VBE-43), 10 4F03h neither [s3n] nor [vm],
+; memory not kept (a dword at offset 0 of window A, VBE-43), 10 4F03h neither [vm] nor [s3n],
 ; 20 4F02h or 4F01h with the next number returned 004Fh, or 4F03h or 0040:0049h changed after it.
 ; INFO when 4F01h marks [vm] unsupported.
 
@@ -2994,16 +2994,16 @@ s3m7_one:
         mov di,snapA                    ; expected: the [vm] set
         mov dx,2
         call cmpsnap
-        mov ax,0x4F03                   ; 4F03h: [s3n] (S3M-7), [vm] warn 2, else fail 10
+        mov ax,0x4F03                   ; 4F03h: [vm] (S3M-7, S3-2XX-2), [s3n] warn 2, else fail 10
         int 0x10
         cmp ax,0x004F
         jne .f10
         and bh,0x7F
-        cmp bx,[s3n]
-        je .info
         cmp bx,[vm]
+        je .info
+        cmp bx,[s3n]
         jne .f10
-        WARNB 2                         ; S3-2XX-2, until Q-2026-12-05-1 is answered
+        WARNB 2                         ; the S3 number: S3M-7 before S3-2XX-2
         jmp .info
 .f10:   FAILB 0x10
 .info:  mov di,mibuf                    ; fail 4: 4F01h [s3n] answers with [vm]'s block

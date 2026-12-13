@@ -127,7 +127,7 @@ the work each answer leaves.
 | --- | --- | --- |
 | Q-2026-11-25-4 | spec A open question 15 (owner: a regression in this ROM, to find by bisecting the builds on the Hercules Terminator 64), open question 16 (MM81EC reads 00003000h after a warm boot; MMFF00 still open) | bench plan or close (issue #369) |
 | Q-2026-11-29-1 | part E, V2E-1 to V2E-81 (V2E-80 the smallest set for VbeVersion 0200h) | VBE 1.2; the milestone is the owner's to schedule (issue #224) |
-| Q-2026-12-05-1 | S3M-7 amended (decision S3-2XX-2): 4F03h returns 0101h or 0103h after 0201h or 0203h | meets it; the emulator check s3m7_4f03 and S3TESTS still expect the old rule (issue #369); question taken out |
+| Q-2026-12-05-1 | S3M-7 amended (decision S3-2XX-2): 4F03h returns 0101h or 0103h after 0201h or 0203h | meets it; the emulator check s3m7_4f03 and S3TESTS expect it since issue #369; question taken out |
 | Q-2026-12-05-2 | VBE-110 (DDC-LPB-1), VBE-113 (LOCK-READ), VBE-114 (DDC-BOARD-1) | meets them: no CR6F read, CR5C and SR1C untouched; question taken out |
 | Q-2026-12-06-1 | POST-61, MODE-162, MODE-153 (VP-FIFO-4), spec A open question 16 | meets POST-61, MODE-162 and MODE-153's CR54 = 30h since #364 (ROM 0.9.18); MM81EC is written at POST only, not in each mode set, since #372: the mode set's write locked Windows 98 on the STB, asked as Q-2026-12-12-2; question taken out |
 | Q-2026-12-07-1 | spec B open question 20: MODE-152 and CONV-15 stand; no change to the answer to Q-2026-12-06-1 | meets them; question taken out |

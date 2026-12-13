@@ -156,12 +156,11 @@ VBE12 4) and the S3 numbers 49h and 4Bh, which Pinball Illusions' S3 driver sets
 40h does and leaves 40h in 0040:0049h, so AH=0Fh returns 40h (S3M-5). 4F02h with BH = 00h takes
 these numbers as AH=00h does, with the memory check (S3M-3, S3M-4). 4F01h and 4F02h take the S3
 numbers 0201h and 0203h (8201h, 8203h keep memory) as 0101h and 0103h (S3M-7, for the Windows 98
-S3 driver, which asks for 8201h before 8101h); 4F03h then returns 0101h or 0103h, not the number
-set as S3M-7 asks: no register or BIOS data may tell the two sets apart, and MODE-150 keeps the BIOS
-flag registers out of a mode set (owner decision S3-2XX-2 of 5 December 2026, which revises the
-4F03h part of S3-2XX; asked back as Q-2026-12-05-1 in
-[return/dirty-side-questions.md](return/dirty-side-questions.md), open). S3TESTS reports it as
-WARN 02 on its lines `4F02 0201h` and `4F02 0203h` until the question is answered ([tools.md](tools.md)).
+S3 driver, which asks for 8201h before 8101h); 4F03h then returns 0101h or 0103h, as S3M-7 asks
+since its amendment by decision S3-2XX-2 (the answer to Q-2026-12-05-1, issue #369): no register or
+BIOS data tells the two sets apart, and MODE-150 keeps the BIOS flag registers out of a mode set.
+S3TESTS checks it on its lines `4F02 0201h` and `4F02 0203h` ([tools.md](tools.md)), the emulator
+in `bios.vbe.s3_mode_numbers`.
 
 Not listed: 106h (1280x1024x16 needs 108 MHz, and a planar mode runs in colour mode 0, 80 MHz at
 most), 118h (65 MHz, above the 50 MHz of 32 bits a pixel) and 119h-11Bh (108 MHz, above 80 MHz in

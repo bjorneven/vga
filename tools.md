@@ -181,16 +181,16 @@ every chip but the Trio64V2:
   differs. INFO when the BIOS has no such AH=00h number. Expected: PASS.
 - `4F02 0201h = VESA 0101` and `4F02 0203h = VESA 0103` (spec C S3M-7, from RBIL table 00084; the
   Windows 98 SE S3 driver asks for 8201h before 8101h, spec A CONV-3 (b)): against 4F02h 0101h and
-  0103h. Warn bits: 1 4F02h refused the number (a BIOS without it; the others but 20 not tested),
-  2 4F03h returned the VESA number 0101h or 0103h instead of the number set. Fail bits: 2 registers
-  or 0040:0049h differ, 4 4F01h with the number not 004Fh or its block not that of the VESA mode,
-  8 the bit 15 set (8201h, 8203h) refused or video memory not kept, 10 4F03h neither the number set
-  nor the VESA number, 20 the next number (0202h, 0204h) accepted by 4F02h or 4F01h, or 4F03h or
-  0040:0049h changed by it. Expected on the current ROM: WARN 02. Our ROM returns 0101h or 0103h by
-  owner decision S3-2XX-2 ([bios.md](bios.md)), asked back to the dirty side as Q-2026-12-05-1
-  ([return/dirty-side-questions.md](return/dirty-side-questions.md)); the WARN stays until that
-  question is answered. The emulator test `tool.s3tests.s3_mode_numbers` checks each bit with faults on the
-  INT 10h entry.
+  0103h. 4F03h afterwards must return the VESA number, 0101h or 0103h: S3M-7 as amended by decision
+  S3-2XX-2, the answer to Q-2026-12-05-1 (issue #369; the state after 0201h equals the state after
+  0101h, and MODE-150 leaves no register to record the difference). Warn bits: 1 4F02h refused the
+  number (a BIOS without it; the others but 20 not tested), 2 4F03h returned the number set, 0201h or
+  0203h (S3M-7 before the amendment), instead of the VESA number. Fail bits: 2 registers or
+  0040:0049h differ, 4 4F01h with the number not 004Fh or its block not that of the VESA mode, 8 the
+  bit 15 set (8201h, 8203h) refused or video memory not kept, 10 4F03h neither the VESA number nor
+  the number set, 20 the next number (0202h, 0204h) accepted by 4F02h or 4F01h, or 4F03h or
+  0040:0049h changed by it. Expected on the current ROM: PASS. The emulator test
+  `tool.s3tests.s3_mode_numbers` checks each bit with faults on the INT 10h entry.
 
 Memory above TotalMemory (issue #331): the first line of the `post` group's second phase, `Memory
 above TotalMemory (POST sizing)`. The VRAM test stops at 4F00h's TotalMemory, so a ROM that sized a
