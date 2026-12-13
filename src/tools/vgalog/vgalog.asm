@@ -73,8 +73,9 @@
 ;   +4  CR36 (memory size and type, as strapped)    +5  ROM size in 512-byte blocks (C000:0002)
 ;   +6  SR10, +7 SR11 (the memory clock PLL the POST set)
 ;   +8  the ROM version: the word after "Version" or "Vers." in C000:0000-00FFh, up to 15 characters,
-;       zero-padded; without it, what follows our own sign-on "reinVGA-" anywhere in the ROM image
-;       (the version and the commit, 0.1.29-8362ba97; the sign-on is past C000:00FFh, issue #170)
+;       zero-padded; without it, what follows our own sign-on's build line "Build reinVGA-" anywhere
+;       in the ROM image (the version and the commit, 0.9.19-8362ba97; the sign-on is past C000:00FFh,
+;       issue #170)
 ;   +24 dd the far calls through the hooked window function (/W; 0 otherwise), at /D
 ;   +28 dd the BIOS's window function (offset, segment) that /W hooked, at /D (0 when none was hooked)
 ;
@@ -1584,19 +1585,23 @@ getinfo:
         inc si
         cmp si,0x100 - 4
         jb .f
-        movzx bx,byte [es:2]            ; no "Vers": our own sign-on, "reinVGA-" and the version
+        movzx bx,byte [es:2]            ; no "Vers": our sign-on's build line, "Build reinVGA-"
         shl bx,9                        ; BX = the ROM size in bytes (0 = 128 blocks, 64 KB)
-        sub bx,8                        ; the last place "reinVGA-" fits (FFF8h for 64 KB)
+        sub bx,14                       ; the last place "Build reinVGA-" fits (FFF2h for 64 KB)
         xor si,si
-.g:     cmp dword [es:si],'rein'
+.g:     cmp dword [es:si],'Buil'
         jne .gn
-        cmp dword [es:si+4],'VGA-'
+        cmp dword [es:si+4],'d re'
+        jne .gn
+        cmp dword [es:si+8],'inVG'
+        jne .gn
+        cmp word [es:si+12],'A-'
         je .gf
 .gn:    inc si
         cmp si,bx
         jbe .g
         jmp .r
-.gf:    add si,8                        ; the version and the commit after it (0.1.29-8362ba97)
+.gf:    add si,14                       ; the version and the commit after it (0.9.19-8362ba97)
         mov di,info+8
         mov cx,15
 .gc:    mov al,[es:si]

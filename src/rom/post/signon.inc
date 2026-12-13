@@ -2,15 +2,15 @@
 ; routines it uses.
 ;
 ; The sign-on is three lines, every chip value read while the S3 registers are unlocked:
-;   reinVGA S3 86C765 Video BIOS. Version 0.9.19
+;   S3 86C765 Video BIOS. Version 0.9.19
 ;   Trio64V+ rev 54, 2MB 1-cycle EDO at 54.9MHz
 ;   Build reinVGA-0.9.19-a76af67e
-; (an 86C764-P: "reinVGA S3 86C764-P ...", "Trio64 rev 02, 1MB EDO at 54.9MHz").
+; (an 86C764-P: "S3 86C764-P ...", "Trio64 rev 02, 1MB EDO at 54.9MHz").
 ; Line 1 names the chip maker and the chip part so hardware information tools identify the card
 ; (ROM-10 allows the chip names) and gives the version a.b.c; line 2 the chip family, its revision
 ; (CR2F), the memory and its clock (POST-39); line 3 the build: the ROM's name, the version and the
 ; short SHA of the last commit that changed src/rom, "+" when src/rom had changes not committed
-; (build.py; ROM-8), the identification the tools read (s_romid). The version and the build are
+; (build.py; ROM-8), the identification the tools read (s_build). The version and the build are
 ; padded with trailing spaces to a fixed width, so the sign-on's length never changes (build.py
 ; ABC_FIELD, VERSION_FIELD). The wording is a project choice (owner, 13 December 2026; ROM-8
 ; prescribes none).
@@ -24,7 +24,7 @@
 ; signon. In: DS = CS, the S3 registers unlocked. Clobbers: EAX, EBX, ECX, EDX, SI, DI.
 ; ---------------------------------------------------------------------------
 signon:
-        mov si, s_rein
+        mov si, s_s3
         call puts
         call signon_chip        ; the part; DI = the family's name, or 0
         push di
@@ -43,8 +43,6 @@ signon:
         call signon_memory
         call signon_mclk
         mov si, s_build
-        call puts
-        mov si, s_romid
         call puts
         ret
 
@@ -249,13 +247,12 @@ puthex: mov cx, 4
 %ifndef REIN_ABC
 %define REIN_ABC "0.1.0"        ; build.py passes <a.b.c>, padded
 %endif
-; s_romid is the image's first run of 12 or more printable characters, so VALIDATE's D:ENV VROMID=
-; (src/tools/common/vdebug.inc vromid) shows it, and VGALOG's ROM version field is what follows its
-; "reinVGA-" (vgalog.asm): both name the version and the commit.
-s_romid:      db "reinVGA-", REIN_VERSION, 0x0D, 0x0A, 0
-s_rein:       db "reinVGA S3 ", 0
+; s_build, the sign-on's build line, is one string in the image: the tools find our ROM by its
+; "Build reinVGA-". VALIDATE's D:ENV VROMID= (src/tools/common/vdebug.inc vromid) shows what follows
+; "Build ", and VGALOG's ROM version field what follows "Build reinVGA-" (vgalog.asm).
+s_build:      db "Build reinVGA-", REIN_VERSION, 0x0D, 0x0A, 0
+s_s3:         db "S3 ", 0
 s_version:    db " Video BIOS. Version ", REIN_ABC, 0x0D, 0x0A, 0
-s_build:      db "Build ", 0
 s_86c764:     db "86C764", 0
 s_86c765:     db "86C765", 0
 s_86c732:     db "86C732", 0

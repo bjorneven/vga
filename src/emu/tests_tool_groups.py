@@ -356,7 +356,7 @@ def chip_group_checks(c: Ctx, out: str, tl: list[tuple[str, str]], group: str, s
               and re.match(STREAMS_UNDEF_RE % (0, 6), sp[7]) is not None,
               'S3TESTS /G 765: the Streams Processor lines: %s' % sp)
         sp = sp[:7]
-    if b'reinVGA S3' in c.rom:
+    if b'Build reinVGA-' in c.rom:      # our ROM: the build line of its sign-on
         bad = [l for l in sp if not l.endswith('  PASS')]
         check(not bad, 'S3TESTS /G %s: Streams Processor lines not PASS on our ROM: %s' % (group, bad[:3]))
         bad = [l for l in fifo if re.search(r'  (WARN|FAIL) [0-9A-F]+$', l)]

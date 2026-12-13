@@ -367,7 +367,7 @@ def signon_name(ids: tuple[int, int, int, int]) -> tuple[str, str]:
 
 def t_signon(c: RomCtx) -> None:
     """Mode 03h set first (AH=00h, POST-34), then the sign-on message on the INT 10h teletype
-    (AH=0Eh), three CR LF lines: "reinVGA S3 <part> Video BIOS. Version <a.b.c>"; the chip family,
+    (AH=0Eh), three CR LF lines: "S3 <part> Video BIOS. Version <a.b.c>"; the chip family,
     its revision, its memory size and type and the MCLK read from the chip; "Build reinVGA-<a.b.c>-<SHA>"."""
     m, _ = c.posted()
     # POST sets mode 03h first (POST-34), then prints on the teletype
@@ -383,7 +383,7 @@ def t_signon(c: RomCtx) -> None:
     # build.py ABC_FIELD and VERSION_FIELD: the version and the build are padded with spaces to 14
     # and 24 characters, so the sign-on's length (and POST's count of INT 10h calls) does not
     # depend on the version or the SHA
-    head = 'reinVGA S3 %s Video BIOS. Version ' % part
+    head = 'S3 %s Video BIOS. Version ' % part
     check(title.startswith(head) and re.match(r'\d+\.\d+\.\d+ *$', title[len(head):]) is not None
           and len(title) == len(head) + 14, 'title line %r, expected %r<a.b.c>, padded to 14' % (title, head))
     check(re.match(r'Build reinVGA-\d+\.\d+\.\d+(-[0-9a-f]{8}\+?)? *$', build) is not None
@@ -434,7 +434,7 @@ def t_signon_chips(c: RomCtx) -> None:
             m.post()
             lines = m.tty.decode('ascii', 'replace').split('\r\n')
             part, family = signon_name(case)
-            want = ('reinVGA S3 %s Video BIOS. ' % part, '%srev %02X, ' % (family + ' ' if family else '', case[2]))
+            want = ('S3 %s Video BIOS. ' % part, '%srev %02X, ' % (family + ' ' if family else '', case[2]))
             check(len(lines) == 4 and lines[0].startswith(want[0]) and lines[1].startswith(want[1]),
                   'CR2D-CR30 %s: lines %r, expected %r...' % (' '.join('%02X' % v for v in case),
                                                               lines[:2], want))
@@ -673,7 +673,7 @@ def t_wake3c3(c: RomCtx) -> None:
     check(m.wake == want, 'wake-up writes %s, expected %s'
           % (' '.join('%Xh=%02Xh' % w for w in m.wake), ' '.join('%Xh=%02Xh' % w for w in want)))
     check(not m.r['asleep'], 'the chip is still asleep after POST')
-    check(b'reinVGA S3' in m.tty and m.r['crtc'].get(0x36, 0) >> 5 in (0, 4, 6),
+    check(b'Build reinVGA-' in m.tty and m.r['crtc'].get(0x36, 0) >> 5 in (0, 4, 6),
           'POST did not reach the sign-on: %r' % bytes(m.tty))
     if vec[0] != 0xC000:
         raise Skip('the ROM has no INT 10h handler yet')
@@ -901,7 +901,7 @@ def t_vplus(c: RomCtx) -> None:
                   'cleared while bit 7 = 1 (REG-2)' % (what, w66))
             if vp:
                 # the size the model has (--vram), which POST finds (rom.post.memsize, POST-48)
-                want = 'reinVGA S3 86C765 Video BIOS. Version '
+                want = 'S3 86C765 Video BIOS. Version '
                 check(want.encode() in m.tty, '%s: sign-on %r, expected %r' % (what, bytes(m.tty), want))
                 want = '\r\nTrio64V+ rev %02X, %dMB 1-cycle EDO at ' % (chip_ids()[2], Machine.vram)
                 check(want.encode() in m.tty, '%s: sign-on %r, expected %r' % (what, bytes(m.tty), want))

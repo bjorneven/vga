@@ -714,13 +714,29 @@ vcrc:   push ecx
         pop ecx
         ret
 
-; D:ENV VROMID=: the first run of 12 or more printable characters (20h-7Eh) in the video ROM, DS =
-; C000h, at most 64 of them, trailing spaces dropped. A sign-on or copyright string names the ROM.
-; Raw text for the reader of the log, like the VROM block: no tool checks it, and no wording or place
-; is expected (spec A ROM-8: the identification is the ROM's own choice).
+; D:ENV VROMID=: in our own ROM the build line of its sign-on, "Build reinVGA-<a.b.c>-<SHA>", from
+; "reinVGA-" to the first blank or CR (at most 64 characters); in any other ROM the first run of 12
+; or more printable characters (20h-7Eh) in the video ROM, DS = C000h, at most 64 of them, trailing
+; spaces dropped. A sign-on or copyright string names the ROM. Raw text for the reader of the log,
+; like the VROM block: no tool checks it, and no wording or place is expected (spec A ROM-8: the
+; identification is the ROM's own choice).
 vromid: movzx cx,byte [2]
         shl cx,9
         dec cx                          ; the last byte (FFFFh for a 64 KB ROM)
+        mov bx,cx
+        sub bx,13                       ; the last place "Build reinVGA-" (14 bytes) fits
+        xor si,si
+.b:     cmp dword [si],'Buil'
+        jne .bn
+        cmp dword [si+4],'d re'
+        jne .bn
+        cmp dword [si+8],'inVG'
+        jne .bn
+        cmp word [si+12],'A-'
+        je .bf
+.bn:    inc si
+        cmp si,bx
+        jbe .b
         xor si,si
 .s:     xor bx,bx                       ; length of the run at SI
         xor di,di                       ; the same without its trailing spaces
@@ -757,6 +773,17 @@ vromid: movzx cx,byte [2]
         ret
 .no:    VS 'D:ENV VROMID=none'
         call vnl
+        ret
+.bf:    add si,6                        ; past "Build ": reinVGA-<a.b.c>-<SHA>
+        VS 'D:ENV VROMID='
+        mov cx,64
+.bc:    lodsb
+        cmp al,' '
+        jbe .be                         ; ends at the padding blank or the CR
+        call vput
+        dec cx
+        jnz .bc
+.be:    call vnl
         ret
 
 ; ---------------------------------------------------------------- register dump
