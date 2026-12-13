@@ -131,7 +131,7 @@ the work each answer leaves.
 | Q-2026-12-05-2 | VBE-110 (DDC-LPB-1), VBE-113 (LOCK-READ), VBE-114 (DDC-BOARD-1) | meets them: no CR6F read, CR5C and SR1C untouched; question taken out |
 | Q-2026-12-06-1 | POST-61, MODE-162, MODE-153 (VP-FIFO-4), spec A open question 16 | meets POST-61, MODE-162 and MODE-153's CR54 = 30h since #364 (ROM 0.9.18); MM81EC is written at POST only, not in each mode set, since #372: the mode set's write locked Windows 98 on the STB, asked as Q-2026-12-12-2; question taken out |
 | Q-2026-12-07-1 | spec B open question 20: MODE-152 and CONV-15 stand; no change to the answer to Q-2026-12-06-1 | meets them; question taken out |
-| Q-2026-12-10-1 | POST-62 (decision A-5c; A-5b stands): stay installed, report nothing, also below 1 MB | meets it; question taken out |
+| Q-2026-12-10-1 | POST-62 (decision A-5c; A-5b stands): stay installed, report nothing, also below 1 MB | meets it (emulator: `rom.post.memsize_none`, a model whose memory keeps nothing or 512 KB, issue #369); question taken out |
 | Q-2026-12-10-2 | B00-23 (decision B00-NONE): nothing changes, every register back as given | meets it; question taken out |
 | Q-2026-12-10-3 | B1012-2 (DAC-WRAP), B1017-2 and B101B-3 (DAC-WRAP-2) | meets them; question taken out |
 | Q-2026-12-12-1 | VBE-92, VBE-133 to VBE-136 (VBE-PM, PM-STATES, PM-LASTS, PM-SYNC); CONV-16 | meets them since #365 (ROM 0.9.18): no mode set writes SR0D, so the state lasts; question taken out |
