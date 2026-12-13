@@ -104,8 +104,8 @@
 ;   post/               the power-on self test
 ;     chip.inc          the order of the steps; wake-up, PCI, linear addressing, memory clock
 ;     memsize.inc       the DRAM power-up and the memory size
-;     s3state.inc       the graphics engine, the S3 registers after POST, the BIOS data,
-;                       the locks and indexes POST leaves
+;     s3state.inc       the graphics engine, the S3 registers after POST (on the V+ also
+;                       MM81EC), the BIOS data, the locks and indexes POST leaves
 ;     signon.inc        the sign-on and the teletype print routines
 ;   int10.inc           the INT 10h entry and the dispatch table by AH
 ;   mode/               the modes and AH=00h, 0Fh, the mode set
@@ -310,6 +310,9 @@ init:   pusha
         call mem_size           ; POST-41, POST-14 to POST-17
         call post_engine        ; POST-30 to POST-33
         call post_s3_state      ; POST-36
+%ifdef CHIP_765
+        call post_streams       ; POST-49: MM81EC, at POST only (#372)
+%endif
         call post_bda           ; POST-37
         mov ax, 0x0003          ; mode 03h, cleared (POST-34)
         int 0x10

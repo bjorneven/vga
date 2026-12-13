@@ -5,7 +5,7 @@
 ;
 ; Routines: post_engine_wait and post_mmio_off (before the memory clock, post/chip.inc),
 ; post_engine, engine_close (also the end of every VGA mode set, MODE-149), post_s3_state,
-; post_bda, post_lock.
+; post_streams (86c765.vbi), post_bda, post_lock.
 
 ; ---------------------------------------------------------------------------
 ; post_engine_wait: let a command the graphics engine may still be running end before the memory
@@ -76,6 +76,40 @@ engine_close:
         ret                     ; never idle: CR40 bit 0 stays 1
 .lock:  MOD_CR 0x40, 0x01, 0x00
         ret
+
+%ifdef CHIP_765
+; ---------------------------------------------------------------------------
+; post_streams (86c765.vbi): the Trio64V+ streams FIFO register MM81EC = 00003000h, its power-on
+; value (all 24 slots to the primary stream, its threshold 12, none of the timing overrides; V+
+; MM81EC, POST-49), so that a warm boot does not keep an allocation a display driver left (spec A
+; open question 16). On the V+ these thresholds, not the display FIFO M of CR54, keep the display
+; from running dry (V+ 7.5). One 32-bit write at A000:81ECh through the Trio64-type MMIO window,
+; CR53 = 10h (VBE-111 (a); V+ 15.3.1: the enhanced registers there take 32-bit writes but no
+; 32-bit reads, and a dword read there stopped both project boards, decision MMIO-OLD), with
+; CR40 bit 0 = 1; then CR53 = 00h (POST-50 (a)) and CR40 bit 0 = 0 again (engine_close). The
+; register is never read, and no other streams register is written (POST-61).
+; Here, and in no mode set: project choice (issue #372) against MODE-153, which has every mode set
+; write it. ROM 0.9.18 did (#364); on the STB Powergraph 64 (1 MB) Windows 98 then locked hard at or
+; a second after the login, with the write first in the mode set and with it after CR67, CR54 and
+; CR60 alike, and logged in with the write at POST only (test images w365a, w365d, w365e, 13
+; December 2026). The Trio64V+ BIOSes of the MODE-153 evidence write it at POST too. Asked back as
+; Q-2026-12-12-2. On a chip that is not a Trio64V+ (vplus_id, post/chip.inc; the image may boot on
+; a Trio64, which shares its PCI ID) nothing is written.
+; In: the S3 registers unlocked (CR38 = 48h). Clobbers: AX, BL, CX, DX.
+post_streams:
+        call vplus_id
+        jnz .done
+        MOD_CR 0x40, 0x00, 0x01 ; the enhanced registers open (V+ 15.3.1)
+        push es
+        SET_CR 0x53, 0x10       ; the Trio64-type MMIO window at A8000h-AFFFFh (CR53 bits 5-3 = 010b)
+        mov ax, 0xA000
+        mov es, ax
+        mov dword [es:0x81EC], 0x00003000
+        SET_CR 0x53, 0x00       ; video memory at A0000h again (POST-50 (a))
+        pop es
+        jmp engine_close        ; CR40 bit 0 = 0, as POST leaves it
+.done:  ret
+%endif
 
 ; ---------------------------------------------------------------------------
 ; post_s3_state: the S3 registers after POST that no step above set (POST-36, rows b to z: the

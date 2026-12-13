@@ -129,7 +129,7 @@ the work each answer leaves.
 | Q-2026-11-29-1 | part E, V2E-1 to V2E-81 (V2E-80 the smallest set for VbeVersion 0200h) | VBE 1.2; the milestone is the owner's to schedule (issue #224) |
 | Q-2026-12-05-1 | S3M-7 amended (decision S3-2XX-2): 4F03h returns 0101h or 0103h after 0201h or 0203h | meets it; the emulator check s3m7_4f03 and S3TESTS still expect the old rule (issue #369); question taken out |
 | Q-2026-12-05-2 | VBE-110 (DDC-LPB-1), VBE-113 (LOCK-READ), VBE-114 (DDC-BOARD-1) | meets them: no CR6F read, CR5C and SR1C untouched; question taken out |
-| Q-2026-12-06-1 | POST-61, MODE-162, MODE-153 (VP-FIFO-4), spec A open question 16 | meets them since #364 (ROM 0.9.18): CR54 = 30h in every mode, MM81EC written back to 00003000h in each mode set; that POST's mode 03h set writes MM81EC too is asked as Q-2026-12-12-2; question taken out |
+| Q-2026-12-06-1 | POST-61, MODE-162, MODE-153 (VP-FIFO-4), spec A open question 16 | meets POST-61, MODE-162 and MODE-153's CR54 = 30h since #364 (ROM 0.9.18); MM81EC is written at POST only, not in each mode set, since #372: the mode set's write locked Windows 98 on the STB, asked as Q-2026-12-12-2; question taken out |
 | Q-2026-12-07-1 | spec B open question 20: MODE-152 and CONV-15 stand; no change to the answer to Q-2026-12-06-1 | meets them; question taken out |
 | Q-2026-12-10-1 | POST-62 (decision A-5c; A-5b stands): stay installed, report nothing, also below 1 MB | meets it; question taken out |
 | Q-2026-12-10-2 | B00-23 (decision B00-NONE): nothing changes, every register back as given | meets it; question taken out |
@@ -138,7 +138,7 @@ the work each answer leaves.
 
 The findings rows the ROM does not meet yet:
 - MODE-137 (all modes): 111h and 114h with 1 MB on the 86c764 image, the owner's choices of #284 and #305, kept as a project decision (owner, 12 December 2026, issue #366); the card evidence goes back as Q-2026-12-12-3.
-- MODE-153: the 86c765 image; met since #364 (ROM 0.9.18).
+- MODE-153: the 86c765 image; CR54 met since #364 (ROM 0.9.18); MM81EC at POST only, not in mode sets (#372, Q-2026-12-12-2).
 - MODE-150 and VBE-135: met since #365 (ROM 0.9.18); no mode set writes SRA either.
 
 Besides the findings, the export's new rows VBE-132 (a second FFFFh after the mode list, issue #367), B10-13 and B10-15 (the screen off during DAC block transfers, grey with a monochrome display, issue #368) are not met. ROM-14, B10-14, POST-61 and POST-62 are. The export changes no tool source (only version.inc, 1.0.6 to 1.1.0), so there is nothing to port this time.

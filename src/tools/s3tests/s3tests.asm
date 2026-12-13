@@ -3518,10 +3518,11 @@ s_tbf   db 'FIFO M 0000',0              ; fifo_one's name
 ; #314), read through the new MMIO by INT 15h AH=87h copies (mmsread, src/tools/common/streams.inc,
 ; which says why not the Trio64-type window) in a mode with the enhanced functions on. Only read:
 ; nothing is written there. The rules: after POST MM81EC holds its power-on value 00003000h, all 24
-; FIFO slots to the primary stream (POST-49; V+ 21), and every mode set writes that value back
-; (MODE-153, since the cleanroom export of 12 December 2026; issue #364); a mode set writes none of
-; the other 21 registers (MODE-162), and our ROM writes none of them, by POST or by a mode set
-; (bios.md). The first
+; FIFO slots to the primary stream (POST-49; V+ 21), and MODE-153 has every mode set write that
+; value back (since the cleanroom export of 12 December 2026); our ROM writes it at POST only, as a
+; mode set's write locked Windows 98 on the STB (issue #372). A mode set writes none of the other
+; 21 registers (MODE-162), and our ROM writes none of them, by POST or by a mode set (bios.md).
+; The first
 ; line reads them in VESA mode 101h (4F02h 8101h), as the run before left them; each other line
 ; after one mode set of spmodes, against that first read. After a mode set below 100h (AH=00h) the
 ; read takes 4F02h 8101h too: in a VGA mode the enhanced functions are off, and on the STB
@@ -3533,8 +3534,9 @@ s_tbf   db 'FIFO M 0000',0              ; fifo_one's name
 ; with no write: on the STB MM81C0 bit 4 read 0, 1 and 0 again over the seven reads of one run
 ; (765_016, issue #325). Those fields get one INFO line after the mode lines.
 ;   Streams as found, in 101h   warn 01  MM81EC (bits 18, 16-0) not 3000h, the power-on value POST
-;                               leaves (POST-49) and the 4F02h 8101h before the read writes back
-;                               (MODE-153); a WARN, as both are should rules
+;                               leaves (POST-49) and MODE-153 has the 4F02h 8101h before the read
+;                               write back (our ROM: POST only, #372); a WARN, as both are should
+;                               rules and a driver's value may stay
 ;   Streams after mode xxh, Streams after 4F02 xxxxh
 ;                               fail 01  MM81EC changed (MODE-153)
 ;                               warn 02  another register with a power-on value changed: a mode set

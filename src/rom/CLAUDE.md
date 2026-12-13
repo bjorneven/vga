@@ -223,11 +223,19 @@ What the cards showed that the data book and the emulators do not; each comes wi
   The 86c765.vbi image writes one value in every mode, VGA and VESA, with every memory size:
   CR54 = 30h, M = 6 MCLKs in the Trio64V+'s units (CR54 bit 2 the sixth bit, db018 CR54, 7.5;
   MODE-153, decision VP-FIFO-2; issue #364), the value both V+ boards read with their own BIOSes.
-  On the V+ the streams FIFO thresholds, not M, keep the display from running dry (V+ 7.5), so
-  every mode set also writes MM81EC back to POST's 00003000h (`streams_fifo` in
-  [mode/s3regs.inc](mode/s3regs.inc)). From 0.9.10 to 0.9.17 the image wrote the Trio64's bound
-  in MCLKs, up to 63 (issue #293); the Windows 98 run under load on the V+ boards (#308) is
-  still to be done, now with 30h.
+  On the V+ the streams FIFO thresholds, not M, keep the display from running dry (V+ 7.5); POST
+  writes MM81EC = 00003000h (next rule). From 0.9.10 to 0.9.17 the image wrote the Trio64's bound
+  in MCLKs, up to 63 (issue #293). Windows 98 under load with 30h: clean on the Hercules (2 MB);
+  the STB (1 MB) is #308.
+- No mode set writes the Trio64V+ streams FIFO register MM81EC; POST writes it once
+  (`post_streams` in [post/s3state.inc](post/s3state.inc)). ROM 0.9.18 wrote it in every mode
+  set, as MODE-153 asks (#364): one 32-bit write of 00003000h through the A8000h MMIO window. On
+  the STB Powergraph 64 (1 MB) Windows 98 then locked hard at the login (keyboard dead), and a
+  second after it with the write moved after CR67, CR54 and CR60 and the engine idle. With the
+  write at POST only, or none, Windows logged in; the Hercules and the VI-940 never locked.
+  DOS (RUNTESTS, the 4F10h tests) never showed it: only a mode set made under the Windows
+  display driver does. Found with test images on the card (w365a-e on the share, 13 December
+  2026). Issue #372; asked back as Q-2026-12-12-2.
 - POST restarts the pixel clock PLL. On the Hercules Terminator 64 (86C765) the DCLK PLL does not
   run after some power-ons, on every ROM up to 0.8.0: the picture stays black with sync, 3DAh does
   not change (VALIDATE measures 0.0 Hz in every mode), AR00-AR0F read 00h and the DAC reads 3Fh
