@@ -108,7 +108,8 @@ GLOBAL_CALLS: list[Call] = [
     *({'ax': 0x1C00 | al, 'cx': cx, 'es': BUF, 'bx': 0x2000} for cx in (1, 2, 4, 6, 7) for al in (1, 2)),
     {'ax': 0x1C03, 'cx': 7}, *({'ax': 0x1C00 | al, 'cx': 7, 'es': BUF, 'bx': 0x2000} for al in (0, 1, 2)),
     {'ax': 0x1202, 'bx': 0x0035, 'es': BUF, 'dx': 0x6000}, {'ax': 0x1203, 'bx': 0x0035, 'es': BUF, 'dx': 0x6000},
-    {'ax': 0x1200, 'bx': 0x0035, 'es': BUF, 'dx': 0x6100}, {'ax': 0x1204, 'bx': 0x0035}, {'ax': 0x0003},
+    {'ax': 0x1200, 'bx': 0x0035, 'es': BUF, 'dx': 0x6100}, {'ax': 0x1200, 'bx': 0x0032},   # off, then on again
+    {'ax': 0x1204, 'bx': 0x0035}, {'ax': 0x0003},
     {'ax': 0x1C01, 'cx': 7, 'es': BUF, 'bx': 0xFF00}, {'ax': 0x1C02, 'cx': 7, 'es': BUF, 'bx': 0xFF00},
     {'ax': 0x4F00, 'es': BUF, 'di': 0x3000},
     *({'ax': 0x4F01, 'cx': n, 'es': BUF, 'di': 0x3200} for n in (0x100, 0x101, 0x103, 0x111, 0x117, 0x120)),
@@ -137,16 +138,22 @@ class OrderRecorder:
     mode set's steps mattered on the cards)."""
 
     writes: list[tuple[Any, ...]]
+    index: dict[str, int]                       # the index each pair was last written, as the ROM wrote it
 
     def log_out(self, port: int, size: int, val: int) -> None:
-        r: dict[str, Any] = self.r  # type: ignore[attr-defined]
-        pairs = {0x3C4: ('SR', 'si'), 0x3CE: ('GR', 'gi'), 0x3D4: ('CR', 'ci'), 0x3B4: ('CR', 'ci')}
-        if port in pairs and size == 2:
-            self.writes.append((pairs[port][0], val & 0xFF, val >> 8))
+        # the indexes as written, not as the model holds them: a chip that sleeps (AH=12h BL=32h,
+        # 35h) ignores an index byte, and a word write and two byte writes must log the same
+        pairs = {0x3C4: 'SR', 0x3CE: 'GR', 0x3D4: 'CR', 0x3B4: 'CR'}
+        if not hasattr(self, 'index'):
+            self.index = {'SR': 0, 'GR': 0, 'CR': 0}
+        if port in pairs:
+            self.index[pairs[port]] = val & 0xFF
+            if size == 2:
+                self.writes.append((pairs[port], val & 0xFF, val >> 8))
         elif port - 1 in pairs and size == 1:
-            reg, key = pairs[port - 1]
-            self.writes.append((reg, r[key], val))
-        elif port not in pairs:
+            reg = pairs[port - 1]
+            self.writes.append((reg, self.index[reg], val))
+        else:
             self.writes.append((port, val))
 
 
