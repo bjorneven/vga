@@ -5,7 +5,7 @@
 ;   S3 86C765 Video BIOS. Version 0.9.19
 ;   Trio64V+ rev 54, 2MB 1-cycle EDO at 50.1MHz
 ;   Build reinVGA-0.9.19-a76af67e
-; (an 86C764-P: "S3 86C764-P ...", "Trio64 rev 02, 1MB EDO at 54.9MHz").
+; (an 86C764-P: "S3 86C764-P ...", "Trio64 rev 02, 1MB EDO at 50.1MHz").
 ; Line 1 names the chip maker and the chip part so hardware information tools identify the card
 ; (ROM-10 allows the chip names) and gives the version a.b.c; line 2 the chip family, its revision
 ; (CR2F), the memory and its clock (POST-39); line 3 the build: the ROM's name, the version and the

@@ -13,8 +13,7 @@ knows a repeated call by the INT 10h vector (s3trio64.asm init).
 64 KB (--pad 64, the default) or 128 KB (--pad 128, four copies) parts are the usual sockets;
 --pad 32 is a 32 KB part, one copy.
 
---mclk MHz is the memory clock POST loads, 50 to 70 MHz (default 54.9 for the 764 image, 50 for the
-765 image, MCLK_DEFAULTS), never 55 to 57 MHz
+--mclk MHz is the memory clock POST loads, 50 to 70 MHz (default 50, both images), never 55 to 57 MHz
 (POST-23, MCLK-SKIP): the PLL setting nearest to it is computed here (mclk_pll, POST-23) and passed to
 NASM as MCLK_SR10/MCLK_SR11 (post/chip.inc post_mclk). The display FIFO M of the VESA modes depends
 on the MCLK too, so vbe/vesaparm.inc is written here for that MCLK (vesaparm.generate) into the
@@ -36,7 +35,7 @@ tables it builds)
 are read from the --fonts folder, build/fonts by default.
 
 Usage: build.py --nasm PATH -o OUT [--chip 764|765] [--vendor 0x8086] [--device 0x1229]
-                [--pad 64] [--fonts build/fonts] [--mclk 54.9 (764) | 50 (765)]
+                [--pad 64] [--fonts build/fonts] [--mclk 50]
        build.py --bump      (the ROM version a.b.c becomes a.b.c+1, see VERSION)
 Out: a --pad KB file: the image in each 32 KB block, each copy with a valid checksum. It prints
 the free space of the image: the bytes between the code and the mode data (NASM's section map).
@@ -61,7 +60,7 @@ IMAGE_SIZE = 32 * 1024
 # that changes src/rom (build.py --bump, make rom-bump; src/rom/CLAUDE.md). The sign-on shows
 # "Version <VERSION>" and "Build reinVGA-<VERSION>-<short SHA of the last src/rom commit>", both
 # padded (ABC_FIELD, VERSION_FIELD); VALIDATE (VROMID) and VGALOG read the second.
-VERSION = "0.9.22"
+VERSION = "0.9.23"
 # the sign-on's version field, padded with trailing spaces to this many characters, so the banner
 # is as long, and POST makes as many INT 10h calls, whatever the version, the SHA and the "+"
 # (project choice: a NUL would end the string early and change the count again)
@@ -71,17 +70,18 @@ VERSION_FIELD = 24
 ABC_FIELD = VERSION_FIELD - 10
 PAD_KB = 64
 # the MCLK a build may ask for, in MHz: 50 to 70, 70 the project's limit for an optional build
-# without an overclock flag (POST-22; the data book limit is 60 MHz, MEM-1). The default of the 764
-# image is 54.9 MHz, 54.89 MHz by POST-23 (SR10/SR11 = 41h/2Ch): owner decision MCLK-55, below the
-# 55-57 MHz range in which the data book asks for SR15 bit 7 with SRA bit 7 when linear addressing is
-# used (T64-MEM-4, VP-MEM-2). The 765 image's default is 50 MHz, 50.11 MHz (41h/28h), the default of
-# every image before 2 December 2026: owner decision of 13 December 2026 (issue #378), as at 54.89 MHz
-# the 1 MB STB Powergraph 64 showed thin black lines in windowed video under Windows 98 SE at
-# 1024x768x8 (the secondary stream running dry), with every display FIFO M tried. Any MCLK of the
-# range stays a build option for either image (make MCLK=). No MCLK from 55 to 57 MHz is ever loaded:
+# without an overclock flag (POST-22; the data book limit is 60 MHz, MEM-1). The default of both
+# images is 50 MHz, 50.11 MHz by POST-23 (SR10/SR11 = 41h/28h), the default of every image before
+# 2 December 2026. From then the default was 54.9 MHz, 54.89 MHz (41h/2Ch, owner decision MCLK-55,
+# below the 55-57 MHz range in which the data book asks for SR15 bit 7 with SRA bit 7 when linear
+# addressing is used, T64-MEM-4, VP-MEM-2). Owner decisions of 13 December 2026: at 54.89 MHz the
+# 1 MB STB Powergraph 64 showed thin black lines in windowed video under Windows 98 SE at 1024x768x8
+# (the secondary stream running dry), with every display FIFO M tried, so the 765 image went back to
+# 50 MHz (issue #378); the 764 image follows for the same reason (the 1 MB Trio64 cards streaked
+# in video playback at 54.89 MHz, issues #254, #284 and #305). Any MCLK of the range stays a build
+# option for either image (make MCLK=). No MCLK from 55 to 57 MHz is ever loaded:
 # an input there is refused and mclk_pll never picks an output there (POST-23, decision MCLK-SKIP)
-MCLK_DEFAULT = 54.9
-MCLK_DEFAULTS = {"764": MCLK_DEFAULT, "765": 50.0}
+MCLK_DEFAULT = 50.0
 MCLK_MIN, MCLK_MAX = 50.0, 70.0
 MCLK_SKIP = (55.0, 57.0)
 FREF = 14.31818                                 # MHz, the PLL reference (PLL-1)
@@ -207,11 +207,10 @@ def main() -> None:
     ap.add_argument("--device", help="device ID to write (hex, e.g. 0x1229)")
     ap.add_argument("--sha", help="the commit for the sign-on (default: the last commit that"
                     " changed src/rom, 8 digits, with + when src/rom has changes not committed)")
-    ap.add_argument("--mclk", type=float,
+    ap.add_argument("--mclk", type=float, default=MCLK_DEFAULT,
                     help="the memory clock POST loads, in MHz, %g to %g but not %g to %g"
-                         " (default %g for 764, %g for 765); the nearest PLL setting is taken (POST-23),"
-                         " e.g. 60 gives 59.96" % (MCLK_MIN, MCLK_MAX, MCLK_SKIP[0], MCLK_SKIP[1],
-                                                    MCLK_DEFAULTS["764"], MCLK_DEFAULTS["765"]))
+                         " (default %g); the nearest PLL setting is taken (POST-23), e.g. 60"
+                         " gives 59.96" % (MCLK_MIN, MCLK_MAX, MCLK_SKIP[0], MCLK_SKIP[1], MCLK_DEFAULT))
     ap.add_argument("--pad", type=int, default=PAD_KB,
                     help="the file size in KB, the image repeated in every 32 KB block"
                          " (ROM-4): 64 for a 64 KB EEPROM (the default), 128 for a"
@@ -226,8 +225,6 @@ def main() -> None:
         die("--pad must be a multiple of %d KB (32, 64, 128, ...)"
             % (IMAGE_SIZE // 1024))
 
-    if args.mclk is None:
-        args.mclk = MCLK_DEFAULTS[args.chip]
     if not MCLK_MIN <= args.mclk <= MCLK_MAX:
         die("--mclk must be %g to %g MHz (POST-22)" % (MCLK_MIN, MCLK_MAX))
     if MCLK_SKIP[0] <= args.mclk <= MCLK_SKIP[1]:

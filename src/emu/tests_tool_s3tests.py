@@ -75,8 +75,8 @@ from typing import Any, Callable
 from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_AX, UC_X86_REG_BP, UC_X86_REG_BX, UC_X86_REG_SS
 from vgaemu import CHIPS, Machine
-from testkit import (Ctx, STREAMS_STB_POWER_ON, STREAMS_UNDEF_RE, Skip, TestFn, VLOG_GROUPS, bda,
-                     build_validate_cut, check, check_dbg, no_time, skips_counted, tagged, tool_lines,
+from testkit import (FIFO_M, Ctx, STREAMS_STB_POWER_ON, STREAMS_UNDEF_RE, Skip, TestFn, VLOG_GROUPS, bda,
+                     build_validate_cut, check, check_dbg, fifo_cr54, no_time, skips_counted, tagged, tool_lines,
                      vbe_fixture, vlog_run)
 
 
@@ -284,8 +284,8 @@ def t_s3tests_cr54_reserved(c: Ctx) -> str:
     """S3TESTS group 764 when CR54 bits 2-0, reserved on the Trio64 (T32/64 CR54), read back set (issue
     #311). fifo_res writes CR54 again with them 0 and reads it: (1) a model that shows bit 0 in 107h
     whatever is written (CR67 = 10h, 107h's colour mode alone; the 2 MB Trio64 cards read 31h after
-    the ROM's 30h): the 107h line is INFO with ' chip sets bits 2-0', its D:FIF record cr54=31
-    cr54w=31, the other lines PASS with cr54w=--; (2) /O CR54+01, bit 0 written and stored: every
+    the ROM's 30h at 54.89 MHz): the 107h line is INFO with ' chip sets bits 2-0', its D:FIF record
+    cr54 and cr54w the ROM's value (FIFO_M) with bit 0, the other lines PASS with cr54w=--; (2) /O CR54+01, bit 0 written and stored: every
     FIFO M line WARN 02 without the note, cr54w with bits 2-0 0. Only on the Trio64 model, 2 MB."""
     if Machine.chip != 'trio64':
         raise Skip('group 764 is the Trio64 FIFO M (--chip 764, 764x or 764p)')
@@ -311,7 +311,8 @@ def t_s3tests_cr54_reserved(c: Ctx) -> str:
                 rec = fif.get(mode, '')
                 if shown and mode == '0107':
                     check(l.endswith(' chip sets bits 2-0  INFO'), '%s: 107h line %r' % (what, l))
-                    check(' cr54=31 cr54w=31 ' in rec, '%s: 107h record %r' % (what, rec))
+                    check(' cr54=%02X cr54w=%02X ' % ((fifo_cr54(FIFO_M[0x107][1]) | 1,) * 2) in rec,
+                          '%s: 107h record %r' % (what, rec))
                 elif shown:
                     check(l.endswith('  PASS') and ' cr54w=-- ' in rec, '%s: %r, %r' % (what, l, rec))
                 else:

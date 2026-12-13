@@ -306,8 +306,8 @@ def _vbe_set_101(c: Ctx, m: Machine) -> None:
     left = sum(1 for x in m.vram if x)
     check(not left, 'VBE-43: %d of %d bytes of video memory not cleared' % (left, len(m.vram)))
     cr, sr = m.r['crtc'], m.r['seq']
-    # CR54: MODE-136's D8h (M = 27) is for 50.11 MHz; by MODE-137 the default build's 54.89 MHz gives M = 30
-    # with 2 MB and 14 with 1 MB (FIFO_M; issue #331); the Trio64V+ image 6 MCLKs in every mode, CR54 =
+    # CR54: by MODE-137 the default build's 50.11 MHz gives M = 27 (D8h, MODE-136's value)
+    # with 2 MB and 13 with 1 MB (FIFO_M; issue #331); the Trio64V+ image 6 MCLKs in every mode, CR54 =
     # 30h (FIFO_M_VPLUS, MODE-153; issue #364)
     fifo_m = FIFO_M_VPLUS if Machine.chip == 'vplus' else FIFO_M[0x101][0 if Machine.vram == 1 else 1]
     cr54 = fifo_cr54(fifo_m or 0)
