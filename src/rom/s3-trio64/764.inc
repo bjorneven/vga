@@ -27,7 +27,7 @@
 %define HAS_STREAMS      0      ; no streams processor: no MM81EC at POST
 %define HAS_FIFO_M_MCLK  0      ; the display FIFO M by MODE-137's bound per mode (CR54 bits 7-3)
 
-; CR54 in the VGA modes (mode/s3regs.inc): F8h, the display FIFO M = 31 (MODE-148).
+; CR54 in the VGA modes (s3-trio64/mode/s3regs.inc): F8h, the display FIFO M = 31 (MODE-148).
 %define VGA_CR54         0xF8
 
 ; The family's and the chip's code (chip_code, in .text after the generic code) and mode data

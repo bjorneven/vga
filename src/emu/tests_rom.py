@@ -255,7 +255,7 @@ def t_mclk_build(c: Ctx) -> str:
     SR10/SR11, and the sign-on shows its clock; requests outside 50-70 MHz are refused (POST-22), and
     so are 55, 56 and 57 MHz (POST-23, decision MCLK-SKIP).
     SRA bit 7 (2-MCLK CPU writes) after POST (mode 03h) and after mode 12h is 1 below 57 MHz and 0
-    from there on (T32/64 SRA; POST-20; mode/s3regs.inc; issue #186). The display FIFO M after 4F02h
+    from there on (T32/64 SRA; POST-20; s3-trio64/mode/s3regs.inc; issue #186). The display FIFO M after 4F02h
     105h with 2 MB follows the MCLK (MODE-137: floor(128 x MCLK / (9 x 65.15 MHz)) - 1); in the
     Trio64V+ image (--chip 765, on that model) the M of 117h does not: 6 MCLKs at every MCLK
     (MODE-153, issue #364). The model has 2 MB

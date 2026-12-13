@@ -790,7 +790,7 @@ def t_driver_putback(c: Ctx) -> str:
     from 800x600 in 64K colours (the driver's desktop, 4F02h 114h; MISC 2Fh with its clock in
     SR12/SR13, CR58 12h with linear addressing), AX=0083h with the put-back armed must still give mode
     03h: MISC 67h, CR58 bit 4 = 0 and 70 Hz. The mode set's engine step comes first, before MISC
-    (load_engine, mode/s3regs.inc), so the registers after it are the ROM's."""
+    (load_engine, s3-trio64/mode/s3regs.inc), so the registers after it are the ROM's."""
     m = c.machine()
     m.int10(0x4F02, bx=0x8114)
     m.r['misc'] = 0x2F

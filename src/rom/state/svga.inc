@@ -1,5 +1,5 @@
 ; state/svga.inc - the Super VGA class of VBE 4F04h (CX bit 3, VBE12 6.6): the S3 registers a
-; mode set writes (mode/s3regs.inc, vbe/vesaparm.inc), saved into and restored from the S3 block
+; mode set writes (s3-trio64/mode/s3regs.inc, vbe/vesaparm.inc), saved into and restored from the S3 block
 ; (SS_BYTES in s3-trio64/defs.inc). The function is vbe/vbe.inc's, the buffer and the other three classes
 ; are state/state.inc's: AH=1Ch saves the VGA's registers only, and VBE 1.2 adds this class so
 ; that CX = 000Fh saves the whole state but video memory (VBE12 6.6).
@@ -46,7 +46,7 @@ s3_regs_save:
         pop di
         and al, TM_VESA | TM_256
         cmp al, TM_VESA | TM_256
-        sete [es:di]            ; 4AE8h as load_s3 set it (mode/s3regs.inc)
+        sete [es:di]            ; 4AE8h as chip_mode_ext set it (s3-trio64/mode/s3regs.inc)
         pop di
         ret
 

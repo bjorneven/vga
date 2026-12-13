@@ -71,7 +71,7 @@ font_overrides:
         jnz .graphics
         mov bx, SPT_ALPHA
         mov cx, AO_MODES
-        call override_get       ; ES:DI = the override (mode/modeset.inc)
+        call override_get       ; ES:DI = the override (vga/mode/modeset.inc)
         jc .second
         cmp byte [es:di+AO_HEIGHT], 0
         je .second
@@ -160,7 +160,7 @@ font_put:
         mov al, 0x04
         mov ah, [es:si+PT_SEQ+3]
         call sr_set
-        jmp load_gc             ; mode/vgaregs.inc
+        jmp load_gc             ; vga/mode/vgaregs.inc
 
 ; plane2_open: plane 2 for the CPU at A000h, byte for byte: SR02 = 04h write plane 2 only, SR04 =
 ; 07h no odd/even, no chain 4, extended memory, and the graphics controller of font_load_gr.

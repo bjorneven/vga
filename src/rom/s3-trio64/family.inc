@@ -13,3 +13,5 @@
 %include "s3-trio64/post/memsize.inc"   ; the memory size
 %include "s3-trio64/post/s3state.inc"   ; the engine, the S3 registers after POST, chip_lock
 %include "s3-trio64/post/signon.inc"    ; chip_signon_name, chip_signon
+%include "s3-trio64/mode/s3regs.inc"    ; chip_mode_prepare, chip_mode_ext: the mode set's S3 registers
+%include "s3-trio64/mode/clear.inc"     ; chip_clear_vram: the clear of a VESA graphics mode

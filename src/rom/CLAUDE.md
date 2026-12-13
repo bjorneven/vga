@@ -264,7 +264,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   on the card: one per suspect change since the last good Windows run, then `VGALOG /T` and
   `VBESHOW 103` in plain DOS, then POST writing a valid SR12/SR13 (the picture on every try). Now
   POST writes 61h/28h there (25.057 MHz, not loaded while MISC selects a fixed clock), and
-  `load_dclk` ([mode/s3regs.inc](mode/s3regs.inc)) writes the mode's own SR12/SR13 before MISC in
+  `load_dclk` ([s3-trio64/mode/s3regs.inc](s3-trio64/mode/s3regs.inc)) writes the mode's own SR12/SR13 before MISC in
   every VESA mode set (MODE-121's order), whatever a program left there; rom_test `dclk_load`.
   Issue #320.
 - The mode set touches the graphics engine first (4AE8h, the 9AE8h idle wait, CR40), before MISC

@@ -19,7 +19,7 @@
 ; pages count video memory: 64 KB of each plane is 4 pages. They keep the IBM mapping (CR31 =
 ; 05h): with the enhanced mapping (bit 3) or the high speed font fetch (bit 6) their window
 ; wrapped at 256 KB on the cards whatever the bank (issue #99, vesaparm.py). The mode set itself is
-; mode/modeset.inc's: every VESA mode has an AH=00h number of this ROM there (mode/modes.inc,
+; vga/mode/modeset.inc's: every VESA mode has an AH=00h number of this ROM there (mode/modes.inc,
 ; vesa_modes).
 ;
 ; What this ROM offers (spec C; the modes past 101h, and 100h settable, by the owner's decision of
@@ -183,7 +183,7 @@ vbe_mode_info:
 ; with their memory check (S3M-3). Anything else, a listed mode too large for the memory (VBE-12),
 ; BL bit 7 with BH = 00h (open question 5), a number AH=00h does not set (08h-0Ch, 14h-7Fh but the
 ; ROM's own): AX = 014Fh, nothing changed (VBE-2). The mode set is the AH=00h one of the mode's own
-; number (mode/modeset.inc), which also keeps or clears the memory and sets 0040:0087h bit 7 as the
+; number (vga/mode/modeset.inc), which also keeps or clears the memory and sets 0040:0087h bit 7 as the
 ; bit 15 says (VBE-43).
 ; ---------------------------------------------------------------------------
 vbe_set_mode:

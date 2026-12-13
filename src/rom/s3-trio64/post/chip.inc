@@ -192,7 +192,7 @@ post_linear:
 ;      and the Hercules Terminator 64's PLL stopped on it when a mode set wrote MISC before SR12
 ;      and SR13 slowly enough (single-stepped by VGALOG /T), and started only at the next POST
 ;      (issue #320, as #182). The mode set now writes them before MISC (MODE-121, load_dclk in
-;      mode/s3regs.inc); these values keep any other MISC write safe, a program's or the 4F04h
+;      s3-trio64/mode/s3regs.inc); these values keep any other MISC write safe, a program's or the 4F04h
 ;      restore's (project choice: POST-36f does not need them in mode 03h);
 ;   4. SR10, SR11 = the PLL values (POST-23);
 ;   5. SR15 bit 0 written 1, then 0, loads them (POST-24);

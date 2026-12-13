@@ -26,6 +26,13 @@
 ;   chip_signon      the sign-on's line 2 (POST-39). In: DI from chip_signon_name, DS = CS.
 ;                    Clobbers: EAX, EBX, ECX, EDX, SI.
 ;   chip_lock        the chip's registers locked again at the end of POST (POST-8). Clobbers: AX.
+;   chip_mode_prepare  a mode set's first chip steps, before MISC and the standard registers
+;                    (the S3 family: its engine's mode, issue #220; a VESA mode's pixel clock,
+;                    MODE-121). In: DS = 0040h, inside chip_open_call. Clobbers: AX, BX, CX, DX, DI.
+;   chip_mode_ext    the chip's registers of the mode, after CR00-CR18 (spec B). In: DS = 0040h,
+;                    inside chip_open_call. Kept: ES, SI. Clobbers: AX, BX, CX, DX, DI.
+;   chip_clear_vram  all of video memory to 00h in a VESA graphics mode (B00-5, VBE-43). In: DI =
+;                    the mode's row, DS = 0040h, the mode's registers loaded. Clobbers: EAX, ECX, DI.
 ;   chip_open        the chip's extension registers open for one INT 10h call, as a program may
 ;                    have left them closed. Out: ESI, what chip_close puts back. Kept: all but ESI.
 ;   chip_close       the keys and the CRTC index back as chip_open found them (CONV-8, CONV-9).

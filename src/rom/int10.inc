@@ -8,7 +8,7 @@
 ; one family per AH).
 ;
 ; The functions, by the file that has them (in src/rom):
-;   00h set mode, 0Fh get mode     mode/modeset.inc (the steps: mode/, palette/modepal.inc,
+;   00h set mode, 0Fh get mode     vga/mode/modeset.inc (the steps: mode/, palette/modepal.inc,
 ;                                                     font/fontload.inc)
 ;   01h-05h cursor and page        text/cursor.inc
 ;   06h-0Ah text output            text/text.inc; in the graphics modes gfx/gfx.inc, gfx/scroll.inc

@@ -68,7 +68,7 @@ hw_save:
 
 ; hw_restore: the hardware block at ES:DI into the registers. The latches first: loading them
 ; needs a memory read with registers of our own, which the block then overwrites. Then the
-; registers in the mode set's order (mode/modeset.inc): the sequencer and MISC, the CRTC, the
+; registers in the mode set's order (vga/mode/modeset.inc): the sequencer and MISC, the CRTC, the
 ; attribute and graphics controllers; SR01 last, as the mode set's loader leaves the screen off
 ; (load_seq_misc). Kept: DI. Clobbers: EAX, BX, CX, DX, SI, FS.
 hw_restore:
@@ -85,7 +85,7 @@ hw_restore:
         out dx, al              ; feature control is written at input status 1's port (Ferraro 10.2.2)
         mov dx, ATTR_PORT       ; AR00-AR13: index (palette address source 0), then data
         mov cx, 0x1400
-        call attr_range         ; ES:SI = the block, in the entry's layout (mode/vgaregs.inc)
+        call attr_range         ; ES:SI = the block, in the entry's layout (vga/mode/vgaregs.inc)
         push di
         call load_gc            ; GR00-GR08
         pop di

@@ -1,6 +1,6 @@
-; mode/modeset.inc - INT 10h AH=00h (set video mode) for the standard VGA modes 00h-07h and 0Dh-13h,
+; vga/mode/modeset.inc - INT 10h AH=00h (set video mode) for the standard VGA modes 00h-07h and 0Dh-13h,
 ; and AH=0Fh (get mode).
-; Layer: mixed
+; Layer: generic
 ;
 ; A newcomer's map of a VGA mode set: every standard mode is one 64-byte entry of the video
 ; parameter table (tables/tables.inc, PT_* in vga/defs.inc): the values of the miscellaneous output
@@ -15,33 +15,33 @@
 ; (text modes: 6.4 display memory and planes, 6.5 the text modes, 6.7 fonts); chapter 7 (graphics
 ; modes: 7.4.10-7.4.14 the planar modes, four planes behind A0000h, 8 pixels a byte); RBIL INT
 ; 10/AH=00h.
-; The S3 chip adds its own registers, which must be put back to VGA values (T32/64 12.1 "VGA
-; Compatibility"; spec B, "Return to a standard VGA mode").
+; A chip adds its own registers, which its family's steps put back to VGA values or set for a
+; VESA mode (the hooks chip_mode_prepare and chip_mode_ext; on the S3 Trio64 T32/64 12.1 "VGA
+; Compatibility", spec B "Return to a standard VGA mode", s3-trio64/mode/s3regs.inc).
 ;
 ; The same mode set also sets the VESA modes (4F02h, or AH=00h with the ROM's own numbers 40h-55h
 ; and 6Ah; spec B, spec C VBE-44/VBE-45, vesaparm.py): the standard registers of each are one
-; entry in the parameter table's layout (vbe/vesaparm.inc), its S3 registers a common list (below)
-; and a list of its own, and the clear of a graphics one covers all of video memory through the
-; banked window.
+; entry in the parameter table's layout (vbe/vesaparm.inc), its chip registers the family's
+; (chip_mode_ext), and the clear of a graphics one covers all of video memory (chip_clear_vram).
 ;
 ; The rules: bios-rules B00-n (AH=00h), MODE-1 to MODE-16, TAB-13 to TAB-15; spec B MODE-104 to
-; MODE-149 for the S3 registers, the VESA modes' timings and the order of the programming.
+; MODE-149 for the chip's registers, the VESA modes' timings and the order of the programming.
 ;
 ; Every standard graphics mode (MODE-1): the CGA modes 04h-06h, the EGA and VGA planar modes
 ; 0Dh-12h and the 256-colour mode 13h. AH=00h programs their parameter table entry, palette, INT
 ; 43h font, video memory and BIOS data area as the B00 rules say; the text calls draw in all of
 ; them (gfx/gfx.inc), and AH=0Ch/0Dh set and read their pixels (gfx/pixel.inc).
 
-; The files of a mode set (src/rom/mode/), in its order: this one (i10_set_mode, set_mode,
+; The files of a mode set (src/rom/vga/mode/), in its order: this one (i10_set_mode, set_mode,
 ; program_mode, the outline; mode_entry, the parameter table entry; override_get, override2_get,
 ; the optional tables of 0040:00A8h; i10_get_mode, AH=0Fh), vgaregs.inc (the standard registers
-; from the entry), s3regs.inc (the S3 registers), clear.inc (video memory) and bda.inc (the BIOS
-; data). The palette steps are in palette/modepal.inc, the font steps in font/fontload.inc, the
+; from the entry), clear.inc (video memory) and bda.inc (the BIOS data); the chip's registers are
+; its family's (s3-trio64/mode/s3regs.inc). The palette steps are in palette/modepal.inc, the font steps in font/fontload.inc, the
 ; modes and their memory models in mode/modes.inc (std_modes).
 ;
 ; Speed: a mode set is mostly port writes, the slowest thing the BIOS does (vga/hw/regs.inc), so the
-; register blocks go out as one 16-bit OUT per register (index and data together) and the S3
-; tables select the CRTC port once (reg_table). Everything else runs once per mode set and is
+; register blocks go out as one 16-bit OUT per register (index and data together) and the
+; register tables select the CRTC port once (reg_table). Everything else runs once per mode set and is
 ; written plainly.
 
 ; ---------------------------------------------------------------------------
@@ -79,8 +79,9 @@ i10_get_mode:
 
 ; ---------------------------------------------------------------------------
 ; set_mode: set a mode of std_modes or vesa_modes (mode_row). In: AL = the mode, bit 7 = keep
-; video memory; DS = 0040h. The index registers and the S3 locks come back as found (CONV-8, CONV-9; through
-; chip_open_call): a program may be in the middle of its own register accesses when it calls us.
+; video memory; DS = 0040h. The index registers and the chip's locks come back as found (CONV-8,
+; CONV-9; through chip_open_call): a program may be in the middle of its own register accesses
+; when it calls us.
 ; Clobbers: EAX, EBX, ECX, EDX, ESI, EDI, ES, FS.
 ; ---------------------------------------------------------------------------
 set_mode:
@@ -95,16 +96,16 @@ set_mode:
 
 ; program_mode: the mode set proper, in the order spec B and the B00 rules require.
 ; In: DS = 0040h, 0040:0049h = the mode. Clobbers: EAX, EBX, ECX, EDX, ESI, EDI, ES, FS.
-; The S3 registers are open (chip_open_call, MODE-139).
+; The chip's registers are open (chip_open_call, MODE-139).
 program_mode:
         call chip_std_unlock    ; POST-35
         MOD_SR 0x01, 0x00, 0x20 ; screen off (SR01 bit 5) until the end (MODE-140)
-        call load_engine        ; 4AE8h first, before MISC (issue #220; mode/s3regs.inc)
-        call load_dclk          ; a VESA mode's SR12/SR13 before MISC (MODE-121; mode/s3regs.inc)
+        call chip_mode_prepare  ; the chip's steps before MISC: its engine (issue #220), a VESA
+                                ;   mode's pixel clock (MODE-121)
         call mode_entry         ; ES:SI = the parameter table entry
         call load_seq_misc      ; MISC and the sequencer (MODE-141, B00-8)
         call load_crtc          ; CR00-CR18
-        call load_s3            ; the S3 registers, a VESA mode's clock
+        call chip_mode_ext      ; the chip's registers of the mode, a VESA mode's clock
         call load_attr          ; AR00-AR14 (B00-7, B00-9, B00-10)
         call save_area_fill     ; their copy in the dynamic save area (B00-12; palette/modepal.inc)
         call load_palette       ; the DAC (B00-10, B00-11; palette/modepal.inc)

@@ -126,7 +126,7 @@ VM_CR       equ 14              ; word: its S3 CRTC registers, a reg_table list 
 VM_SR       equ 16              ; word: its S3 sequencer registers, a reg_table list
 VM_IMAGE    equ 18              ; dword: the bytes of one picture, all planes (0: a text mode)
 VM_FIFO1    equ 22              ; byte: CR54 (display FIFO M) with 1 MB; VM_CR has the 2 and 4 MB
-                                ;   value (load_s3; issue #156)
+                                ;   value (chip_mode_ext; issue #156)
 VM_ROW      equ 23
 AH00_101    equ 0x40            ; 101h's AH=00h number (VBE-45)
 AH00_101_S3 equ 0x49            ; its second number, which Pinball Illusions' S3 driver sets 640x480

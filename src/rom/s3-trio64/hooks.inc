@@ -11,7 +11,7 @@
 ;   HAS_FIFO_M_MCLK  the display FIFO M in MCLKs, one value in every mode (MODE-153; vesaparm.py)
 ; Values:
 ;   CHIP_CR30, CHIP_CR2E, CHIP_CR2F_MASK, CHIP_CR2F_BITS   the chip's IDs (ext_chip_match)
-;   VGA_CR54         CR54 in the VGA modes (mode/s3regs.inc)
+;   VGA_CR54         CR54 in the VGA modes (s3-trio64/mode/s3regs.inc)
 
 CAPABILITY HAS_DDC_SERIAL
 CAPABILITY HAS_3C3_WAKE

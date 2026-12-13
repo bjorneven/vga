@@ -96,7 +96,7 @@ post_streams:
 
 ; ---------------------------------------------------------------------------
 ; post_s3_state: the S3 registers after POST that no step above set (POST-36, rows b to z: the
-; data book's power-on values, T32/64 sections 15-17). The mode set (mode/modeset.inc) writes the
+; data book's power-on values, T32/64 sections 15-17). The mode set (vga/mode/modeset.inc) writes the
 ; rest. The Trio64V+ forms of the rows (POST-50) are in the same tables: CR65 bits 4-3 (the BLANK
 ; delay, 00b, POST-50d) are cleared on every chip, power-on 00h on both; bit 2, the Trio64's
 ; setup port select, stays as the chip's own reset leaves it (spec A open question 3), and bits
@@ -143,7 +143,7 @@ post_sr:
         db 0x09, 0xFF, 0x00     ; SR09 = 00h (36b)
         db 0x0A, 0xBF, MCLK_SRA ; SRA bits 5-0 = 0; bit 6 as mem_size left it, 1 for 4 MB (36c);
                                 ;   bit 7, open in POST-20 (its open question 5): 2-MCLK CPU writes
-                                ;   below 57 MHz MCLK (project choice, issue #186; mode/s3regs.inc
+                                ;   below 57 MHz MCLK (project choice, issue #186; s3-trio64/mode/s3regs.inc
                                 ;   says why), here since the mode set writes no SRA (#365)
         db 0x0B, 0xFF, 0x00     ; SRB = 00h (36d)
         db 0x0D, 0xFF, 0x00     ; SRD = 00h: syncs normal, feature connector off (36e)

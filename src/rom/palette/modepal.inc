@@ -290,7 +290,7 @@ pal_profile:
         push si
         mov bx, SP2_PROFILE
         mov cx, UP_MODES
-        call override2_get      ; ES:DI = the profile (mode/modeset.inc)
+        call override2_get      ; ES:DI = the profile (vga/mode/modeset.inc)
         jc .done
         mov bl, [es:di+UP_UNDERLINE]
         push di

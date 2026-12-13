@@ -29,7 +29,7 @@
 %define HAS_STREAMS      1      ; the streams FIFO MM81EC written at POST (POST-49, issue #372)
 %define HAS_FIFO_M_MCLK  1      ; the display FIFO M in MCLKs, one value in every mode (MODE-153)
 
-; CR54 in the VGA modes (mode/s3regs.inc): 30h, M = 6 MCLKs, the value of every mode on the
+; CR54 in the VGA modes (s3-trio64/mode/s3regs.inc): 30h, M = 6 MCLKs, the value of every mode on the
 ; Trio64V+ (CR54 bit 2 the sixth bit, db018 CR54; MODE-153, decision VP-FIFO-2; issue #364), as
 ; vesaparm.py writes it for the VESA modes (VPLUS_M).
 %define VGA_CR54         0x30

@@ -116,7 +116,7 @@ the PR updates the status.
      files: they match their folders; no chip-number conditional, no `%ifdef HAS_`; generic
      files use no S3 name and call no family routine but a `chip_*` hook; every hook is defined
      by every family and every `chip_` label is in the contract; every profile defines every
-     capability; every path a comment, Markdown file or test names (`mode/clear.inc`) exists.
+     capability; every path a comment, Markdown file or test names (`vga/mode/clear.inc`) exists.
      It prints where each `HAS_x` is tested and which files are still `mixed`.
    - The emulator fails a run when code in a generic file touches an extension register (CR2D
      and up, SR08 and up, 46E8h, 4AE8h, the engine; `codemap.py` maps addresses to files).

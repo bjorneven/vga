@@ -159,7 +159,7 @@
 ; and at the end of the image, below 8000h:
 ;   the mode data  std_modes (mode/modes.inc) and the VESA modes (vbe/vesaparm.inc, written by
 ;                  vesaparm.py from DMT and IBM timings), the S3 registers of a VGA mode and
-;                  of the enhanced VESA modes (mode/s3regs.inc), the VBE blocks (vbe/vbe.inc),
+;                  of the enhanced VESA modes (s3-trio64/mode/s3regs.inc), the VBE blocks (vbe/vbe.inc),
 ;                  and tables/tables.inc: the published tables (save pointer table, DCC table,
 ;                  the video parameter table tables/vgaparm.inc, the mode 13h palette
 ;                  tables/dac256.inc)
@@ -379,11 +379,10 @@ set_vector:
 %include "vga/post/signon.inc"
 %include "int10.inc"
 %include "mode/modes.inc"
-%include "mode/modeset.inc"
-%include "mode/vgaregs.inc"
-%include "mode/clear.inc"
-%include "mode/bda.inc"
-%include "mode/s3regs.inc"
+%include "vga/mode/modeset.inc"
+%include "vga/mode/vgaregs.inc"
+%include "vga/mode/clear.inc"
+%include "vga/mode/bda.inc"
 %include "palette/modepal.inc"
 %include "palette/cgapal.inc"
 %include "palette/attr.inc"

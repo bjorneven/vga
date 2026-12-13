@@ -1,12 +1,19 @@
-; mode/s3regs.inc - the S3 registers of a mode set: back to the VGA values for a standard mode,
+; s3-trio64/mode/s3regs.inc - the S3 registers of a mode set: back to the VGA values for a standard mode,
 ; the enhanced memory mapping and clocks of a VESA mode, and the graphics engine's mode register
 ; (spec B MODE-104 to MODE-149; T32/64 sections 12 "VGA Compatibility" and 15-17 for the
-; registers). The order of the mode set is in mode/modeset.inc.
+; registers). The order of the mode set is in vga/mode/modeset.inc.
 ; Layer: S3 Trio64 family
 ;
-; Routines: load_engine, load_dclk, load_s3; the tables mode_vga_cr, mode_vga_sr, mode_enh_cr,
-; mode_enh_sr. No mode set writes the Trio64V+ streams FIFO register MM81EC: POST does
+; Routines: chip_mode_prepare (load_engine, load_dclk), chip_mode_ext (hooks of vga/hooks.inc);
+; the tables mode_vga_cr, mode_vga_sr, mode_enh_cr, mode_enh_sr. No mode set writes the Trio64V+ streams FIFO register MM81EC: POST does
 ; (post_streams in s3-trio64/post/s3state.inc; issue #372).
+
+; chip_mode_prepare: the mode set's first chip steps, before MISC and the standard registers:
+; the engine's mode (load_engine) and a VESA mode's pixel clock (load_dclk). In: DS = 0040h, the
+; S3 registers unlocked. Clobbers: AX, BX, CX, DX, DI.
+chip_mode_prepare:
+        call load_engine        ; 4AE8h first, before MISC (issue #220)
+        jmp load_dclk           ; a VESA mode's SR12/SR13 before MISC (MODE-121)
 
 ; load_engine: the graphics engine's mode register 4AE8h, written only while CR40 bit 0 opens the
 ; engine registers (T32/64 11.2.2, 4AE8h; MODE-132, MODE-146). The mode set calls it first, before
@@ -44,7 +51,7 @@ load_engine:
 ; mode's own values by then, not the previous mode's or POST's. Written before MISC, the window in
 ; which the PLL ran on other values is gone: on the Hercules Terminator 64 the PLL stopped in it
 ; when the mode set ran single-stepped (VGALOG /T) and POST had left 00h/00h there (issue #320).
-; Only the SR12 and SR13 rows of the mode's own list (VM_SR); load_s3 writes them again with the
+; Only the SR12 and SR13 rows of the mode's own list (VM_SR); chip_mode_ext writes them again with the
 ; SR15 bit 5 load (MODE-121). The other modes use a fixed VGA clock (MISC bits 3-2 = 00b or 01b)
 ; and keep SR12/SR13 as they are.
 ; In: DS = 0040h, the S3 registers unlocked. Clobbers: AX, BX, DI.
@@ -70,7 +77,7 @@ load_dclk:
 .end:   pop si
 .done:  ret
 
-; load_s3: the S3 registers of the mode, after CR00-CR18 (the registers to set: the tables
+; chip_mode_ext: the S3 registers of the mode, after CR00-CR18 (the registers to set: the tables
 ; below):
 ;   packed and direct colour VESA modes (TM_VESA with TM_256): the enhanced list (mode_enh_cr,
 ;              mode_enh_sr), then the mode's own (its row's VM_CR, VM_SR; with 1 MB CR54 from
@@ -78,7 +85,7 @@ load_dclk:
 ;   the other modes: the VGA list (mode_vga_cr, mode_vga_sr), then, in a planar or text VESA
 ;              mode, the mode's own (its clock, mapping and overflow bits)
 ; In: DS = 0040h, the S3 registers unlocked. Kept: ES, SI. Clobbers: AX, BX, CX, DX, DI.
-load_s3:
+chip_mode_ext:
         push si
         call current_mode_row
         mov cl, [cs:di+TM_FLAGS]
