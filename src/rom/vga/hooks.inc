@@ -38,6 +38,9 @@
 ;   chip_state_save, chip_state_restore   4F04h's Super VGA class (VBE12 6.6): the chip's
 ;                    registers into or from the SVGA_STATE_BYTES at ES:DI. In: DS = 0040h.
 ;                    Kept: DI. Clobbers: AX, BX, DX, SI.
+;   chip_video_on, chip_video_off   the chip's address decoders on, off (AH=12h BL=32h, 35h;
+;                    B12.32-1): on, as at POST, whatever port the board's chip decodes. Keep the
+;                    sequencer index. Clobbers: AL, DX.
 ;   chip_open        the chip's extension registers open for one INT 10h call, as a program may
 ;                    have left them closed. Out: ESI, what chip_close puts back. Kept: all but ESI.
 ;   chip_close       the keys and the CRTC index back as chip_open found them (CONV-8, CONV-9).

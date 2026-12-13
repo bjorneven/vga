@@ -1,7 +1,7 @@
 ; vga/info/alt.inc - INT 10h AH=12h, alternate select: EGA information, the scan lines, palette
 ; loading, grey summing and cursor emulation of the next mode set, video on and off, the display
 ; switch and the screen on and off; BL selects the subfunction.
-; Layer: mixed
+; Layer: generic
 ;
 ; Why it is here: a system BIOS asks it at POST to find out whether the card has a VGA BIOS of
 ; its own; with no answer it tries to set the card up itself (a mainboard's POST was seen
@@ -96,23 +96,16 @@ alt_palette_loading:
         or [BDA_VGA_FLAGS], ah
         jmp alt_done
 
-; BL=32h (B12.32-1, B12.32-2; Ferraro 11.13.5): AL = 00h, 01h: video on, off, at once.
-; On: ext_wake, 46E8h = 08h and, if the chip still does not answer, 3C3h = 01h (T32/64 14.6,
-; POST-2). Off: 00h to both, 46E8h and 3C3h, since CR65 bit 2 says which one the chip decodes
-; and it is not read here; the 3C3h write on a 46E8h board is undone by ext_wake at the next
-; "on" (issue #58).
+; BL=32h (B12.32-1, B12.32-2; Ferraro 11.13.5): AL = 00h, 01h: video on, off, at once: the chip's
+; address decoders (chip_video_on, chip_video_off; on the S3 Trio64 through 46E8h and 3C3h,
+; s3-trio64/hw/ext.inc).
 alt_video_enable:
         cmp ah, 0x01
         ja int10_return
-        je alt_video_off
-        call ext_wake
+        je .off
+        call chip_video_on
         jmp alt_done
-alt_video_off:                  ; BL=35h comes here too
-        xor al, al
-        mov dx, S3_SUBSYS_ENABLE
-        out dx, al
-        mov dx, VGA_ENABLE
-        out dx, al
+.off:   call chip_video_off
         jmp alt_done
 
 ; BL=33h (B12.33-1; Ferraro 11.13.6): AL = 00h, 01h: grey summing on, off for the next mode set;
@@ -139,10 +132,9 @@ alt_cursor_emulation:
 ; for a system with two video systems at the same addresses (a planar video and an adapter), of
 ; which one at a time may decode them. AL = 00h (initial adapter video off) and 02h (switch the
 ; active video off): this card's state into the 128 bytes at ES:DX, then its address decoders
-; off with the code of BL=32h, 46E8h and 3C3h (B12.35-4); AL = 03h (switch the inactive video on):
-; the decoders on through ext_wake, as BL=32h does, and the state back from ES:DX, the BIOS data
-; included (B12.35-4 allows it). A board whose setup register is 3C3h (CR65 bit 2 = 1, the
-; DSP-3364P) ignores 46E8h, so both ports are needed (T32/64 14.6; issue #143). The state
+; off as BL=32h turns them off (chip_video_off, B12.35-4); AL = 03h (switch the inactive video
+; on): the decoders on as BL=32h does (chip_video_on), and the state back from ES:DX, the BIOS
+; data included (B12.35-4 allows it). The state
 ; is the hardware and BIOS data blocks of AH=1Ch (vga/state/state.inc), 78h bytes (B12.35-2: no more
 ; than 128). AL = 01h (initial planar video on) and 80h return as they came, as this card has no
 ; planar video to switch (B12.35-4); any other AL too (B12-1). In: AH = the caller's AL.
@@ -158,8 +150,9 @@ alt_display_switch:
         je .on
         mov bx, STATE_SAVE
         call state_walk
-        jmp alt_video_off
-.on:    call ext_wake
+        call chip_video_off
+        jmp alt_done
+.on:    call chip_video_on
         mov bx, STATE_RESTORE
         call state_walk
         jmp alt_done

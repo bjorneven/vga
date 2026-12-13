@@ -10,7 +10,9 @@
 ;                      CONV-9; a hook)
 ;   chip_std_unlock    clear the S3 write protections of the standard registers (POST-35; a hook)
 ;   ext_old_bank_off   CR35 and CR51's old bank fields 0, so CR6A alone banks (VBE-53)
-;   ext_wake           the chip's address decoders on, through 46E8h or 3C3h (POST-2, issue #58)
+;   chip_video_off     the chip's address decoders off, 46E8h and 3C3h (AH=12h BL=32h, 35h; a hook)
+;   chip_video_on      the chip's address decoders on, through 46E8h or 3C3h (POST-2, issue #58;
+;                      a hook)
 ;
 ; Background: the S3 registers are locked at power-up and need "keys" written to CR38, CR39
 ; and SR08 before they can be read or written (T32/64 11.2, "Register Access"; primary extracts
@@ -134,7 +136,7 @@ ext_old_bank_off:
         MOD_CR 0x51, 0x0C, 0x00
         ret
 
-; ext_wake: the chip's I/O and memory decoders on. 46E8h = 08h first (T32/64 11.1, 14.6). With
+; chip_video_on: the chip's I/O and memory decoders on. 46E8h = 08h first (T32/64 11.1, 14.6). With
 ; CR65 bit 2 = 1 the setup register is 3C3h instead and the 46E8h write reaches nothing (T32/64
 ; 14.6, CR65), but CR65 cannot be read while the chip is off, so the sequencer index is the test:
 ; written 01h, it reads back 01h in bits 4-0 from an awake chip and FFh from no chip at all. Only
@@ -144,7 +146,7 @@ ext_old_bank_off:
 ; (86C764X PnP) comes up with 04h and woke on 3C3h = 01h alone (card run, issue #58).
 ; The 86c765.vbi image's POST writes 3C3h = 01h after the unlock as well (post_wake, POST-46).
 ; The sequencer index is kept. Clobbers: AL, DX.
-ext_wake:
+chip_video_on:
         mov dx, S3_SUBSYS_ENABLE
         mov al, 0x08            ; address decoders on, operational mode
         out dx, al
@@ -165,4 +167,17 @@ ext_wake:
 .awake: mov al, ah
         out dx, al
         pop ax
+        ret
+
+; chip_video_off: the chip's address decoders off (AH=12h BL=32h AL=01h, BL=35h; B12.32-1): 00h to
+; both 46E8h and 3C3h, since CR65 bit 2 says which one the chip decodes (T32/64 14.6, CR65) and it
+; is not read here; a board whose setup register is 3C3h (the DSP-3364P) ignores 46E8h, so both
+; are needed (issue #143). The 3C3h write on a 46E8h board is undone by chip_video_on at the next
+; "on" (issue #58). Clobbers: AL, DX.
+chip_video_off:
+        xor al, al
+        mov dx, S3_SUBSYS_ENABLE
+        out dx, al
+        mov dx, VGA_ENABLE
+        out dx, al
         ret

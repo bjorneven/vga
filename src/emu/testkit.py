@@ -900,7 +900,7 @@ class Recorder(Machine):
         self.p61: list[int] = []
         self.raw: list[tuple[int, int]] = []
         self.p46e8: list[int] = []               # Video Subsystem Enable writes (AH=12h BL=32h)
-        self.p3c3: list[int] = []                # 3C3h writes (ext_wake, AH=12h BL=32h; issue #58)
+        self.p3c3: list[int] = []                # 3C3h writes (chip_video_on, AH=12h BL=32h; issue #58)
         self.wake: list[tuple[int, int]] = []    # 46E8h, 102h, 3C3h writes before the chip is used
         self.used = False                        # a sequencer or CRTC data write was seen
         self.t_wake: int | None = None           # the machine time of the first 46E8h write
