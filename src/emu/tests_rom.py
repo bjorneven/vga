@@ -104,8 +104,8 @@ Tests
   rom.post.no_sound
       POST makes no sound: no 61h write with the speaker data bit set
   rom.post.signon_hold
-      POST holds the sign-on about 1.9 s (35 x 65536 PIT clocks on
-      channel 2, 1.92 s) before it returns
+      POST holds the sign-on about 4 s (73 x 65536 PIT clocks on
+      channel 2, 4.01 s) before it returns
   rom.post.second_init
       a second init call (INT 10h ours) runs the whole POST again: the
       MCLK, SRD = 00h, mode 03h, the sign-on (POST-27, POST-34), but
@@ -922,16 +922,17 @@ def t_quiet(c: RomCtx) -> None:
 
 
 def t_hold(c: RomCtx) -> None:
-    """POST holds the sign-on about 1.9 s (35 x 65536 PIT clocks on channel 2, 1.92 s; owner, 28
-    November 2026) before it returns: timed from the hold's count load on port 42h to the return."""
+    """POST holds the sign-on about 4 s (73 x 65536 PIT clocks on channel 2, 4.01 s; owner, 13
+    December 2026, so it can be read on the Dell LCD; 1.92 s from 28 November) before it returns:
+    timed from the hold's count load on port 42h to the return."""
     m = Recorder(c.rom)
     m.tlog = []
     m.post()
     t42 = [t for t, port, _s, _v in m.tlog if port == 0x42]
     assert t42, 'no PIT channel 2 count load in POST (the hold)'
-    # the virtual clock counts PIT clocks: 35 periods of 65536 are 1.922 s of machine time
+    # the virtual clock counts PIT clocks: 73 periods of 65536 are 4.010 s of machine time
     s = (m.t - t42[-1]) / 1193182
-    check(1.90 <= s <= 1.95, 'the hold lasted %.3f s of machine time, expected 1.92 s (35 periods)' % s)
+    check(3.98 <= s <= 4.04, 'the hold lasted %.3f s of machine time, expected 4.01 s (73 periods)' % s)
     c.note('%.3f s' % s)
 
 

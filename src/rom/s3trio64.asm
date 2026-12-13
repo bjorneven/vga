@@ -320,7 +320,9 @@ init:   pusha
         call post_lock          ; POST-8, CONV-14
         cmp word [bp+INIT_AGAIN], 0
         jne .done               ; a repeated call: no second hold
-        mov cx, 35              ; 35 x 54.9 ms: 1.92 s (owner, 28 November 2026)
+        mov cx, 73              ; 73 x 54.9 ms: 4.01 s, so the sign-on can be read on an LCD that
+                                ;   takes a second or two to show the picture after power-on
+                                ;   (owner, 13 December 2026; 1.92 s from 28 November)
         call hold
 .done:  mov sp, bp              ; drop INIT_AGAIN
         pop es
