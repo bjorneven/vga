@@ -1312,33 +1312,29 @@ programs, with "IBM" at C000:001Eh recorded in ROM-9, ROM-10 and ROM-14.
 
 **Milestone:** later
 
-**Rules:** MODE-153, MODE-152, MODE-162, MODE-137
+**Rules:** POST-23, POST-22, CONV-12, MODE-153
 
-**Question:** On a Trio64V+ in LPB mode with 1 MB, windowed video playback under Windows 98 SE (the
-original release, no updates) with its S3 Trio32/64 display driver shows moderate streaks with the clean
-ROM (below). Is that the board and this Windows, or does a mode set have to leave something else?
-1. With the board's own BIOS and 1 MB, stock Windows 98 SE and the same load (a windowed movie at
-   1024x768 in 256 colours): does the picture show streaks?
-2. If not: what does a program read there, after 4F02h with the packed and direct colour modes and
-   during the playback, in CR54, CR60, CR67, CR3A, CR58, MM81EC and any other register whose value
-   differs from what the clean ROM leaves?
-3. Which rule tells what a mode set must leave on a Trio64V+ with 1 MB for this load?
+**Question:** POST-23 gives the default build 54.9 MHz (54.89 MHz) for every chip. On a Trio64V+ with
+1 MB, windowed video under Windows 98 SE shows thin black lines at that memory clock and none at 50 MHz
+(below). May the default for a Trio64V+ be 50 MHz (50.11 MHz, SR10/SR11 = 41h/28h), or 50 MHz with 1 MB
+only? Which memory clock does a program read after POST on a Trio64V+ board with its own BIOS, with 1 MB
+and with 2 MB?
 
-**Observed:** STB Powergraph 64 (Trio64V+, PCI revision 40h, 1 MB 1-cycle EDO, MCLK 54.89 MHz), stock
-Windows 98 SE with its S3 Trio32/64 display driver, a windowed movie at 1024x768 in 256 colours,
-13 December 2026: moderate streaks with every clean ROM tried, ROM 0.9.7, 0.9.15, 0.9.20 and test images
-with CR54 = 30h (MODE-153) and with CR54 = 64h (M = 44) in that mode; the CR54 value made no reliable
-difference. Full-screen playback shows no streaks. During windowed playback the display driver turns the
-Streams Processor on (CR67 = 0Ch) and sets MM81EC = 0000A10Ch itself (12/12 slots, both thresholds 8,
-RAS low time 2.5 MCLKs); CR60 = FFh and CR54 stay as the mode set left them (VGAREGSW /N in a windowed
-DOS box). On an earlier Windows 98 SE install with later updates the same board played clean with ROM
-0.9.7, most likely while it still had 2 MB (1 MB since bench run 765_011). The 2 MB boards (Hercules Terminator 64, a 2 MB Trio64 card) show no streaks on stock Windows 98
-SE. The clean ROM writes MM81EC = 00003000h at POST only and no streams register in a mode set
-(Q-2026-12-12-2).
+**Observed:** STB Powergraph 64 (Trio64V+, PCI revision 40h, 1 MB 1-cycle EDO), stock Windows 98 SE
+with its S3 Trio32/64 display driver, a windowed movie at 1024x768 in 256 colours, 13 December 2026,
+the clean ROM:
+- at 54.89 MHz (41h/2Ch): thin black lines that move up and down inside the video window, with every
+  display FIFO M tried (CR54 = 08h, 20h, 30h, 64h, FCh: M = 1, 4, 6, 44, 63 MCLKs);
+- at 50.11 MHz (41h/28h), CR54 = 30h (MODE-153): no lines.
+At 54.89 MHz, 640x480x8, 800x600x8 and 800x600x16 played clean, and so did full-screen playback. During
+windowed playback the display driver turns the Streams Processor on (CR67 = 0Ch) and sets MM81EC =
+0000A10Ch itself; SR10/SR11 stay as POST left them (CONV-12). The 2 MB boards (Hercules Terminator 64,
+a 2 MB Trio64 card) play clean at 54.89 MHz. The clean ROM now defaults to 50 MHz on the Trio64V+ and
+keeps 54.89 MHz on the Trio64.
 
-**Tried:** MODE-153 and its source (V+ 7.5: the stream FIFO thresholds "have by far the greatest
-effect", the N and M parameters "will normally have little effect"), MODE-152, MODE-162, V+ 10.4 and
-MM81EC, V+ CR54 and CR60.
+**Tried:** POST-21 to POST-23, CONV-12, MODE-153 and its source, VP-MEM-5 (V+ 7.5: "The N and M
+parameter settings will normally have little effect"), the V+ data book's MCLK limit (60 MHz) and the
+memory timing registers (CR58 bit 7, CR68, MM81EC bits 15-16).
 
-**Wanted:** answers to 1 and 2 as black-box observations; if the board's own BIOS plays clean, a rule
-for what a mode set leaves on a 1 MB Trio64V+ for this load.
+**Wanted:** POST-23 with a default memory clock for the Trio64V+ (by memory size if needed), and the
+memory clock the boards' own BIOSes load, as a black-box observation.
