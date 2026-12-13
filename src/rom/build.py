@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the VBIOS, PCI option ROM from src/rom/s3trio64.asm.
+"""Build the VBIOS, PCI option ROM from src/rom/vga/rom.asm.
 
-Assembles s3trio64.asm with NASM, pads the code with 00h to a 32 KB image
+Assembles vga/rom.asm with NASM, pads the code with 00h to a 32 KB image
 (ROM-3), patches the expansion ROM checksum (offset 06h) so the sum of all
 image bytes is 0 mod 256, optionally overwrites the vendor/device IDs in the
 PCI data structure (the source has the Trio64's, 5333h:8811h), and writes the 32 KB image into
@@ -9,7 +9,7 @@ every 32 KB block of the part, byte for byte the same (ROM-4: the 64 KB part hol
 0000h and 8000h). The chip decodes a 64 KB ROM range and a board may map either half of it (the
 DSP-3364P maps the upper half, issue #78), so one file serves every board. A system BIOS that
 scans the ROM window for 55h AAh may find the second copy and call its init too; the init
-knows a repeated call by the INT 10h vector (s3trio64.asm init).
+knows a repeated call by the INT 10h vector (vga/rom.asm init).
 64 KB (--pad 64, the default) or 128 KB (--pad 128, four copies) parts are the usual sockets;
 --pad 32 is a 32 KB part, one copy.
 
@@ -53,8 +53,9 @@ import subprocess
 import sys
 import tempfile
 
-SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "s3trio64.asm")
-sys.path.insert(0, os.path.dirname(SRC))
+ROM = os.path.dirname(os.path.abspath(__file__))             # src/rom: the layer folders below it
+SRC = os.path.join(ROM, "vga", "rom.asm")
+sys.path.insert(0, ROM)
 import chips  # noqa: E402
 import vesaparm  # noqa: E402
 import vgaparm  # noqa: E402
@@ -101,7 +102,7 @@ def version(sha: str | None) -> str:
     a commit outside src/rom then leaves the image as it was, so a ROM built, flashed and tested
     stays the image the newer commit builds (return export RX-15; project choice, issue #34)."""
     if sha is None:
-        here = os.path.dirname(SRC)
+        here = ROM
         try:
             sha = subprocess.run(["git", "log", "-1", "--format=%H", "--", "."], cwd=here,
                                  capture_output=True, text=True, check=True).stdout.strip()[:8]
@@ -169,7 +170,7 @@ def mclk_pll(mhz: float) -> tuple[int, int]:
 def free_bytes(mapfile: str) -> int:
     """the free space of the image, from NASM's section map ([map sections], NASM manual 8.1.4):
     the bytes between the end of .text and the start of modedata, the one block of 00h the
-    image keeps for growth (s3trio64.asm, the sections)."""
+    image keeps for growth (vga/rom.asm, the sections)."""
     with open(mapfile) as f:
         text = f.read()
     stop = re.search(r"^\s*\S+\s+\S+\s+([0-9A-F]+)\s+[0-9A-F]+\s+\S+\s+\.text$", text, re.M)
@@ -263,7 +264,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as td:
         binfile = os.path.join(td, "hello.bin")
         mapfile = os.path.join(td, "hello.map")
-        # the fonts are the last bytes of the image: s3trio64.asm places them by their total size
+        # the fonts are the last bytes of the image: vga/rom.asm places them by their total size
         font_bytes = sum(os.path.getsize(os.path.join(args.fonts, n)) for n in FONT_FILES)
         os.mkdir(os.path.join(td, "vbe"))
         with open(os.path.join(td, "vbe", "vesaparm.inc"), "w") as f:
@@ -275,7 +276,7 @@ def main() -> None:
                            + ['-DPROFILE="%s"' % profile.path]
                            + ["--before", "[map sections symbols %s]" % mapfile] + [
                             "-i", os.path.abspath(args.fonts) + os.sep,
-                            "-i", os.path.dirname(SRC) + os.sep,     # the topic folders
+                            "-i", ROM + os.sep,     # the paths of the includes are from src/rom
                             "-o", binfile, SRC], cwd=td)
         if r.returncode:
             die("NASM failed with exit code %d" % r.returncode)

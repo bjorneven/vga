@@ -32,14 +32,14 @@ clean-room distribution: its contents and the emulator setup.
   4 MB tried with EDO memory too (`HAS_4MB_EDO`, POST-48), CR36 bits 3-2 = 00b shown as "1-cycle
   EDO" (`HAS_EDO1`, POST-47) and the streams FIFO MM81EC written at POST (`HAS_STREAMS`, POST-49);
   its mode sets write CR54 = 30h, the display FIFO M in MCLKs (`HAS_FIFO_M_MCLK`, MODE-153). Each is a 64 KB file: the 32 KB ROM image (assembled
-  from [src/rom/s3trio64.asm](src/rom/s3trio64.asm) and the `.inc` files it includes, one topic each
+  from [src/rom/vga/rom.asm](src/rom/vga/rom.asm) and the `.inc` files it includes, one topic each
   (the file map, the provenance statement and the citation legend are in its header), by
   [src/rom/build.py](src/rom/build.py), checksum patched) twice, at 0000h and 8000h (ROM-4 in
   [spec-a-post.md](cleanroom-facts/s3/cleanroom/spec-a-post.md)). The chip decodes a 64 KB ROM range and a
   board may map either half of the part, so one file
   serves every board. A system BIOS that scans the ROM window for 55h AAh may find the second copy and call
   its init as well. That's not common behaviour, but it is also supported; the init knows such a repeated call by the INT 10h vector (`init` in
-  [src/rom/s3trio64.asm](src/rom/s3trio64.asm)). Both images run on the 86C764-P, the 86C764X and
+  [src/rom/vga/rom.asm](src/rom/vga/rom.asm)). Both images run on the 86C764-P, the 86C764X and
   the Trio64V+ (86C765): they share the PCI IDs 5333:8811, and the sign-on names the chip by CR2F
   (POST-43, POST-44), but each image takes the POST rows of its own chip.
   Later chip-specific parts go into the image the same way: a capability in every profile, tested

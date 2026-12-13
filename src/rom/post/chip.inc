@@ -1,10 +1,10 @@
-; post/chip.inc - the power-on self test (POST) of the card: the steps init (s3trio64.asm) runs
+; post/chip.inc - the power-on self test (POST) of the card: the steps init (vga/rom.asm) runs
 ; before it sets mode 03h, and the first of them, which bring the chip up.
 ; Layer: S3 Trio64 family
 ;
 ; Steps, in the order init calls them (the order is spec A's, POST-40, because each step needs
 ; the one before; T32/64 section 11, "Software Setup", gives the chip's own start-up order):
-;   (init first waits the power-up pause, at least 2 ms, s3trio64.asm; POST-41)
+;   (init first waits the power-up pause, at least 2 ms, vga/rom.asm; POST-41)
 ;   post_wake      wake the chip up and open its registers         (POST-2, POST-3, POST-35,
 ;                  POST-46)
 ;   post_dclk_pll  restart the pixel clock PLL                      (project choice, issue #182)

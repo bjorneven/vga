@@ -27,7 +27,7 @@ before speed and size there.
   Give enough to look it up and follow the code: the ID, the section, the register and bit
   names, and in a few words what the rule requires. Don't copy paragraphs, tables or register
   descriptions from the rules or the sources. The citation legend and the provenance statement
-  are at the top of [s3trio64.asm](s3trio64.asm); keep them current, and add a source to the
+  are at the top of [vga/rom.asm](vga/rom.asm); keep them current, and add a source to the
   legend only if [readings.md](../../cleanroom-facts/s3/cleanroom/readings.md) or the allowlist
   names it.
 - Nothing comes from a vendor BIOS: no code, tables, strings, labels, routine structure or comments
@@ -41,7 +41,7 @@ before speed and size there.
 - Use the names in [defs.inc](defs.inc) (ports, BIOS data area fields, the INT 10h
   caller frame `[bp+CALLER_xx]`, the `SET_CR`/`MOD_CR`/`SET_SR`/`MOD_SR` macros) instead of bare
   numbers.
-- One topic per file: the main file (`s3trio64.asm`, `rom.asm` after the move to layers) holds the header, the init outline and the include list,
+- One topic per file: the main file ([vga/rom.asm](vga/rom.asm)) holds the header, the init outline and the include list,
   and its file map lists every file; the files of a topic are in a folder (`hw/`, `post/`,
   `mode/`, `palette/`, `font/`, `text/`, `gfx/`, `info/`, `state/`, `vbe/`, `tables/`), and the
   topic folders sit inside the folder of their layer ("Layers" below). Each
@@ -53,7 +53,7 @@ before speed and size there.
   published tables of tables/), and the fonts last, ending at 7FFFh. New code goes in `.text`, new
   mode data in `modedata`, a new font in `fonts`; nothing goes after the fonts, and the free
   space stays one block between the code and the mode data. The sections are set at the top of
-  [s3trio64.asm](s3trio64.asm), and build.py prints the free space after each build.
+  [vga/rom.asm](vga/rom.asm), and build.py prints the free space after each build.
 - Shared routines: code that two or more places repeat, or nearly repeat with a parameter, goes
   into one routine when that saves space and reads at least as well; a routine with no caller is
   removed, and one left with a single short caller is folded back into it. The hot paths
@@ -138,9 +138,9 @@ general to the most specific. There is no vendor layer: nothing is shared betwee
   family, after the data book's.
 
 Until the move is done (the refactor-video-rom skill, its status in its layers-map.md), files
-stay in their topic folders under src/rom and the main file is [s3trio64.asm](s3trio64.asm). The
+stay in their topic folders under src/rom and the main file is [vga/rom.asm](vga/rom.asm). The
 profiles are in place: [s3-trio64/764.inc](s3-trio64/764.inc), [s3-trio64/765.inc](s3-trio64/765.inc)
-and [chips.py](chips.py); s3trio64.asm includes `PROFILE` first, then the contract
+and [chips.py](chips.py); vga/rom.asm includes `PROFILE` first, then the contract
 ([vga/hooks.inc](vga/hooks.inc), [s3-trio64/hooks.inc](s3-trio64/hooks.inc): every capability and
 value a profile must define, checked as it assembles), and expands the (still empty) `chip_code`
 and `chip_data`. Every `.inc` has its `Layer:` line, `mixed` until it is split, and `make layers`

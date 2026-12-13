@@ -10,7 +10,7 @@
 ;
 ; Power-up: the DRAM data sheets ask for a pause after power-on, then eight initialisation cycles
 ; before the memory is relied on (POST-41; V53C16256H "Power-On", primary extract
-; v53c16256h-power-up-and-refresh.md). The pause, at least 2 ms, is init's (s3trio64.asm), before
+; v53c16256h-power-up-and-refresh.md). The pause, at least 2 ms, is init's (vga/rom.asm), before
 ; the first access to the chip. The eight cycles are eight reads 8 KB apart, so each falls in a
 ; different DRAM row and needs a new RAS cycle (a read inside an open row would not; decision A-1).
 ;

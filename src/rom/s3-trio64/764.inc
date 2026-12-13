@@ -30,9 +30,10 @@
 ; CR54 in the VGA modes (mode/s3regs.inc): F8h, the display FIFO M = 31 (MODE-148).
 %define VGA_CR54         0xF8
 
-; The family's and the chip's code and mode data: empty until the code moves into its layer
-; (.claude/skills/refactor-video-rom, stage 3).
+; The family's and the chip's code (chip_code, in .text after the generic code) and mode data
+; (chip_data, in modedata; empty until the move into layers reaches it).
 %macro chip_code 0
+%include "s3-trio64/family.inc"
 %endmacro
 %macro chip_data 0
 %endmacro

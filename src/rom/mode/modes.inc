@@ -91,7 +91,7 @@ ST_PAGES8   equ 0x03
 ; name it: 0Fh and 10h use entries 11h and 12h, those of a VGA with more than 64 KB, and 11h
 ; uses 1Ah (TAB-15). The CGA copies of the graphics modes are IBM's state block bytes 20h and
 ; 21h (vgaref.inc).
-section modedata                ; the mode data sits below the fonts (s3trio64.asm)
+section modedata                ; the mode data sits below the fonts (vga/rom.asm)
 std_modes:
         db 0x00, 0x17, 0x13, 0x00, 0x2C, 0x30, 0, ST_COL16 | ST_PAGES8
         db 0x01, 0x17, 0x14, 0x01, 0x28, 0x30, 0, ST_COL16 | ST_PAGES8

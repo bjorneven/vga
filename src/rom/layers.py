@@ -89,8 +89,6 @@ def folder_layer(path: str) -> str | None:
 def check_layers(src: dict[str, list[str]], layers: dict[str, str], err: list[str]) -> None:
     """The Layer lines and the folders."""
     for p, lines in src.items():
-        if p.endswith('.asm'):
-            continue
         layer = layer_of(lines)
         if layer is None:
             err.append('%s:1: no "; Layer: ..." line in the header' % p)
@@ -98,7 +96,7 @@ def check_layers(src: dict[str, list[str]], layers: dict[str, str], err: list[st
         layers[p] = layer
         if layer not in (GENERIC, MIXED, FAMILY) and not CHIP.match(layer):
             err.append('%s: unknown layer %r' % (p, layer))
-        want = folder_layer(p)
+        want = folder_layer(p) if layer != MIXED else None     # a mixed file is not judged by its folder
         if want == 'chip' and not CHIP.match(layer) and layer != FAMILY:
             err.append('%s: layer %r in the family folder' % (p, layer))
         elif want in (GENERIC, FAMILY) and want != layer and not (want == FAMILY and CHIP.match(layer)):

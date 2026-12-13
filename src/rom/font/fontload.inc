@@ -9,7 +9,7 @@
 ; Display Memory", 6.7.2, 6.7.11 "Loading Character Sets Into Display Memory"). In the 9-dot
 ; modes a few glyphs (the ones drawn better nine columns wide) are replaced by wider forms from
 ; the alternate tables (TAB-10; Ferraro 6.2.8, 6.2.10; which glyphs: src/rom/gilfonts.py).
-; The fonts themselves are at the end of the image (s3trio64.asm).
+; The fonts themselves are at the end of the image (vga/rom.asm).
 ;
 ; Routines: font_load, font_overrides (mode set steps); rom_font, font_put, plane2_open,
 ; font_copy.
@@ -131,7 +131,7 @@ font_overrides:
         ret
 
 ; rom_font: AX = the ROM font of glyphs BH lines high: font8x16 for 16, font8x14 for 14, else
-; font8x8 (the ROM has these three, s3trio64.asm). Kept: everything but AX.
+; font8x8 (the ROM has these three, vga/rom.asm). Kept: everything but AX.
 rom_font:
         mov ax, font8x16
         cmp bh, 16
@@ -192,7 +192,7 @@ font_load_gr:
 ; at code DX: glyph k into the 32-byte slot of code DX + k (B1100-2). Blocks 0-3 start at 0, 16,
 ; 32 and 48 KB, blocks 4-7 8 KB above them, where SR03 finds character map n (B1100-3).
 ; Glyphs whose height is a multiple of 4 (8 and 16, the usual ones) from a source aligned to 4
-; (the ROM fonts are, s3trio64.asm) are copied as dwords, a quarter of the moves and of the bus
+; (the ROM fonts are, vga/rom.asm) are copied as dwords, a quarter of the moves and of the bus
 ; transfers into video memory (REP MOVSD, i486 PRM); with SR04 = 07h (plane2_open) a dword goes
 ; to four consecutive bytes of plane 2 as bytes would. Any other source goes byte by byte: an
 ; unaligned dword could cross offset FFFFh, which faults in real mode on a 386 or later (i486

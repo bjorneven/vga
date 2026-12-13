@@ -1,6 +1,7 @@
 ; reinVGA, the clean-room video BIOS for the S3 Trio64 (86C764) and Trio64V+ (86C765), one image
 ; for both: a PCI option ROM that brings the chip up at power-on and provides the INT 10h video
 ; services of a VGA BIOS.
+; Layer: mixed (generic once POST calls the family through chip_post, the move into layers)
 ;
 ; ===========================================================================================
 ; Provenance
@@ -222,7 +223,6 @@ section .text
 %endif
 %include PROFILE
 %include "vga/hooks.inc"         ; the contract: the capabilities and values every profile gives
-%include "s3-trio64/hooks.inc"   ; and the family's own
 %include "defs.inc"
 
 ; ---------------------------------------------------------------------------

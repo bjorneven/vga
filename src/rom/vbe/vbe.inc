@@ -673,7 +673,7 @@ vbe_block:
         ret
 
 ; ---------------------------------------------------------------------------
-; The data (in the mode data section, s3trio64.asm).
+; The data (in the mode data section, vga/rom.asm).
 ; ---------------------------------------------------------------------------
 section modedata
 

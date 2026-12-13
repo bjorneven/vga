@@ -48,9 +48,9 @@ TOOLS = build/VALIDATE.COM build/S3TESTS.COM build/VBESHOW.COM build/VGASHOW.COM
 VBIOS764 = build/video/rein/86c764.vbi
 VBIOS765 = build/video/rein/86c765.vbi
 VBIOS = $(VBIOS764) $(VBIOS765)
-# the ROM source: s3trio64.asm and the .inc files it includes, in src/rom and its topic folders
-# (the chip profiles in src/rom/s3-trio64/ among them)
-ROM_INCS = $(wildcard src/rom/*.inc src/rom/*/*.inc)
+# the ROM source: the main file and the .inc files it includes, at any depth under src/rom (the
+# layer folders vga/ and s3-trio64/, their topic folders, the chip folders)
+ROM_INCS = $(shell find src/rom -name '*.inc')
 # build.py, chips.py (it reads the profiles) and what it writes vbe/vesaparm.inc with for the
 # build's MCLK (the display FIFO M, MODE-137)
 ROM_GEN = src/rom/build.py src/rom/chips.py src/rom/vesaparm.py src/rom/vgaparm.py src/tools/validate/vgaref.inc
@@ -186,7 +186,7 @@ build/FONTS.TXT: src/rom/FONTS.TXT | build
 # the VBIOS, PCI option ROM: the 32 KB image in every 32 KB block of PAD KB (ROM-4), one image per
 # chip, 86c764.vbi and 86c765.vbi (build.py --chip, the number in the name); VENDOR/DEVICE = another
 # card's IDs (the images have the Trio64's, 5333:8811, which the Trio64V+ shares, POST-43).
-build/video/rein/86c%.vbi: src/rom/s3trio64.asm $(ROM_INCS) $(ROM_GEN) $(FONTS) build/sha.txt build/mclk.txt | build/video/rein
+build/video/rein/86c%.vbi: src/rom/vga/rom.asm $(ROM_INCS) $(ROM_GEN) $(FONTS) build/sha.txt build/mclk.txt | build/video/rein
 	python3 src/rom/build.py --nasm "$(NASMBIN)" --fonts build/fonts -o $@ --chip $* --pad $(PAD) $(if $(MCLK),--mclk $(MCLK)) $(if $(VENDOR),--vendor $(VENDOR)) $(if $(DEVICE),--device $(DEVICE))
 
 vbios: $(VBIOS) $(NOTICE)

@@ -566,7 +566,7 @@ first find out on the test machine with a test ROM what its system BIOS does wit
 gives at C000:001Eh, affect compatibility? ROM-9 and spec A open question 13 left it out, because
 no client was known to need it; the clean side never looked for one. From 0.9.19 the ROM carries
 "IBM" at 1Eh anyway (owner, 13 December 2026), and the PCI data structure moved from 20h to 24h to
-make room ([s3trio64.asm](../src/rom/s3trio64.asm) header). The test `rom.image.driver_reads`
+make room ([vga/rom.asm](../src/rom/vga/rom.asm) header). The test `rom.image.driver_reads`
 allows these three bytes in ROM-14's first 320.
 
 **Plan while open:** the ROM keeps the mark; the answer is to name the programs and record the mark
