@@ -225,10 +225,8 @@ def t_vgaregs_streams(c: Ctx) -> str:
     if not vplus:
         check(not mm, 'MM lines on the %s: %s' % (Machine.chip, mm[:1]))
         return 'no MM line on the %s' % CHIPS[Machine.chip]['name']
-    shown = {**want, 0x81EC: 0x3000}            # the mode set of /M writes MM81EC back (MODE-153, #364)
-
     def cell(o: int) -> str:
-        return '%08X' % shown[o] if o in STREAMS_REGS else '--------'
+        return '%08X' % want[o] if o in STREAMS_REGS else '--------'
     exp = ['MM81%02X: ' % (0x80 + 0x20 * k) + ' '.join(cell(0x8180 + 0x20 * k + 4 * i) for i in range(8))
            for k in range(4)]
     pci = next(i for i, l in enumerate(lines) if l.startswith('PCI00:'))
@@ -236,7 +234,7 @@ def t_vgaregs_streams(c: Ctx) -> str:
     check(lines[pci + 1] == src and lines[pci + 2:pci + 6] == exp and lines[pci + 6] == '',
           'MMSRC and MM81xx lines after PCI00:\n%s\nexpected\n%s' % ('\n'.join(lines[pci + 1:pci + 7]),
                                                                     '\n'.join([src] + exp)))
-    check(m.streams == shown, 'VGAREGS wrote a Streams Processor register (MM81EC aside, the ROM\'s, MODE-153)')
+    check(m.streams == want, 'VGAREGS or its mode set wrote a Streams Processor register (#372)')
     check(m.streams_undef == 0, 'VGAREGS read %d times between the registers of table A-6' % m.streams_undef)
     check(b'reading MM8180-MM81FC' in bytes(r.stdout), 'VGAREGS /M printed no "reading MM8180-MM81FC" line')
     check(m.r['crtc'].get(0x53, 0) & 0x18 == 0 and m.r['crtc'].get(0x58, 0) & 0x10 == 0 and m.mem(0x449, 1) == b'\x03',
@@ -272,10 +270,8 @@ def t_vgaregs_streams_as_found(c: Ctx) -> str:
     vplus = Machine.chip == 'vplus'
     want = {o: 0x2000_0000 + 0x0001_0001 * (o >> 2 & 0x1F) + o for o in range(0x8180, 0x8200, 4)}
     if vplus:
-        st = m.attach_streams(want)
+        m.attach_streams(want)
     m.int10(0x4F02, bx=0x0101)
-    if vplus:
-        st.update(want)                         # the driver programs them after its mode set (MM81EC, #364)
     m.r['crtc'][0x53], m.r['crtc'][0x58] = 0x08, 0x11
 
     def run(label: str) -> list[str]:

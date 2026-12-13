@@ -248,9 +248,10 @@ the 22 registers of MM8180-MM81FC as VGAREGS `/M` does (below), through the new 
 AH=87h in a mode with the enhanced functions on; the code is shared
 ([src/tools/common/streams.inc](src/tools/common/streams.inc)). It only reads them. The first line,
 `Streams as found, in 101h`, reads them after 4F02h 8101h, as the run before left them, and WARN 01
-when MM81EC is not 3000h, its power-on value, which POST leaves (POST-49) and every mode set writes
-back (MODE-153, since the cleanroom export of 12 December 2026, issue #364; a WARN, as both are should
-rules). Then one line per mode set, `Streams after mode 03h`, `12h`,
+when MM81EC is not 3000h, its power-on value, which POST leaves (POST-49) and MODE-153 has every mode
+set write back (since the cleanroom export of 12 December 2026). Our ROM writes it at POST only: its
+write in every mode set (ROM 0.9.18, #364) locked Windows 98 on the STB (#372). A WARN, as both rules
+are should rules and a driver's value may stay until the next POST. Then one line per mode set, `Streams after mode 03h`, `12h`,
 `13h` (AH=00h, then 4F02h 8101h for the read: in mode 03h a read hung the STB) and `Streams after 4F02
 0101h`, `8111h`, `8114h` (the two a display driver sets at a switch to full screen and back), each
 against the first read: FAIL 01 when MM81EC changed (MODE-153), WARN 02 when another register with a
@@ -271,10 +272,10 @@ after an INFO first line, one SKIP line for the mode lines. With /V a D:SPR reco
 values. Expected on the current ROM: PASS on every line and the INFO line. Routine block of
 `s3_streams`. In the
 emulator the registers start as the STB read them after a power-on (`s3tests.765`), and
-`chip.streams_kept` checks the ROM alone: a pattern in the registers before POST is still there after
-POST and after each of these mode sets but in MM81EC, which each mode set (POST's mode 03h too) writes
-back to 00003000h by one 32-bit write through the Trio64-type window, with the screen off and CR40
-bit 0 = 1 (MODE-153); nothing is read there, and CR53 is 00h after each. `tool.s3tests.streams_drift` changes a register between the reads with no write:
+`chip.streams_kept` checks the ROM alone: POST writes MM81EC = 00003000h by one 32-bit write through the
+Trio64-type window with CR40 bit 0 = 1 and no other register, and a pattern in the registers, a driver's
+MM81EC among them, is still there after each of these mode sets, with nothing written or read through
+the window and CR53 00h after each (#372). `tool.s3tests.streams_drift` changes a register between the reads with no write:
 MM81C0 bit 4 as on the STB (every line PASS, the INFO line 5 of 6) and MM8180 bit 24 (WARN 02).
 
 ### VBESHOW

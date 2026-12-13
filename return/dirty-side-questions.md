@@ -1218,26 +1218,35 @@ cross, the reason.
 
 **Milestone:** later
 
-**Rules:** POST-49, POST-34, MODE-153, MODE-162
+**Rules:** MODE-153, POST-49, MODE-162, POST-61
 
-**Question:** POST-49 says that POST writes neither MMFF00 nor MM81EC on a Trio64V+, as both hold
-their power-on values. POST-34 has POST end in mode 03h, set as by INT 10h AH=00h AL=03h, and MODE-153
-(cleanroom export 5bf2ef3) has every mode set write MM81EC = 00003000h, its power-on value. On a
-Trio64V+ in LPB mode, may POST's own mode 03h set make that write, so that a program reads MM81EC =
-00003000h after POST whether or not POST wrote it? Or must POST's mode set leave MM81EC unwritten?
-After a warm boot from a display driver that changed MM81EC, which value must a program read after
-POST (open question 16)?
+**Question:** MODE-153 (decision VP-FIFO-4) has every mode set on a Trio64V+ in LPB mode write MM81EC
+= 00003000h by one 32-bit write through the Trio64-type window. On one of the two project boards that
+write, made by a mode set under Windows 98 SE with its S3 Trio32/64 display driver, locks the machine
+(below). May a ROM write MM81EC at POST only, and leave it as found in every mode set? POST-49 says POST
+writes neither MMFF00 nor MM81EC: may POST make this one write, so that a warm boot does not keep an
+allocation a display driver left (open question 16)?
 
-**Observed:** The clean ROM (86c765 image, after the export 5bf2ef3) in the emulator, Trio64V+ model,
-1 and 2 MB: during POST there is one 32-bit write of 00003000h at A000:81ECh, with CR53 = 10h, CR40
-bit 0 = 1 and SR01 bit 5 = 1, made by the mode 03h set POST ends with. There is none before it, and no
-read there. Every AH=00h and 4F02h after POST makes the same single write. MMFF00 and MM8180-MM81E8,
-MM81F0-MM81FC are not written. After POST, CR53 = 00h and MM81EC = 00003000h.
+**Observed:** STB Powergraph 64 (Trio64V+, PCI revision 40h, 1 MB 1-cycle EDO), Windows 98 SE with its
+S3 Trio32/64 display driver, 12 and 13 December 2026, test images of the clean ROM that differ in this
+write only:
+- the write in every mode set, first thing in the mode set: the machine stops at the Windows login,
+  keyboard dead (Caps Lock does not toggle);
+- the write in every mode set, after CR67 bits 3-2 = 00b, CR54 and CR60 are written and the graphics
+  engine reports idle: the machine stops about one second after the login, the same way;
+- the write at POST only, never in a mode set: Windows logs in and works;
+- no write at all: Windows logs in and works.
 
-**Tried:** POST-49, POST-61, MODE-153, MODE-162 and open question 16 in spec A; V+ section 21 (the
-power-on values) and 15.3.1 (the A8000h window: 32-bit writes only).
+Removing the stale display adapters from the Windows device list did not change it. In plain DOS every
+form passes VALIDATE and S3TESTS (bench run 765_024) and no mode set stops the machine. The Hercules
+Terminator 64 (Trio64V+, revision 54h, 2 MB) runs Windows with the write in every mode set, with no stop.
 
-**Wanted:** POST-49 or MODE-153 saying whether POST's mode 03h set writes MM81EC.
+**Tried:** MODE-153 and its source (four Trio64V+ BIOSes write MM81EC at POST through that window; the
+BIOSes observed write no streams register in a mode set), MODE-162, POST-49, POST-61; V+ section 21
+(MM81EC) and 15.3.1 (the window: 32-bit writes only).
+
+**Wanted:** MODE-153 changed to a write at POST (and POST-49 to allow it), or a rule for a mode set that
+the display driver of milestone 10 survives on both project boards.
 
 ## Q-2026-12-12-3
 
