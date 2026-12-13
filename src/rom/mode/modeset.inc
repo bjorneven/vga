@@ -51,7 +51,7 @@ i10_set_mode:
         mov al, [bp+CALLER_AL]
         and al, 0x7F
         call mode_row
-        jc int10_return         ; not a mode of std_modes: returns as it came
+        jc int10_return         ; not a mode of std_modes: nothing changes, AX included (B00-23)
         test byte [cs:di+TM_FLAGS], TM_VESA
         jz .set
         call vesa_fits          ; a VESA mode whose picture does not fit: returns as it came, as

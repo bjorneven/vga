@@ -45,7 +45,7 @@
 ;   4F08h  set or get the DAC width: always 6 bits (VBE12 6.10; added by the owner's decision of
 ;          25 November 2026, past VBE-3's milestone set)
 ;   4F10h  VBE/PM 1.0, the display power state: standby, suspend and off through the sync
-;          signals (vbe/pm.inc; added by the owner's decision of 12 December 2026, past VBE-92)
+;          signals (vbe/pm.inc; VBE-92 to VBE-136, decision VBE-PM)
 ;   4F15h  VBE/DDC, the monitor's EDID. The 86c765.vbi image (CHIP_765, vbe/ddc.inc): on a
 ;          Trio64V+ BL=00h reports DDC2 when a monitor answers at A0h and BL=01h reads block 0 over
 ;          DDC2B through the serial port register MMFF20 (VBE-100 to VBE-115, issue #136). The

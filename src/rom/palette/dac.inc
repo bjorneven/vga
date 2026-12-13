@@ -7,9 +7,11 @@
 ; red, green, blue of each entry in turn, the index stepping by itself (Ferraro 10.7). Reading:
 ; Ferraro 11.11; RBIL INT 10/AX=1010h-101Bh. The rules are B10-n and B10xx-n of bios-rules.md.
 ;
-; The block calls (AL=12h, 17h, 1Bh) with CX other than 0 turn the screen off for the whole
-; transfer and then put SR01 bit 5 back as the caller had it (B10-13, decision DAC-BLANK; dac_off,
-; dac_on): a screen that AH=12h BL=36h turned off stays off. AL=10h and 15h, one entry each, do not
+; The block calls (AL=12h, 17h, 1Bh) with CX = 0 change nothing, and a block that runs past entry
+; FFh continues at 00h, as the DAC's own index does (B1012-2, B1017-2, B101B-3; decisions DAC-WRAP,
+; DAC-WRAP-2). With CX other than 0 they turn the screen off for the whole transfer and then put
+; SR01 bit 5 back as the caller had it (B10-13, decision DAC-BLANK; dac_off, dac_on): a screen that
+; AH=12h BL=36h turned off stays off. AL=10h and 15h, one entry each, do not
 ; touch SR01. AL=10h and 12h sum to grey with grey summing on (0040:0089h bit 1, B10-9) and also
 ; with a monochrome display (bit 2, B10-15, decision DAC-MONO).
 ;
@@ -37,7 +39,7 @@ dac_set_one:
 dac_set_block:
         mov cx, [bp+CALLER_CX]  ; CX = the count
         test cx, cx
-        jz int10_return         ; project choice (above)
+        jz int10_return         ; CX = 0: nothing (B1012-2)
         call dac_off
         push ax
         mov dx, DAC_WRITE_INDEX
@@ -73,7 +75,7 @@ dac_get_one:
 dac_get_block:
         mov bx, [bp+CALLER_CX]  ; BX = the count
         or bx, bx
-        jz int10_return         ; project choice (above)
+        jz int10_return         ; CX = 0: nothing (B1017-2)
         call dac_off
         push ax
         mov dx, DAC_READ_INDEX
@@ -109,13 +111,13 @@ dac_get_mask:
         mov [bp+CALLER_BL], al
         jmp int10_return
 
-; AL=1Bh (B101Bh-1, B101B-2, B10-11, B10-13; Ferraro 11.11.7): CX entries from BL become grey,
+; AL=1Bh (B101Bh-1, B101B-2, B101B-3, B10-11, B10-13; Ferraro 11.11.7): CX entries from BL become grey,
 ; whether grey summing is on or not: each entry is read, summed (dac_grey) and written back, the
 ; screen off for the transfer.
 dac_grey_block:
         mov si, [bp+CALLER_CX]  ; SI = the count
         or si, si
-        jz int10_return         ; project choice (above)
+        jz int10_return         ; CX = 0: nothing (B101B-3)
         call dac_off
         push ax
         mov bl, [bp+CALLER_BL]  ; BL = the entry

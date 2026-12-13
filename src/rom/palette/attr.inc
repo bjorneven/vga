@@ -39,8 +39,6 @@
 ;   AL=03h, 13h with BL other than 00h/01h: nothing (16, 21); AX=1013h BL=00h uses BH bit 0, and
 ;     the page of BL=01h is masked to the 2 or 4 bits of the paging mode (21).
 ;   AL=10h, 12h, 15h, 17h, 1Bh: BL is the DAC entry and BH is ignored, as the DAC has 256 (17).
-;   AL=12h, 17h, 1Bh with CX = 0: nothing (18). A count past entry FFh continues at 00h, as the
-;     DAC's own index does (B1012-2).
 ;   No wait for the vertical retrace and no screen blanking (11, 12): the hardware takes the
 ;     writes at any time (Ferraro 10.6.1, 10.7).
 ; ---------------------------------------------------------------------------
