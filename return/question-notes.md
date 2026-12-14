@@ -74,6 +74,9 @@ B1013-2, B09-1/B09-10, B09-13; POST-41 (500 us after power-on, then eight CAS-be
 cycles before the memory test); and the 4F04h-4F07h rows VBE-61 (a CX below XResolution), VBE-62
 (the memory refusal), VBE-64 (BH not judged), VBE-65 (a start past the memory accepted), VBE-70 (CX
 bits 15-4) and VBE-74 (CR45-CR4F and 4AE8h in the Super VGA state).
+Since ROM 0.9.25 (PR #396, 14 December 2026) it meets POST-41 (eight refresh cycles: mode 03h's
+timing and three horizontal blanks before the memory test, issue #388) and VBE-61, VBE-62 and VBE-70
+(issue #390).
 
 ### Answers in the cleanroom export of 4 December 2026 (94d83ea)
 
