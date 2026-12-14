@@ -106,7 +106,11 @@ New results from running tests on physical graphics cards are in /srv/dosshare/r
   `CRC=` on the `D:ENV SYSBIOS=` line above it tells apart images whose text does not say.
 - SR16 and SR17 in `vgaregs.txt` are expected to differ from run to run (00h 00h, 72h E9h, 76h FDh,
   FFh FDh seen on the 764-P). The data book reserves them for S3 testing of the clock synthesizer and
-  the ROM never writes them, so a change there is of no consequence and needs no explanation.
+  the ROM never writes them, so a change there is of no consequence and needs no explanation. Every
+  board does it, on the same ROM too: the STB Powergraph 64 reads 4Ah 16h, 42h 16h or 00h 00h
+  (00h 00h in 8 of its runs from 0.9.2 to 0.9.25; 4Ah 16h and 00h 00h both on 0.9.24, runs 765_027
+  and 765_029), the Hercules Terminator 64 46h BDh or 46h DDh, the 764X 43h 56h, 02h 16h, 61h D6h or
+  FFh FEh. All the dumps of one run show the same value.
 - The ROM version is a.b.c, `VERSION` in [src/rom/build.py](src/rom/build.py). The sign-on's first
   line shows it (`Version 0.9.19`); its last line shows the build, the version with the short SHA of
   the last src/rom commit as build number (`Build reinVGA-0.9.19-a76af67e`), the identification
