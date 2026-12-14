@@ -87,6 +87,12 @@ Tests
       3C3h = 01h after the 46E8h sequence and reaches the sign-on, and
       AH=12h BL=32h AL=01h, 00h and BL=35h AL=02h, 03h turn the chip
       off and on again (issue #143)
+  rom.post.dram_init
+      (emulator only) before POST's first video memory write: mode 03h's timing runs (MISC bit
+      0 = 1, CR17 bit 7 = 1, CR11 bit 6 = 0, CR3A bit 2 = 0) and at least three complete
+      blanking periods (3DAh bit 0 = 0, 1, 0) have passed since the last write to CR00-CR18 or
+      CR3A: eight CAS-before-RAS refresh cycles at three a line (POST-41, decision A-1, issue
+      #388); with 3DAh bit 0 stuck at 1 the wait ends after 65536 reads and the size is found
   rom.post.power_up_delay
       POST waits 2 to 5 ms of machine time before its first access to the chip (the 46E8h
       wake-up), with PIT channel 0 in mode 3 and in mode 2 (POST-41)
@@ -131,6 +137,7 @@ import os, re, struct, subprocess, sys, tempfile
 from typing import Any, Callable
 
 from dmt113 import DMT
+from unicorn import UC_HOOK_MEM_WRITE
 from unicorn.x86_const import UC_X86_REG_AX
 from vgaemu import CHIPS, Machine, chip_ids
 from testkit import (Ctx, FIFO_M, FIFO_M_VPLUS, IMAGE, REPO, Recorder, RomCtx, RomTest, Skip, TestFn, VBE12_MODES, check, rom_has,
@@ -781,6 +788,80 @@ def t_wake3c3(c: RomCtx) -> None:
     c.note('3C3h board: POST, BL=32h and BL=35h wake the chip')
 
 
+class _DramLog(Recorder):
+    """t_dram_init: the 3DAh reads and CRTC writes in order until the first write to A0000h-AFFFFh,
+    and the registers then; stuck = True holds 3DAh bit 0 at 1 until then (a CRTC that does not run)."""
+
+    def __init__(self, rom: bytes, stuck: bool) -> None:
+        self.stuck = stuck
+        self.events: list[tuple[str, int]] = []      # ('in', 3DAh bit 0) or ('cr', index written)
+        self.at_write: dict[str, int] | None = None   # the registers at the first video memory write
+        super().__init__(rom)
+
+        def first(uc: Any, acc: int, addr: int, size: int, val: int, ud: Any) -> None:
+            if self.at_write is None:
+                cr = self.r['crtc']
+                self.at_write = {'misc': self.r['misc'], 'cr11': cr.get(0x11, 0), 'cr17': cr.get(0x17, 0),
+                                 'cr3a': cr.get(0x3A, 0)}
+        self.mu.hook_add(UC_HOOK_MEM_WRITE, first, None, 0xA0000, 0xAFFFF)
+
+    def _in(self, uc: Any, port: int, size: int, ud: Any) -> int:
+        v = Machine._in(self, uc, port, size, ud)
+        if port == 0x3DA and self.at_write is None:
+            if self.stuck:
+                v |= 0x01
+            self.events.append(('in', v & 1))
+        return v
+
+    def _out(self, uc: Any, port: int, size: int, val: int, ud: Any) -> None:
+        Recorder._out(self, uc, port, size, val, ud)
+        if self.at_write is None and port in (0x3D4, 0x3D5, 0x3B4, 0x3B5) and (size == 2 or port & 1):
+            self.events.append(('cr', self.r['ci']))
+
+
+def _blanks(events: list[tuple[str, int]]) -> tuple[int, int]:
+    """(complete blanking periods, 3DAh reads) since the last write to CR00-CR18 or CR3A."""
+    last = max((k for k, (e, i) in enumerate(events) if e == 'cr' and (i <= 0x18 or i == 0x3A)), default=-1)
+    bits = [b for e, b in events[last + 1:] if e == 'in']
+    n, phase = 0, 0                                  # phase: 0 wait for 0, 1 for 1, 2 for 0 again
+    for b in bits:
+        if (phase, b) in ((0, 0), (2, 0)):
+            n += phase == 2
+            phase = 1
+        elif (phase, b) == (1, 1):
+            phase = 2
+    return n, len(bits)
+
+
+def t_dram_init(c: Ctx) -> str:
+    """POST-41 (decision A-1, issue #388): before POST's first video memory write the CRTC runs mode
+    03h's timing with a refresh count of three a line (MISC bit 0 = 1 for 3DAh, CR17 bit 7 = 1, CR11
+    bit 6 = 0, CR3A bit 2 = 0) and at least ceil(8 / 3) = 3 complete blanking periods have passed since
+    the timing was last written. With 3DAh bit 0 stuck at 1 (a CRTC that does not run) the wait ends
+    after at most 65536 reads a phase and POST still finds the card's memory."""
+    notes = []
+    for stuck in (False, True):
+        m = _DramLog(c.rom, stuck)
+        m.post()
+        w = m.at_write
+        assert w is not None, 'no video memory write in POST'
+        tag = 'stuck 3DAh' if stuck else 'running CRTC'
+        check(w['misc'] & 1 and w['cr17'] & 0x80 and not w['cr11'] & 0x40 and not w['cr3a'] & 0x04,
+              '%s: at the first video memory write MISC %02Xh, CR11 %02Xh, CR17 %02Xh, CR3A %02Xh; expected '
+              'MISC bit 0 = 1, CR17 bit 7 = 1, CR11 bit 6 = 0, CR3A bit 2 = 0' % (tag, w['misc'], w['cr11'],
+                                                                                w['cr17'], w['cr3a']))
+        n, reads = _blanks(m.events)
+        if stuck:
+            check(reads <= 65536 + 16, '%s: %d reads of 3DAh before the first write' % (tag, reads))
+            check(m.r['crtc'].get(0x36, 0) >> 5 == {1: 6, 2: 4, 4: 0}[Machine.vram],
+                  '%s: CR36 %02Xh after POST, not the card\'s %d MB' % (tag, m.r['crtc'].get(0x36, 0), Machine.vram))
+        else:
+            check(n >= 3, '%s: %d complete blanking periods before the first video memory write, expected 3'
+                  % (tag, n))
+        notes.append('%s: %d blanks in %d reads' % (tag, n, reads))
+    return '; '.join(notes)
+
+
 def t_power_up(c: RomCtx) -> None:
     """POST waits at least 2 ms of machine time before its first access to the chip (the 46E8h
     wake-up), with PIT channel 0 in mode 3 (counting by 2) and in mode 2, and not more than 5 ms
@@ -1128,6 +1209,7 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('rom.post.pci_address', RomTest(t_post_pci), 'rom emu cleanroom clean'),
     ('rom.post.warm_boot_state', RomTest(t_post_state), 'rom emu cleanroom clean'),
     ('rom.post.board_3c3', RomTest(t_wake3c3), 'rom emu cleanroom clean'),
+    ('rom.post.dram_init', t_dram_init, 'rom emu cleanroom clean'),
     ('rom.post.power_up_delay', RomTest(t_power_up), 'rom emu cleanroom clean'),
     ('rom.post.mclk_pause', RomTest(t_mclk_pause), 'rom emu cleanroom clean'),
     ('rom.post.dclk_pll_dead', RomTest(t_dclk_pll), 'rom emu cleanroom clean'),

@@ -6,21 +6,18 @@
 ; For a reader new to the chip: T32/64 7.1 and table 7-1 (the memory configurations and the bus
 ; width by size), CR36 (the size code and the strapped memory type), SRA bit 6 (pin 50).
 ;
-; Routines: mem_size, mem_try.
+; Routines: mem_size, dram_init, mem_try.
 
 ; ---------------------------------------------------------------------------
 ; mem_size: the DRAM power-up and the memory size (POST-41, POST-14 to POST-17; T32/64 section 7).
 ;
 ; Power-up: the DRAM data sheets ask for a pause after power-on, then eight initialisation cycles
-; before the memory is relied on (POST-41; V53C16256H "Power-On", primary extract
+; before the memory is relied on (POST-41; primary extracts dram-power-up-initialization.md and
 ; v53c16256h-power-up-and-refresh.md). The pause, at least 2 ms, is chip_post's
-; (s3-trio64/post/chip.inc), before the first access to the chip. The eight cycles are eight reads
-; 8 KB apart, so each falls in a different DRAM row and needs a new RAS cycle (a read inside an
-; open row would not): RAS cycles, which the Vitelic sheets accept (V53C16256H "Power-On"). This
-; departs from POST-41's qualifying sequence, decision A-1: eight CAS-before-RAS refresh cycles,
-; the kind every fitted sheet accepts; POST-41 counts ordinary reads for the Vitelic parts only
-; (issue #388).
-;
+; (s3-trio64/post/chip.inc), before the first access to the chip. The eight cycles are dram_init's:
+; CAS-before-RAS refresh cycles, the kind every fitted sheet accepts (POST-41's qualifying
+; sequence, decision A-1; issue #388).
+
 ; Size: 4 MB is tried, then 2 MB, then 1 MB (mem_try; POST-15). If none holds, the 1 MB code
 ; stays (decision A-5b), and the ROM stays installed with no report of its own, also when less
 ; than 1 MB holds (POST-62, decision A-5c). On a Trio64 4 MB is fast page memory only
@@ -44,11 +41,7 @@
 ; Clobbers: EAX, BX, CX, DX, SI, DI, ES.
 ; ---------------------------------------------------------------------------
 mem_size:
-        mov dx, MISC_READ       ; MISC bit 1 = 1: the CPU reaches video memory
-        in al, dx
-        or al, 0x02
-        mov dx, MISC_WRITE
-        out dx, al
+        call dram_init          ; POST-41; MISC bit 1 = 1 from there: the CPU reaches video memory
         SET_SR 0x02, 0x0F       ; all planes
         SET_SR 0x04, 0x0E       ; chain 4, extended memory, no odd/even
         mov si, gr_plain        ; plain writes to a 64 KB window at A0000h
@@ -58,10 +51,6 @@ mem_size:
         SET_CR 0x6A, 0x00       ; page 0
         mov ax, 0xA000
         mov es, ax
-        xor si, si              ; eight reads 8 KB apart: RAS cycles (Vitelic only, #388)
-.ras:   mov al, [es:si]
-        add si, 0x2000
-        jnz .ras
 %if HAS_4MB_EDO == 0
         mov al, 0x36            ; fast page (CR36 bit 2 = 1, POST-14)?
         call cr_get
@@ -80,6 +69,45 @@ mem_size:
         call mem_try
 .found: SET_CR 0x31, 0x00       ; back to the POST values
         SET_CR 0x6A, 0x00
+        ret
+
+; dram_init: the DRAM initialisation cycles of POST-41 (decision A-1): at least eight
+; CAS-before-RAS refresh cycles after the power-up pause. The chip makes them itself during
+; horizontal blanking, a set number per line: CR11 bit 6 = 0 three, 1 five; CR3A bits 1-0
+; instead when CR3A bit 2 = 1, where 0 makes none (T32/64 7.2 "Display Memory Refresh", CR11,
+; CR3A). So the CRTC has to run first: the CRTC registers have no power-on values (T32/64 CR00
+; and on), and a warm boot may leave any timing or a refresh count of 0. Mode 03h's entry of the
+; parameter table (400 lines, TAB-15) gives MISC, the sequencer and CR00-CR18, with CR11 bit 6 = 0
+; and CR17 bit 7 = 1 (the timing runs), and CR3A bit 2 = 0 makes CR11's three count. Then the
+; wait is ceil(8 / 3) = 3 complete horizontal blanking periods, read on input status 1 bit 0
+; (1 while blanking; Ferraro 10.2.4): bit 0 = 0, 1, 0, three times. A vertical blank seen as one
+; long period holds more lines, so it counts low, on the safe side. Each phase ends after 65536
+; reads (CONV-5): a CRTC that does not run, a dead DCLK PLL (issue #182), ends the wait and POST
+; goes on.
+; The mode set at the end of POST loads these registers again (POST-34). The S3 registers are
+; open (post_wake, POST-3). Clobbers: AX, BX, CX, DX, SI, DI, ES.
+DRAM_BLANKS equ 3               ; ceil(8 / 3): eight refresh cycles at three a line (POST-41)
+dram_init:
+        push cs
+        pop es
+        mov si, vgaparm + 0x18 * PT_ENTRY_SIZE  ; mode 03h at 400 lines (TAB-15)
+        call load_seq_misc      ; MISC 67h: the CRTC at 3D4h, memory on
+        call load_crtc          ; CR11 bit 6 = 0: three refresh cycles a line
+        MOD_CR 0x3A, 0x04, 0x00 ; CR3A bit 2 = 0: CR11 bit 6 sets the count (T32/64 CR3A)
+        call crtc_port
+        add dx, CRTC_TO_STATUS1
+        xor bx, bx              ; BL = the bit 0 awaited: 0 first, out of blanking
+        mov cx, 2 * DRAM_BLANKS + 1
+.phase: xor di, di              ; at most 65536 reads a phase (CONV-5)
+.read:  in al, dx
+        and al, 0x01
+        cmp al, bl
+        je .next
+        dec di
+        jnz .read
+        ret                     ; the CRTC does not run: give up
+.next:  xor bl, 0x01
+        loop .phase
         ret
 
 ; mem_try: does the candidate size hold? In: AL = its CR36 bits 7-5 code, AH = its last 64 KB
