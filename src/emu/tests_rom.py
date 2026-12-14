@@ -48,12 +48,16 @@ Tests
   rom.post.signon
       mode 03h set first (AH=00h, POST-34), then the sign-on message
       on the INT 10h teletype (AH=0Eh), three lines: the chip part and the
-      version a.b.c; the chip family, its revision, the memory size and type
-      and the MCLK read from the chip; the build, reinVGA-<a.b.c>-<SHA>
+      version a.b.c; the chip family, its revision, the memory size and type,
+      the MCLK and the DRAM timing (CR68) read from the chip; the build,
+      reinVGA-<a.b.c>-<SHA>
   rom.post.signon_chips
       the sign-on names the 86C764X (CR2F 20h) and 86C764-P (02h) of the
       card runs, "86C764" for any other Trio64 CR2F, the Trio32, and "chip ID"
       with CR2D:CR2E for an unknown chip (issue #109)
+  rom.post.signon_timing
+      the sign-on's chip line ends with the DRAM timing of the strapping, CR68
+      bits 3-0, for each of the 16 values; POST does not write CR68 (POST-18)
   rom.post.memsize
       1 MB and 2 MB EDO, 2 MB and 4 MB fast page cards: POST sets CR36 bits 7-5 to the
       size (110b, 100b, 000b) and the sign-on shows it; on 1 MB the 2 MB pages wrap; SRA
@@ -389,7 +393,8 @@ def signon_name(ids: tuple[int, int, int, int]) -> tuple[str, str]:
 def t_signon(c: RomCtx) -> None:
     """Mode 03h set first (AH=00h, POST-34), then the sign-on message on the INT 10h teletype
     (AH=0Eh), three CR LF lines: "S3 <part> Video BIOS. Version <a.b.c>"; the chip family,
-    its revision, its memory size and type and the MCLK read from the chip; "Build reinVGA-<a.b.c>-<SHA>"."""
+    its revision, its memory size and type, the MCLK and the DRAM timing (CR68) read from the chip;
+    "Build reinVGA-<a.b.c>-<SHA>"."""
     m, _ = c.posted()
     # POST sets mode 03h first (POST-34), then prints on the teletype
     check(m.i10[:1] == [0x00] and set(m.i10[1:]) == {0x0E},
@@ -417,10 +422,11 @@ def t_signon(c: RomCtx) -> None:
     # PCI, sized 1, 2 or 4 MB (--vram), with the MCLK POST loaded into SR10/SR11: a build input of
     # 50 to 70 MHz but not 55 to 57 (build.py --mclk, POST-22, POST-23; the default 50.11 MHz for both
     # images, issue #378), shown to 0.1 MHz (PLL-1)
-    want = re.compile(r'%srev ([0-9A-F]{2}), [124]MB( EDO| FPM| 1-cycle EDO)? at (\d+\.\d)MHz$'
-                      % re.escape(family))
+    want = re.compile(r'%srev ([0-9A-F]{2}), [124]MB( EDO| FPM| 1-cycle EDO)? at (\d+\.\d)MHz, %s$'
+                      % (re.escape(family), re.escape(signon_timing(m.r['crtc'].get(0x68, 0)))))
     mm = want.match(chip)
-    check(mm is not None, 'chip line %r, expected %srev nn, <size> <type> at <MHz>' % (chip, family))
+    check(mm is not None, 'chip line %r, expected %srev nn, <size> <type> at <MHz>, <DRAM timing>'
+          % (chip, family))
     assert mm is not None                    # check raised otherwise
     sr10, sr11 = m.r['seq'][0x10], m.r['seq'][0x11]
     n, r, mv = sr10 & 0x1F, (sr10 >> 5) & 3, sr11 & 0x7F
@@ -434,6 +440,32 @@ def t_signon(c: RomCtx) -> None:
     check(mm.group(1) == '%02X' % chip_ids()[2], 'revision %s, but CR2F is %02Xh'
           % (mm.group(1), chip_ids()[2]))
     c.note('%r / %r / %r' % (title, chip, build))
+
+
+def signon_timing(cr68: int) -> str:
+    """The DRAM timing the sign-on shows for CR68 (signon_timing, s3-trio64/post/signon.inc; T32/64
+    table 5-2 and CR68): RAS precharge (bit 3: 3.5 or 2.5 MCLKs) + RAS low time (bit 2: 4.5 or 3.5
+    MCLKs), and the CAS/OE stretch (bits 1-0: 6.5, 5, 3.5, 0 ns)."""
+    return 'RAS %s+%s CAS +%sns' % ('2.5' if cr68 & 8 else '3.5', '3.5' if cr68 & 4 else '4.5',
+                                    ('6.5', '5', '3.5', '0')[cr68 & 3])
+
+
+def t_signon_timing(c: RomCtx) -> None:
+    """The sign-on's chip line ends with the DRAM timing of the strapping, CR68 bits 3-0, for each
+    of the 16 values, whatever CR68 bits 7-4 (the floating straps of the ECS VI-941B,
+    vi-941b-straps.md); POST does not write CR68 (POST-18)."""
+    for cr68 in range(0x80, 0x90):
+        for high in (0x00, 0x70):           # bits 6-4 (monitor ID) float on the boards and are ignored
+            m = Recorder(c.rom)
+            m.r['crtc'][0x68] = cr68 | high
+            m.post()
+            lines = m.tty.decode('ascii', 'replace').split('\r\n')
+            want = ', ' + signon_timing(cr68)
+            check(len(lines) == 4 and lines[1].endswith(want), 'CR68 = %02Xh: chip line %r, expected it to'
+                  ' end with %r' % (cr68 | high, lines[1:2], want))
+            check(m.r['crtc'][0x68] == cr68 | high, 'CR68 = %02Xh after POST, was %02Xh before (POST-18)'
+                  % (m.r['crtc'][0x68], cr68 | high))
+    c.note('16 timings x 2, e.g. %r' % signon_timing(0x80))
 
 
 def t_signon_chips(c: RomCtx) -> None:
@@ -1203,6 +1235,7 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('rom.post.wake_and_return', RomTest(t_wake_and_return), 'rom emu cleanroom clean'),
     ('rom.post.signon', RomTest(t_signon), 'rom emu cleanroom clean'),
     ('rom.post.signon_chips', RomTest(t_signon_chips), 'rom emu cleanroom clean'),
+    ('rom.post.signon_timing', RomTest(t_signon_timing), 'rom emu cleanroom clean'),
     ('rom.post.memsize', RomTest(t_memsize), 'rom emu cleanroom clean'),
     ('rom.post.memsize_bank', t_memsize_bank, 'rom emu vram cleanroom clean'),
     ('rom.post.memsize_none', t_memsize_none, 'rom emu vram cleanroom clean'),
