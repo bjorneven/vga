@@ -452,8 +452,8 @@ def signon_timing(cr68: int) -> str:
 
 def t_signon_timing(c: RomCtx) -> None:
     """The sign-on's chip line ends with the DRAM timing of the strapping, CR68 bits 3-0, for each
-    of the 16 values, whatever CR68 bits 7-4 (the floating straps of the ECS VI-941B,
-    vi-941b-straps.md); POST does not write CR68 (POST-18)."""
+    of the 16 values, whatever CR68 bits 7-4 (the floating straps of the ECS VI-941B); POST does
+    not write CR68 (POST-18)."""
     for cr68 in range(0x80, 0x90):
         for high in (0x00, 0x70):           # bits 6-4 (monitor ID) float on the boards and are ignored
             m = Recorder(c.rom)

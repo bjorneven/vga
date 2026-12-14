@@ -173,7 +173,7 @@ signon_mclk:
 ; 1-0 00b 6.5, 01b 5, 10b 3.5, 11b 0 ns. POST never writes CR68 (POST-18) and leaves CR58 bit 7
 ; = 0 (POST-13), so this is the timing the memory runs at; on the Trio64V+ also because POST leaves
 ; MM81EC bits 15-16 = 0 (VP-MEM-6). A project choice (owner, 14 December 2026): a board whose
-; strapping pins float shows it on every boot (the ECS VI-941B, vi-941b-straps.md).
+; strapping pins float shows it on every boot (the ECS VI-941B).
 signon_timing:
         mov si, s_ras
         call puts
