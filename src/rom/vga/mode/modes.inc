@@ -35,7 +35,8 @@ TM_CGA_MODE equ 4               ; 0040:0065h, the CGA mode select copy (BDA-10 f
                                 ;   src/tools/validate/vgaref.inc carries it)
 TM_CGA_PAL  equ 5               ; 0040:0066h, the CGA colour select copy (BDA-11, B0B-8; but 07h
                                 ;   and 0Fh take 30h from VGATEST DSTATE.MON offset 21h, where
-                                ;   B0B-8 gives DSTATE.COL's 48h and 75h: issue #389)
+                                ;   B0B-8 gives DSTATE.COL's 48h and 75h: those two .COL records
+                                ;   are not state blocks; issue #389, asked as Q-2026-12-14-2)
 TM_FLAGS    equ 6               ; the memory model and the palette, below
 TM_STATE    equ 7               ; colours, pages and scan lines for AH=1Bh (vga/info/info.inc), below
 TM_ROW      equ 8               ; bytes per row
