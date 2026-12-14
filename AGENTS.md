@@ -38,7 +38,7 @@ in a cleanroom export, as MODE-153's "both boards read CR54 = 30h with their own
   | Chip | Test cards |
   | --- | --- |
   | 86C764X, Trio64 PnP | ExpertColor DSP-3364P, 2 MB fast page, runs a 70 MHz memory clock (CR2F = 20h). Its strapping pins float too, a fault of that board: CR36, CR37 and CR68 change from boot to boot: 8Eh 0Eh 8Dh in most runs, 9Eh 7Fh FDh, 8Eh 0Fh 8Dh or 9Eh 3Fh 8Dh in others. Only VL-Bus bits (CR36 bit 4, CR37 bits 0 and 4) and monitor ID bits (CR37 bits 6-5, CR68 bits 6-4) change, none used on PCI; the DRAM timing in CR68 bits 3-0 stays Dh. CR69 bits 6-5 and CR6A bit 6, outside their address fields, follow the CR68 monitor ID bits (E0h C0h with FDh, 80h 80h with 8Dh) |
-  | 86C764-P, Trio64 | two ECS VI-940, 1 MB fast page (an early chip revision), and the ECS VI-941B, 2 MB fast page (a late revision); both read CR2F = 02h. The VI-941B leaves the strapping pins floating: CR36 bit 4, CR37 and the DRAM timing in CR68 bits 3-0 change from boot to boot (a fault of that board). The VI-940 floats too in some runs, in bits a PCI board does not use: CR36 bit 4 and CR37 bits 0 and 4 (VL-Bus) and CR37 bits 7-5 (monitor ID), CEh 0Bh, CEh 0Ah, DEh 2Bh, DEh 7Bh, DEh 3Bh or DEh FBh; the memory size and type in CR36 (1 MB fast page) and CR68 = 00h stay the same |
+  | 86C764-P, Trio64 | two ECS VI-940, 1 MB fast page (an early chip revision; take the two as one board, only one is used at a time), and the ECS VI-941B, 2 MB fast page (a late revision); both read CR2F = 02h. The VI-941B leaves the strapping pins floating: CR36 bit 4, CR37 and the DRAM timing in CR68 bits 3-0 change from boot to boot (a fault of that board). The VI-940 floats too in some runs, in bits a PCI board does not use: CR36 bit 4 and CR37 bits 0 and 4 (VL-Bus) and CR37 bits 7-5 (monitor ID), CEh 0Bh, CEh 0Ah, DEh 2Bh, DEh 7Bh, DEh 3Bh or DEh FBh; the memory size and type in CR36 (1 MB fast page) and CR68 = 00h stay the same |
   | 86C765, Trio64V+ | STB Powergraph 64 (CR2F 41h, PCI rev 40h), 1 MB from run 765_011 on (CR36 = D2h; 2 MB, CR36 = 92h, in the runs before): it stays at 1 MB, the project's only 1 MB Trio64V+, to test that case on the card. Hercules Terminator 64 (CR2F 54h), 2 MB. |
   | 86C775, Trio64V2/DX (and the 86C785 GX) | Gainward GW503A (board ICUVGA-GW503A, 2 MB EDO 40 ns, PCI 5333:8901) and ST775C rev C (1 MB EDO) |
 
@@ -106,7 +106,11 @@ New results from running tests on physical graphics cards are in /srv/dosshare/r
   `CRC=` on the `D:ENV SYSBIOS=` line above it tells apart images whose text does not say.
 - SR16 and SR17 in `vgaregs.txt` are expected to differ from run to run (00h 00h, 72h E9h, 76h FDh,
   FFh FDh seen on the 764-P). The data book reserves them for S3 testing of the clock synthesizer and
-  the ROM never writes them, so a change there is of no consequence and needs no explanation.
+  the ROM never writes them, so a change there is of no consequence and needs no explanation. Every
+  board does it, on the same ROM too: the STB Powergraph 64 reads 4Ah 16h, 42h 16h or 00h 00h
+  (00h 00h in 8 of its runs from 0.9.2 to 0.9.25; 4Ah 16h and 00h 00h both on 0.9.24, runs 765_027
+  and 765_029), the Hercules Terminator 64 46h BDh or 46h DDh, the 764X 43h 56h, 02h 16h, 61h D6h or
+  FFh FEh. All the dumps of one run show the same value.
 - The ROM version is a.b.c, `VERSION` in [src/rom/build.py](src/rom/build.py). The sign-on's first
   line shows it (`Version 0.9.19`); its last line shows the build, the version with the short SHA of
   the last src/rom commit as build number (`Build reinVGA-0.9.19-a76af67e`), the identification
