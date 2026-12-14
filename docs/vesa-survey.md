@@ -107,7 +107,7 @@ output functions. The ROM already drew AH=0Eh there for DOS text
 | 104h (1024x768, 16 colours) | none | 0 | project decision, 2 December 2026 (#75) |
 
 - **In the 256-colour and direct colour modes:** behaviour follows mode 13h. The project choices
-  are in the header of [src/rom/gfx/vesa.inc](../src/rom/gfx/vesa.inc).
+  are in the header of [src/rom/vga/gfx/vesa.inc](../src/rom/vga/gfx/vesa.inc).
 - **Card checks:** the VALIDATE line `BIOS output in mode xxxx` passes on all five cards (runs
   764p_001 to 764p_003, 764x_001 and 765_001, 1 December 2026).
 - **104h, a project decision (owner, 2 December 2026):** the ROM does not support the output

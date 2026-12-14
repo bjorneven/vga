@@ -1,6 +1,6 @@
 """testkit.py - what the emulator tests share (tests.py and its tests_*.py modules, rom_test.py)."""
 from __future__ import annotations
-import copy, functools, os, re, shutil, struct, subprocess, zlib
+import copy, functools, os, re, shutil, struct, subprocess, sys, zlib
 from typing import Any, Callable
 
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ
@@ -20,6 +20,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 REPO = os.path.dirname(os.path.dirname(HERE))   # this file is src/emu/testkit.py
+sys.path.insert(0, os.path.join(REPO, 'src', 'rom'))
+import chips  # noqa: E402
+
+# The profile of the image under test (src/rom/s3-trio64/<code>.inc): what the image does is its
+# profile's (the 3C3h write, 4F15h, 1-cycle EDO, the FIFO M), what the hardware does the model's
+# (--chip); the 86c765.vbi image may run on the Trio64 model. tests.py sets it (--rom-chip, else
+# the image's name, 86c<code>.vbi, else the model's chip when it has a profile, else 764).
+ROM_PROFILE: chips.Profile = chips.load('764')
+
+
+def rom_has(cap: str) -> bool:
+    """The image under test has the capability cap (its profile's HAS_x)."""
+    return ROM_PROFILE.has(cap)
 
 
 TOOLS = os.path.join(REPO, 'src', 'tools')
@@ -803,7 +816,7 @@ VBE12_LISTED = sorted(set(VBE12_MODES) - set(VBE12_HELD))
 VBE12_MASKS = {15: (5, 10, 5, 5, 5, 0, 1, 15), 16: (5, 11, 6, 5, 5, 0, 0, 0), 32: (8, 16, 8, 8, 8, 0, 8, 24)}
 
 
-# the modes the text and pixel calls draw in through the banks (gfx/vesa.inc, issues #74 and #77):
+# the modes the text and pixel calls draw in through the banks (vga/gfx/vesa.inc, issues #74 and #77):
 # packed at 8 bits and direct colour
 TTY_MODES = [mode for mode in VBE12_LISTED if VBE12_MODES[mode][2] == 6 or VBE12_MODES[mode][2:4] == (4, 8)]
 
@@ -887,7 +900,7 @@ class Recorder(Machine):
         self.p61: list[int] = []
         self.raw: list[tuple[int, int]] = []
         self.p46e8: list[int] = []               # Video Subsystem Enable writes (AH=12h BL=32h)
-        self.p3c3: list[int] = []                # 3C3h writes (vga_enable, AH=12h BL=32h; issue #58)
+        self.p3c3: list[int] = []                # 3C3h writes (chip_video_on, AH=12h BL=32h; issue #58)
         self.wake: list[tuple[int, int]] = []    # 46E8h, 102h, 3C3h writes before the chip is used
         self.used = False                        # a sequencer or CRTC data write was seen
         self.t_wake: int | None = None           # the machine time of the first 46E8h write

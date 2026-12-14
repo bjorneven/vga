@@ -141,7 +141,7 @@ Descent in a VESA mode (version 1.0 has none).
   register interface, which a driver such as EGA.SYS gives, not the BIOS), AH=E0h (Lemmings) and
   AH=12h BL=08h (Blues Brothers), not standard functions. The ROM leaves them as given.
 - AH=0Bh BH=01h in mode 0Dh (Defender of the Crown, EGA) changes 0040:0066h only, as
-  [src/rom/palette/cgapal.inc](../src/rom/palette/cgapal.inc) chooses; the game sets its colours
+  [src/rom/vga/palette/cgapal.inc](../src/rom/vga/palette/cgapal.inc) chooses; the game sets its colours
   with AX=1002h afterwards.
 - SimCity 2000 pairs every window A bank change (4F05h BX = 0000h) with the same change for window
   B (BX = 0001h), which the ROM refuses with AX = 014Fh as VBE-32 and VBE-50 ask: 16 of the first
@@ -200,8 +200,8 @@ Findings:
   0040:008Ah itself and wants at least 7 there (its code, unpacked from its LZEXE 0.91 file:
   `call` to a routine doing `mov ax,1A00h / int 10h / mov al,[0040:008Ah]`, then `cmp ax,7 / jnl`).
   The ROM of these recordings (0.1.29) kept 00h there: its DCC table had one entry, VGA with a colour display, at index 0
-  ([src/rom/tables/tables.inc](../src/rom/tables/tables.inc), `post_bda` in
-  [src/rom/post/s3state.inc](../src/rom/post/s3state.inc)). RBIL's tables M0039 and M0040, our
+  ([src/rom/vga/tables/tables.inc](../src/rom/vga/tables/tables.inc), `post_bda` in
+  [src/rom/s3-trio64/post/s3state.inc](../src/rom/s3-trio64/post/s3state.inc)). RBIL's tables M0039 and M0040, our
   sources, give the table's layout but not where in it an entry sits, so the one-entry table met
   them; a program that reads the index directly expects a longer table with the VGA entry further
   down. A compatibility gap: [issue #176](https://github.com/reinvga/vga/issues/176); the entries

@@ -28,6 +28,13 @@ Tests
       clock's (MODE-137); 49.9 and 70.1 MHz are refused (POST-22), so are 55,
       56 and 57 MHz (POST-23, MCLK-SKIP).
       Needs NASM and build/fonts (make fonts): without them a SKIP, a FAIL on our ROM
+  rom.image.layers
+      generic code touches no extension register: both images built from this source with
+      build.py --symbols, POST and the calls of romcompare.py in a mode of each kind; every
+      access to CR2D and up, SR08 and up, 46E8h, 102h, 4AE8h or an engine port is put on the
+      innermost routine on the call stack that is no access helper (layercheck.py), and none
+      may lie in a file of Layer: generic (src/rom/CLAUDE.md, "Layers").
+      Needs NASM and build/fonts (make fonts): without them a SKIP
   rom.image.dmt_timings
       the DMT timings of vesaparm.py (DMT_* and the graphics modes using them) and of
       VBE12_MODES against dmt113.py, the fixture typed in from VESA DMT 1.13: pixel clock,
@@ -106,8 +113,8 @@ Tests
       86c765.vbi on the Trio64V+ model (CR2F 40h, 41h, 54h; CR6F bit 0 = 0 and 1, never
       read by POST, #267): 3C3h = 01h after the unlock (POST-46), CR65 bits 4-3 and CR66
       bit 3 cleared, bit 3 before bit 7 (POST-50 d, e), the sign-on names the chip and
-      1-cycle EDO (POST-44, POST-47); 86c764.vbi on a Trio64 model: no 3C3h write, CR65
-      bit 2 kept
+      1-cycle EDO (POST-44, POST-47); on a Trio64 model CR65 bit 2 kept, and the 3C3h write
+      only from an image whose profile has HAS_3C3_WAKE (86c765.vbi, suite group 765_on_764)
   rom.post.no_sound
       POST makes no sound: no 61h write with the speaker data bit set
   rom.post.signon_hold
@@ -126,7 +133,7 @@ from typing import Any, Callable
 from dmt113 import DMT
 from unicorn.x86_const import UC_X86_REG_AX
 from vgaemu import CHIPS, Machine, chip_ids
-from testkit import (Ctx, FIFO_M, FIFO_M_VPLUS, IMAGE, REPO, Recorder, RomCtx, RomTest, Skip, TestFn, VBE12_MODES, check,
+from testkit import (Ctx, FIFO_M, FIFO_M_VPLUS, IMAGE, REPO, Recorder, RomCtx, RomTest, Skip, TestFn, VBE12_MODES, check, rom_has,
                      fifo_cr54, need_nasm)
 
 
@@ -248,7 +255,7 @@ def t_mclk_build(c: Ctx) -> str:
     SR10/SR11, and the sign-on shows its clock; requests outside 50-70 MHz are refused (POST-22), and
     so are 55, 56 and 57 MHz (POST-23, decision MCLK-SKIP).
     SRA bit 7 (2-MCLK CPU writes) after POST (mode 03h) and after mode 12h is 1 below 57 MHz and 0
-    from there on (T32/64 SRA; POST-20; mode/s3regs.inc; issue #186). The display FIFO M after 4F02h
+    from there on (T32/64 SRA; POST-20; s3-trio64/mode/s3regs.inc; issue #186). The display FIFO M after 4F02h
     105h with 2 MB follows the MCLK (MODE-137: floor(128 x MCLK / (9 x 65.15 MHz)) - 1); in the
     Trio64V+ image (--chip 765, on that model) the M of 117h does not: 6 MCLKs at every MCLK
     (MODE-153, issue #364). The model has 2 MB
@@ -336,7 +343,7 @@ def t_wake_and_return(c: RomCtx) -> None:
     m, vec = c.posted()                          # raises when the far call is not returned to
     check(m.t > 0, 'the virtual clock did not move: no code ran')
     # the wake-up before any register write (POST-2): the data book's 46E8h sequence; this
-    # board wakes through 46E8h, so no 3C3h write (vga_enable, issue #58)
+    # board wakes through 46E8h, so no 3C3h write (chip_video_on, issue #58)
     want = [(0x46E8, 0x10), (0x102, 0x01), (0x46E8, 0x08)]
     check(m.wake == want, 'wake-up writes %s, expected %s'
           % (' '.join('%Xh=%02Xh' % w for w in m.wake), ' '.join('%Xh=%02Xh' % w for w in want)))
@@ -358,7 +365,7 @@ def t_wake_and_return(c: RomCtx) -> None:
 
 def signon_name(ids: tuple[int, int, int, int]) -> tuple[str, str]:
     """The chip part (line 1) and family (line 2, "" for none) the sign-on names from CR2D, CR2E,
-    CR2F and CR30 (signon_chip, post/signon.inc): CR30 bits 7-4 = Eh and CR2E 10h the Trio32, 11h
+    CR2F and CR30 (signon_chip, vga/post/signon.inc): CR30 bits 7-4 = Eh and CR2E 10h the Trio32, 11h
     the Trio64 (T64-ID-1), with the part from CR2F as the card runs read it (20h 86C764X, 02h
     86C764-P; issue #109), and the Trio64V+ for any CR2F with bit 6 set (POST-44); else "chip ID"
     and CR2D:CR2E, with no family."""
@@ -485,8 +492,9 @@ def t_memsize(c: RomCtx) -> None:
     """1 MB and 2 MB EDO, 2 MB and 4 MB fast page cards: POST sets CR36 bits 7-5 to the size (110b,
     100b, 000b) and the sign-on shows it; on 1 MB the 2 MB pages wrap; SRA bit 6 is set only on
     fast page while 4 MB is tried, and stays 1 only with 4 MB, also when a warm boot left SRA = C0h.
-    On the Trio64V+ (--chip 765, always 1-cycle EDO in the model) 4 MB is tried with EDO too
-    (POST-48), and the sign-on names the type "1-cycle EDO" (POST-47). A warm boot that left
+    An image whose profile has HAS_4MB_EDO (86c765.vbi) tries 4 MB with EDO too (POST-48), on any
+    model; with HAS_EDO1 on the Trio64V+ model (always 1-cycle EDO there) the sign-on names the type
+    "1-cycle EDO" (POST-47). A warm boot that left
     memory-mapped I/O on (CR53 bit 4 or 4AE8h bit 5) gives the same size on 1, 2 and 4 MB: POST
     turns it off before the memory test (POST-40, issue #330)."""
     # (MB, fast page, CR36 bits 7-5): the 4 MB candidate is tried on fast page memory only, with SRA
@@ -494,7 +502,8 @@ def t_memsize(c: RomCtx) -> None:
     # tries it, fails and goes on to 2 MB with SRA bit 6 = 0 again; EDO never sets it, and clears it
     # when a warm boot left it set (SRA = C0h before POST: the dirty side's finding of 28 November
     # 2026, issue #189). The Trio64V+ tries 4 MB with EDO as well (POST-48, VP-MEM-4)
-    vplus = Machine.chip == 'vplus'                 # the S3 86C765 (Trio64V+); 'trio64' is the 86C764
+    edo4 = rom_has('HAS_4MB_EDO')                   # the image tries 4 MB with EDO too (its profile, POST-48)
+    edo1 = rom_has('HAS_EDO1') and Machine.chip == 'vplus'   # and the model's CR36 reads 00b, 1-cycle EDO
     for mb, fpm, code in ((1, False, 0x6), (2, False, 0x4), (2, True, 0x4), (4, True, 0x0)):
         m = _memsize_post(c, mb, fpm, _warm_sra)
         card = '%d MB %s card' % (mb, 'fast page' if fpm else 'EDO')
@@ -504,8 +513,8 @@ def t_memsize(c: RomCtx) -> None:
         bit6 = m.r['seq'].get(0x0A, 0) & 0x40
         check(bool(bit6) == (mb == 4), '%s: SRA bit 6 = %d after POST' % (card, bool(bit6)))
         set6 = any(w[0] == 'SR' and w[1] == 0x0A and w[2] & 0x40 for w in m.wlog or [])
-        check(set6 == (fpm or vplus), '%s: SRA bit 6 %s during POST' % (card, 'set' if set6 else 'never set'))
-        if vplus:
+        check(set6 == (fpm or edo4), '%s: SRA bit 6 %s during POST' % (card, 'set' if set6 else 'never set'))
+        if edo1:
             check(b'MB 1-cycle EDO ' in m.tty, '%s: sign-on %r, expected 1-cycle EDO (POST-47)' % (card, bytes(m.tty)))
     # memory-mapped I/O left on: A0000h-A7FFFh is the engine's (T32/64 13.3.1), so a memory test
     # through it finds no size and keeps the 1 MB code (A-5b); the model's CR36 bits 7-5 read back
@@ -944,14 +953,15 @@ def t_engine_warm(c: RomCtx) -> None:
 
 def t_vplus(c: RomCtx) -> None:
     """rom.post.trio64vplus: vplus is the S3 86C765 (Trio64V+), trio64 the S3 86C764 (Trio64; vgaemu.CHIPS).
-    The Trio64V+ rows of POST, built into 86c765.vbi (CHIP_765) and run on the Trio64V+ model
+    The Trio64V+ rows of POST, built into 86c765.vbi (its profile's HAS_x) and run on the Trio64V+ model
     (--chip 765) with CR2F 40h, 41h, 54h and CR6F bit 0 = 0 and 1: POST never reads CR6F (#267),
     so the Trio64-compatible mode takes the same rows. 3C3h = 01h is written after the unlock even
     though the chip answered the 46E8h wake-up (POST-46); CR65 bits 4-3 cleared from 18h
     (POST-50d); CR66 bit 3 cleared from 88h while bit 7 is still 1, bit 7 after (POST-50e, REG-2);
-    the sign-on names the chip, the memory size and 1-cycle EDO (POST-44, POST-47). 86c764.vbi on the Trio64 model
-    (86C764-P): no 3C3h write, CR65 bit 2 kept (its setup port select, from 1Ch to 04h), the CR66
-    order the same."""
+    the sign-on names the chip, the memory size and 1-cycle EDO (POST-44, POST-47). On the Trio64 model
+    (86C764-P): CR65 bit 2 kept (its setup port select, from 1Ch to 04h), the CR66 order the same.
+    The 3C3h write is the image's, on any model: 01h from an image whose profile has HAS_3C3_WAKE
+    (86c765.vbi), none from the others (86c764.vbi); the chip and the CR65 values are the model's."""
     vp = Machine.chip == 'vplus'
     cases = ((0x40, 0), (0x41, 0), (0x54, 0), (0x54, 1)) if vp else ((Machine.cr2f, 0),)
     saved = Machine.cr2f
@@ -966,8 +976,9 @@ def t_vplus(c: RomCtx) -> None:
             m.wlog = log
             m.post()
             check(m.r['cr6f_reads'] == 0, '%s: POST read CR6F %d times (#267)' % (what, m.r['cr6f_reads']))
-            check(m.p3c3 == ([0x01] if vp else []), '%s: 3C3h writes %s in POST, expected %s'
-                  % (what, m.p3c3, '01h' if vp else 'none'))
+            wake = rom_has('HAS_3C3_WAKE')          # the image's (its profile, POST-46), on any model
+            check(m.p3c3 == ([0x01] if wake else []), '%s: 3C3h writes %s in POST, expected %s'
+                  % (what, m.p3c3, '01h' if wake else 'none'))
             cr65, cr66 = m.r['crtc'].get(0x65, 0), m.r['crtc'].get(0x66, 0)
             want65 = 0x00 if vp else 0x04
             check(cr65 == want65 and cr66 & 0xC8 == 0, '%s: CR65/CR66 = %02Xh/%02Xh after POST, expected '
@@ -976,7 +987,7 @@ def t_vplus(c: RomCtx) -> None:
             clear3 = next((k for k, (new, old) in enumerate(w66) if old & 0x08 and not new & 0x08), None)
             check(clear3 is not None and w66[clear3][0] & 0x80, '%s: CR66 writes %s (new, old): bit 3 not '
                   'cleared while bit 7 = 1 (REG-2)' % (what, w66))
-            if vp:
+            if vp and rom_has('HAS_EDO1'):
                 # the size the model has (--vram), which POST finds (rom.post.memsize, POST-48)
                 want = 'S3 86C765 Video BIOS. Version '
                 check(want.encode() in m.tty, '%s: sign-on %r, expected %r' % (what, bytes(m.tty), want))
@@ -1057,12 +1068,56 @@ def t_once(c: RomCtx) -> None:
     check(m.mem(0x40, 4) == ivt, 'INT 10h %r after the warm reset, %r before' % (m.mem(0x40, 4), ivt))
 
 
+LAYER_MODES = (0x03, 0x07, 0x04, 0x06, 0x0D, 0x12, 0x13, 0x100, 0x101, 0x102, 0x104, 0x108, 0x10F, 0x111, 0x112)
+
+
+def t_layers(c: Ctx) -> str:
+    """rom.image.layers: generic code touches no extension register (src/rom/CLAUDE.md, "Layers").
+    Both images built from this source (build.py --chip, every profile, with --symbols) run on the
+    model: POST, then in a mode of each kind (LAYER_MODES: text, CGA, planar, 256 colours, VESA
+    text, planar, 8, 16 and 32 bits a pixel) the calls of romcompare.mode_calls, then
+    romcompare.GLOBAL_CALLS. Each access to CR2D and up, SR08 and up, 46E8h, 102h, 4AE8h or an
+    engine port is put on the routine responsible (layercheck.py: the innermost on the call stack
+    that is no access helper); none may be in a file of Layer: generic."""
+    from layercheck import LayerMachine, Symbols
+    from romcompare import BUF, GLOBAL_CALLS, mode_calls
+    sys.path.insert(0, os.path.join(REPO, 'src', 'rom'))
+    import chips
+    nasm = need_nasm()
+    fonts = os.path.join(c.build, 'fonts')
+    if not os.path.isdir(fonts):
+        raise Skip('%s not found (make fonts)' % fonts)
+    bad: list[str] = []
+    touched = 0
+    with tempfile.TemporaryDirectory() as td:
+        for chip in chips.codes():
+            rom, sym = os.path.join(td, chip + '.vbi'), os.path.join(td, chip + '.sym')
+            subprocess.run([sys.executable, os.path.join(REPO, 'src', 'rom', 'build.py'), '--nasm', nasm, '--fonts',
+                            fonts, '-o', rom, '--chip', chip, '--sha', '00000000', '--symbols', sym],
+                           check=True, capture_output=True)
+            m = LayerMachine(open(rom, 'rb').read()[:IMAGE], Symbols(sym))
+            m.post()
+            m.mu.mem_write(BUF * 16, bytes(b for i in range(0x8000) for b in (0x40 + i % 40, 0x10 + i % 0x70)))
+            for mode in LAYER_MODES:
+                calls = [{'ax': 0x4F02, 'bx': mode} if mode > 0xFF else {'ax': mode}]
+                for regs in calls + mode_calls(m.mem(0x484, 1)[0], struct.unpack('<H', m.mem(0x44A, 2))[0],
+                                               max(1, m.mem(0x485, 1)[0])):
+                    m.int10(**regs)
+            for regs in GLOBAL_CALLS:
+                m.int10(**regs)
+            touched += len(m.touched)
+            bad += ['%s.vbi %s' % (chip, b) for b in m.generic()]
+    check(not bad, 'generic code touches extension registers: ' + '; '.join(bad[:8]))
+    return '%d images, %d (register, routine) touches, none from generic code' % (len(chips.codes()), touched)
+
+
 # the tests of this module: name, test, categories (tests.py TAGS)
 TESTS: list[tuple[str, TestFn, str]] = [
     ('rom.image.header', RomTest(t_header), 'rom emu cleanroom clean'),
     ('rom.image.unchanged_by_post', RomTest(t_image), 'rom emu cleanroom clean'),
     ('rom.image.driver_reads', RomTest(t_driver_reads), 'rom vbe emu cleanroom clean'),
     ('rom.image.mclk_build', t_mclk_build, 'rom s3 emu cleanroom clean'),
+    ('rom.image.layers', t_layers, 'rom s3 emu cleanroom clean'),
     ('rom.image.dmt_timings', t_dmt_timings, 'vbe emu cleanroom clean'),
     ('rom.post.wake_and_return', RomTest(t_wake_and_return), 'rom emu cleanroom clean'),
     ('rom.post.signon', RomTest(t_signon), 'rom emu cleanroom clean'),

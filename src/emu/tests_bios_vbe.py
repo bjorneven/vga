@@ -54,7 +54,7 @@ Tests
       mode (VGA and S3 registers with CR67, SR15, SR18, 4AE8h, DAC, BIOS data, timing,
       the S3 keys as found, SR15 bit 5 pulsed), CX=08h restoring the S3 registers alone
   bios.vbe.pm
-      4F10h, VBE/PM 1.0 (spec C VBE-92 and VBE-133 to VBE-136; vbe/pm.inc): BL=00h
+      4F10h, VBE/PM 1.0 (spec C VBE-92 and VBE-133 to VBE-136; vga/vbe/pm.inc): BL=00h
       AX 004Fh, BL 10h, BH 07h; BL=01h with BH 00h, 01h, 02h and 04h sets SR0D bits 7-4 (VSYNC and
       HSYNC held at 0, T32/64 SR0D) with bits 3-0 kept, and BL=02h reads each state back, also one a
       program wrote to SR0D; BH 03h, 08h (reduced on), 10h, FFh and BL 03h, 80h, FFh refused (AX
@@ -80,7 +80,7 @@ Tests
       CR6F bit 0 = 0 and 1, and no mode set reads CR6F (#267)
   bios.vbe.tty
       Issues #74 and #77: AH=0Eh draws in the VESA packed modes 100h, 101h, 103h, 105h, 107h and the
-      direct colour modes 10Dh-117h, so DOS output is seen there (gfx/vesa.inc). In each mode that
+      direct colour modes 10Dh-117h, so DOS output is seen there (vga/gfx/vesa.inc). In each mode that
       fits 2 MB: "Hi" at the top left in colour 0Fh, every pixel of both cells the INT 43h glyph in the
       pixel of the DAC entry (the entry at 8 bits, else its colour packed by the mode's masks, tty_pixel),
       0 elsewhere, and the cursor after it; a cell whose lines lie in two 64 KB banks, in colour 07h;
@@ -92,7 +92,7 @@ Tests
       output calls: bios.vbe.output.
   bios.vbe.output
       Issue #74, Q-2026-11-25-6: with ModeAttributes D2 = 1 the other output calls draw in the VESA
-      packed and direct colour modes as in mode 13h (gfx/vesa.inc), in each mode that fits 2 MB:
+      packed and direct colour modes as in mode 13h (vga/gfx/vesa.inc), in each mode that fits 2 MB:
       AH=09h in colour BL on background BH, CX cells on into the next row, the cursor kept; AH=08h
       the code of a cell, 00h on a blank one; AH=06h up 2 and AH=07h down 1 on a window across the
       middle column (the engine lines split there in the modes of two engine lines a scan line), the
@@ -102,7 +102,7 @@ Tests
       AH=05h one page and the CRTC start of 4F07h kept; the caller's bank, CR50, CR40, the keys and
       indexes back as found.
   bios.vbe.scroll
-      The VESA scroll where the engine does not move the lines (gfx/vesascroll.inc, issue #331). The
+      The VESA scroll where the engine does not move the lines (s3-trio64/gfx/vesascroll.inc, issue #331). The
       window is left as it was, on purpose, when no CR50 width divides the line (4F06h 1000 pixels in
       101h: no engine command, memory unchanged) and when the window reaches past video memory (1 MB,
       4F06h 4096 pixels, 256 lines: the whole screen; a window of rows 0-9, inside it, does scroll). In
@@ -127,7 +127,7 @@ from unicorn.x86_const import (UC_X86_REG_AX, UC_X86_REG_BP, UC_X86_REG_BX, UC_X
                                UC_X86_REG_EFLAGS, UC_X86_REG_ES, UC_X86_REG_ESI, UC_X86_REG_IP, UC_X86_REG_SI,
                                UC_X86_REG_SP, UC_X86_REG_SS)
 from vgaemu import CHIPS, DdcMonitor, Machine, REGNAMES, budget_msg
-from testkit import (Ctx, FIFO_M, FIFO_M_VPLUS, Recorder, RomCtx, RomTest, Skip, TTY_MODES, TestFn, VBE12_HELD,
+from testkit import (Ctx, FIFO_M, FIFO_M_VPLUS, Recorder, RomCtx, RomTest, Skip, TTY_MODES, TestFn, VBE12_HELD, rom_has,
                      VBE12_LISTED, VBE12_MASKS, VBE12_MODES, bda, check, ddc_edid, fifo_cr54, tty_bytes,
                      tty_cell, tty_pixel, vesa_listed)
 
@@ -307,9 +307,9 @@ def _vbe_set_101(c: Ctx, m: Machine) -> None:
     check(not left, 'VBE-43: %d of %d bytes of video memory not cleared' % (left, len(m.vram)))
     cr, sr = m.r['crtc'], m.r['seq']
     # CR54: by MODE-137 the default build's 50.11 MHz gives M = 27 (D8h, MODE-136's value)
-    # with 2 MB and 13 with 1 MB (FIFO_M; issue #331); the Trio64V+ image 6 MCLKs in every mode, CR54 =
-    # 30h (FIFO_M_VPLUS, MODE-153; issue #364)
-    fifo_m = FIFO_M_VPLUS if Machine.chip == 'vplus' else FIFO_M[0x101][0 if Machine.vram == 1 else 1]
+    # with 2 MB and 13 with 1 MB (FIFO_M; issue #331); an image whose profile counts M in MCLKs (the
+    # Trio64V+'s, HAS_FIFO_M_MCLK) 6 MCLKs in every mode, CR54 = 30h (FIFO_M_VPLUS, MODE-153; issue #364)
+    fifo_m = FIFO_M_VPLUS if rom_has('HAS_FIFO_M_MCLK') else FIFO_M[0x101][0 if Machine.vram == 1 else 1]
     cr54 = fifo_cr54(fifo_m or 0)
     # CR31: MODE-127's 09h with bit 2, the 16-bit path (decision CR31-2, Q-2026-12-01-3, issue #186)
     want = {0x31: 0x0D, 0x32: 0x00, 0x13: 0x50, 0x0C: 0, 0x0D: 0, 0x69: 0, 0x6A: 0, 0x50: 0x40, 0x43: 0, 0x67: 0, 0x54: cr54,
@@ -344,7 +344,7 @@ def _vbe_set_101(c: Ctx, m: Machine) -> None:
     check((seg, off) == (fi['es'], fi['bp']), 'VBE-45: INT 43h %04X:%04X is not the 8x16 font' % (seg, off))
     r = m.int10(0x0F00)
     check(r['ax'] == 0x5040 and r['bx'] >> 8 == 0, 'VBE-45: AH=0Fh AX %04X, expected 5040h' % r['ax'])
-    # VBE-31 D2 = 1: each BIOS output function draws in 101h (gfx/vesa.inc, issue #74; in detail in
+    # VBE-31 D2 = 1: each BIOS output function draws in 101h (vga/gfx/vesa.inc, issue #74; in detail in
     # bios.vbe.output)
     m.mu.mem_write(0x8000, b'AB')
     for ax, kw in ((0x0C0F, dict(cx=10, dx=10)), (0x0941, dict(bx=0x000F, cx=5)),
@@ -598,7 +598,7 @@ def vbe12_info(mode: int, mb: int) -> tuple[int | None, ...]:
         need = pitch * y * (4 if planar else 1)
         fits = need <= mb << 20
         pages = min(255, (mb << 20) // need - 1) if fits else 0
-    # D2 (BIOS output, VBE-31): every mode but 104h (gfx/vesa.inc, issue #74; 104h is issue #75)
+    # D2 (BIOS output, VBE-31): every mode but 104h (vga/gfx/vesa.inc, issue #74; 104h is issue #75)
     attr = 0x02 | 0x08 | (0x01 if fits else 0) | (0x04 if mode != 0x104 else 0) | (0 if text else 0x10)
     win = (0x06, 0, 32, 32, 0xB800, 0, 0, 0) if text else (0x07, 0, 64, 64, 0xA000, 0, None, None)
     masks = VBE12_MASKS[bpp] if model == 6 else (0,) * 8
@@ -842,7 +842,7 @@ def vbe_mode_check(m: Machine, mode: int, mb: int, fresh: dict[str, int], err: l
         m.int10(0x4F05, bx=0, dx=0)
     vbe_line_start_check(m, mode, mb, chk)
     # the BIOS output: the text calls in the text modes, 102h and the packed and direct colour modes
-    # (D2 = 1, gfx/vesa.inc), nothing in 104h (D2 = 0)
+    # (D2 = 1, vga/gfx/vesa.inc), nothing in 104h (D2 = 0)
     m.int10(0x0200, dx=0)
     m.int10(0x0E41, bx=0x000F)
     m.sync()
@@ -1089,7 +1089,7 @@ def _s3_regs(m: Machine) -> dict[str, Any]:
 
 
 def t_vbe_state(c: Ctx) -> str:
-    """VBE 4F04h save/restore state (VBE12 6.6; state/svga.inc, the owner's decision of 24 November
+    """VBE 4F04h save/restore state (VBE12 6.6; s3-trio64/state/svga.inc, the owner's decision of 24 November
     2026): DL=00h sizes per CX 0-0Fh (the AH=1Ch blocks and 1Fh bytes for the S3 class), reserved CX bits
     ignored; DL=03h refused with nothing changed (VBE-2); for 101h, 103h, 102h (planar), 03h, 107h (CR67
     10h) and the direct colour modes 10Dh, 112h and 117h (CR67, SR15, SR18; those that fit), with a
@@ -1302,12 +1302,15 @@ def t_vbe_ddc(c: Ctx) -> str:
     transfer. Not judged here (project design choices of part C, reported in the result only): the
     answer of VBE-84 without a device (AX = 004Fh, BX = 0000h), and the bus times of VBE-104
     (vbe_ddc_call). The Trio32 and Trio64 models have no MMFF20 (their boards' DDC lines through the
-    General Output and Input Ports are not modelled): SKIP. The image with VBE/DDC is 86c765.vbi (make
-    check runs this test with it, suite.py --rom765); 86c764.vbi answers as VBE-84 and fails here on
-    the Trio64V+ model."""
+    General Output and Input Ports are not modelled): SKIP. The image with VBE/DDC is the one whose
+    profile has HAS_DDC, 86c765.vbi (make check runs this test with it, suite.py --rom765); an image
+    without it (86c764.vbi) answers as VBE-84 (bios.vbe.functions) and SKIPs here."""
     if not CHIPS[Machine.chip]['mmff20']:
         raise Skip('no serial port register MMFF20 on the %s model (DDC through the General Output and '
                    'Input Ports is not modelled)' % CHIPS[Machine.chip]['name'])
+    if not rom_has('HAS_DDC'):
+        raise Skip('the image has no VBE/DDC (its profile: HAS_DDC = 0); its 4F15h answers as VBE-84, '
+                   'bios.vbe.functions checks it')
     edid = ddc_edid()
     bad = edid[:0x7F] + bytes(((edid[0x7F] + 1) & 0xFF,))
     res = []
@@ -1371,26 +1374,32 @@ class StretchScl(DdcMonitor):
 
 
 def t_vbe_ddc_more(c: Ctx) -> str:
-    """(emulator only) 4F15h paths t_vbe_ddc does not reach (issue #331). On the Trio64V+ model with
-    86c765.vbi: a monitor that stretches the clock at every ninth rise for 5 reads of the lines (well
-    inside DDC_STRETCH, VBE-104) still gives the 128 bytes with AX = 004Fh; one that holds SCL LOW for
-    good makes BL = 01h fail (AX other than 004Fh, the buffer as it was, the lines released) without
-    hanging. On a Trio64 model (no MMFF20, VBE-84) the same image answers BL = 00h with AX = 004Fh and
-    BX = 0000h (no DDC level) and BL = 01h with AX other than 004Fh, nothing written."""
-    if Machine.chip != 'vplus':
-        raise Skip('the Trio64V+ model with 86c765.vbi (--chip 765)')
-    edid = ddc_edid()
-    m = c.machine()
-    mon = StretchScl(edid, 9, 5)
-    d = m.attach_ddc(mon)
-    ax = vbe_ddc_read(m, d, 'stretching monitor', ddc_found(m), edid, 1)
-    check(mon.stretched > 0, 'the monitor never held SCL LOW while the master read the lines')
-    m = c.machine()
-    stuck = StretchScl(edid, 9, -1)
-    d = m.attach_ddc(stuck)
-    r, buf = vbe_ddc_call(m, d, 'SCL held', ddc_found(m), 1, 0, 0)
-    check(r['ax'] != 0x004F and buf == b'\x55' * 128, 'SCL held LOW for good: AX=%04Xh, buffer %s'
-          % (r['ax'], 'kept' if buf == b'\x55' * 128 else 'written'))
+    """(emulator only) 4F15h paths t_vbe_ddc does not reach (issue #331), in an image whose profile has
+    HAS_DDC (86c765.vbi). On the Trio64V+ model: a monitor that stretches the clock at every ninth rise
+    for 5 reads of the lines (well inside DDC_STRETCH, VBE-104) still gives the 128 bytes with AX =
+    004Fh; one that holds SCL LOW for good makes BL = 01h fail (AX other than 004Fh, the buffer as it
+    was, the lines released) without hanging. On a Trio64 model (no MMFF20; ext_chip_match fails,
+    VBE-84), also when the suite runs the image there (765_on_764), the same image answers BL = 00h
+    with AX = 004Fh and BX = 0000h (no DDC level) and BL = 01h with AX other than 004Fh, nothing
+    written."""
+    if not rom_has('HAS_DDC'):
+        raise Skip('the image has no VBE/DDC (its profile: HAS_DDC = 0); its 4F15h answers as VBE-84, '
+                   'bios.vbe.functions checks it')
+    notes = []
+    if Machine.chip == 'vplus':
+        edid = ddc_edid()
+        m = c.machine()
+        mon = StretchScl(edid, 9, 5)
+        d = m.attach_ddc(mon)
+        ax = vbe_ddc_read(m, d, 'stretching monitor', ddc_found(m), edid, 1)
+        check(mon.stretched > 0, 'the monitor never held SCL LOW while the master read the lines')
+        m = c.machine()
+        stuck = StretchScl(edid, 9, -1)
+        d = m.attach_ddc(stuck)
+        r, buf = vbe_ddc_call(m, d, 'SCL held', ddc_found(m), 1, 0, 0)
+        check(r['ax'] != 0x004F and buf == b'\x55' * 128, 'SCL held LOW for good: AX=%04Xh, buffer %s'
+              % (r['ax'], 'kept' if buf == b'\x55' * 128 else 'written'))
+        notes = ['stretched %d reads: AX=%04X' % (mon.stretched, ax), 'SCL held: AX=%04X' % r['ax']]
     saved = Machine.chip
     try:
         Machine.chip = 'trio64'
@@ -1403,7 +1412,7 @@ def t_vbe_ddc_more(c: Ctx) -> str:
               % (r0['ax'], r0['bx'], r1['ax'], 'kept' if m.mem(0x30000, 128) == b'\x55' * 128 else 'written'))
     finally:
         Machine.chip = saved
-    return 'stretched %d reads: AX=%04X; SCL held: AX=%04X; Trio64: BL=00h BX=0000h' % (mon.stretched, ax, r['ax'])
+    return '; '.join(notes + ['Trio64: BL=00h BX=0000h'])
 
 
 def t_vbe_fifo_m(c: RomCtx) -> None:
@@ -1412,9 +1421,9 @@ def t_vbe_fifo_m(c: RomCtx) -> None:
     every mode, VESA and VGA, with every memory size: CR54 = 30h (MODE-153; issue #364); there with
     CR6F bit 0 = 0 (LPB) and 1 (compatible): the same values, and no mode set reads CR6F (#267: the
     image is for the LPB mode and never asks)."""
-    vp = Machine.chip == 'vplus'
+    vp = rom_has('HAS_FIFO_M_MCLK')                 # the image's FIFO M: MCLKs, one value (its profile)
     vga = fifo_cr54(FIFO_M_VPLUS) if vp else 0xF8
-    for mb, col, cr6f in ((1, 0, 0), (2, 1, 0), (4, 1, 0)) + (((2, 1, 1),) if vp else ()):
+    for mb, col, cr6f in ((1, 0, 0), (2, 1, 0), (4, 1, 0)) + (((2, 1, 1),) if Machine.chip == 'vplus' else ()):
         saved = Machine.vram, Machine.fast_page
         Machine.vram, Machine.fast_page = mb, True
         try:
@@ -1445,7 +1454,7 @@ def t_vbe_fifo_m(c: RomCtx) -> None:
 
 
 def tty_engine_k(line: int) -> int:
-    """The engine lines a scan line of line bytes is at 1 byte a pixel (gfx/vesascroll.inc): line / the
+    """The engine lines a scan line of line bytes is at 1 byte a pixel (s3-trio64/gfx/vesascroll.inc): line / the
     widest CR50 width (1600, 1280, 1152, 1024, 800, 640) that divides it; 1 is one BitBLT for a whole
     window, more one BitBLT a line and piece."""
     return line // next(w for w in (1600, 1280, 1152, 1024, 800, 640) if line % w == 0)
@@ -1502,7 +1511,7 @@ def tty_text_mode(m: Machine, mode: int) -> list[str]:
 
 def t_int10_vesa_text(c: Ctx) -> str:
     """Issues #74 and #77: AH=0Eh draws in the VESA packed modes 100h, 101h, 103h, 105h, 107h and the
-    direct colour modes 10Dh-117h, so DOS output is seen there (gfx/vesa.inc). In each mode that
+    direct colour modes 10Dh-117h, so DOS output is seen there (vga/gfx/vesa.inc). In each mode that
     fits 2 MB: "Hi" at the top left in colour 0Fh, every pixel of both cells the INT 43h glyph in the
     pixel of the DAC entry (the entry at 8 bits, else its colour packed by the mode's masks, tty_pixel),
     0 elsewhere, and the cursor after it; a cell whose lines lie in two 64 KB banks, in colour 07h;
@@ -1608,7 +1617,7 @@ def vesa_output_mode(m: Machine, mode: int) -> list[str]:
 
 def t_int10_vesa_output(c: Ctx) -> str:
     """Issue #74, Q-2026-11-25-6: with ModeAttributes D2 = 1 the other output calls draw in the VESA
-    packed and direct colour modes as in mode 13h (gfx/vesa.inc), in each mode that fits 2 MB:
+    packed and direct colour modes as in mode 13h (vga/gfx/vesa.inc), in each mode that fits 2 MB:
     AH=09h in colour BL on background BH, CX cells on into the next row, the cursor kept; AH=08h
     the code of a cell, 00h on a blank one; AH=06h up 2 and AH=07h down 1 on a window across the
     middle column (the engine lines split there in the modes of two engine lines a scan line), the
@@ -1646,7 +1655,7 @@ def vesa_scroll_case(m: Machine, rows: int, cols: int, fault: Callable[[], None]
 
 
 def t_int10_vesa_scroll(c: Ctx) -> str:
-    """The VESA scroll where the engine does not move the lines (gfx/vesascroll.inc, issue #331). The
+    """The VESA scroll where the engine does not move the lines (s3-trio64/gfx/vesascroll.inc, issue #331). The
     window is left as it was, on purpose, when no CR50 width divides the line (4F06h 1000 pixels in
     101h: no engine command, memory unchanged) and when the window reaches past video memory (1 MB,
     4F06h 4096 pixels, 256 lines: the whole screen; a window of rows 0-9, inside it, does scroll). In
@@ -1782,7 +1791,7 @@ def t_engine_clear(c: Ctx) -> str:
 
 
 def t_vbe_pm(c: Ctx) -> str:
-    """4F10h, VBE/PM 1.0 (VBE-92, VBE-133 to VBE-136; VBEPM 3.2; vbe/pm.inc): the capabilities, set and get
+    """4F10h, VBE/PM 1.0 (VBE-92, VBE-133 to VBE-136; VBEPM 3.2; vga/vbe/pm.inc): the capabilities, set and get
     of each state through SR0D bits 7-4 (T32/64 SR0D: bits 5-4 HSYNC, 7-6 VSYNC, 01b held at 0), the
     refusals, the keys and indexes as found. The state lasts (VBE-135, MODE-150; issue #365): after
     Standby, Suspend and Off, AH=00h 03h, 83h, 12h, 13h, 4F02h 0101h and 8103h (with Off every VESA mode

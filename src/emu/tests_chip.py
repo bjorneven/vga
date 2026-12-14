@@ -179,7 +179,7 @@ def t_streams_kept(c: Ctx) -> str:
     mode set a driver's MM81EC. After AH=00h 03h, 12h, 13h, 4F02h 101h, 8111h, 8114h and AH=00h 03h
     again: every register as before, nothing written or read through the window, CR53 = 00h (POST-50
     (a), MODE-152). The image on the Trio64 model, which has no such register (it may boot on a
-    Trio64, the same PCI ID), never opens the window (vplus_id)."""
+    Trio64, the same PCI ID), never opens the window (ext_chip_match)."""
     if not CHIPS[Machine.chip]['mmff20']:
         raise Skip('no Streams Processor on the %s model' % CHIPS[Machine.chip]['name'])
     want = {o: 0x1000_0000 * (o >> 2 & 7) + 0x0101_0101 * (o >> 2 & 0x1F) + o for o in range(0x8180, 0x8200, 4)}

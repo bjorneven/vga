@@ -17,7 +17,7 @@ before speed and size there.
     (chip rules `T64-...`, `PLL-n`, `REG-n`; spec A `POST-n`, `ROM-n`; spec B `MODE-101` and up;
     spec C `VBE-n`) or the generic VGA BIOS facts of
     [bios-rules.md](../../cleanroom-facts/s3/bios-rules.md) (`Bxx-n`, `BDA-n`, `TAB-n`, `MODE-1`
-    to `MODE-16`), checked to exist there;
+    to `MODE-28`), checked to exist there;
   - then, where it helps the reader verify, the allowlisted public source the rule rests on, by
     section, table or register (`T32/64 11.1`, `PCI 2.3 6.3.1.2`, `Ferraro 11.13.7`, `RBIL`,
     `VBE12 n`, `DMT`, `VGATEST`);
@@ -27,7 +27,7 @@ before speed and size there.
   Give enough to look it up and follow the code: the ID, the section, the register and bit
   names, and in a few words what the rule requires. Don't copy paragraphs, tables or register
   descriptions from the rules or the sources. The citation legend and the provenance statement
-  are at the top of [s3trio64.asm](s3trio64.asm); keep them current, and add a source to the
+  are at the top of [vga/rom.asm](vga/rom.asm); keep them current, and add a source to the
   legend only if [readings.md](../../cleanroom-facts/s3/cleanroom/readings.md) or the allowlist
   names it.
 - Nothing comes from a vendor BIOS: no code, tables, strings, labels, routine structure or comments
@@ -38,22 +38,22 @@ before speed and size there.
   of a file or routine on what is going on and where to read about it (a chapter or section of
   PCI 2.3, the S3 data book, Ferraro, RBIL or the IBM reference). Point to the book; do not repeat
   it beyond the minimum needed to follow the code.
-- Use the names in [defs.inc](defs.inc) (ports, BIOS data area fields, the INT 10h
+- Use the names in [vga/defs.inc](vga/defs.inc) (ports, BIOS data area fields, the INT 10h
   caller frame `[bp+CALLER_xx]`, the `SET_CR`/`MOD_CR`/`SET_SR`/`MOD_SR` macros) instead of bare
   numbers.
-- One topic per file: the main file (`s3trio64.asm`, `rom.asm` after the move to layers) holds the header, the init outline and the include list,
+- One topic per file: the main file ([vga/rom.asm](vga/rom.asm)) holds the header, the init outline and the include list,
   and its file map lists every file; the files of a topic are in a folder (`hw/`, `post/`,
   `mode/`, `palette/`, `font/`, `text/`, `gfx/`, `info/`, `state/`, `vbe/`, `tables/`), and the
   topic folders sit inside the folder of their layer ("Layers" below). Each
   `.inc` file starts with its path, what it holds and the sources it rests on. A file that grows
   past about 400 lines and holds more than one topic is split at its topic seams. A new INT 10h
-  function goes into the file of its group and into `int10_table` ([int10.inc](int10.inc)).
+  function goes into the file of its group and into `int10_table` ([vga/int10.inc](vga/int10.inc)).
 - The image layout is fixed and stays so (owner's decision): the code from offset 0, then the one
   block of free space (00h), then the mode data (the `modedata` section: the mode tables and the
   published tables of tables/), and the fonts last, ending at 7FFFh. New code goes in `.text`, new
   mode data in `modedata`, a new font in `fonts`; nothing goes after the fonts, and the free
   space stays one block between the code and the mode data. The sections are set at the top of
-  [s3trio64.asm](s3trio64.asm), and build.py prints the free space after each build.
+  [vga/rom.asm](vga/rom.asm), and build.py prints the free space after each build.
 - Shared routines: code that two or more places repeat, or nearly repeat with a parameter, goes
   into one routine when that saves space and reads at least as well; a routine with no caller is
   removed, and one left with a single short caller is folded back into it. The hot paths
@@ -69,7 +69,7 @@ general to the most specific. There is no vendor layer: nothing is shared betwee
 
 | Layer | Holds | Where | Rests on |
 | --- | --- | --- | --- |
-| generic | what any VGA does, and the VBE frame: INT 10h, BIOS data, standard modes, fonts, text and pixel output, the VBE functions' checks and blocks, the DDC2B protocol | `vga/` | `Bxx`, `BDA`, `TAB`, `MODE-1` to `MODE-16`, `VBE-n`; IBM, Ferraro, VGADOC, RBIL, VBE, I2C |
+| generic | what any VGA does, and the VBE frame: INT 10h, BIOS data, standard modes, fonts, text and pixel output, the VBE functions' checks and blocks, the DDC2B protocol | `vga/` | `Bxx`, `BDA`, `TAB`, `MODE-1` to `MODE-28`, `VBE-n`; IBM, Ferraro, VGADOC, RBIL, VBE, I2C |
 | family | all the vendor's code the family's book gives for every chip: POST, unlock, chip ID, clocks, banking, extended CRTC, display FIFO, graphics engine, memory sizing | `s3-trio64/` | T32/64 and the spec rows built on it |
 | chip | what one chip, or some chips, of the family do differently | profile values, `%if HAS_x` in family files, files of their own | the chip's book (db018) and its spec rows |
 
@@ -77,7 +77,7 @@ general to the most specific. There is no vendor layer: nothing is shared betwee
 
 - In the most general layer that covers every chip using it. What the code relies on decides,
   not which images need it today, and not a citation's ID (POST-46 is an 86C765 row). A generic
-  file may cite a chip's book for how a VGA register behaves there (CR22 in state/hwstate.inc).
+  file may cite a chip's book for how a VGA register behaves there (CR22 in vga/state/hwstate.inc).
 - Generic code touches no register or port the IBM VGA lacks: on the Trio64 CR2D and up, SR08
   and up, 46E8h, 4AE8h and the engine (CR22, CR24, CR26 are the VGA's). It calls a hook. The
   access macros and helpers (`SET_CR`, `cr_get`, ...) are generic.
@@ -112,7 +112,7 @@ general to the most specific. There is no vendor layer: nothing is shared betwee
   Generic ones (in `vga/hooks.inc`; `HAS_DDC`: the family provides the DDC hooks, else
   `vga/vbe/ddcnone.inc` answers 4F15h) are tested by generic code; a family's own (in
   `s3-trio64/hooks.inc`; `HAS_DDC_SERIAL`, `HAS_EDO1`, `HAS_4MB_EDO`, `HAS_3C3_WAKE`,
-  `HAS_FIFO_M_MCLK`) only by its code, with `%error` where one needs a generic one. Every
+  `HAS_STREAMS`, `HAS_FIFO_M_MCLK`) only by its code, with `%error` where one needs a generic one. Every
   profile defines all of them.
 - `vga/hooks.inc` is the contract: every routine generic code calls in a family, with its in,
   out and kept registers. Every family provides every hook (those of a generic capability where
@@ -137,8 +137,18 @@ general to the most specific. There is no vendor layer: nothing is shared betwee
   `<code>/` by the NEXTNAME chip code ([tools.md](../../tools.md)); one name per register in a
   family, after the data book's.
 
-Until the move is done (the refactor-video-rom skill, its status in its layers-map.md), files
-stay in their topic folders under src/rom and the main file is [s3trio64.asm](s3trio64.asm).
+**What the move taught** (issue #307)
+
+- A hook is a near call; most cost 3 to 10 bytes where they replace code in place. The whole move
+  cost 99 bytes in 86c764.vbi and 131 in 86c765.vbi; a split that needs a hook per line or per
+  bit belongs inside the family instead (`chip_clear_vram` takes the whole VESA clear,
+  `chip_window` the whole bank set and get).
+- Where generic code and the family share a frame (the VESA output, 4F15h), the generic locals
+  come first and the family's below a `*_CHIP` mark; the size of the family's part is a family
+  value, so the frame and the stack stay as they were.
+- A family routine may call a hook of its own family (`chip_post` runs `chip_video_on`).
+- A refactor is checked by `make rom-compare BASE=<ref>`: the writes to the registers in their
+  order too, not only the state they leave (issue #220 was an order of a mode set's steps).
 
 ## Rules from card runs
 
@@ -171,10 +181,10 @@ What the cards showed that the data book and the emulators do not; each comes wi
   power-on (setup register 46E8h), but the DSP-3364P (86C764X PnP) comes up with CR65 = 04h: the
   46E8h wake-up reaches nothing, every VGA port and B800h read FFh, and the picture stays black
   although the ROM runs. 3C3h = 01h wakes it. PCI does not move these ports; CR65 bit 2 is the
-  only choice. `vga_enable` ([hw/regs.inc](hw/regs.inc)) writes 46E8h, tests the sequencer index and writes 3C3h
+  only choice. `chip_video_on` ([s3-trio64/hw/ext.inc](s3-trio64/hw/ext.inc)) writes 46E8h, tests the sequencer index and writes 3C3h
   only when the chip does not answer. The emulator models such a board with
   `Machine.setup_3c3` (rom_test `wake3c3`). Issue #58. The 86c765.vbi image (the Trio64V+) also writes 3C3h = 01h
-  after the unlock, whatever the chip answered (POST-46, `post_wake` in [post/chip.inc](post/chip.inc), rom_test `vplus`).
+  after the unlock, whatever the chip answered (POST-46, `post_wake` in [s3-trio64/post/chip.inc](s3-trio64/post/chip.inc), rom_test `vplus`).
 - No text mode above 40 MHz. The data book asks for CR31 bit 6 (high speed text font fetch)
   and CR3A bit 5 above 40 MHz (T64-CLK-2). On the DSP-3364P, 132-column text at 41.5 MHz with
   CR31 bit 6 on locked up the machine soon after the mode set (at the latest at the next write to
@@ -200,7 +210,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   (VGAREGS on the 764X: CR53 10h before, 00h after). 86Box loads the font either way, so only a
   card run shows it; the emulator turns the A0000h window off while CR53 bit 4 or 4AE8h bit 5 is
   1 (rom_test `int10_cr53`). Issue #153. POST turns it off too, before the memory test
-  (`post_mmio_off`, [post/s3state.inc](post/s3state.inc)): a warm boot reaches POST before any
+  (`post_mmio_off`, [s3-trio64/post/s3state.inc](s3-trio64/post/s3state.inc)): a warm boot reaches POST before any
   mode set, and with it on no size held and a 2 MB card got the 1 MB code (rom_test `memsize`,
   issue #330).
 - The display FIFO M (CR54 bits 7-3) of a VESA mode is checked with drawing traffic, not on a still
@@ -208,8 +218,8 @@ What the cards showed that the data book and the emulators do not; each comes wi
   under Windows 98 when the mouse moved, on every 764 card, worst on the 1 MB VI-940 (32-bit bus,
   64-byte FIFO, the slowest DRAM straps). M is now the bound for an entry cycle of 9 MCLKs on each
   of the M + 1 cycles (T32/64 7.4, "6-9 MCLKs") within the time the installed memory's FIFO lasts,
-  so two values a mode (VM_FIFO1 for 1 MB, rom_test `vbe_fifo_m`), at the MCLK of the build
-  (MODE-137): build.py writes vbe/vesaparm.inc for its `--mclk` (tests.py `rom.image.mclk_build`). Test builds on the cards: at the
+  so two values a mode (the 1 MB one in ext_modes, rom_test `vbe_fifo_m`), at the MCLK of the build
+  (MODE-137): build.py writes s3-trio64/vbe/vesaregs.inc for its `--mclk` (tests.py `rom.image.mclk_build`). Test builds on the cards: at the
   bound clean, above it streaks. Issue #156; a measured M is planned in #157; Q-2026-11-26-2.
   Video playback writes harder than the desktop: in Windows Media Player at 800x600x16 the 1 MB
   VI-940 streaked at the bound's M = 3 (MPG much more than AVI) and was acceptable at 2 (issue
@@ -226,7 +236,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   in MCLKs, up to 63 (issue #293). Windows 98 under load with 30h: clean on the Hercules (2 MB);
   the STB (1 MB) is #308.
 - No mode set writes the Trio64V+ streams FIFO register MM81EC; POST writes it once
-  (`post_streams` in [post/s3state.inc](post/s3state.inc)). ROM 0.9.18 wrote it in every mode
+  (`post_streams` in [s3-trio64/post/s3state.inc](s3-trio64/post/s3state.inc)). ROM 0.9.18 wrote it in every mode
   set, as MODE-153 asks (#364): one 32-bit write of 00003000h through the A8000h MMIO window. On
   the STB Powergraph 64 (1 MB) Windows 98 then locked hard at the login (keyboard dead), and a
   second after it with the write moved after CR67, CR54 and CR60 and the engine idle. With the
@@ -246,7 +256,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   (V+ SR14 and SR18, the only clock and RAMDAC controls besides RESET, V+ 5 and 9.2) and bench tests
   on the card with our own ROM only: its VALIDATE and VGAREGS logs on good and black boots, test
   ROMs that ruled causes out, then the SR14 bit typed in DEBUG. `post_dclk_pll`
-  ([post/chip.inc](post/chip.inc)) does it on every chip (owner); the emulator models such a board
+  ([s3-trio64/post/chip.inc](s3-trio64/post/chip.inc)) does it on every chip (owner); the emulator models such a board
   with `Machine.dclk_dead` (rom_test `dclk_pll`). Issue #182.
 - The pixel clock PLL never runs on an invalid SR12/SR13. With SR15 bit 1 = 1 a MISC write with
   clock select 11b loads SR12/SR13 into the PLL (T64-PLL-1, POST-24). The VESA mode set wrote MISC
@@ -258,7 +268,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   on the card: one per suspect change since the last good Windows run, then `VGALOG /T` and
   `VBESHOW 103` in plain DOS, then POST writing a valid SR12/SR13 (the picture on every try). Now
   POST writes 61h/28h there (25.057 MHz, not loaded while MISC selects a fixed clock), and
-  `load_dclk` ([mode/s3regs.inc](mode/s3regs.inc)) writes the mode's own SR12/SR13 before MISC in
+  `load_dclk` ([s3-trio64/mode/s3regs.inc](s3-trio64/mode/s3regs.inc)) writes the mode's own SR12/SR13 before MISC in
   every VESA mode set (MODE-121's order), whatever a program left there; rom_test `dclk_load`.
   Issue #320.
 - The mode set touches the graphics engine first (4AE8h, the 9AE8h idle wait, CR40), before MISC

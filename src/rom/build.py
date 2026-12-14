@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the VBIOS, PCI option ROM from src/rom/s3trio64.asm.
+"""Build the VBIOS, PCI option ROM from src/rom/vga/rom.asm.
 
-Assembles s3trio64.asm with NASM, pads the code with 00h to a 32 KB image
+Assembles vga/rom.asm with NASM, pads the code with 00h to a 32 KB image
 (ROM-3), patches the expansion ROM checksum (offset 06h) so the sum of all
 image bytes is 0 mod 256, optionally overwrites the vendor/device IDs in the
 PCI data structure (the source has the Trio64's, 5333h:8811h), and writes the 32 KB image into
@@ -9,21 +9,24 @@ every 32 KB block of the part, byte for byte the same (ROM-4: the 64 KB part hol
 0000h and 8000h). The chip decodes a 64 KB ROM range and a board may map either half of it (the
 DSP-3364P maps the upper half, issue #78), so one file serves every board. A system BIOS that
 scans the ROM window for 55h AAh may find the second copy and call its init too; the init
-knows a repeated call by the INT 10h vector (s3trio64.asm init).
+knows a repeated call by the INT 10h vector (vga/rom.asm init).
 64 KB (--pad 64, the default) or 128 KB (--pad 128, four copies) parts are the usual sockets;
 --pad 32 is a 32 KB part, one copy.
 
 --mclk MHz is the memory clock POST loads, 50 to 70 MHz (default 50, both images), never 55 to 57 MHz
 (POST-23, MCLK-SKIP): the PLL setting nearest to it is computed here (mclk_pll, POST-23) and passed to
-NASM as MCLK_SR10/MCLK_SR11 (post/chip.inc post_mclk). The display FIFO M of the VESA modes depends
-on the MCLK too, so vbe/vesaparm.inc is written here for that MCLK (vesaparm.generate) into the
+NASM as MCLK_SR10/MCLK_SR11 (s3-trio64/post/chip.inc post_mclk). The display FIFO M of the VESA modes depends
+on the MCLK too, so s3-trio64/vbe/vesaregs.inc is written here for that MCLK (vesaparm.generate) into the
 temporary folder NASM runs in: NASM looks for an include in its current folder before the -i ones
 (NASM manual 4.6.1), so the build takes that file, not the tree's (the default MCLK's).
 
---chip picks the image: 764 (86c764.vbi, the default) or 765 (86c765.vbi), the same source with
-CHIP_765 defined, which adds VBE/DDC through the Trio64V+ serial port (vbe/ddc.inc, issue #136); the
-764 image answers 4F15h as a board without DDC lines (VBE-84). Both keep the Trio64's PCI IDs and
-run on either chip.
+--chip picks the image by its profile, s3-trio64/<chip>.inc: 764 (86c764.vbi, the default) or 765
+(86c765.vbi), the same source. NASM gets the profile as -DPROFILE and the main file includes it
+first; its capabilities (HAS_x) choose the chip's code, so the 765 image adds VBE/DDC through the
+Trio64V+ serial port (HAS_DDC, vga/vbe/ddc.inc, issue #136) and the 764 image answers 4F15h as a board
+without DDC lines (VBE-84). chips.py reads the profile for this script: the unit of the display
+FIFO M for vesaparm.py (HAS_FIFO_M_MCLK). Both profiles have the Trio64's PCI IDs (PCI_VENDOR,
+PCI_DEVICE), so both images run on either chip.
 
 A PCI 2.1 POST skips an image whose vendor/device IDs do not match the
 card (PCI 2.3 section 6.3.2), so pass the card's real IDs when it is not
@@ -35,7 +38,7 @@ tables it builds)
 are read from the --fonts folder, build/fonts by default.
 
 Usage: build.py --nasm PATH -o OUT [--chip 764|765] [--vendor 0x8086] [--device 0x1229]
-                [--pad 64] [--fonts build/fonts] [--mclk 50]
+                [--pad 64] [--fonts build/fonts] [--mclk 50] [--symbols FILE]
        build.py --bump      (the ROM version a.b.c becomes a.b.c+1, see VERSION)
 Out: a --pad KB file: the image in each 32 KB block, each copy with a valid checksum. It prints
 the free space of the image: the bytes between the code and the mode data (NASM's section map).
@@ -50,8 +53,10 @@ import subprocess
 import sys
 import tempfile
 
-SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "s3trio64.asm")
-sys.path.insert(0, os.path.dirname(SRC))
+ROM = os.path.dirname(os.path.abspath(__file__))             # src/rom: the layer folders below it
+SRC = os.path.join(ROM, "vga", "rom.asm")
+sys.path.insert(0, ROM)
+import chips  # noqa: E402
 import vesaparm  # noqa: E402
 import vgaparm  # noqa: E402
 FONT_FILES = ("VGA-ROM.F08", "VGA-ROM.F14", "ROM8X16.BIN", "ALT9X14.BIN", "ALT9X16.BIN")
@@ -60,7 +65,7 @@ IMAGE_SIZE = 32 * 1024
 # that changes src/rom (build.py --bump, make rom-bump; src/rom/CLAUDE.md). The sign-on shows
 # "Version <VERSION>" and "Build reinVGA-<VERSION>-<short SHA of the last src/rom commit>", both
 # padded (ABC_FIELD, VERSION_FIELD); VALIDATE (VROMID) and VGALOG read the second.
-VERSION = "0.9.23"
+VERSION = "0.9.24"
 # the sign-on's version field, padded with trailing spaces to this many characters, so the banner
 # is as long, and POST makes as many INT 10h calls, whatever the version, the SHA and the "+"
 # (project choice: a NUL would end the string early and change the count again)
@@ -97,7 +102,7 @@ def version(sha: str | None) -> str:
     a commit outside src/rom then leaves the image as it was, so a ROM built, flashed and tested
     stays the image the newer commit builds (return export RX-15; project choice, issue #34)."""
     if sha is None:
-        here = os.path.dirname(SRC)
+        here = ROM
         try:
             sha = subprocess.run(["git", "log", "-1", "--format=%H", "--", "."], cwd=here,
                                  capture_output=True, text=True, check=True).stdout.strip()[:8]
@@ -137,7 +142,7 @@ def mclk_sra(mhz: float) -> int:
     """SRA bit 7 POST writes (post_sr; no mode set writes SRA, MODE-150), for an MCLK of mhz: 2-MCLK
     CPU writes below 57 MHz, where the data book says the bit "improves performance" (T32/64 SRA; V+
     SRA), 3-MCLK writes at 57 MHz and above; spec A POST-20 and its open question 5 (the bit passed the VRAM test on the VI-940);
-    mode/s3regs.inc has the card measurements (issue #186)."""
+    s3-trio64/mode/s3regs.inc has the card measurements (issue #186)."""
     return 0x80 if mhz < 57.0 else 0x00
 
 
@@ -165,7 +170,7 @@ def mclk_pll(mhz: float) -> tuple[int, int]:
 def free_bytes(mapfile: str) -> int:
     """the free space of the image, from NASM's section map ([map sections], NASM manual 8.1.4):
     the bytes between the end of .text and the start of modedata, the one block of 00h the
-    image keeps for growth (s3trio64.asm, the sections)."""
+    image keeps for growth (vga/rom.asm, the sections)."""
     with open(mapfile) as f:
         text = f.read()
     stop = re.search(r"^\s*\S+\s+\S+\s+([0-9A-F]+)\s+[0-9A-F]+\s+\S+\s+\.text$", text, re.M)
@@ -173,6 +178,17 @@ def free_bytes(mapfile: str) -> int:
     if not stop or not start:
         die("no .text or modedata line in the NASM map %s" % mapfile)
     return int(start.group(1), 16) - int(stop.group(1), 16)
+
+
+def write_symbols(mapfile: str, path: str) -> None:
+    """The labels of the .text section in NASM's map ([map symbols]), local ones (with a dot) left
+    out: "offset label" lines, the offset in hex."""
+    with open(mapfile) as f:
+        text = f.read().partition("-- Symbols")[2]     # the section summary above has headings too
+    part = text.split("---- Section .text", 1)[1].split("---- Section", 1)[0] if "---- Section .text" in text else ""
+    rows = re.findall(r"^\s+([0-9A-F]+)\s+[0-9A-F]+\s+([A-Za-z_]\w*)$", part, re.M)
+    with open(path, "w") as f:
+        f.writelines("%s %s\n" % row for row in rows)
 
 
 def bump() -> None:
@@ -201,8 +217,9 @@ def main() -> None:
                          " this file and stop; a and b are set by hand")
     ap.add_argument("--fonts", default=os.path.join("build", "fonts"),
                     help="folder of the fonts and alternate tables (gilfonts.py -o)")
-    ap.add_argument("--chip", choices=("764", "765"), default="764",
-                    help="the image: 764 (the default) or 765, which adds VBE/DDC (CHIP_765)")
+    ap.add_argument("--chip", choices=chips.codes(), default="764",
+                    help="the image, by its profile s3-trio64/<chip>.inc: 764 (the default) or 765,"
+                         " which adds VBE/DDC (HAS_DDC)")
     ap.add_argument("--vendor", help="vendor ID to write (hex, e.g. 0x8086)")
     ap.add_argument("--device", help="device ID to write (hex, e.g. 0x1229)")
     ap.add_argument("--sha", help="the commit for the sign-on (default: the last commit that"
@@ -211,6 +228,9 @@ def main() -> None:
                     help="the memory clock POST loads, in MHz, %g to %g but not %g to %g"
                          " (default %g); the nearest PLL setting is taken (POST-23), e.g. 60"
                          " gives 59.96" % (MCLK_MIN, MCLK_MAX, MCLK_SKIP[0], MCLK_SKIP[1], MCLK_DEFAULT))
+    ap.add_argument("--symbols", metavar="FILE",
+                    help="also write the code's labels to FILE, one \"offset label\" line each (hex, the"
+                         " .text section of NASM's map), for the emulator's layer check")
     ap.add_argument("--pad", type=int, default=PAD_KB,
                     help="the file size in KB, the image repeated in every 32 KB block"
                          " (ROM-4): 64 for a 64 KB EEPROM (the default), 128 for a"
@@ -240,28 +260,31 @@ def main() -> None:
                 % (name, args.fonts, args.fonts))
 
     ver = version(args.sha)
+    profile = chips.load(args.chip)
     with tempfile.TemporaryDirectory() as td:
         binfile = os.path.join(td, "hello.bin")
         mapfile = os.path.join(td, "hello.map")
-        # the fonts are the last bytes of the image: s3trio64.asm places them by their total size
+        # the fonts are the last bytes of the image: vga/rom.asm places them by their total size
         font_bytes = sum(os.path.getsize(os.path.join(args.fonts, n)) for n in FONT_FILES)
-        os.mkdir(os.path.join(td, "vbe"))
-        with open(os.path.join(td, "vbe", "vesaparm.inc"), "w") as f:
-            f.write(vesaparm.generate(vgaparm.VGAREF, mhz, args.chip))
+        os.makedirs(os.path.join(td, "s3-trio64", "vbe"))
+        with open(os.path.join(td, vesaparm.OUT[1]), "w") as f:     # the FIFO M is the S3 registers'
+            f.write(vesaparm.generate(vgaparm.VGAREF, mhz, profile.has("HAS_FIFO_M_MCLK"))[1])
         r = subprocess.run([nasm, "-f", "bin", "-DFONT_BYTES=%d" % font_bytes]
                            + ['-DREIN_VERSION="%s"' % field(ver), '-DREIN_ABC="%s"' % abc_field(ver)]
                            + ["-DMCLK_SR10=0x%02X" % sr10, "-DMCLK_SR11=0x%02X" % sr11]
                            + ["-DMCLK_SRA=0x%02X" % mclk_sra(mhz)]
-                           + (["-DCHIP_765"] if args.chip == "765" else [])
-                           + ["--before", "[map sections %s]" % mapfile] + [
+                           + ['-DPROFILE="%s"' % profile.path]
+                           + ["--before", "[map sections symbols %s]" % mapfile] + [
                             "-i", os.path.abspath(args.fonts) + os.sep,
-                            "-i", os.path.dirname(SRC) + os.sep,     # the topic folders
+                            "-i", ROM + os.sep,     # the paths of the includes are from src/rom
                             "-o", binfile, SRC], cwd=td)
         if r.returncode:
             die("NASM failed with exit code %d" % r.returncode)
         with open(binfile, "rb") as f:
             rom = bytearray(f.read())
         free = free_bytes(mapfile)
+        if args.symbols:
+            write_symbols(mapfile, args.symbols)
 
     if len(rom) > IMAGE_SIZE:
         die("assembled code is %d bytes, larger than the %d byte image"

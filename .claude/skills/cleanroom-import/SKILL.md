@@ -80,7 +80,7 @@ The script ([import_export.py](import_export.py)) does the mechanical part:
 
 Resolve every conflict by hand. Usually it is a line both sides changed, and the result is the
 export's text in our link form. Fix every reference the script lists. A reference in `src/rom` (the
-citation key in `src/rom/s3trio64.asm`) changes the ROM image, so run `make rom-bump`
+citation key in `src/rom/vga/rom.asm`) changes the ROM image, so run `make rom-bump`
 ([src/rom/CLAUDE.md](../../../src/rom/CLAUDE.md)). A new file the export cites from `standards/`
 goes in with a line in `standards/README.md`.
 

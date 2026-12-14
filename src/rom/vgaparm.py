@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Write src/rom/tables/vgaparm.inc, the video parameter table, from VGATEST's tables and Ferraro Table 9.6.
+"""Write src/rom/vga/tables/vgaparm.inc, the video parameter table, from VGATEST's tables and Ferraro Table 9.6.
 
-    python3 src/rom/vgaparm.py [-o src/rom/tables/vgaparm.inc]
+    python3 src/rom/vgaparm.py [-o src/rom/vga/tables/vgaparm.inc]
     python3 src/rom/vgaparm.py --check     exit 1 when vgaparm.inc differs from what it generates
-    python3 src/rom/vgaparm.py --dac256 src/rom/tables/dac256.inc   (the mode 13h palette only)
+    python3 src/rom/vgaparm.py --dac256 src/rom/vga/tables/dac256.inc   (the mode 13h palette only)
 
 Two public sources, both in this repository, and the rules below; no other value:
 
@@ -28,12 +28,13 @@ The entries (TAB-14, TAB-15) and the rule each follows:
 - 19h, mode 07h at 400 lines: MISC and CRTC from VGATEST's mono record, SR, GR and AR from Table
   9.6's column 07h, with AR13 = 08h (mono400).
 - 13h-16h, modes 00h-03h at 350 lines: the same mode's 400-line CRTC from VGATEST with the
-  vertical timing and MISC of mode 10h (VGATEST's 350-line mode), the 14-line cell in CR09-0B;
-  SR, AR10-13 and GR from Table 9.6's 200-line column of the mode (8 dots, MODE-12), AR00-0Fh the
-  EGA palette (text350).
+  vertical timing and MISC of mode 10h (VGATEST's 350-line mode; project choice: no public source
+  prints these registers; MODE-11: 350-line text has 350 lines at 70 Hz, as 10h), the 14-line
+  cell in CR09-0B and the cursor 0Bh/0Ch (B00-18, project choice); SR, AR10-13 and GR from Table
+  9.6's 200-line column of the mode (8 dots, MODE-12), AR00-0Fh the EGA palette (text350).
 - 07h, mode 07h at 350 lines: from entries 19h and 16h (mono07_350).
 - 08h-0Ch (no VGA modes, MODE-1) and 0Fh, 10h (modes 0Fh, 10h with 64 KB; a VGA has 256 KB,
-  TAB-15): 64 zero bytes.
+  TAB-15): 64 zero bytes (project choice: TAB-15, a VGA uses 11h and 12h).
 
 Bytes 00h-04h (columns, rows - 1, character height, page length) come from VGATEST's state block
 of the mode; at 200 and 350 lines the character height is the cell's (MODE-3: 8 and 14 lines) and
@@ -55,7 +56,7 @@ FERRARO = os.path.join(HERE, '../../cleanroom-facts/s3/cleanroom/primary-extract
 FERRARO_9_6 = os.path.join(HERE, '../../cleanroom-facts/s3/cleanroom/primary-extracts/'
                            'ferraro-table-9-6-control-register-initial-values.md')
 VGAREF = os.path.join(HERE, '../tools/validate/vgaref.inc')
-OUT = os.path.join(HERE, 'tables', 'vgaparm.inc')
+OUT = os.path.join(HERE, 'vga', 'tables', 'vgaparm.inc')
 
 # TAB-14/TAB-15: parameter table entry -> (rule, mode); entries not named are 64 zero bytes
 ENTRIES = {
@@ -131,13 +132,15 @@ def dac_col(path: str) -> list[int]:
 
 
 def write_dac256(vgaref: str, path: str) -> None:
-    """src/rom/tables/dac256.inc: dac_col_tab, the 256-colour default palette of mode 13h (dac_col)."""
+    """src/rom/vga/tables/dac256.inc: dac_col_tab, the 256-colour default palette of mode 13h (dac_col)."""
     col = dac_col(vgaref)
-    out = ['; tables/dac256.inc - the 256-colour default DAC palette of mode 13h (B00-10), entries',
+    out = ['; vga/tables/dac256.inc - the 256-colour default DAC palette of mode 13h (B00-10), entries',
            '; 00h-FFh, red, green, blue (6 bits): VGATEST DAC.COL as src/tools/validate/vgaref.inc carries',
            '; it (dac_col), checked entry for entry against Ferraro Table 8.14 (cleanroom/primary-extracts).',
            '; 16 CGA colours, 16 greys, then nine hue rings. Written by src/rom/vgaparm.py --dac256; do not',
            '; edit.',
+           '; Layer: generic',
+           '; For a newcomer: the colour registers and their defaults are Ferraro 8.3, 8.3.5.',
            'dac_col_tab:']
     for k in range(0, 256 * 3, 12):
         out.append('        db ' + ','.join('0x%02X' % b for b in col[k:k + 12]))
@@ -248,10 +251,11 @@ def text350(s: Sources, mode: int) -> list[int]:
     """Text mode 00h-03h at 350 lines, 8x14 cells (MODE-3) at 640 or 320 dots (MODE-12): the
     400-line CRTC of the mode from VGATEST (the horizontal timing of the 640-dot line is the same,
     Table 9.6's 200-line column agrees in CR00-05), with the vertical timing (VERTICAL) and MISC
-    (A3h: the 25 MHz clock, 350-line sync polarities) of mode 10h, VGATEST's 350-line mode. CR09
-    keeps the 400-line bits 7-5 with a 14-line cell; the cursor (CR0A/0B) sits on the same lines
-    from the bottom of the cell as VGATEST's 400-line cursor does (0Dh/0Eh in 16 lines, so 0Bh/0Ch
-    in 14). SR, AR10-13 and GR from Table 9.6's 200-line column of the mode (8 dots), AR00-0Fh the
+    (A3h: the 25 MHz clock, 350-line sync polarities) of mode 10h, VGATEST's 350-line mode
+    (project choice: no public source prints these registers; MODE-11: 350-line text has 350
+    lines at 70 Hz, as 10h). CR09 keeps the 400-line bits 7-5 with a 14-line cell; the cursor
+    (CR0A/0B) sits on the same lines from the bottom of the cell as VGATEST's 400-line cursor does
+    (0Dh/0Eh in 16 lines, so 0Bh/0Ch in 14; B00-18, project choice). SR, AR10-13 and GR from Table 9.6's 200-line column of the mode (8 dots), AR00-0Fh the
     EGA palette (B00-11)."""
     cr = s.crtc(mode)
     cr10 = s.crtc(0x10)
@@ -296,8 +300,9 @@ def generate(vgaref: str) -> str:
     entries = {n: rules[r](s, m) for n, (r, m) in ENTRIES.items() if r in rules}
     entries[0x07] = mono07_350(entries[0x19], entries[0x16])
     assert entries[0x18][:5] == [80, 24, 16, 0x00, 0x10], entries[0x18][:5]   # 03h: 80x25, 9x16, 1000h
-    out = ['; tables/vgaparm.inc - the video parameter table (bios-rules TAB-13 to TAB-15): 29 entries',
+    out = ['; vga/tables/vgaparm.inc - the video parameter table (bios-rules TAB-13 to TAB-15): 29 entries',
            '; of 64 bytes.',
+           '; Layer: generic',
            '; Written by src/rom/vgaparm.py from VGATEST\'s published tables (PC Tech Journal, November',
            '; 1988; src/tools/validate/vgaref.inc: MISC, CRTC and the geometry) and Ferraro Table 9.6',
            '; (SR, AR and GR; every register at 200 lines) with the errata of bios-rules "Sources',
@@ -305,6 +310,7 @@ def generate(vgaref: str) -> str:
            '; entry is named in its comment. Do not edit: change the script and run it again.',
            '; Entry: 00h columns, 01h rows - 1, 02h character height, 03h-04h page length, 05h-08h SR01-04,',
            '; 09h MISC, 0Ah-22h CR00-18, 23h-36h AR00-13, 37h-3Fh GR00-08.',
+           '; For a newcomer: the table and its pointers are Ferraro 9.2.2 and 9.5.5, Tables 9.29-9.31.',
            'vgaparm:']
     for n in range(0x1D):
         if n in ZERO:
@@ -323,7 +329,7 @@ def main() -> None:
     ap.add_argument('-o', default=OUT)
     ap.add_argument('--check', action='store_true', help='exit 1 when -o differs from what is generated')
     ap.add_argument('--dac256', metavar='FILE',
-                    help='write only the 256-colour default palette (dac_col_tab) to FILE, src/rom/tables/dac256.inc')
+                    help='write only the 256-colour default palette (dac_col_tab) to FILE, src/rom/vga/tables/dac256.inc')
     a = ap.parse_args()
     if a.dac256:
         write_dac256(VGAREF, a.dac256)

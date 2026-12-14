@@ -86,8 +86,12 @@ In a pull request, the rom job fails if src/rom changed (its Markdown files apar
   ROM's code: POST, INT 10h, VBE, every standard mode, the fonts and tables as INT 10h returns
   them) and `765_tools` (the VALIDATE and S3TESTS groups `post`, `core`, `vgamodes`, `biosfn` and
   `vesafn`). The two images share their data (the fonts and the mode and parameter tables, the
-  last 13 KB, are at the same addresses), but the `CHIP_765` code early in POST moves nearly every
-  routine after it, so the code of the 765 image is a build of its own and is tested as one. The
+  last 13 KB, are at the same addresses), but the 765 profile's code early in POST moves nearly every
+  routine after it, so the code of the 765 image is a build of its own and is tested as one. A
+  third group, `765_on_764`, runs the 765 image on the Trio64 model, where it may boot (the same PCI
+  IDs): the tests take what the image does from its profile (`testkit.rom_has`, tests.py
+  `--rom-chip`, else the image's name) and the hardware from the model, so there 4F15h answers "no
+  DDC" and no streams register is written. The
   tests of the tools themselves and the long runs (VGATEST, VBESHOW, the whole VALIDATE runs) stay
   on `86c764.vbi` alone. On the two-core runner the two groups add about 35 s.
 - The tests whose result depends on the video memory size (`VRAM_GROUPS` in suite.py: the VBE

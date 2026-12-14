@@ -8,7 +8,7 @@ cleared to cross", owner decision 18 November 2026). This script downloads
 the copy of the archive in this repository's ci_files release (or reads a
 copy given with --zip, or the origin's with --url), checks the files
 against the SHA-256 hashes of that entry and writes them to the output
-folder, where s3trio64.asm includes them:
+folder, where vga/rom.asm includes them:
 
   VGA-ROM.F08   8x8, 256 glyphs of 8 bytes (2048 bytes)
   VGA-ROM.F14   8x14, 256 glyphs of 14 bytes (3584 bytes)
@@ -51,7 +51,7 @@ With the files of the allowlist that gives 18 characters in each table.
 The widened 9x14 glyphs and the narrowed 8x16 glyphs are modified versions
 of Gil's glyphs, and his notice asks that modified versions of his fonts not
 cause confusion: they are labelled as ours wherever they appear (FONTS.TXT
-ships next to the ROM, see also bios.md and s3trio64.asm). The 8x8 and
+ships next to the ROM, see also bios.md and vga/rom.asm). The 8x8 and
 8x14 fonts and the 9x16 alternates are his glyphs, unmodified.
 
 A mirror may repackage the archive, so the file hashes are the check, not

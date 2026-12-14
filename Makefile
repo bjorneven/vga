@@ -17,6 +17,10 @@
 #                 that depend on the chip again on the Trio64V+ model with 86c765.vbi (the 765
 #                 group), and the tests of the ROM's code on that image (765_rom, 765_tools); ROM=<image> and ROM765=<image> run it on other images, CHIP=764x another
 #                 Trio64 model for the other tests)
+#   make layers   (src/rom/layers.py: the ROM source against its layer rules, src/rom/CLAUDE.md
+#                 "Layers"; make check and CI run it)
+#   make rom-compare BASE=<git ref>   (a refactor: are this tree's ROMs the same as BASE's? byte for
+#                 byte, else every INT 10h call of src/emu/romcompare.py side by side in the emulator)
 #   make clean   (empty build/, so the next make rebuilds the tools and the ROM)
 #   make return-export DIR=../out [ROMDIR=folder] [CARDLOGS=folder] [QUESTIONS=file]
 #                (the return export to the dirty side, return/return_export.py: every *.vbi in
@@ -44,10 +48,12 @@ TOOLS = build/VALIDATE.COM build/S3TESTS.COM build/VBESHOW.COM build/VGASHOW.COM
 VBIOS764 = build/video/rein/86c764.vbi
 VBIOS765 = build/video/rein/86c765.vbi
 VBIOS = $(VBIOS764) $(VBIOS765)
-# the ROM source: s3trio64.asm and the .inc files it includes, in src/rom and its topic folders
-ROM_INCS = $(wildcard src/rom/*.inc src/rom/*/*.inc)
-# build.py and what it writes vbe/vesaparm.inc with for the build's MCLK (the display FIFO M, MODE-137)
-ROM_GEN = src/rom/build.py src/rom/vesaparm.py src/rom/vgaparm.py src/tools/validate/vgaref.inc
+# the ROM source: the main file and the .inc files it includes, at any depth under src/rom (the
+# layer folders vga/ and s3-trio64/, their topic folders, the chip folders)
+ROM_INCS = $(shell find src/rom -name '*.inc')
+# build.py, chips.py (it reads the profiles) and what it writes vga/vbe/vesamodes.inc with for the
+# build's MCLK (the display FIFO M, MODE-137)
+ROM_GEN = src/rom/build.py src/rom/chips.py src/rom/vesaparm.py src/rom/vgaparm.py src/tools/validate/vgaref.inc
 # PAD (the file size in KB, the image in every 32 KB block) is not a prerequisite of $(VBIOS):
 # after changing it, make clean first
 PAD ?= 64
@@ -180,7 +186,7 @@ build/FONTS.TXT: src/rom/FONTS.TXT | build
 # the VBIOS, PCI option ROM: the 32 KB image in every 32 KB block of PAD KB (ROM-4), one image per
 # chip, 86c764.vbi and 86c765.vbi (build.py --chip, the number in the name); VENDOR/DEVICE = another
 # card's IDs (the images have the Trio64's, 5333:8811, which the Trio64V+ shares, POST-43).
-build/video/rein/86c%.vbi: src/rom/s3trio64.asm $(ROM_INCS) $(ROM_GEN) $(FONTS) build/sha.txt build/mclk.txt | build/video/rein
+build/video/rein/86c%.vbi: src/rom/vga/rom.asm $(ROM_INCS) $(ROM_GEN) $(FONTS) build/sha.txt build/mclk.txt | build/video/rein
 	python3 src/rom/build.py --nasm "$(NASMBIN)" --fonts build/fonts -o $@ --chip $* --pad $(PAD) $(if $(MCLK),--mclk $(MCLK)) $(if $(VENDOR),--vendor $(VENDOR)) $(if $(DEVICE),--device $(DEVICE))
 
 vbios: $(VBIOS) $(NOTICE)
@@ -189,6 +195,15 @@ vbios: $(VBIOS) $(NOTICE)
 # changes src/rom; a and b are set by hand
 rom-bump:
 	python3 src/rom/build.py --bump
+
+layers:
+	python3 src/rom/layers.py
+
+# make rom-compare BASE=<git ref>: is the ROM of the working tree the same as BASE's? Both images of
+# each, built with one build number and this tree's VERSION, byte for byte, else side by side in the
+# emulator on every model of the chip (src/emu/romcompare.py; AGENTS.md, "Verifying a change")
+rom-compare: fonts | nasm-check
+	python3 src/emu/romcompare.py --base "$(BASE)" --nasm "$(NASMBIN)"
 
 vbios-test: $(VBIOS)
 	python3 src/emu/rom_test.py $(VBIOS764)
@@ -223,6 +238,7 @@ typecheck:
 # XFAIL, so only a new failure fails (exit code 1); first, the generated tables must be what their
 # generators write from the public sources
 check: tools $(if $(ROM),,$(VBIOS764)) $(if $(ROM765),,$(VBIOS765)) | nasm-check
+	python3 src/rom/layers.py
 	python3 src/tools/validate/vgaref.py --check
 	python3 src/rom/vgaparm.py --check
 	python3 src/rom/vesaparm.py --check
@@ -236,4 +252,4 @@ clean:
 
 FORCE:
 
-.PHONY: all tools nasm-check clean FORCE fonts return-export return-export-test typecheck rom-bump vbios vbios-test check
+.PHONY: all tools nasm-check clean FORCE fonts return-export return-export-test typecheck layers rom-bump rom-compare vbios vbios-test check

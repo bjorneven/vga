@@ -86,7 +86,7 @@ CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # g
     '764x': ('764x', (), ('rom.post.signon', 'rom.post.memsize', 'rom.post.warm_boot_state', 'bios.vbe.fifo_m', 's3tests.post', 's3tests.764',
                           'model.sr8_readback', 'tool.s3tests.mclk_board', 'tool.s3tests.cr54_reserved', 's3tests.whole')),
     # The 86c765.vbi image's own build: its data (the fonts, the mode and parameter tables, the
-    # last 13 KB) is where 86c764.vbi has it, but the CHIP_765 code early in POST (post/chip.inc)
+    # last 13 KB) is where 86c764.vbi has it, but the 765 profile's code early in POST (s3-trio64/post/chip.inc)
     # moves nearly every routine after it, so the tests that run the ROM's code run once more on
     # this image (POST, INT 10h, VBE, the modes and the tables as INT 10h returns them).
     # 765_rom: the emulator tests of the ROM alone, rom.*, bios.* and app.* (a name ending in a dot
@@ -97,7 +97,17 @@ CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # g
     '765_tools': ('765', (),
                   ('validate.post', 'validate.core', 'validate.vgamodes', 'validate.biosfn', 'validate.vesafn',
                    's3tests.post', 's3tests.core', 's3tests.vgamodes', 's3tests.vesafn')),
+    # 86c765.vbi on the Trio64 model (86C764-P): the image's own rows on a chip of its family that
+    # shares its PCI IDs (POST-43), which its profile's capabilities do not ask about (the 3C3h write,
+    # 4 MB of EDO, the FIFO M) or check with ext_chip_match first (4F15h answers "no DDC", VBE-84;
+    # no streams register written). The tests take the image from its profile (testkit.rom_has).
+    '765_on_764': ('764p', (),
+                   ('rom.post.wake_and_return', 'rom.post.signon', 'rom.post.memsize', 'rom.post.trio64vplus',
+                    'rom.post.warm_boot_state', 'bios.vbe.functions', 'bios.vbe.fifo_m', 'bios.vbe.ddc',
+                    'bios.vbe.ddc_faults', 'chip.streams_kept', 's3tests.post', 'validate.vesafn')),
 }
+# the groups that run 86c765.vbi (--rom765) whatever chip model they are on
+ROM765_GROUPS = ('765', '765_rom', '765_tools', '765_on_764', '765_1mb', '765_4mb')
 # The tests whose result depends on the video memory size, run once more at 1 MB (tests.py --vram 1),
 # and at 4 MB (the groups at the end),
 # on each image, besides their run at the size the suite is given (issue #331: the whole suite at 1 MB
@@ -127,7 +137,7 @@ CHIP_SKIP = ('rom.post.signon_chips', 'rom.image.mclk_build', 'rom.image.dmt_tim
 # Seconds each process took (the suite on two cores, taskset -c 0,1, 3 at a time, as on CI's 2-core
 # runner, with fastuc.py), only to start the slowest first; a process not listed counts as the slowest
 # (not measured yet). Refresh from the "ended" lines of a CI run when they shift.
-SECONDS = {'ref.vgatest': 120, '765': 20, '765_rom': 70, '765_tools': 25, '764': 35, 'tool.validate.pass2_faults': 57,
+SECONDS = {'ref.vgatest': 120, '765': 20, '765_rom': 70, '765_tools': 25, '765_on_764': 40, '764': 35, 'tool.validate.pass2_faults': 57,
            'validate_runs': 47, 'tool.validate.dac_retry': 40, 'rest': 40,
            'tool.vgalog.program_trace': 32, 'vbe_rom': 27, 'tool.vbeshow.run': 26,
            'validate.pass2': 17, 'validate.vgamodes': 9, 'validate.core': 9, 'validate.vesamodes': 5,
@@ -237,16 +247,19 @@ def main() -> None:
     named = [t for _, e in jobs for t in e[1].split(',')]
     taken: dict[str, list[str]] = {}            # chip: the tests its groups run
     for group, (chip, only, also) in CHIP_GROUPS.items():
-        have = [t for t in pick(only + also, names) if t not in taken.setdefault(chip, [])]
-        taken[chip] += have
+        if group in ROM765_GROUPS and chip != '765' and not a.rom765:
+            continue                            # the 765 image on another model: none given
+        key = chip + ('/765' if group in ROM765_GROUPS else '')    # once per chip model and image
+        have = [t for t in pick(only + also, names) if t not in taken.setdefault(key, [])]
+        taken[key] += have
         if have:
-            rom = ['--rom', a.rom765] if chip == '765' and a.rom765 else []
+            rom = ['--rom', a.rom765] if group in ROM765_GROUPS and a.rom765 else []
             jobs.append((group, ['--tests', ','.join(have), '--chip', chip] + rom))
         named += [t for t in only if t in names]
     for group, (chip, mb, tests) in VRAM_GROUPS.items():
         have = pick(tests, names)
         if have:
-            rom = ['--rom', a.rom765] if chip == '765' and a.rom765 else []
+            rom = ['--rom', a.rom765] if group in ROM765_GROUPS and a.rom765 else []
             jobs.append((group, ['--tests', ','.join(have), '--chip', chip, '--vram', str(mb)] + rom))
     if a.domain:
         jobs.append(('rest', ['--tests', ','.join(t for t in names if t not in named)]))

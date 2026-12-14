@@ -95,52 +95,28 @@ needs depends on how many copies there are:
   function, such as a POST step, may stand alone for structure).
 - Splitting a hot loop over routines to save space.
 
-## Moving code into its layer
+## Keeping code in its layer
 
-The rules are in src/rom/CLAUDE.md ("Layers: generic, family, chip"); where each piece of
-today's code goes, with its hook and new name, and how far the move has come, is in
-[layers-map.md](layers-map.md). Asked to refactor the ROM, do the first task of "Doing it" if it
-is still there, then the next stage the status in layers-map.md shows; a general clean-up of a
-file comes on top of its stage, not instead of it. One stage (or one PR of stage 3) per PR, and
-the PR updates the status.
+The rules are in src/rom/CLAUDE.md ("Layers: generic, family, chip"). The move into layers is done
+(issue #307): every file is generic (`vga/`), the S3 Trio64 family's (`s3-trio64/`) or one chip's
+(`s3-trio64/<code>/`, the profiles), and no file is `mixed`. A refactor keeps it so:
 
-1. **Profiles.** `s3-trio64/764.inc` and `765.inc` with every capability and the chip values
-   (PCI IDs), `chips.py` reading them, `-DPROFILE` instead of `-DCHIP_765`, the seven
-   `CHIP_765` blocks as capability tests, and vesaparm.py taking the FIFO unit, not the chip.
-   `chip_code` and `chip_data` stay empty macros until stage 3. Rewrite the comments that name
-   `CHIP_765` (the code they describe changed). Check: each chip's image built before and after
-   with the same `--sha` and VERSION is byte-identical (`cmp`); do the `rom-bump` as the PR's
-   last commit.
-2. **Tools and contract,** byte-identical again:
-   - `make rom-compare BASE=<ref>`: stage 1's check for every chip, from a temporary worktree.
-   - The `Layer:` lines (`mixed` for files to split), `vga/hooks.inc`, `s3-trio64/hooks.inc`.
-   - `make layers` (in `make check` and CI), going by the `Layer:` lines and skipping `mixed`
-     files: they match their folders; no chip-number conditional, no `%ifdef HAS_`; generic
-     files use no S3 name and call no family routine but a `chip_*` hook; every hook is defined
-     by every family and every `chip_` label is in the contract; every profile defines every
-     capability; every path a comment, Markdown file or test names (`mode/clear.inc`) exists.
-     It prints where each `HAS_x` is tested and which files are still `mixed`.
-   - The emulator fails a run when code in a generic file touches an extension register (CR2D
-     and up, SR08 and up, 46E8h, 4AE8h, the engine; `codemap.py` maps addresses to files).
-   - The emulator tests take what the image does (the 3C3h write, 4F15h, 1-cycle EDO) from its
-     profile through `chips.py`, and the hardware from the model (`--chip`); they stop assuming
-     one from the other (`Machine.chip == 'vplus'` stands for both today), and a new run puts
-     the 765 image on the Trio64 model, where 4F15h answers "no DDC" (`ext_chip_match`).
-3. **The moves,** one topic per commit, in three PRs each with its own card run, so a regression
-   points at few topics: POST and the mode set; text and graphics output; VBE and DDC. The first
-   move makes the Makefile's `ROM_INCS` take `.inc` files at every depth. A move updates every
-   path that names the moved file in the same commit (about 450 today: ROM comments, bios.md,
-   tools.md, ideas.md, docs/, the tests; `make layers` finds the rest). Report the free space
-   after each commit; the whole move may cost at most 200 bytes, and more is the owner's
-   decision.
+- Code goes into the most general layer that covers it; generic code reaches the family only
+  through a `chip_*` hook or a family value of the contract (vga/hooks.inc, "Hooks" and "Family
+  values"). A new hook or value goes into the contract in the same commit, with its registers.
+- `make layers` (src/rom/layers.py, in `make check` and CI) checks the source;
+  `rom.image.layers` (src/emu/layercheck.py) checks what runs: no extension register touched by
+  generic code. The suite runs the 765 image on the Trio64 model too (`765_on_764`).
+- A frame that generic code and the family share has the generic locals first, the family's
+  below a `*_CHIP` mark, its size a family value (`VESA_CHIP_LOCALS`, `DDC_CHIP_LOCALS`).
+- What is left for a second family: the VESA modes' AH=00h numbers (S3M-4) are generated into
+  the generic rows (vesaparm.py), and `chip_data` is empty (the family switches to `modedata`
+  in its own files).
 
 A refactor leaves the DOS tools (src/tools) and what the tests expect unchanged: the tools' card
-results and the emulator tests' expectations are the proof that the behaviour stayed. What the
-move needs of them comes in stage 2, whose images are byte-identical: there the four tool
-comments that name a ROM file by path (s3tests.asm on `engine_clear`, validate.asm on
-`gfx/vesa.inc` and `gfx/vesascroll.inc`) name the routine instead, in a PR of their own with no
-tools version bump (src/tools/CLAUDE.md). A stage 3 PR changes no file in src/tools and, in the
-tests, only paths.
+results and the emulator tests' expectations are the proof that the behaviour stayed. A tool
+comment that names a ROM file or routine the refactor renames names what the ROM does instead,
+with no tools version bump when the tools stay byte-identical (src/tools/CLAUDE.md).
 
 A shared routine is merged within a layer, or from the family into generic when a generic source
 covers it; two families' copies of one idea are not merged. Free space and coverage are reported
@@ -148,16 +124,17 @@ per image, and chip-only code counts only in its own image's coverage.
 
 ## Doing it
 
-- First task, until it is done: the VESA text functions (gfx/vesa.inc) reserve the 32-byte
-  pattern buffer of AH=08h (`GFX_PATTERN`) in `DV_LOCALS`, though only read character uses it.
-  Reserve it in AH=08h alone; the deepest stack should drop from 200 bytes (a line feed on the
-  last row) to about 174, and `STACK_LIMIT` then follows (probably 176). Remove this item when
-  it is done.
-
 - Record the free space build.py prints before starting; build after each step and keep a
   step only if it saves space or reads better (ideally both).
 - Do the work by topic, one commit each, so each step can be compared in the emulator on its own
   (AGENTS.md, "Verifying a change").
+- Rewrite where it reads better; the images need not stay byte-identical, the behaviour must.
+  Each commit: `make check` green and `make rom-compare BASE=<the commit before>` "the same"
+  (src/emu/romcompare.py: byte for byte, else every call of its lists side by side on every
+  model). Add to its lists the calls a rewrite's edge cases need, in the same commit; a
+  difference it shows is a bug or a behaviour change, and a behaviour change is no refactor.
+  Mind the machine: the comparison keeps one call's state at a time (about 400 MB a process);
+  never keep every step's video memory.
 - In the PR body: free space before and after, the coverage numbers of the coverage run, and the
   shared routines added or removed with their callers.
 - Add what the refactor taught about the rules to src/rom/CLAUDE.md or this skill, in the same PR.

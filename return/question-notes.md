@@ -28,7 +28,7 @@ titles as the record of what was asked.
 | Q-2026-11-22-4 | TAB-31 to TAB-33, MODE-28 | meets them: CR0F = 00h in entries 00h-03h (was 31h, 59h) since ROM 0.1.15 (issue #87) |
 | Q-2026-11-23-1 | B09-12, B0A-2 | to change: 06h and 11h draw the character whatever BL bits 6-0 are, 0Fh in 11h (issue #88) |
 | Q-2026-11-23-2 | B0B-13 | meets it; citations and tests in issue #91 |
-| Q-2026-11-23-3 | MODE-112 (HT - 2) | meets it; the project choice in [vbe.inc](../src/rom/vbe/vbe.inc) becomes the rule; citations and tests in issue #91 |
+| Q-2026-11-23-3 | MODE-112 (HT - 2) | meets it; the project choice in [vbe.inc](../src/rom/vga/vbe/vbe.inc) becomes the rule; citations and tests in issue #91 |
 | Q-2026-11-23-4 | B01-7 | to change: CH bits 6-5 = 01b gives 1Eh/00h; 10b and 11b written unscaled (issue #89) |
 | Q-2026-11-23-5 | B1C-1 to B1C-5, B1C00-2 | meets them; citations and tests in issue #91 |
 | Q-2026-11-23-6 | B12.35-4 | meets it; citations and tests in issue #91 |
@@ -147,7 +147,7 @@ Besides the findings, the export's new rows VBE-132 (a second FFFFh after the mo
 
 **Asked:** the version of VALIDATE's `vgaref.inc` that holds every register of the standard modes,
 and the source file or files it was generated from, with its generator if there is one, so that the
-clean side can check [src/rom/tables/vgaparm.inc](../src/rom/tables/vgaparm.inc) against IBM's values. The owner is sure that
+clean side can check [src/rom/vga/tables/vgaparm.inc](../src/rom/vga/tables/vgaparm.inc) against IBM's values. The owner is sure that
 this file was made from data files of the VGATEST distribution.
 
 **Why:** [src/rom/vgaparm.py](../src/rom/vgaparm.py) builds the ROM's video parameter table
@@ -267,7 +267,7 @@ cannot tell which calls or direct register writes the EPoX build relies on.
 **Why:** on the 764-P the ROM's blank end of HT - 1 left the left 280 pixels of every line black
 (issue #50). The clean side fixed it in PR #51 with HT - 2 (CR03 = 82h), the end of every
 standard mode in VGATEST, without a rule from the dirty side; the choice is marked as a project
-choice in [src/rom/vbe/vbe.inc](../src/rom/vbe/vbe.inc).
+choice in [src/rom/vga/vbe/vbe.inc](../src/rom/vga/vbe/vbe.inc).
 
 **What the clean side has found:** card runs with VBESHOW overrides (CR11 = 0Ch first, so CR03 and
 CR05 can be written): blank ends 22h (HT - 2) and 18h show the whole picture, 23h (HT - 1) the
@@ -325,8 +325,8 @@ have to change with it.
 **Asked:** the open questions 17 and 24-29 of bios-rules.md for AH=1Ch and BL=35h, as behaviour a
 program sees.
 
-**Why:** both calls are in the ROM from 0.1.6 ([src/rom/state/state.inc](../src/rom/state/state.inc),
-[src/rom/info/alt.inc](../src/rom/info/alt.inc)), and the public sources leave the cases asked open. The
+**Why:** both calls are in the ROM from 0.1.6 ([src/rom/vga/state/state.inc](../src/rom/vga/state/state.inc),
+[src/rom/vga/info/alt.inc](../src/rom/vga/info/alt.inc)), and the public sources leave the cases asked open. The
 ROM takes the project choices its header lists until the answers come back: offset 09h is MISC
 (it is offset 09h of a parameter table entry, which the rest of the block follows, and the
 restore needs the CRTC port and clock); the BIOS data class keeps the video fields only, as RBIL's
@@ -550,7 +550,7 @@ VESA mode set while Windows runs (bit 4 still 0) would need an owner decision ag
 when the card has less memory than the chip's smallest size. PCI 2.3 6.3.3.1.2 gives one way only:
 setting the size byte to 00h removes the ROM. There is no return code. For the primary VGA that probably leaves
 no video at all, which may be worse than A-5b's 1 MB fallback with a working text console. `mem_size`
-([memsize.inc](../src/rom/post/memsize.inc)) has no failure exit: when the 1 MB candidate fails,
+([memsize.inc](../src/rom/s3-trio64/post/memsize.inc)) has no failure exit: when the 1 MB candidate fails,
 the code stays and POST goes on. Nothing on the card catches a ROM that finds too little memory.
 S3TESTS's VRAM test stops at TotalMemory. The emulator returns the strapped size whatever CR36
 holds (POST-15's "not checked"), so it cannot show the case either.
@@ -566,7 +566,7 @@ first find out on the test machine with a test ROM what its system BIOS does wit
 gives at C000:001Eh, affect compatibility? ROM-9 and spec A open question 13 left it out, because
 no client was known to need it; the clean side never looked for one. From 0.9.19 the ROM carries
 "IBM" at 1Eh anyway (owner, 13 December 2026), and the PCI data structure moved from 20h to 24h to
-make room ([s3trio64.asm](../src/rom/s3trio64.asm) header). The test `rom.image.driver_reads`
+make room ([vga/rom.asm](../src/rom/vga/rom.asm) header). The test `rom.image.driver_reads`
 allows these three bytes in ROM-14's first 320.
 
 **Plan while open:** the ROM keeps the mark; the answer is to name the programs and record the mark
