@@ -168,7 +168,8 @@ EXPECTED_SKIP = {
     'tool.s3tests.streams_none: no Streams Processor lines on the * model (group 765)': 'group 765 is the Trio64V+\'s',
     'bios.vbe.ddc: no serial port register MMFF20 on the * model *': 'DDC through MMFF20 is the Trio64V+ family\'s; '
                                                                      'the other DDC lines are not modelled',
-    'bios.vbe.ddc_faults: the Trio64V+ model with 86c765.vbi (--chip 765)': 'the 86c765.vbi image\'s DDC paths',
+    'bios.vbe.ddc_faults: the image has no VBE/DDC (its profile: HAS_DDC = 0)*': 'the DDC paths of an image '
+                                                                                 'whose profile has HAS_DDC',
     'tool.vgaregs.pci_devices: no extra PCI device for the * model': 'the model has a second PCI function only on some chips',
     # the tools' own SKIP lines for another chip (src/tools/CLAUDE.md: a SKIP, not a silent gap)
     's3tests.*.group_764_the_trio64_display_fifo_m: not a Trio64 (chip)': 'S3TESTS group 764 on another chip',
