@@ -213,12 +213,14 @@ vbe_current:
 ; 4F04h (VBE12 6.6; VBE-70 to VBE-75): DL = 00h BX = the 64-byte blocks the buffer needs, 01h
 ; save, 02h restore; CX = the classes: bit 0 the VGA registers, 1 the BIOS data, 2 the DAC (those
 ; of AH=1Ch, in its blocks), 3 the S3 registers (VBE-73, VBE-74); ES:BX = the buffer. The work is
-; vga/state/state.inc's. This departs from VBE-70 (should: a CX bit of 15-4 set gives 014Fh): the
-; reserved CX bits 4-15 are ignored, as AH=1Ch ignores its own; issue #390. Project choice (VBE-70
-; leaves it to its open question 8): CX = 0 sizes 0 blocks and saves or restores nothing, with
-; AX = 004Fh. Any other DL is AX = 014Fh with nothing changed (VBE-70, VBE-2).
+; vga/state/state.inc's. A CX bit of 15-4 set (reserved) is AX = 014Fh with nothing changed
+; (VBE-70; until 0.9.24 they were ignored, as AH=1Ch ignores its own, issue #390). Project choice
+; (VBE-70 leaves it to its open question 8): CX = 0 sizes 0 blocks and saves or restores nothing,
+; with AX = 004Fh. Any other DL is AX = 014Fh with nothing changed (VBE-70, VBE-2).
 ; ---------------------------------------------------------------------------
 vbe_state:
+        test word [bp+CALLER_CX], 0xFFF0
+        jnz vbe_fail            ; a reserved class (VBE-70)
         mov al, [bp+CALLER_DL]
         cmp al, 0x02
         ja vbe_fail
@@ -290,12 +292,11 @@ window_ctl:
 ; The line is the CRTC offset, in units of 8 bytes of pixels (CH of vbe_geometry: the enhanced
 ; mapping counts 8 bytes, spec B MODE-125; the planar modes' byte mode 2 bytes of each plane);
 ; the chip writes and reads it (chip_line_set, chip_line_get; on the S3 Trio64 CR13 with CR51 and
-; CR43). A set takes the smallest offset whose line holds CX pixels ("the next larger value",
-; VBE12 6.8; VBE-61), so CX can come back larger. CX past the chip's offset: 014Fh (VBE-62). This
-; departs from VBE-61 (must: a CX below XResolution gets a line of the screen's width): a CX below
-; the screen width is refused with 014Fh, as its lines would overlap on the screen; issue #390.
-; It departs from VBE-62 too (should: refuse a line whose YResolution lines do not fit the
-; memory): such a line is set, and DX then gives fewer lines than the screen has; issue #390.
+; CR43). A set takes the smallest offset whose line holds max(CX, XResolution) pixels ("the next
+; larger value", VBE12 6.8; VBE-61), so CX can come back larger. CX past the chip's offset, or a
+; line whose YResolution lines do not fit the memory (of one plane in a planar mode): 014Fh with
+; nothing changed (VBE-62), so DX >= YResolution after every set. Until 0.9.24 a CX below the
+; screen width was refused and a line too long for the memory was set (issue #390).
 ; The display start stays where it was (VBE-61). In
 ; 102h, whose text and pixel calls step from line to line by 0040:004Ah (vga/gfx/planar.inc), a set
 ; writes the new bytes per line there too.
@@ -306,13 +307,15 @@ vbe_line_len:
         cmp byte [bp+CALLER_BL], 1
         ja vbe_fail
         mov dx, [cs:si+0x12]    ; DX = XResolution
+        movzx ebx, word [cs:si+0x14]    ; EBX = YResolution (chip_open takes SI)
         call chip_open
         cmp byte [bp+CALLER_BL], 1
         je .get
         mov ax, [bp+CALLER_CX]
         cmp ax, dx
-        jb .no
-        movzx eax, ax
+        jae .wide
+        mov ax, dx              ; below the screen width: the width (VBE-61)
+.wide:  movzx eax, ax
         shl eax, cl             ; EAX = the bits of CX pixels
         push cx
         add ch, 3
@@ -323,6 +326,17 @@ vbe_line_len:
         add eax, edx
         shr eax, cl             ; EAX = the offset, rounded up
         pop cx
+        push eax
+        xchg cl, ch
+        shl eax, cl             ; EAX = the bytes of a line, of one plane in a planar mode
+        xchg cl, ch
+        mul ebx                 ; EAX = the bytes of its lines, below 2^28 (CX < 2^16 pixels of
+                                ;   at most 4 bytes, YResolution below 2^12)
+        mov ebx, eax
+        call .plane
+        cmp ebx, eax
+        pop eax
+        ja .no                  ; the lines do not fit the memory (VBE-62)
         call chip_line_set      ; EAX = the bytes of the line; CF = 1: past the chip's offset
         jc .no
         test byte [cs:di+TM_FLAGS], TM_OUTPUT
@@ -338,11 +352,7 @@ vbe_line_len:
         shl eax, 3
         shr eax, cl
         mov [bp+CALLER_CX], ax  ; the pixels of the line
-        call vram_bytes         ; EAX = the installed memory in bytes
-        test byte [cs:di+TM_FLAGS], TM_PLANAR
-        jz .lines_in
-        shr eax, 2              ; that of one plane
-.lines_in:
+        call .plane
         xor edx, edx
         div ebx
         cmp eax, 0xFFFF
@@ -352,6 +362,11 @@ vbe_line_len:
         jmp vbe_ok
 .no:    call chip_close
         jmp vbe_fail
+.plane: call vram_bytes         ; EAX = the installed memory in bytes
+        test byte [cs:di+TM_FLAGS], TM_PLANAR
+        jz .whole
+        shr eax, 2              ; that of one plane
+.whole: ret
 
 ; ---------------------------------------------------------------------------
 ; 4F07h (VBE12 6.9; VBE-64 to VBE-68): the display start, pixel CX of line DX of the logical

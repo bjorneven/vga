@@ -1423,3 +1423,33 @@ spec-c-vbe.md, spec-e-vbe2.md and readings.md as exported.
 
 **Wanted:** for each of (1) to (5), the correct text as corrected rule text in a cleanroom export
 (the rule ID, the section number, the readings row), or a yes or no.
+
+## Q-2026-12-14-2
+
+**Milestone:** later
+
+**Rules:** B0B-8, BDA-11
+
+**Question:** B0B-8 says that after a mode set 0040:0066h is 48h in mode 07h and 75h in mode 0Fh,
+from VGATEST's DSTATE.COL (offset 21h of the AH=1Bh state block of each mode). Is 30h correct for
+modes 07h and 0Fh, the value of the DSTATE.MON records, as for modes 00h-05h (issue #389, found in
+the clean-room pass of #307)?
+
+**Observed:** In the allowlisted VGATEST2.ZIP (SHA-256
+148bba53e402632cf10da9d7ae70efdb044843a4a45adc9e961766a0a9278f17; DSTATE.COL and DSTATE.MON
+960 bytes each: 15 records of 64 bytes, modes 00h-07h and 0Dh-13h) every record but two begins with
+the static functionality table pointer (bytes 5Fh 30h 00h E0h) and holds the mode number at offset
+04h. The two exceptions are DSTATE.COL's records for 07h and 0Fh. The 07h record is two DOS directory
+entries in ASCII, `CMD     EXE` and `SHELL   EXE`; its offset 20h-21h is "SH" (53h 48h), the 48h that
+B0B-8 gives. The 0Fh record (C8h 01h 83h 80h ...) has the mode byte 00h and the CRTC address 0801h at
+1Eh; its 21h is the 75h that B0B-8 gives. DSTATE.MON's records for 07h and 0Fh are state blocks:
+mode 07h and 0Fh, CRTC address 03B4h, 0040:0065h = 29h, 0040:0066h = 30h. The clean ROM leaves 30h
+in 0040:0066h after modes 07h and 0Fh, and VALIDATE compares offset 21h with the DSTATE.MON records
+for those two modes.
+
+**Tried:** DSTATE.COL and DSTATE.MON of VGATEST2.ZIP, byte by byte; RBIL INT 10/AH=1Bh (table 00040,
+the state block layout); Ferraro Table 9.15 (30h for 0Dh-12h).
+
+**Wanted:** corrected B0B-8 text in a cleanroom export: the values for 07h and 0Fh (30h, or what the
+dirty side finds), and a note that the DSTATE.COL records for 07h and 0Fh are not state blocks; or,
+if 48h and 75h stand, the source they come from.

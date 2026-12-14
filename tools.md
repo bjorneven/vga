@@ -120,6 +120,16 @@ of `doone` in [src/tools/validate/validate.asm](src/tools/validate/validate.asm)
 every line passes in the emulator (`validate.vesafn`; negative control in `tool.validate.vesa_text`, AH=07h
 a no-op fails every line with 10h) and on the cards.
 
+The logical line and the state classes against spec C (issue #390): in 101h `4F06 logical width
+1024/2048/max` also sets 320 pixels, below the screen width, which must give the screen's own line,
+BX = CX = 640 with DX >= 480 (FAIL 8; VBE 1.2 6.8 "the next larger value", spec C VBE-61), and 8184
+pixels, which must be refused or leave DX >= 480: a set whose 480 lines do not fit the memory is WARN
+1 (spec C VBE-62 is a should). `4F04 state masks` asks the size of CX = 0010h, a reserved class: an
+answer of 004Fh is WARN 1 (spec C VBE-70, a should). Until ROM 0.9.24 the ROM refused the 320 and
+set the 8184 on 1 and 2 MB cards, and ignored the reserved CX bits. The bits are in the comments of
+`vesa_func` and `vesa_more` in [src/tools/validate/validate.asm](src/tools/validate/validate.asm). On
+the current ROM both lines pass in the emulator (`validate.vesafn`).
+
 Window B and VBE calls in a standard mode: one line `VBE window B, 4F05-4F07 in std modes` in the
 `vesafn` group. In 101h, on a BIOS with one window (4F01h WinBAttributes bit 0 clear), 4F05h for
 window B (BX = 0001h set, 0101h get) and the window function with BL = 1 must be refused and leave
