@@ -49,7 +49,7 @@ Tests
       112h, with 1, 2 and 4 MB: set and get of the first, second and last position (CR6A
       x 4 in planar), the registers kept, a position past the last ignored (VBE-56, VBE-54)
   bios.vbe.state
-      4F04h: the sizes per CX 0-0Fh, DL=03h refused, a CX=0Fh save and restore in 101h, 103h,
+      4F04h: the sizes per CX 0-0Fh, CX bits 15-4 and DL=03h refused, a CX=0Fh save and restore in 101h, 103h,
       102h, 03h, 107h and the direct colour 10Dh, 112h, 117h (those that fit) over another
       mode (VGA and S3 registers with CR67, SR15, SR18, 4AE8h, DAC, BIOS data, timing,
       the S3 keys as found, SR15 bit 5 pulsed), CX=08h restoring the S3 registers alone
@@ -105,7 +105,8 @@ Tests
       The VESA scroll where the engine does not move the lines (s3-trio64/gfx/vesascroll.inc, issue #331). The
       window is left as it was, on purpose, when no CR50 width divides the line (4F06h 1000 pixels in
       101h: no engine command, memory unchanged) and when the window reaches past video memory (1 MB,
-      4F06h 4096 pixels, 256 lines: the whole screen; a window of rows 0-9, inside it, does scroll). In
+      4096 bytes a line, which 4F06h refuses there (VBE-62) and a program writes into CR13/CR51
+      itself; 256 lines: the whole screen; a window of rows 0-9, inside it, does scroll). In
       117h (2048 bytes a line, two engine lines of 1024) an engine stuck after the first piece of the
       first line: the call returns, the engine is reset, and the bank, CR50, CR40 and the S3 keys are
       as before. features.md: the CPU does the clear's work, not the scroll's.
@@ -655,8 +656,9 @@ def vbe_line_start_check(m: Machine, mode: int, mb: int, chk: Callable[[object, 
     mode both refuse (VBE-6, project choice). In a graphics mode: the get after the mode set gives
     4F01h's BytesPerScanLine, the screen width and the lines of the memory (of a plane in a planar
     mode); a set of 2 x width + 1 pixels takes the next offset (CR13, CR51 bits 5-4; 8 bytes a unit,
-    2 in a planar mode) or, past 10 bits, refuses; widths below the screen and BL = 02h refuse; in
-    102h 0040:004Ah follows. 4F07h at pixel 13 of line 3: CR0D, CR0C and CR69 bits 3-0 hold the start
+    2 in a planar mode) or, past 10 bits or past the memory for YResolution lines, refuses (VBE-62);
+    the largest offset is set only when its lines fit, with DX >= YResolution; BL = 02h refuses; a
+    width below the screen gives the screen's line (VBE-61, issue #390); in 102h 0040:004Ah follows. 4F07h at pixel 13 of line 3: CR0D, CR0C and CR69 bits 3-0 hold the start
     in 4-byte units (bytes of a plane in a planar mode), the old fields are cleared, the get gives the
     pixel at or before 13; a start inside the 20 bits is set and read back, past the memory too (the
     last line inside them and the first line past the memory; VBE-65, issue #278), while the first line above them, DX = FFFFh and BX = 0080h refuse. Then the mode's own line
@@ -683,9 +685,13 @@ def vbe_line_start_check(m: Machine, mode: int, mb: int, chk: Callable[[object, 
 
     pitch = x * bits // 8
     chk(line_get() == want(pitch), '4F06h get %s, expected %s' % (line_get(), want(pitch)))
+    def fits(units: int) -> bool:
+        # VBE-62: the 10-bit offset, and YResolution lines of it in the memory (of a plane)
+        return units <= 0x3FF and units * unit * y <= plane
+
     units = -(-(2 * x + 1) * bits // (8 * unit))
     r = m.int10(0x4F06, bx=0x0000, cx=2 * x + 1)
-    if units > 0x3FF:
+    if not fits(units):
         chk(r['ax'] == 0x014F and line_get() == want(pitch), '4F06h set %d pixels (offset %d) not refused' % (2 * x + 1, units))
     else:
         wide = units * unit
@@ -696,9 +702,21 @@ def vbe_line_start_check(m: Machine, mode: int, mb: int, chk: Callable[[object, 
         chk(mode != 0x102 or bda(m, 0x4A, 2) == wide, '4F06h set in 102h: 0040:004Ah %d, expected %d' % (bda(m, 0x4A, 2), wide))
         pitch = wide
     before = vga_state(m)
-    for bx, cx in ((0x0000, x - 1), (0x0002, 2 * x), (0x0000, 0xFFFF)):
+    top = 0x3FF * unit * 8 // bits                  # the pixels of the largest offset
+    for bx, cx in ((0x0002, 2 * x), (0x0000, 0xFFFF)) + (((0x0000, top),) if not fits(0x3FF) else ()):
         r = m.int10(0x4F06, bx=bx, cx=cx)
         chk(r['ax'] == 0x014F and vga_state(m) == before, '4F06h BX=%04X CX=%d not refused, or the state changed' % (bx, cx))
+    if fits(0x3FF):
+        r = m.int10(0x4F06, bx=0x0000, cx=top)
+        chk((r['ax'], r['bx']) == (0x004F, 0x3FF * unit) and r['dx'] >= y,
+            '4F06h set %d pixels with %d MB: AX %04X BX %d DX %d, expected 004F %d, DX >= %d (VBE-62)'
+            % (top, mb, r['ax'], r['bx'], r['dx'], 0x3FF * unit, y))
+    # VBE-61 (issue #390): a CX below the screen width gets the screen's own line
+    pitch = -(-x * bits // (8 * unit)) * unit
+    r = m.int10(0x4F06, bx=0x0000, cx=x - 1)
+    got = (r['ax'], r['bx'], r['cx'], r['dx'])
+    chk(got == want(pitch) and line_get() == want(pitch),
+        '4F06h set %d pixels (below the width, VBE-61): %s, expected %s' % (x - 1, got, want(pitch)))
     nbytes = 3 * pitch + 13 * bits // 8
     addr = nbytes // start_unit
     r = m.int10(0x4F07, bx=0x0000, cx=13, dx=3)
@@ -729,7 +747,7 @@ def vbe_line_start_check(m: Machine, mode: int, mb: int, chk: Callable[[object, 
     m.int10(0x4F07, bx=0x0000, cx=0, dx=0)
     chk(line_get() == want(x * bits // 8) and not any(cr.get(i, 0) for i in (0x0C, 0x0D, 0x69)),
         '4F06h/4F07h back to the mode\'s own line and start 0')
-    if units <= 0x3FF:
+    if fits(units):
         m.int10(0x4F06, bx=0x0000, cx=2 * x)
         m.int10(0x4F02, bx=mode)
         chk(line_get() == want(x * bits // 8), '4F02h after 4F06h: the line not back to the default')
@@ -1090,8 +1108,8 @@ def _s3_regs(m: Machine) -> dict[str, Any]:
 
 def t_vbe_state(c: Ctx) -> str:
     """VBE 4F04h save/restore state (VBE12 6.6; s3-trio64/state/svga.inc, the owner's decision of 24 November
-    2026): DL=00h sizes per CX 0-0Fh (the AH=1Ch blocks and 1Fh bytes for the S3 class), reserved CX bits
-    ignored; DL=03h refused with nothing changed (VBE-2); for 101h, 103h, 102h (planar), 03h, 107h (CR67
+    2026): DL=00h sizes per CX 0-0Fh (the AH=1Ch blocks and 1Fh bytes for the S3 class); a CX with a bit
+    of 15-4 set refused for DL=00h-02h with nothing changed (VBE-70, issue #390); DL=03h refused with nothing changed (VBE-2); for 101h, 103h, 102h (planar), 03h, 107h (CR67
     10h) and the direct colour modes 10Dh, 112h and 117h (CR67, SR15, SR18; those that fit), with a
     bank, a DAC entry and the cursor of its own, a CX=0Fh save writes no more than BX x 64 bytes and
     changes nothing (registers, S3 registers and keys, indexes, 4AE8h), and after another mode set
@@ -1107,7 +1125,12 @@ def t_vbe_state(c: Ctx) -> str:
     chk('size', all(r['ax'] == 0x004F for r in sizes.values()), 'DL=00h: AX %s' % [hex(r['ax']) for r in sizes.values()])
     chk('size', {cx: r['bx'] for cx, r in sizes.items()} == want,
         'BX per CX %s, expected %s' % ({cx: r['bx'] for cx, r in sizes.items()}, want))
-    chk('size', m.int10(0x4F04, cx=0xFFFF, dx=0)['bx'] == want[15], 'CX=FFFFh: reserved bits counted')
+    for cx in (0x0010, 0x8000, 0xFFFF):
+        for dl in (0, 1, 2):
+            before = vga_state(m)
+            r = m.int10(0x4F04, cx=cx, dx=dl, es=0x3000, bx=0)
+            chk('size', r['ax'] == 0x014F and vga_state(m) == before,
+                'CX=%04Xh DL=%d (a reserved bit, VBE-70): AX %04X or the state changed' % (cx, dl, r['ax']))
 
     def state() -> dict[str, Any]:
         m.sync()
@@ -1658,7 +1681,8 @@ def t_int10_vesa_scroll(c: Ctx) -> str:
     """The VESA scroll where the engine does not move the lines (s3-trio64/gfx/vesascroll.inc, issue #331). The
     window is left as it was, on purpose, when no CR50 width divides the line (4F06h 1000 pixels in
     101h: no engine command, memory unchanged) and when the window reaches past video memory (1 MB,
-    4F06h 4096 pixels, 256 lines: the whole screen; a window of rows 0-9, inside it, does scroll). In
+    4096 bytes a line, which 4F06h refuses there (VBE-62) and a program writes into CR13/CR51
+    itself; 256 lines: the whole screen; a window of rows 0-9, inside it, does scroll). In
     117h (2048 bytes a line, two engine lines of 1024) an engine stuck after the first piece of the
     first line: the call returns, the engine is reset, and the bank, CR50, CR40 and the S3 keys are
     as before. features.md: the CPU does the clear's work, not the scroll's."""
@@ -1695,8 +1719,12 @@ def t_int10_vesa_scroll(c: Ctx) -> str:
         m = c.machine()
         m.int10(0x4F02, bx=0x101)
         r = m.int10(0x4F06, bx=0, cx=4096)
+        check(r['ax'] == 0x014F, '4F06h 4096 pixels at 1 MB (480 lines do not fit, VBE-62): AX %04X' % r['ax'])
+        cr = m.r['crtc']                                # so a program writes the offset 200h itself
+        cr[0x13], cr[0x51], cr[0x43] = 0x00, (cr.get(0x51, 0) & ~0x30) | 0x20, cr.get(0x43, 0) & ~0x04
+        r = m.int10(0x4F06, bx=1)
         check(r['ax'] == 0x004F and r['bx'] == 4096 and r['dx'] * 4096 <= len(m.vram),
-              '4F06h 4096 pixels at 1 MB: AX %04X BX %d DX %d' % (r['ax'], r['bx'], r['dx']))
+              '4F06h get after CR13/CR51 = offset 200h at 1 MB: AX %04X BX %d DX %d' % (r['ax'], r['bx'], r['dx']))
         kept, cmds, _ = vesa_scroll_case(m, 30, 80)
         check(kept and cmds == 0, 'a window past video memory (1 MB, 4096 bytes a line, 30 rows): memory kept %s, '
               '%d engine commands' % (kept, cmds))

@@ -5643,7 +5643,8 @@ rdstdcr:
 ;                               data) did not bring the cursor position back, 8 mask 1 (hardware) did
 ;                               not bring the display start (CR0C/CR0D) back, 10h the DAC-only restore
 ;                               changed the display start, 20h mask 8 (SVGA) save/restore failed,
-;                               40h DL = 3 accepted
+;                               40h DL = 3 accepted; WARN 1 a size query with a reserved class (CX =
+;                               0010h) answered 004Fh (spec C VBE-70 should: 014Fh; issue #390)
 ;   VBE invalid subfunctions    each must not return 004Fh: 1 4F05 BH=2, 2 4F09 BL=2 and 4 BL=3
 ;                               (secondary palette, not offered), 8 4F0A BL=1, 10h 4F06 BL=4,
 ;                               20h 4F07 BL=2, 40h 4F08 BL=2, 80h 4F10 BL=3
@@ -5842,7 +5843,14 @@ vesa_more:
         cmp ax,0x004F
         jne .m9
         FAILB 0x40
-.m9:    mov bx,0x101
+.m9:    mov ax,0x4F04                   ; a reserved class (CX bit 4): 014Fh (spec C VBE-70, should)
+        xor dl,dl
+        mov cx,0x10
+        int 0x10
+        cmp ax,0x004F
+        jne .m10
+        WARNB 1
+.m10:   mov bx,0x101
         call setm
         call tend
         ; ---- invalid subfunctions
@@ -6867,7 +6875,11 @@ badsub: ;   AX      BX      fail bit
 ;                       (the gets start with DX = FFFFh and must return AX = 004Fh, so a no-op fails;
 ;                       the same for the 4F07 and 4F10 gets: CX/DX, BH = FFh first)
 ;   4F06                1 set 1024 pixels, 2 set 2048 bytes,
-;                       4 BL=3 maximum not min(8184, memory / 480) rounded down to 8 (p8 fix)
+;                       4 BL=3 maximum not min(8184, memory / 480) rounded down to 8 (p8 fix),
+;                       8 set 320 pixels (below the width) not AX = 004Fh, BX = CX = 640, DX >= 480
+;                       (VBE12 6.8, spec C VBE-61); WARN 1 set 8184 pixels answered 004Fh with DX
+;                       below 480, the screen's lines past the memory (spec C VBE-62 should: 014Fh;
+;                       issue #390)
 ;   4F07                1 start not accepted or not read back (lines 100 and memory / 640 - 480, the
 ;                       last full frame: above 256 KB from 1 MB up, issue #102; line 3000, past
 ;                       1 MB but inside the 20-bit start address, accepted with any memory, spec C
@@ -7073,7 +7085,29 @@ vesa_func:
         call sp1
         jmp .f2
 .f1:    FAILB 1
-.f2:    call vbeq                       ; BL=2 and BL=3 are VBE 2.0
+.f2:    mov ax,0x4F06                   ; below the screen width: the screen's own line (VBE12
+        xor bl,bl                       ;   6.8, spec C VBE-61)
+        mov cx,320
+        int 0x10
+        cmp ax,0x004F
+        jne .f2w
+        cmp bx,640
+        jne .f2w
+        cmp cx,640
+        jne .f2w
+        cmp dx,480
+        jae .f2m
+.f2w:   FAILB 8
+.f2m:   mov ax,0x4F06                   ; 8184 bytes: refused, or 480 lines of it fit the memory
+        xor bl,bl                       ;   (spec C VBE-62, should)
+        mov cx,8184
+        int 0x10
+        cmp ax,0x004F
+        jne .f2v
+        cmp dx,480
+        jae .f2v
+        WARNB 1
+.f2v:   call vbeq                       ; BL=2 and BL=3 are VBE 2.0
         jnc .f2a
         PS 'BL=2/3 not in VBE 1.x '
         jmp .f6
