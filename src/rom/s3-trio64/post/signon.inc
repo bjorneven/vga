@@ -1,9 +1,9 @@
 ; s3-trio64/post/signon.inc - the chip's parts of the sign-on (POST-39; the lines and why:
-; vga/post/signon.inc): the chip maker and part on line 1, the family, its revision, the memory
-; and its clock on line 2.
+; vga/post/signon.inc): the chip maker and part on line 1, the family, its revision, the memory,
+; its clock and its strapped DRAM timing on line 2.
 ; Layer: S3 Trio64 family
 ;
-; Routines: chip_signon_name, chip_signon (hooks); signon_memory, signon_mclk.
+; Routines: chip_signon_name, chip_signon (hooks); signon_memory, signon_mclk, signon_timing.
 
 ; chip_signon_name: "S3 " and the chip's part, and its family (POST-5; T64-ID-1; T32/64 11.3 "Testing for the
 ; Presence of a Trio32/64", CR2D-CR30). CR30 bits 7-4 = Eh says CR2D-CR2F hold an ID; then
@@ -66,8 +66,8 @@ chip_signon_name:
 .name:  jmp puts
 
 ; chip_signon: line 2 of the sign-on: the family's name (DI from chip_signon_name, 0: none), the
-; revision (CR2F), the memory POST found and its clock (POST-39). In: DS = CS, the S3 registers
-; unlocked. Clobbers: EAX, EBX, ECX, EDX, SI.
+; revision (CR2F), the memory POST found, its clock (POST-39) and its DRAM timing. In: DS = CS,
+; the S3 registers unlocked. Clobbers: EAX, EBX, ECX, EDX, SI.
 chip_signon:
         mov si, di
         test si, si
@@ -80,7 +80,10 @@ chip_signon:
         mov al, ah
         call puthex2            ; CR2F
         call signon_memory
-        jmp signon_mclk
+        call signon_mclk
+        call signon_timing
+        mov si, s_crlf
+        jmp puts
 
 ; signon_memory: the size POST found, CR36 bits 7-5 (110b 1 MB, 100b 2 MB, 000b 4 MB; POST-15) and the
 ; strapped type, CR36 bits 3-2 (10b EDO, 11b fast page; POST-14, T64-MEM-5). 00b is 1-cycle EDO
@@ -162,8 +165,45 @@ signon_mclk:
         add al, '0'
         call putc
         mov si, s_mhz
+        jmp puts
+
+; signon_timing: the DRAM timing the strapping set, CR68 bits 3-0 (T32/64 table 5-2 and CR68; V+
+; table 5-1 and CR68, the same bits): ", RAS p+l CAS +s": p the RAS precharge, bit 3 0 = 3.5,
+; 1 = 2.5 MCLKs; l the RAS low time, bit 2 0 = 4.5, 1 = 3.5 MCLKs; s the CAS/OE stretch, bits
+; 1-0 00b 6.5, 01b 5, 10b 3.5, 11b 0 ns. POST never writes CR68 (POST-18) and leaves CR58 bit 7
+; = 0 (POST-13), so this is the timing the memory runs at; on the Trio64V+ also because POST leaves
+; MM81EC bits 15-16 = 0 (VP-MEM-6). A project choice (owner, 14 December 2026): a board whose
+; strapping pins float shows it on every boot (the ECS VI-941B).
+signon_timing:
+        mov si, s_ras
         call puts
-        ret
+        mov al, 0x68
+        call cr_get
+        push ax                 ; AH = CR68
+        mov al, ah
+        shr al, 3
+        and al, 1
+        neg al
+        add al, '3'             ; bit 3: '3' (3.5) or '2' (2.5)
+        call putc
+        mov si, s_half_plus
+        call puts
+        pop ax
+        push ax
+        mov al, ah
+        shr al, 2
+        and al, 1
+        neg al
+        add al, '4'             ; bit 2: '4' (4.5) or '3' (3.5)
+        call putc
+        mov si, s_cas
+        call puts
+        pop ax
+        movzx bx, ah
+        and bl, 0x03
+        add bx, bx
+        mov si, [cs:s_stretch + bx]
+        jmp puts
 
 ; The strings. ROM-8: the ROM's own wording; ROM-10: the chip maker and chip, no BIOS vendor.
 s_s3:         db "S3 ", 0
@@ -187,4 +227,13 @@ s_edo1:       db " 1-cycle EDO", 0
 %endif
 s_fpm:        db " FPM", 0
 s_at:         db " at ", 0
-s_mhz:        db "MHz", 0x0D, 0x0A, 0
+s_mhz:        db "MHz", 0
+s_ras:        db ", RAS ", 0
+s_half_plus:  db ".5+", 0
+s_cas:        db ".5 CAS +", 0
+s_crlf:       db 0x0D, 0x0A, 0
+s_stretch:    dw s_st65, s_st5, s_st35, s_st0     ; CR68 bits 1-0
+s_st65:       db "6.5ns", 0
+s_st5:        db "5ns", 0
+s_st35:       db "3.5ns", 0
+s_st0:        db "0ns", 0
