@@ -1390,3 +1390,36 @@ unchanged, or the further observable state a program must set; (c) as a black-bo
 bits 1-0 a board's own BIOS leaves after POST and after a mode set, in modes at or below and above
 37.5 MHz dot clock; (d) confirmation that on 2 MB in LPB mode the connector needs no CR68 bit 7 = 0
 and changes no register a program reads.
+
+## Q-2026-12-14-1
+
+**Milestone:** later
+
+**Rules:** B0D-1, B101B-1, B12.32-1, VBE-25, VBE-34
+
+**Question:** The rule files say different things in the places below (issue #391, found in the
+clean-room pass of #307). Which reading is correct in each?
+(1) bios-rules.md spells two rule IDs `B0Dh-1` (line 494) and `B101Bh-1` (line 797), while their
+siblings are `B0D-2`, `B0D-3`, `B101B-2` and `B101B-3`: are the IDs `B0D-1` and `B101B-1`?
+(2) B12.32-1 cites "Ferraro 11.13.5, 3.x (3C3h, 46E8h)": is the section for 3C3h Ferraro 3.1.1 and
+Figure 3.1 "Wake-up Registers"?
+(3) Spec C cites "VBE20 4.2" for the VbeInfoBlock (VBE-25) and "VBE20 4.3" for the ModeInfoBlock (VBE-34
+and the ModeInfoBlock heading), while spec E (V2E-10 to V2E-16) cites VBE20 4.3 for the VbeInfoBlock:
+are the sections 4.3 (Function 00h) and 4.4 (Function 01h)?
+(4) readings.md row 7 names VESA DMT 1.0 Rev. 10 as the source and calls DMT 1.13 "a check only", while
+the owner permits DMT 1.13 as a clean source (standards/vesa/VESA-DMT-1.13.pdf): is DMT 1.13 a
+source?
+(5) readings.md row 10 calls the owner's full text of Ferraro (3rd edition) a "dirty-side copy", while
+the owner considers the book a clean source (13 December 2026), kept untracked and not distributed: is
+the copy clean?
+
+**Observed:** The clean ROM cites the IDs as spelt (`B0Dh-1`, `B101Bh-1`), Ferraro 3.1.1 and Figure 3.1
+for 3C3h, VBE20 4.3 for the VbeInfoBlock and 4.4 for the ModeInfoBlock, and DMT 1.13 for its timing
+legend.
+
+**Tried:** vbe20.pdf (4.2 is "Protected Mode Considerations", 4.3 Function 00h, 4.4 Function 01h);
+Ferraro 3rd edition, 3.1.1, Figure 3.1 and 11.13.5; standards/vesa/VESA-DMT-1.13.pdf; bios-rules.md,
+spec-c-vbe.md, spec-e-vbe2.md and readings.md as exported.
+
+**Wanted:** for each of (1) to (5), the correct text as corrected rule text in a cleanroom export
+(the rule ID, the section number, the readings row), or a yes or no.
