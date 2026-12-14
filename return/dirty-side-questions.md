@@ -1453,3 +1453,46 @@ the state block layout); Ferraro Table 9.15 (30h for 0Dh-12h).
 **Wanted:** corrected B0B-8 text in a cleanroom export: the values for 07h and 0Fh (30h, or what the
 dirty side finds), and a note that the DSTATE.COL records for 07h and 0Fh are not state blocks; or,
 if 48h and 75h stand, the source they come from.
+
+## Q-2026-12-14-3
+
+**Milestone:** later
+
+**Rules:** POST-18, POST-13, MEM-2, T64-MEM-6, CONV-10, MODE-137
+
+**Question:** POST-18 says CR68 is never written, so the board's DRAM timing is what the strapping
+pins PD16-PD19 latch at reset (CR68 bits 1-0 CAS/OE stretch, bit 2 RAS low time, bit 3 RAS
+precharge). After POST on a Trio64 (86C764) card with its own BIOS, what must a program read in
+CR68 bits 3-0, and in CR58 bit 7 (MEM-2): always the strapped value, or a value POST writes? If
+POST writes them, what values does it write, and on what do they depend: the MCLK, the memory size
+or type in CR36, the strapped value itself? We ask because on one of our boards those strapping
+pins float.
+
+**Observed:** On the ECS VI-941B (86C764-P, 2 MB fast page, Toshiba TC514256AJ-70), CR68 bits 3-0
+read after our POST change from boot to boot. CR68 is never written: clean ROM 0.9.25, POST-18,
+MODE-150. The values were Dh, 4h and 0h in the runs of Q-2026-11-26-2 (November 2026), and 0h in 7
+of the 8 runs from 764p_006 to 764p_026 (ROM 0.9.7 to 0.9.25), 2h in the other (764p_017).
+CR36 bit 4, CR37 bits 0, 4 and 7-5 and CR68 bits 6-4 float too. The bus, memory type and size bits
+(CR36 = 8Eh, CR37 bits 1 and 3, CR68 bit 7) read the same in every run.
+
+The data sheet of the DRAM (TC514256AJ-70) gives these minimums: tRP 50 ns, tRAS 70 ns, tRC 130 ns
+and tPC 40 ns. At our MCLK of 50.11 MHz (19.96 ns), with the CR68 description's MCLK counts:
+
+| CR68 bits 3-0 | RAS precharge | RAS low | RAS cycle | Against the data sheet |
+| --- | --- | --- | --- | --- |
+| 0h | 3.5 MCLKs, 69.8 ns | 4.5 MCLKs, 89.8 ns | 159.7 ns | within it |
+| 2h | 3.5 MCLKs, 69.8 ns | 4.5 MCLKs, 89.8 ns | 159.7 ns | within it, less CAS/OE stretch |
+| 4h | 3.5 MCLKs, 69.8 ns | 3.5 MCLKs, 69.8 ns | 139.7 ns | RAS low 0.2 ns short |
+| Dh | 2.5 MCLKs, 49.9 ns | 3.5 MCLKs, 69.8 ns | 119.8 ns | tRP 0.1 ns and tRAS 0.2 ns short, tRC 10.2 ns short |
+
+So in some boots the board runs its DRAM faster than its data sheet allows. With the timing at 0h,
+Windows 98 SE at 1024x768 with 64K colours (117h, display FIFO M = 4 by MODE-137) shows streaks when
+a window playing video is moved (ROM 0.9.25, 14 December 2026). The other modes tried play clean.
+
+**Tried:** the Trio32/Trio64 data book: table 5-2 (PD[23:0] strapping), the CR68, CR58 and CR39
+descriptions, and section 7.4 ("one page mode cycle requires 2 MCLKs");
+T64-MEM-6 (the CR68 and CR6B conflict); the TC514256AP/AJ/AZ data sheet (AC characteristics).
+
+**Wanted:** a rule for CR68 bits 3-0 and CR58 bit 7 after POST: keep the strapping (POST-18 stands),
+or the values POST writes and what they depend on. If the rule allows POST to write CR68, it should
+also say whether T64-MEM-6 is settled for CR68 bits 1-0.
