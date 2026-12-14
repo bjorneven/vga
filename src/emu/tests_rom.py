@@ -233,7 +233,7 @@ def _mclk_build_runs(c: Ctx, nasm: str, fonts: str, build: str, table: tuple[tup
             check(sra & 0x80 == sra7, '--mclk %s: SRA = %02Xh after mode 12h, expected bit 7 = %d (issue #186)'
                   % (mhz, sra, sra7 >> 7))
             text = m.tty.decode('ascii', 'replace')
-            check(' %sMHz\r\n' % shown in text, '--mclk %s: sign-on %r, expected %s MHz' % (mhz, text, shown))
+            check(' %sMHz, RAS ' % shown in text, '--mclk %s: sign-on %r, expected %s MHz' % (mhz, text, shown))
             m.far_call(b'\xB8\x02\x4F\xBB\x05\x01\xCD\x10\xF4')
             cr54 = m.r['crtc'].get(0x54, 0)
             check(cr54 == fifo_m << 3, '--mclk %s: CR54 = %02Xh after 4F02h 105h, expected %02Xh (FIFO M %d,'
