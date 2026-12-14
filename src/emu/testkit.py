@@ -25,7 +25,7 @@ import chips  # noqa: E402
 
 # The profile of the image under test (src/rom/s3-trio64/<code>.inc): what the image does is its
 # profile's (the 3C3h write, 4F15h, 1-cycle EDO, the FIFO M), what the hardware does the model's
-# (--chip); the 86c765.vbi image may run on the Trio64 model. tests.py sets it (--rom-chip, else
+# (--chip); the 86c765_*.vbi image may run on the Trio64 model. tests.py sets it (--rom-chip, else
 # the image's name, 86c<code>.vbi, else the model's chip when it has a profile, else 764).
 ROM_PROFILE: chips.Profile = chips.load('764')
 
@@ -1134,18 +1134,45 @@ def fonts(m: Recorder) -> None:
 
 # The display FIFO M after 4F02h (CR54 bits 7-3) by mode, with 1 MB and with 2 or 4 MB: each of M + 1
 # cycles an entry cycle of 9 MCLKs (T32/64 7.4) within the time the 64- or 128-byte FIFO lasts at
-# the default build's 50.11 MHz (MODE-137; issue #156: at the bound the cards were clean, above it
-# they streaked; MODE-136's old M = 31 streaked), every mode and memory size at the bound (owner,
-# 13 December 2026: the 1 MB exceptions of issues #284 and #305, 111h M = 4 and 114h M = 2, were for
-# 54.89 MHz). The planar and text modes keep the VGA modes' 31 (MODE-148). None: the mode needs more
-# than 1 MB. Other MCLKs: tests.py rom.image.mclk_build.
+# the MCLK the image under test loads (MODE-137; issue #156: at the bound the cards were clean, above
+# it they streaked; MODE-136's old M = 31 streaked), every mode and memory size at the bound (owner,
+# 13 December 2026). The planar and text modes keep the VGA modes' 31 (MODE-148). None: the mode
+# needs more than 1 MB. set_image_mclk fills it for the image (tests.py, rom_test.py): make builds
+# each image at 50.11 and 54.89 MHz (86c764_m50.vbi, 86c764_m55.vbi; build.py MCLK_SPEEDS) and make
+# check tests the _m55 ones. The values here are 50.11 MHz's, the default build's, until then. Other
+# MCLKs: tests.py rom.image.mclk_build.
 FIFO_M: dict[int, tuple[int | None, int]] = {0x100: (13, 27), 0x101: (13, 27), 0x102: (31, 31), 0x103: (7, 16), 0x104: (31, 31),
           0x105: (4, 9), 0x107: (None, 5), 0x108: (31, 31), 0x10D: (13, 27), 0x10E: (13, 27),
           0x10F: (6, 13), 0x110: (6, 13), 0x111: (6, 13), 0x112: (None, 6), 0x113: (3, 7),
           0x114: (3, 7), 0x115: (None, 3), 0x116: (None, 4), 0x117: (None, 4)}
+IMAGE_MCLK = 50.11                          # MHz, the MCLK the image under test loads (set_image_mclk)
 
 
-# The Trio64V+ image (86c765.vbi) writes one M in every mode, VGA and VESA, with every memory size and
+def fifo_m_table(mhz: float) -> dict[int, tuple[int | None, int]]:
+    """FIFO_M's values for an MCLK of mhz: the M vesaparm.py writes for each mode (MODE-137, MODE-148)."""
+    import vesaparm, vgaparm  # noqa: E401 (src/rom, on the path: the build's own computation)
+    s = vgaparm.Sources(vgaparm.VGAREF)
+    out: dict[int, tuple[int | None, int]] = {}
+    for row in vesaparm.modes(s):
+        if row[0] in FIFO_M:
+            m = vesaparm.Mode(s, *row, mclk=mhz)
+            out[row[0]] = (m.fifo_m1 if m.fits1mb else None, m.fifo_m)
+    return out
+
+
+def set_image_mclk(rom: bytes) -> float:
+    """POST the image once and set IMAGE_MCLK to the MCLK it loads (SR10/SR11, PLL-1) and FIFO_M to
+    that MCLK's values. Returns the MHz."""
+    global IMAGE_MCLK
+    m = Recorder(rom[:IMAGE])
+    m.post()
+    sr10, sr11 = m.r['seq'][0x10], m.r['seq'][0x11]
+    IMAGE_MCLK = 14.31818 * ((sr11 & 0x7F) + 2) / (((sr10 & 0x1F) + 2) << ((sr10 >> 5) & 3))
+    FIFO_M.update(fifo_m_table(IMAGE_MCLK))
+    return IMAGE_MCLK
+
+
+# The Trio64V+ image (86c765_m50.vbi, 86c765_m55.vbi) writes one M in every mode, VGA and VESA, with every memory size and
 # MCLK: 6 MCLKs, CR54 = 30h (MODE-153, decision VP-FIFO-2; issue #364). ROM 0.9.10 to 0.9.17 wrote the
 # Trio64's bound in MCLKs there (issue #293).
 FIFO_M_VPLUS = 6

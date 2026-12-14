@@ -11,7 +11,7 @@ tree is the one for the default MCLK (50.11 MHz, build.py MCLK_DEFAULT) and buil
 for the MCLK of each build itself (generate()); --mclk takes the PLL's output in MHz. The M depends
 on the unit of the image's chip too, its profile's HAS_FIFO_M_MCLK (--chip reads the profile
 through chips.py, as build.py does: the Trio64V+ counts M in MCLKs and has one M for all modes), so
-the file in the tree is the 86c764.vbi one. vesamodes.inc depends on neither.
+the file in the tree is the 86c764_m50.vbi one. vesamodes.inc depends on neither.
 
 Every VBE 1.2 mode (VBE12 4, standards/vesa/vbe12.txt) this ROM lists, with its registers derived
 here by the formulas of spec B (cleanroom-facts/s3/cleanroom/spec-b-modeset.md, MODE-104 to
@@ -85,8 +85,8 @@ The rules each value follows (spec B unless named):
   #366). From 0.9.23 the default build loads 50.11 MHz, as the 765 image does for issue #378, and
   every mode and memory size takes the bound, with no exception (owner, 13 December 2026). The fill bandwidth
   (120 MB/s with 1 MB, 240 MB/s with 2 MB) is checked to exceed the drain.
-  The 86c765.vbi image (the Trio64V+ in LPB mode, the only mode the V+ book describes and the
-  strapping of both our V+ boards, #208) writes one M in every mode, VGA and VESA, with every
+  The 86c765 images (the Trio64V+ in LPB mode, the only mode the V+ book describes and the
+  strapping of both our V+ boards, #208) write one M in every mode, VGA and VESA, with every
   memory size: CR54 = 30h (MODE-153, decision VP-FIFO-2; issue #364). V+ CR54 and V+ 7.5 make bits
   2 and 7-3 one 6-bit value (bit 2 the high bit, VP-MEM-5), the MCLKs the LPB, CPU and Graphics
   Engine may hold the memory before it goes back to FIFO filling, so 30h is M = 6 MCLKs. It

@@ -93,8 +93,8 @@ For every findings.md row, and every new or changed rule row with strength must 
 ROM source and decide: met, not met, or met by a deliberate owner choice against the rule (find the
 issue that made the choice). Build first (`make`) when an answer needs the image: the first bytes
 for a ROM-layout row, the mode list for a 4F00h row, and so on. The emulator answers the rest
-(`python3 src/emu/tests.py --rom build/video/rein/86c764.vbi -k <test>`, `--chip 765` with
-86c765.vbi). Keep a list: rule, met or not, where in the source, and the issue that will fix it.
+(`python3 src/emu/tests.py --rom build/video/rein/86c764_m55.vbi -k <test>`, `--chip 765` with
+86c765_m55.vbi). Keep a list: rule, met or not, where in the source, and the issue that will fix it.
 
 ## 5. return/
 

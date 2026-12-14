@@ -4,15 +4,16 @@
 # over 120 lines),
 # python-conventions.md; an error fails the build. tools builds the DOS tools
 # (make build/TOOLS.ZIP) and publishes them as
-# tools-<version>-<shortsha>.zip; rom builds the VBIOS (make vbios: build/video/rein/86c764.vbi for
-# the Trio64 and 86c765.vbi, with VBE/DDC, for the Trio64V+) and publishes
-# rom-<version>-<shortsha>.zip: the two ROMs (each image in both halves) with Gil's font notice,
+# tools-<version>-<shortsha>.zip; rom builds the VBIOS (make vbios: build/video/rein/86c764_m50.vbi
+# and 86c764_m55.vbi for the Trio64, 86c765_m50.vbi and 86c765_m55.vbi, with VBE/DDC, for the Trio64V+;
+# _m50 and _m55 the memory clock, 50.11 and 54.89 MHz) and publishes
+# rom-<version>-<shortsha>.zip: the four ROMs (each image in both halves) with Gil's font notice,
 # COPYLEFT.TXT, and FONTS.TXT (which glyphs are his and which are our modification), as the font
 # licence asks. rom does not test them: emu-suite runs every rom_test.py test (make vbios-test) on
-# both images, as tests.py rom.<name>, so a run here would repeat it. Both zips are uploaded
+# the _m55 images, as tests.py rom.<name>, so a run here would repeat it. Both zips are uploaded
 # as they are (not zipped again). emu-suite then runs the emulator suite, src/emu/tests.py, on
-# those two artifacts, one job per domain (vga, vbe, tools), through src/emu/suite.py (each VALIDATE and S3TESTS test group in a process of its own,
-# the Trio64-only tests in the 764 group, and on the Trio64V+ model with 86c765.vbi the tests that
+# those two artifacts (of the ROMs, the _m55 images only: owner, 15 December 2026), one job per domain (vga, vbe, tools), through src/emu/suite.py (each VALIDATE and S3TESTS test group in a process of its own,
+# the Trio64-only tests in the 764 group, and on the Trio64V+ model with 86c765_m55.vbi the tests that
 # depend on the chip model (the 765 group) and the tests of its own build (765_rom, 765_tools));
 # only a new failure fails it.
 # The inputs come from the ci_files release (none of them is in git), each checked against the
@@ -156,7 +157,8 @@ jobs:
           version=$(sed -n 's/^VERSION = "\(.*\)".*/\1/p' src/rom/build.py)
           test -n "$version"
           zip="rom-$version-$(git log -1 --format=%H -- src/rom | cut -c1-8).zip"
-          zip -j -q "$zip" build/video/rein/86c764.vbi build/video/rein/86c765.vbi build/COPYLEFT.TXT build/FONTS.TXT
+          zip -j -q "$zip" build/video/rein/86c764_m50.vbi build/video/rein/86c764_m55.vbi \
+            build/video/rein/86c765_m50.vbi build/video/rein/86c765_m55.vbi build/COPYLEFT.TXT build/FONTS.TXT
           echo "zip=$zip" >> "$GITHUB_OUTPUT"
 
       # archive: false uploads the file as it is, named after the file, instead of zipping it
@@ -180,8 +182,8 @@ jobs:
   # own output and logs (emu-logs/<name>.txt, emu-logs/<name>/); it then prints the outputs and one
   # summary line that adds them up, and fails when any process found a FAIL or an XPASS or ended
   # without its summary. The results go to the job summary and the emu-suite-<domain> artifact. The suite
-  # runs once: every test with 86c764.vbi on the Trio64 model (--chip 764p), the tests whose result
-  # depends on the chip once more with 86c765.vbi on the Trio64V+ model, in the 765 group
+  # runs once: every test with 86c764_m55.vbi on the Trio64 model (--chip 764p), the tests whose result
+  # depends on the chip once more with 86c765_m55.vbi on the Trio64V+ model, in the 765 group
   # (suite.py --rom765), the tests of the ROM's code (POST, INT 10h, VBE, the modes; VALIDATE and
   # S3TESTS on the standard modes and BIOS functions) on that image too, in the 765_rom and
   # 765_tools groups, and the Trio64-only tests in the 764 group (suite.py CHIP_GROUPS); the tests
@@ -243,7 +245,7 @@ jobs:
       - name: Run the emulator suite
         run: |
           set -o pipefail
-          python3 src/emu/suite.py --out emu-logs --domain ${{ matrix.domain }} --rom765 build/rom/86c765.vbi -- --nasm nasm/nasm-3.02/nasm --rom build/rom/86c764.vbi \
+          python3 src/emu/suite.py --out emu-logs --domain ${{ matrix.domain }} --rom765 build/rom/86c765_m55.vbi -- --nasm nasm/nasm-3.02/nasm --rom build/rom/86c764_m55.vbi \
             --chip 764p --build build 2>&1 | tee emu-suite.txt
 
       # the result lines of every process (suite.py prints their outputs one after the other): a

@@ -63,8 +63,8 @@ before speed and size there.
 
 ## Layers: generic, family, chip
 
-The ROM is built once per chip (86c764.vbi, 86c765.vbi, later the 86C775 and chips of other
-vendors) from one source. Every piece of code belongs to one of three layers, from the most
+The ROM is built once per chip (86c764, 86c765, each at two memory clocks, _m50 and _m55; later
+the 86C775 and chips of other vendors) from one source. Every piece of code belongs to one of three layers, from the most
 general to the most specific. There is no vendor layer: nothing is shared between families.
 
 | Layer | Holds | Where | Rests on |
@@ -140,7 +140,7 @@ general to the most specific. There is no vendor layer: nothing is shared betwee
 **What the move taught** (issue #307)
 
 - A hook is a near call; most cost 3 to 10 bytes where they replace code in place. The whole move
-  cost 99 bytes in 86c764.vbi and 131 in 86c765.vbi; a split that needs a hook per line or per
+  cost 99 bytes in the 86c764 image and 131 in the 86c765 image; a split that needs a hook per line or per
   bit belongs inside the family instead (`chip_clear_vram` takes the whole VESA clear,
   `chip_window` the whole bank set and get).
 - Where generic code and the family share a frame (the VESA output, 4F15h), the generic locals
@@ -183,7 +183,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   although the ROM runs. 3C3h = 01h wakes it. PCI does not move these ports; CR65 bit 2 is the
   only choice. `chip_video_on` ([s3-trio64/hw/ext.inc](s3-trio64/hw/ext.inc)) writes 46E8h, tests the sequencer index and writes 3C3h
   only when the chip does not answer. The emulator models such a board with
-  `Machine.setup_3c3` (rom_test `wake3c3`). Issue #58. The 86c765.vbi image (the Trio64V+) also writes 3C3h = 01h
+  `Machine.setup_3c3` (rom_test `wake3c3`). Issue #58. The 86c765 images (the Trio64V+) also write 3C3h = 01h
   after the unlock, whatever the chip answered (POST-46, `post_wake` in [s3-trio64/post/chip.inc](s3-trio64/post/chip.inc), rom_test `vplus`).
 - No text mode above 40 MHz. The data book asks for CR31 bit 6 (high speed text font fetch)
   and CR3A bit 5 above 40 MHz (T64-CLK-2). On the DSP-3364P, 132-column text at 41.5 MHz with
@@ -228,7 +228,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   M = 2 and 111h M = 4 with 1 MB, below the bound (issues #284, #305, #366). From 0.9.23 the default
   MCLK is 50.11 MHz, as on the Trio64V+ for issue #378, and every mode and memory size takes
   MODE-137's bound, with no exception (owner, 13 December 2026).
-  The 86c765.vbi image writes one value in every mode, VGA and VESA, with every memory size:
+  The 86c765 images write one value in every mode, VGA and VESA, with every memory size:
   CR54 = 30h, M = 6 MCLKs in the Trio64V+'s units (CR54 bit 2 the sixth bit, db018 CR54, 7.5;
   MODE-153, decision VP-FIFO-2; issue #364), the value both V+ boards read with their own BIOSes.
   On the V+ the streams FIFO thresholds, not M, keep the display from running dry (V+ 7.5); POST

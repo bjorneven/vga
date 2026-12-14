@@ -13,13 +13,13 @@ each VALIDATE and S3TESTS group (tests.py validate.<tag> and s3tests.<tag>, /G <
 each part of REST_PARTS (the slow tests outside the groups, the longest alone) as "tests.py --tests <its
 tests>"; each group of CHIP_GROUPS (764, 765), the tests whose result depends on the chip model, as "tests.py
 --tests <its tests> --chip <its chip>"; and "rest", every other test, as "tests.py --skip <all of
-those>", so a test that is new or renamed still runs there. There is one image per chip, 86c764.vbi
-(--rom) and 86c765.vbi (--rom765, the same source with VBE/DDC, build.py --chip 765); every other
+those>", so a test that is new or renamed still runs there. There is one tested image per chip, 86c764_m55.vbi
+(--rom) and 86c765_m55.vbi (--rom765, the same source with VBE/DDC, build.py --chip 765); every other
 test runs once, with --rom on the model --chip names (764p, the default), the Trio64-only tests in
 the 764 group, and only the 765 groups run on the Trio64V+ model, with the --rom765 image when given
 (else --rom): 765, the tests whose result depends on the chip; 765_rom and 765_tools, the tests that
 run the ROM's code (POST, INT 10h, VBE, the modes) alone and through VALIDATE and S3TESTS, since the
-86c765.vbi code is at other addresses than 86c764.vbi's. Each group of VRAM_GROUPS (764_1mb, 765_1mb, 764_4mb, 765_4mb)
+86c765_*.vbi code is at other addresses than 86c764_*.vbi's. Each group of VRAM_GROUPS (764_1mb, 765_1mb, 764_4mb, 765_4mb)
 runs the tests whose result depends on the memory size once more, with --vram 1 or 4, on its chip. At most --at-once processes run at a time (default: the number of
 cores, 4 on a four-core machine), each with tests.py -j 1; a process that ends lets the next one start
 at once. They start the slowest first (SECONDS), so that a long one does not start last and hold up
@@ -66,7 +66,7 @@ REST_PARTS = {
 # 46251253971): 'only' runs on that model alone, so the other processes leave it out; 'also' runs
 # on the --chip model as well. 764: the Trio64-only tests, the SR8 readback of bits 7-4 (T64-REG-1)
 # the MCLK board policy and the reserved CR54 bits of S3TESTS's group 764 (#311), which SKIP on another chip. 765: chip.engine_init (its first engine
-# commands are a Trio64V+ family rule, it SKIPs on a Trio64) and bios.vbe.ddc_faults (86c765.vbi's DDC paths) alone; also the code each tool reports
+# commands are a Trio64V+ family rule, it SKIPs on a Trio64) and bios.vbe.ddc_faults (86c765_*.vbi's DDC paths) alone; also the code each tool reports
 # (NEXTNAME), the SR8 lock, the S3 locks a viewer leaves (tool.common.locks_kept) and the CR6F reads of the tools (tool.common.no_cr6f_read), the extra PCI devices (VGAREGS), the Trio64V+ CR66 rules of S3TESTS's
 # VESA modes (VALIDATE's VESA modes, chip-free, as a cross-check), the sign-on and the memory sizing (1-cycle EDO, POST-44, POST-47),
 # the display FIFO M of the Trio64V+ (bios.vbe.fifo_m, S3TESTS's group 765, issues #293, #364), and the
@@ -81,12 +81,12 @@ CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # g
             ('tool.nextname.run', 'model.sr8_lock', 'tool.common.locks_kept', 'tool.common.no_cr6f_read', 'tool.ddcread.run', 'bios.vbe.ddc', 'tool.s3tests.ddc_probe', 'tool.vgaregs.pci_devices', 'validate.vesamodes', 's3tests.vesamodes',
              'rom.post.signon', 'rom.post.memsize', 'bios.vbe.fifo_m', 's3tests.765', 's3tests.765_1mb', 'chip.streams_kept', 'tool.s3tests.streams_drift',
              'tool.s3tests.streams_none', 'tool.vgaregs.streams', 'tool.vgaregs.streams_as_found', 'negctl.s3tests.765', 'negctl.validate.vesafn', 's3tests.whole', 'rom.post.memsize_bank')),
-    # the 86C764X (CR2F 20h, the DSP-3364P) on 86c764.vbi: the tests whose result depends on the chip
+    # the 86C764X (CR2F 20h, the DSP-3364P) on 86c764_*.vbi: the tests whose result depends on the chip
     # model (issue #331: CI ran no 764X before; the whole suite on it gave the 764p results)
     '764x': ('764x', (), ('rom.post.signon', 'rom.post.memsize', 'rom.post.warm_boot_state', 'bios.vbe.fifo_m', 's3tests.post', 's3tests.764',
                           'model.sr8_readback', 'tool.s3tests.mclk_board', 'tool.s3tests.cr54_reserved', 's3tests.whole')),
-    # The 86c765.vbi image's own build: its data (the fonts, the mode and parameter tables, the
-    # last 13 KB) is where 86c764.vbi has it, but the 765 profile's code early in POST (s3-trio64/post/chip.inc)
+    # The 86c765_*.vbi image's own build: its data (the fonts, the mode and parameter tables, the
+    # last 13 KB) is where 86c764_*.vbi has it, but the 765 profile's code early in POST (s3-trio64/post/chip.inc)
     # moves nearly every routine after it, so the tests that run the ROM's code run once more on
     # this image (POST, INT 10h, VBE, the modes and the tables as INT 10h returns them).
     # 765_rom: the emulator tests of the ROM alone, rom.*, bios.* and app.* (a name ending in a dot
@@ -97,7 +97,7 @@ CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # g
     '765_tools': ('765', (),
                   ('validate.post', 'validate.core', 'validate.vgamodes', 'validate.biosfn', 'validate.vesafn',
                    's3tests.post', 's3tests.core', 's3tests.vgamodes', 's3tests.vesafn')),
-    # 86c765.vbi on the Trio64 model (86C764-P): the image's own rows on a chip of its family that
+    # 86c765_*.vbi on the Trio64 model (86C764-P): the image's own rows on a chip of its family that
     # shares its PCI IDs (POST-43), which its profile's capabilities do not ask about (the 3C3h write,
     # 4 MB of EDO, the FIFO M) or check with ext_chip_match first (4F15h answers "no DDC", VBE-84;
     # no streams register written). The tests take the image from its profile (testkit.rom_has).
@@ -106,7 +106,7 @@ CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # g
                     'rom.post.warm_boot_state', 'bios.vbe.functions', 'bios.vbe.fifo_m', 'bios.vbe.ddc',
                     'bios.vbe.ddc_faults', 'chip.streams_kept', 's3tests.post', 'validate.vesafn')),
 }
-# the groups that run 86c765.vbi (--rom765) whatever chip model they are on
+# the groups that run 86c765_*.vbi (--rom765) whatever chip model they are on
 ROM765_GROUPS = ('765', '765_rom', '765_tools', '765_on_764', '765_1mb', '765_4mb')
 # The tests whose result depends on the video memory size, run once more at 1 MB (tests.py --vram 1),
 # and at 4 MB (the groups at the end),
@@ -131,7 +131,7 @@ VRAM_GROUPS: dict[str, tuple[str, int, tuple[str, ...]]] = {     # group: (chip,
                            's3tests.post', 'validate.vesafn')),
 }
 # tests a group's prefixes (765_rom) leave out: rom.post.signon_chips runs every chip model on the one
-# image (its own loop), so a second run on 86c765.vbi adds nothing; rom.image.mclk_build builds images of
+# image (its own loop), so a second run on 86c765_*.vbi adds nothing; rom.image.mclk_build builds images of
 # its own and rom.image.dmt_timings checks the tables of the generator, neither runs the image's code
 CHIP_SKIP = ('rom.post.signon_chips', 'rom.image.mclk_build', 'rom.image.dmt_timings')
 # Seconds each process took (the suite on two cores, taskset -c 0,1, 3 at a time, as on CI's 2-core
@@ -231,7 +231,7 @@ def main() -> None:
     ap.add_argument('--out', default=os.path.join(HERE, 'logs'), help='folder for the outputs and logs of each process')
     ap.add_argument('--at-once', type=int, default=cores(), metavar='N',
                     help='processes run at a time (default: the number of cores, here %d)' % cores())
-    ap.add_argument('--rom765', help='the ROM image of the 765 group (86c765.vbi; default: the --rom of tests.py)')
+    ap.add_argument('--rom765', help='the ROM image of the 765 group (86c765_*.vbi; default: the --rom of tests.py)')
     ap.add_argument('--domain', choices=DOMAINS, help='run only the tests of this domain (DOMAINS; default: all)')
     ap.add_argument('targs', nargs=argparse.REMAINDER, help='-- then the arguments for tests.py')
     a = ap.parse_args()

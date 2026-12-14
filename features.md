@@ -6,8 +6,9 @@ tools do. For details, see [bios.md](bios.md) and [tools.md](tools.md).
 
 ## Chips
 
-Two ROM images, one source: `86c764.vbi` for the Trio64 cards (86C764-P, 86C764X) and `86c765.vbi`
-for the Trio64V+ cards (86C765). The chips share the PCI IDs 5333:8811, and the ROM tells them 
+Four ROM images, one source: `86c764_m50.vbi` and `86c764_m55.vbi` for the Trio64 cards (86C764-P,
+86C764X) and `86c765_m50.vbi` and `86c765_m55.vbi` for the Trio64V+ cards (86C765), each chip's at a
+50.11 MHz and a 54.89 MHz memory clock. The chips share the PCI IDs 5333:8811, and the ROM tells them 
 apart by their revision register (CR2F). The 765 image adds VBE/DDC.
 
 | Chip | ROM | Tools | Test cards |
@@ -85,7 +86,7 @@ Any other function returns with every register unchanged.
 | 4F07h | Display start anywhere in the 20-bit start address, past the installed memory too |
 | 4F08h | DAC width, always 6 bits |
 | 4F10h | VBE/PM 1.0: standby, suspend and off by stopping the sync signals (SR0D); every mode set runs them again |
-| 4F15h | VBE/DDC: with `86c765.vbi` on a Trio64V+, the monitor's EDID over DDC2B (BL=00h reports DDC2, BL=01h reads block 0); on a Trio64, whose boards have no DDC lines, answers as a board without them |
+| 4F15h | VBE/DDC: with the 86c765 images on a Trio64V+, the monitor's EDID over DDC2B (BL=00h reports DDC2, BL=01h reads block 0); on a Trio64, whose boards have no DDC lines, answers as a board without them |
 
 Not supported: VBE 2.0 and later (no linear frame buffer, no 4F09h or 4F0Ah), and Reduced On in
 VBE/PM (a flat panel state).
