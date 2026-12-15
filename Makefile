@@ -252,7 +252,8 @@ check: tools $(if $(ROM),,$(VBIOS764)) $(if $(ROM765),,$(VBIOS765)) | nasm-check
 # each image with its chip's model, recording only the machines that run that image (--coverage),
 # then src/emu/codemap.py with the code from the image's NASM listing (issue #394); the coverage
 # files, the logs and the unexecuted code ranges (codemap.py --list) go to build/coverage/. One
-# process per image (--coverage takes no -j), both at once.
+# process per image (--coverage takes no -j), both at once: about an hour (64 minutes for 86c765.vbi,
+# 15 December 2026), too long for each CI run.
 COVER_MIN ?= 90
 coverage: tools $(VBIOS) | nasm-check
 	$(MAKE) --no-print-directory -j2 build/coverage/86c764.txt build/coverage/86c765.txt

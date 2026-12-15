@@ -519,7 +519,7 @@ def write_coverage(path: str, covs: list[tuple[bytearray, bytearray]]) -> None:
             data[i] |= dd[i]
     open(path, 'wb').write(bytes(code) + bytes(data))
     print('coverage of %d machines in %s: %d bytes executed, %d read as data (%d machines running another '
-          'image left out)' % (len(covs), path, sum(code), sum(data), COV_OTHER[0]))
+          'image left out)' % (len(covs), path, sum(b & 1 for b in code), sum(data), COV_OTHER[0]))
 
 
 def main() -> None:
