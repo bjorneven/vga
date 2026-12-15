@@ -20,6 +20,8 @@
 #                 "Layers"; make check and CI run it)
 #   make rom-compare BASE=<git ref>   (a refactor: are this tree's ROMs the same as BASE's? byte for
 #                 byte, else every INT 10h call of src/emu/romcompare.py side by side in the emulator)
+#   make coverage   (the share of the ROM's code the emulator tests execute, per image, from the
+#                 image's NASM listing; fails under COVER_MIN, 90; src/emu/codemap.py)
 #   make clean   (empty build/, so the next make rebuilds the tools and the ROM)
 #   make return-export DIR=../out [ROMDIR=folder] [CARDLOGS=folder] [QUESTIONS=file]
 #                (the return export to the dirty side, return/return_export.py: every *.vbi in
@@ -182,9 +184,11 @@ build/FONTS.TXT: src/rom/FONTS.TXT | build
 # the VBIOS, PCI option ROM: the 32 KB image in every 32 KB block of PAD KB (ROM-4), named
 # 86c<chip>_<speed>.vbi: the chip (build.py --chip, 764 or 765) and the memory clock in MHz rounded
 # to a whole number after an m (build.py --speed, m50, m55 or m60); VENDOR/DEVICE = another card's IDs (the images
-# have the Trio64's, 5333:8811, which the Trio64V+ shares, POST-43).
-build/video/rein/86c%.vbi: src/rom/vga/rom.asm $(ROM_INCS) $(ROM_GEN) $(FONTS) build/sha.txt | build/video/rein
-	python3 src/rom/build.py --nasm "$(NASMBIN)" --fonts build/fonts -o $@ --chip $(word 1,$(subst _, ,$*)) --speed $(word 2,$(subst _, ,$*)) --pad $(PAD) $(if $(VENDOR),--vendor $(VENDOR)) $(if $(DEVICE),--device $(DEVICE))
+# have the Trio64's, 5333:8811, which the Trio64V+ shares, POST-43). Each build's NASM listing and
+# map go to build/listing/86c<chip>_<speed>.lst and .map, for make coverage.
+build/video/rein/86c%.vbi build/listing/86c%.lst: src/rom/vga/rom.asm $(ROM_INCS) $(ROM_GEN) $(FONTS) build/sha.txt | build/video/rein
+	python3 src/rom/build.py --nasm "$(NASMBIN)" --fonts build/fonts -o build/video/rein/86c$*.vbi --chip $(word 1,$(subst _, ,$*)) --speed $(word 2,$(subst _, ,$*)) --pad $(PAD) $(if $(VENDOR),--vendor $(VENDOR)) $(if $(DEVICE),--device $(DEVICE)) \
+	  --listing build/listing/86c$*.lst --map build/listing/86c$*.map
 
 vbios: $(VBIOS) $(NOTICE)
 
@@ -242,6 +246,26 @@ check: tools $(if $(ROM),,$(VBIOS764)) $(if $(ROM765),,$(VBIOS765)) | nasm-check
 	python3 src/emu/suite.py --out src/emu/logs --at-once $(JOBS) --rom765 "$(or $(ROM765),$(VBIOS765))" \
 	  -- --nasm "$(NASMBIN)" --rom "$(or $(ROM),$(VBIOS764))" --build build -t clean --chip $(CHIP)
 
+# the ROM's test coverage, the goal of AGENTS.md (at least COVER_MIN %, 90): tests.py -t clean on
+# the images make check tests (_m55), each with its chip's model, recording only the machines that
+# run that image (--coverage), then src/emu/codemap.py with the code from the image's NASM listing
+# (issue #394); the coverage files, the logs and the unexecuted code ranges (codemap.py --list) go
+# to build/coverage/. One process per image (--coverage takes no -j), both at once: about an hour
+# (64 minutes for the Trio64V+ image, 15 December 2026), too long for each CI run.
+COVER_MIN ?= 90
+coverage: tools $(VBIOS764) $(VBIOS765) | nasm-check
+	$(MAKE) --no-print-directory -j2 $(patsubst build/video/rein/%.vbi,build/coverage/%.txt,$(VBIOS764) $(VBIOS765))
+
+# one image's coverage run (make coverage): a 764 image on the Trio64 model (CHIP), a 765 image on the Trio64V+
+build/coverage/86c%.txt: build/video/rein/86c%.vbi build/listing/86c%.lst FORCE
+	mkdir -p build/coverage
+	python3 src/emu/tests.py --nasm "$(NASMBIN)" --rom $< --build build -t clean \
+	  --chip $(if $(filter 764,$(word 1,$(subst _, ,$*))),$(CHIP),$(word 1,$(subst _, ,$*))) \
+	  --coverage build/coverage/86c$*.cov --logs build/coverage/logs$* > build/coverage/tests$*.txt \
+	  || { tail -n 5 build/coverage/tests$*.txt; exit 1; }
+	python3 src/emu/codemap.py --rom $< --cover build/coverage/86c$*.cov --listing build/listing/86c$*.lst \
+	  --map build/listing/86c$*.map --list --fail-under $(COVER_MIN) > $@; s=$$?; grep -v '^[0-9A-F]\{4\}-' $@; exit $$s
+
 # empty build/ (the tools, the ROM and everything else in it);
 # without this, a stale build/video/rein/86c764_m50.vbi or another image makes "make all" say "Nothing to be done" forever
 clean:
@@ -249,4 +273,4 @@ clean:
 
 FORCE:
 
-.PHONY: all tools nasm-check clean FORCE fonts return-export return-export-test typecheck layers rom-bump rom-compare vbios vbios-test check
+.PHONY: coverage all tools nasm-check clean FORCE fonts return-export return-export-test typecheck layers rom-bump rom-compare vbios vbios-test check

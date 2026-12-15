@@ -59,7 +59,8 @@ before speed and size there.
   removed, and one left with a single short caller is folded back into it. The hot paths
   (character output, scrolling, the per-pixel and per-line loops) call no new routine inside
   their loops: a shared routine is called once per call or per block there, not per line.
-- A jump table ends with `dw 0`, so `src/emu/codemap.py` (the coverage map) sees where it ends.
+- A jump table ends with `dw 0`, so `src/emu/codemap.py` sees where it ends when it has to guess the
+  code of an image without a listing (`make coverage` takes the code from the NASM listing).
 
 ## Layers: generic, family, chip
 

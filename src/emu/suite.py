@@ -132,8 +132,9 @@ VRAM_GROUPS: dict[str, tuple[str, int, tuple[str, ...]]] = {     # group: (chip,
 }
 # tests a group's prefixes (765_rom) leave out: rom.post.signon_chips runs every chip model on the one
 # image (its own loop), so a second run on 86c765_*.vbi adds nothing; rom.image.mclk_build builds images of
-# its own and rom.image.dmt_timings checks the tables of the generator, neither runs the image's code
-CHIP_SKIP = ('rom.post.signon_chips', 'rom.image.mclk_build', 'rom.image.dmt_timings')
+# its own, so does rom.image.listing (both chips), and rom.image.dmt_timings checks the tables of the
+# generator, none runs the image's code
+CHIP_SKIP = ('rom.post.signon_chips', 'rom.image.mclk_build', 'rom.image.listing', 'rom.image.dmt_timings')
 # Seconds each process took (the suite on two cores, taskset -c 0,1, 3 at a time, as on CI's 2-core
 # runner, with fastuc.py), only to start the slowest first; a process not listed counts as the slowest
 # (not measured yet). Refresh from the "ended" lines of a CI run when they shift.

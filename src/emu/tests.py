@@ -88,7 +88,8 @@ Options
   --call-limit N
     instructions an INT 10h call of a test may take (default 50 million)
   --coverage FILE
-    records the ROM bytes all tests execute and read, for src/emu/codemap.py (test coverage)
+    records the ROM bytes all tests execute and read, for src/emu/codemap.py (test coverage); only the
+    machines running the --rom image count, not those of tests that run another image
 """
 import argparse, fnmatch, importlib, os, re, shutil, subprocess, sys, time
 from typing import Any
@@ -402,7 +403,8 @@ def make_parser() -> argparse.ArgumentParser:
     ap.add_argument('--logs', default=os.path.join(HERE, 'logs'),
                     help='folder for the tool output and /V debug files (default src/emu/logs)')
     ap.add_argument('--coverage', metavar='FILE',
-                    help='record which ROM bytes the tests execute and read (all machines together) into FILE '
+                    help='record which ROM bytes the tests execute and read into FILE, all machines running the --rom '
+                         'image together (those running another image are left out) '
                          '(32 KB of code flags, then 32 KB of data flags, for src/emu/codemap.py)')
     ap.add_argument('--tests', default='', help='comma list: run these tests in this order (default all)')
     ap.add_argument('--skip', default='', help='comma list: leave these tests out (CI runs the longest ones in a '
@@ -440,6 +442,9 @@ def make_parser() -> argparse.ArgumentParser:
     return ap
 
 
+COV_OTHER = [0]            # --coverage: the machines left out, as they run another image than --rom
+
+
 def install_recorders(a: argparse.Namespace, prof: dict[str, dict[str, Any]], cur: list[str],
                       covs: list[tuple[bytearray, bytearray]]) -> None:
     """--profile, --calls, --noop and --coverage: what every Machine of the run records or skips."""
@@ -458,10 +463,17 @@ def install_recorders(a: argparse.Namespace, prof: dict[str, dict[str, Any]], cu
                         for pat in a.noop.split(';')]
     if a.coverage:
         init = Machine.__init__
+        with open(a.rom, 'rb') as f:
+            image = f.read(0x8000)
 
         def init_cov(self: Machine, *args: Any, **kw: Any) -> None:
+            """Only the machines that run the --rom image: some tests run other images (the MCLK
+            variants, the hang ROM, the other chip's image) whose bytes are laid out differently."""
             init(self, *args, **kw)
-            covs.append(self.track_coverage())
+            if bytes(self.rom[:0x8000]) == image:
+                covs.append(self.track_coverage())
+            else:
+                COV_OTHER[0] += 1
         setattr(Machine, '__init__', init_cov)
 
 
@@ -498,8 +510,8 @@ def write_coverage(path: str, covs: list[tuple[bytearray, bytearray]]) -> None:
             code[i] |= cc[i]
             data[i] |= dd[i]
     open(path, 'wb').write(bytes(code) + bytes(data))
-    print('coverage of %d machines in %s: %d bytes executed, %d read as data'
-          % (len(covs), path, sum(code), sum(data)))
+    print('coverage of %d machines in %s: %d bytes executed, %d read as data (%d machines running another '
+          'image left out)' % (len(covs), path, sum(b & 1 for b in code), sum(data), COV_OTHER[0]))
 
 
 def main() -> None:

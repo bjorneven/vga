@@ -43,6 +43,7 @@ are read from the --fonts folder, build/fonts by default.
 
 Usage: build.py --nasm PATH -o OUT [--chip 764|765] [--vendor 0x8086] [--device 0x1229]
                 [--pad 64] [--fonts build/fonts] [--mclk 50] [--symbols FILE]
+                [--listing FILE --map FILE]   (for src/emu/codemap.py)
        build.py --bump      (the ROM version a.b.c becomes a.b.c+1, see VERSION)
 Out: a --pad KB file: the image in each 32 KB block, each copy with a valid checksum. It prints
 the free space of the image: the bytes between the code and the mode data (NASM's section map).
@@ -53,6 +54,7 @@ from typing import NoReturn
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -69,7 +71,7 @@ IMAGE_SIZE = 32 * 1024
 # that changes src/rom (build.py --bump, make rom-bump; src/rom/CLAUDE.md). The sign-on shows
 # "Version <VERSION>" and "Build reinVGA-<VERSION>-<short SHA of the last src/rom commit>", both
 # padded (ABC_FIELD, VERSION_FIELD); VALIDATE (VROMID) and VGALOG read the second.
-VERSION = "0.9.28"
+VERSION = "0.9.29"
 # the sign-on's version field, padded with trailing spaces to this many characters, so the banner
 # is as long, and POST makes as many INT 10h calls, whatever the version, the SHA and the "+"
 # (project choice: a NUL would end the string early and change the count again)
@@ -220,7 +222,8 @@ def bump() -> None:
     print("build.py: ROM version %s.%s.%s -> %s" % (a, b, c, new))
 
 
-def main() -> None:
+def make_parser() -> argparse.ArgumentParser:
+    """The command line of build.py."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--nasm", default="nasm", help="NASM 3.02 binary")
     ap.add_argument("-o", "--out", help="output file (--pad KB)")
@@ -246,10 +249,20 @@ def main() -> None:
     ap.add_argument("--symbols", metavar="FILE",
                     help="also write the code's labels to FILE, one \"offset label\" line each (hex, the"
                          " .text section of NASM's map), for the emulator's layer check")
+    ap.add_argument("--listing", metavar="FILE",
+                    help="also write NASM's listing (-l) to FILE, for src/emu/codemap.py (which bytes are code)")
+    ap.add_argument("--map", metavar="FILE",
+                    help="also write NASM's section and symbol map to FILE, for src/emu/codemap.py (where"
+                         " each section of the listing starts)")
     ap.add_argument("--pad", type=int, default=PAD_KB,
                     help="the file size in KB, the image repeated in every 32 KB block"
                          " (ROM-4): 64 for a 64 KB EEPROM (the default), 128 for a"
                          " 128 KB EEPROM, 32 for a 32 KB part")
+    return ap
+
+
+def main() -> None:
+    ap = make_parser()
     args = ap.parse_args()
     if args.bump:
         bump()
@@ -286,7 +299,11 @@ def main() -> None:
         os.makedirs(os.path.join(td, "s3-trio64", "vbe"))
         with open(os.path.join(td, vesaparm.OUT[1]), "w") as f:     # the FIFO M is the S3 registers'
             f.write(vesaparm.generate(vgaparm.VGAREF, mhz, profile.has("HAS_FIFO_M_MCLK"))[1])
-        r = subprocess.run([nasm, "-f", "bin", "-DFONT_BYTES=%d" % font_bytes]
+        listing = ["-l", os.path.abspath(args.listing)] if args.listing else []
+        for path in (args.listing, args.map):
+            if path:
+                os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        r = subprocess.run([nasm, "-f", "bin", "-DFONT_BYTES=%d" % font_bytes] + listing
                            + ['-DREIN_VERSION="%s"' % field(ver), '-DREIN_ABC="%s"' % abc_field(ver)]
                            + ["-DMCLK_SR10=0x%02X" % sr10, "-DMCLK_SR11=0x%02X" % sr11]
                            + ["-DMCLK_SRA=0x%02X" % mclk_sra(mhz)]
@@ -302,6 +319,8 @@ def main() -> None:
         free = free_bytes(mapfile)
         if args.symbols:
             write_symbols(mapfile, args.symbols)
+        if args.map:
+            shutil.copyfile(mapfile, args.map)
 
     if len(rom) > IMAGE_SIZE:
         die("assembled code is %d bytes, larger than the %d byte image"

@@ -117,7 +117,10 @@ New results from running tests on physical graphics cards are in /srv/dosshare/r
   VALIDATE's `D:ENV VROMID=` and VGALOG record. The owner sets a and
   b; c goes up by one in each pull request that changes src/rom, its Markdown files apart (`make rom-bump`,
   [src/rom/CLAUDE.md](src/rom/CLAUDE.md)).
-- Test coverage goal: at least 90 % of the ROM's code is executed by the tests 
+- Test coverage goal: at least 90 % of the ROM's code is executed by the tests, in each image. `make coverage`
+  measures it ([src/emu/codemap.py](src/emu/codemap.py)): only the machines that run the image count, and
+  the code is what NASM's listing of that build lists as instructions in `.text`. Compare two images only
+  by this measure, each built and run from its own checkout.
 - A new behaviour in the rom should come with a test that validates it
 - Emulation is a useful extra check before hardware runs: `src/emu/` runs the ROM's POST and INT 10h, and
   the DOS tools on top of it, under Unicorn with a VGA register model (`make check`, `src/emu/tests.py`). It

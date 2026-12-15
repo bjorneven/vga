@@ -3,7 +3,7 @@
 #
 #   python3 -m venv .venv
 #   .venv/bin/pip install .               (unicorn, for make vbios-test)
-#   .venv/bin/pip install .[coverage]     (also capstone, for src/emu/codemap.py)
+#   .venv/bin/pip install .[coverage]     (also capstone, for src/emu/codemap.py on an image without a listing)
 #   .venv/bin/pip install .[typecheck]    (also mypy and capstone, for make typecheck, python-conventions.md)
 #
 # This only installs the dependencies; the tests run from the source tree.
