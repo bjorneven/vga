@@ -35,6 +35,12 @@ Tests
       innermost routine on the call stack that is no access helper (layercheck.py), and none
       may lie in a file of Layer: generic (src/rom/CLAUDE.md, "Layers").
       Needs NASM and build/fonts (make fonts): without them a SKIP
+  rom.image.listing
+      build.py --listing and --map (make coverage, issue #394): for both images every byte
+      the NASM listing lists is the image's (but the checksum and PCI IDs build.py writes),
+      and codemap.py's code from it lies in .text, below modedata, with the header's
+      55AAh and size byte as data and its jump at 03h as code.
+      Needs NASM and build/fonts (make fonts): without them a SKIP
   rom.image.dmt_timings
       the DMT timings of vesaparm.py (DMT_* and the graphics modes using them) and of
       VBE12_MODES against dmt113.py, the fixture typed in from VESA DMT 1.13: pixel clock,
@@ -1224,6 +1230,34 @@ def t_layers(c: Ctx) -> str:
     return '%d images, %d (register, routine) touches, none from generic code' % (len(chips.codes()), touched)
 
 
+def t_listing(c: Ctx) -> str:
+    """rom.image.listing: the code map make coverage takes from NASM's listing (codemap.listing_code,
+    issue #394) belongs to the image and finds the code where it is, for both images."""
+    import codemap
+    sys.path.insert(0, os.path.join(REPO, 'src', 'rom'))
+    import chips
+    nasm = need_nasm()
+    fonts = os.path.join(c.build, 'fonts')
+    if not os.path.isdir(fonts):
+        raise Skip('%s not found (make fonts)' % fonts)
+    out = []
+    with tempfile.TemporaryDirectory() as td:
+        for chip in chips.codes():
+            rom, lst, mapf = (os.path.join(td, chip + ext) for ext in ('.vbi', '.lst', '.map'))
+            subprocess.run([sys.executable, os.path.join(REPO, 'src', 'rom', 'build.py'), '--nasm', nasm, '--fonts',
+                            fonts, '-o', rom, '--chip', chip, '--vendor', '0x10B7', '--listing', lst, '--map', mapf],
+                           check=True, capture_output=True)
+            image = open(rom, 'rb').read()[:IMAGE]
+            code, bad = codemap.listing_code(image, lst, mapf)
+            check(not bad, '%s: %d listed bytes differ from the image, first at %04Xh' % (chip, len(bad), bad[0] if bad else 0))
+            top = codemap.section_starts(mapf)['modedata']
+            check(not any(code[top:]), '%s: code in modedata or fonts' % chip)
+            check(code[0:3] == b'\0\0\0' and code[3:6] == b'\1\1\1', '%s: header bytes 0-5 taken as %r'
+                  % (chip, bytes(code[:6])))
+            out.append('%s.vbi %d code bytes' % (chip, sum(code)))
+    return ', '.join(out)
+
+
 # the tests of this module: name, test, categories (tests.py TAGS)
 TESTS: list[tuple[str, TestFn, str]] = [
     ('rom.image.header', RomTest(t_header), 'rom emu cleanroom clean'),
@@ -1231,6 +1265,7 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('rom.image.driver_reads', RomTest(t_driver_reads), 'rom vbe emu cleanroom clean'),
     ('rom.image.mclk_build', t_mclk_build, 'rom s3 emu cleanroom clean'),
     ('rom.image.layers', t_layers, 'rom s3 emu cleanroom clean'),
+    ('rom.image.listing', t_listing, 'rom emu cleanroom clean'),
     ('rom.image.dmt_timings', t_dmt_timings, 'vbe emu cleanroom clean'),
     ('rom.post.wake_and_return', RomTest(t_wake_and_return), 'rom emu cleanroom clean'),
     ('rom.post.signon', RomTest(t_signon), 'rom emu cleanroom clean'),

@@ -21,6 +21,8 @@
 #                 "Layers"; make check and CI run it)
 #   make rom-compare BASE=<git ref>   (a refactor: are this tree's ROMs the same as BASE's? byte for
 #                 byte, else every INT 10h call of src/emu/romcompare.py side by side in the emulator)
+#   make coverage   (the share of the ROM's code the emulator tests execute, per image, from the
+#                 image's NASM listing; fails under COVER_MIN, 90; src/emu/codemap.py)
 #   make clean   (empty build/, so the next make rebuilds the tools and the ROM)
 #   make return-export DIR=../out [ROMDIR=folder] [CARDLOGS=folder] [QUESTIONS=file]
 #                (the return export to the dirty side, return/return_export.py: every *.vbi in
@@ -185,9 +187,10 @@ build/FONTS.TXT: src/rom/FONTS.TXT | build
 
 # the VBIOS, PCI option ROM: the 32 KB image in every 32 KB block of PAD KB (ROM-4), one image per
 # chip, 86c764.vbi and 86c765.vbi (build.py --chip, the number in the name); VENDOR/DEVICE = another
-# card's IDs (the images have the Trio64's, 5333:8811, which the Trio64V+ shares, POST-43).
-build/video/rein/86c%.vbi: src/rom/vga/rom.asm $(ROM_INCS) $(ROM_GEN) $(FONTS) build/sha.txt build/mclk.txt | build/video/rein
-	python3 src/rom/build.py --nasm "$(NASMBIN)" --fonts build/fonts -o $@ --chip $* --pad $(PAD) $(if $(MCLK),--mclk $(MCLK)) $(if $(VENDOR),--vendor $(VENDOR)) $(if $(DEVICE),--device $(DEVICE))
+# card's IDs (the images have the Trio64's, 5333:8811, which the Trio64V+ shares, POST-43). Each
+# build's NASM listing and map go to build/listing/86c<chip>.lst and .map, for make coverage.
+build/video/rein/86c%.vbi build/listing/86c%.lst: src/rom/vga/rom.asm $(ROM_INCS) $(ROM_GEN) $(FONTS) build/sha.txt build/mclk.txt | build/video/rein
+	python3 src/rom/build.py --nasm "$(NASMBIN)" --fonts build/fonts -o $@ --chip $* --pad $(PAD) $(if $(MCLK),--mclk $(MCLK)) $(if $(VENDOR),--vendor $(VENDOR)) $(if $(DEVICE),--device $(DEVICE)) --listing build/listing/86c$*.lst --map build/listing/86c$*.map
 
 vbios: $(VBIOS) $(NOTICE)
 
@@ -245,6 +248,24 @@ check: tools $(if $(ROM),,$(VBIOS764)) $(if $(ROM765),,$(VBIOS765)) | nasm-check
 	python3 src/emu/suite.py --out src/emu/logs --at-once $(JOBS) --rom765 "$(or $(ROM765),$(VBIOS765))" \
 	  -- --nasm "$(NASMBIN)" --rom "$(or $(ROM),$(VBIOS764))" --build build -t clean --chip $(CHIP)
 
+# the ROM's test coverage, the goal of AGENTS.md (at least COVER_MIN %, 90): tests.py -t clean on
+# each image with its chip's model, recording only the machines that run that image (--coverage),
+# then src/emu/codemap.py with the code from the image's NASM listing (issue #394); the coverage
+# files, the logs and the unexecuted code ranges (codemap.py --list) go to build/coverage/. One
+# process per image (--coverage takes no -j), both at once.
+COVER_MIN ?= 90
+coverage: tools $(VBIOS) | nasm-check
+	$(MAKE) --no-print-directory -j2 build/coverage/86c764.txt build/coverage/86c765.txt
+
+# one image's coverage run (make coverage): 86c764.vbi on the Trio64 model (CHIP), 86c765.vbi on the Trio64V+
+build/coverage/86c%.txt: build/video/rein/86c%.vbi build/listing/86c%.lst FORCE
+	mkdir -p build/coverage
+	python3 src/emu/tests.py --nasm "$(NASMBIN)" --rom $< --build build -t clean --chip $(if $(filter 764,$*),$(CHIP),$*) \
+	  --coverage build/coverage/86c$*.cov --logs build/coverage/logs$* > build/coverage/tests$*.txt \
+	  || { tail -n 5 build/coverage/tests$*.txt; exit 1; }
+	python3 src/emu/codemap.py --rom $< --cover build/coverage/86c$*.cov --listing build/listing/86c$*.lst \
+	  --map build/listing/86c$*.map --list --fail-under $(COVER_MIN) > $@; s=$$?; grep -v '^[0-9A-F]\{4\}-' $@; exit $$s
+
 # empty build/ (the tools, the ROM and everything else in it);
 # without this, a stale build/video/rein/86c764.vbi or 86c765.vbi makes "make all" say "Nothing to be done" forever
 clean:
@@ -252,4 +273,4 @@ clean:
 
 FORCE:
 
-.PHONY: all tools nasm-check clean FORCE fonts return-export return-export-test typecheck layers rom-bump rom-compare vbios vbios-test check
+.PHONY: coverage all tools nasm-check clean FORCE fonts return-export return-export-test typecheck layers rom-bump rom-compare vbios vbios-test check

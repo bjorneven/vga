@@ -44,5 +44,6 @@ Needs NASM 3.02 and Python 3.14 or later.
 (`ROM=<image>` for another 64 KB image), split by `src/emu/suite.py` as CI runs them: with the
 emulator modelling the Trio64 86C764-P (`CHIP=764p`, the default; `CHIP=764x` for the 86C764X), and
 the tests that depend on the chip again on the Trio64V+ model (the 765 group); the tool output and
-debug logs go to `src/emu/logs/<process>/`. For `src/emu/codemap.py` install `.[coverage]`
-(capstone).
+debug logs go to `src/emu/logs/<process>/`. `make coverage` gives the share of each image's code
+the tests execute, the code taken from the build's NASM listing (`build/listing/`); `src/emu/codemap.py`
+needs capstone (`.[coverage]`) only for an image without a listing.

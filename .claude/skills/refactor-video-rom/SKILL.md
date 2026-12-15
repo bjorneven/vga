@@ -135,7 +135,8 @@ per image, and chip-only code counts only in its own image's coverage.
   difference it shows is a bug or a behaviour change, and a behaviour change is no refactor.
   Mind the machine: the comparison keeps one call's state at a time (about 400 MB a process);
   never keep every step's video memory.
-- In the PR body: free space before and after, the coverage numbers of the coverage run, and the
+- In the PR body: free space before and after, the coverage of each image before and after
+  (`make coverage`, each run from its own checkout), and the
   shared routines added or removed with their callers.
 - Add what the refactor taught about the rules to src/rom/CLAUDE.md or this skill, in the same PR.
 - A refactor needs a card run afterwards: the emulator models neither timing nor the display
