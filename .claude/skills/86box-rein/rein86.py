@@ -42,9 +42,9 @@ BOX86 = Path(os.environ.get("BOX86", BIOS.parent / "86Box/build/src/86Box"))  # 
 VM = Path(os.environ.get("REIN_VM",
                          Path.home() / ".local/share/86Box/Virtual Machines/rein_1"))
 TOOLS = BIOS  # the tools are in this repository (src/tools); make tools builds them in build/
-# make builds four images in build/video/rein: 86c764_m50.vbi and 86c764_m55.vbi for the Trio64,
-# 86c765_m50.vbi and 86c765_m55.vbi (with VBE/DDC) for the Trio64V+, _m50 and _m55 the memory clock
-# (50.11 and 54.89 MHz). REIN_SPEED picks the one 86Box gets (default m55, the images make check tests)
+# make builds six images in build/video/rein: 86c764_m50.vbi, _m55 and _m60 for the Trio64,
+# 86c765_m50.vbi, _m55 and _m60 (with VBE/DDC) for the Trio64V+, the memory clock 50.11, 54.89 and
+# 59.96 MHz. REIN_SPEED picks the one 86Box gets (default m55, the images make check tests)
 BUILT = BIOS / "build/video/rein"
 SPEED = os.environ.get("REIN_SPEED", "m55")
 ROMS = BIOS / "build/86box-roms"  # the ROM path given with -R: stage_roms copies the images into it
@@ -153,11 +153,11 @@ def stage_roms() -> None:
 
 
 def ours(path: str | Path) -> bool:
-    """True if the file is one of the clean ROMs make built (86c76x_m50.vbi, 86c76x_m55.vbi), byte for byte."""
+    """True if the file is one of the clean ROMs make built (86c76x_m50.vbi, _m55, _m60), byte for byte."""
     try:
         data = Path(path).read_bytes()
         return any(built(c, sp).is_file() and data == built(c, sp).read_bytes()
-                   for c in CARD_ROMS for sp in ("m50", "m55"))
+                   for c in CARD_ROMS for sp in ("m50", "m55", "m60"))
     except OSError:
         return False
 

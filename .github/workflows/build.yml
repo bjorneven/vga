@@ -4,10 +4,10 @@
 # over 120 lines),
 # python-conventions.md; an error fails the build. tools builds the DOS tools
 # (make build/TOOLS.ZIP) and publishes them as
-# tools-<version>-<shortsha>.zip; rom builds the VBIOS (make vbios: build/video/rein/86c764_m50.vbi
-# and 86c764_m55.vbi for the Trio64, 86c765_m50.vbi and 86c765_m55.vbi, with VBE/DDC, for the Trio64V+;
-# _m50 and _m55 the memory clock, 50.11 and 54.89 MHz) and publishes
-# rom-<version>-<shortsha>.zip: the four ROMs (each image in both halves) with Gil's font notice,
+# tools-<version>-<shortsha>.zip; rom builds the VBIOS (make vbios: build/video/rein/86c764_m50.vbi,
+# _m55 and _m60 for the Trio64, 86c765_m50.vbi, _m55 and _m60, with VBE/DDC, for the Trio64V+;
+# _m50, _m55 and _m60 the memory clock, 50.11, 54.89 and 59.96 MHz) and publishes
+# rom-<version>-<shortsha>.zip: the six ROMs (each image in both halves) with Gil's font notice,
 # COPYLEFT.TXT, and FONTS.TXT (which glyphs are his and which are our modification), as the font
 # licence asks. rom does not test them: emu-suite runs every rom_test.py test (make vbios-test) on
 # the _m55 images, as tests.py rom.<name>, so a run here would repeat it. Both zips are uploaded
@@ -158,7 +158,8 @@ jobs:
           test -n "$version"
           zip="rom-$version-$(git log -1 --format=%H -- src/rom | cut -c1-8).zip"
           zip -j -q "$zip" build/video/rein/86c764_m50.vbi build/video/rein/86c764_m55.vbi \
-            build/video/rein/86c765_m50.vbi build/video/rein/86c765_m55.vbi build/COPYLEFT.TXT build/FONTS.TXT
+            build/video/rein/86c764_m60.vbi build/video/rein/86c765_m50.vbi build/video/rein/86c765_m55.vbi \
+            build/video/rein/86c765_m60.vbi build/COPYLEFT.TXT build/FONTS.TXT
           echo "zip=$zip" >> "$GITHUB_OUTPUT"
 
       # archive: false uploads the file as it is, named after the file, instead of zipping it

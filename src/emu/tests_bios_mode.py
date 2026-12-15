@@ -59,8 +59,9 @@ Tests
       driver left there, so the font load reaches plane 2 (Windows 98's S3 driver leaves
       CR53 = 10h; project choice, issue #153)
   bios.mode.sra_2mclk_writes
-      POST at 50.11 or 54.89 MHz MCLK sets SRA bit 7 (2-MCLK CPU writes, issue #186) and
-      it stays 1 in every standard mode and twelve VESA modes; after a driver's SRA = 00h
+      POST sets SRA bit 7 (2-MCLK CPU writes, issue #186) below 57 MHz (_m50, _m55), 0 at
+      59.96 MHz (_m60), and it stays so in every standard mode and twelve VESA modes; after a
+      driver's SRA = 00h
       each mode set leaves it 00h (MODE-150, issue #365)
   bios.mode.never_written
       no mode set (AH=00h 00h-13h and 4F02h every VESA mode, with and without the keep
@@ -81,6 +82,7 @@ from typing import Any, Callable
 
 from unicorn.x86_const import UC_X86_REG_AX
 from vgaemu import Machine, REGNAMES
+import testkit  # IMAGE_MCLK, set when the image is loaded
 from testkit import (Ctx, FIFO_M, MODES, REPO, Recorder, RomCtx, RomTest, Skip, TOOLS, TestFn, bda, cga,
                      check, read_vgaref, word)
 
@@ -702,13 +704,16 @@ def t_int10_cr53(c: RomCtx) -> None:
 
 
 def t_int10_sra(c: RomCtx) -> None:
-    """POST at either MCLK make builds, 50.11 or 54.89 MHz, sets SRA bit 7 (2-MCLK CPU writes to
-    video memory, T32/64 SRA; post_sr), which made 16- and 32-bit writes 31-45 % faster in every mode on the VI-940
-    (VIDSPEED, issue #186), and no mode set writes SRA (MODE-150, issue #365): the bit stays 1 through
-    every standard mode and twelve VESA modes, and after a driver's SRA = 00h (written through the
-    ports) each of them leaves SRA = 00h."""
+    """POST sets SRA bit 7 (2-MCLK CPU writes to video memory, T32/64 SRA; post_sr) below 57 MHz, as
+    at 50.11 and 54.89 MHz (the _m50 and _m55 images), which made 16- and 32-bit writes 31-45 % faster
+    in every mode on the VI-940 (VIDSPEED, issue #186), and leaves it 0 from 57 MHz on (the _m60
+    image, 59.96 MHz; build.py mclk_sra); no mode set writes SRA (MODE-150, issue #365): the bit stays
+    as POST left it through every standard mode and twelve VESA modes, and after a driver's SRA = 00h
+    (written through the ports) each of them leaves SRA = 00h."""
     m, _ = c.hooked()
-    check(m.r['seq'].get(0x0A, 0) & 0x80, 'after POST: SRA = %02Xh, expected bit 7 = 1' % m.r['seq'].get(0x0A, 0))
+    want = 0x80 if testkit.IMAGE_MCLK < 57.0 else 0x00         # the MCLK the image loads (set_image_mclk)
+    check(m.r['seq'].get(0x0A, 0) & 0x80 == want, 'after POST at %.2f MHz: SRA = %02Xh, expected bit 7 = %d'
+          % (testkit.IMAGE_MCLK, m.r['seq'].get(0x0A, 0), want >> 7))
     std = [n for n in range(0x14) if n not in (8, 9, 10, 11, 12)]
     sets = [('mode %02Xh' % n, bytes([0xB8, n, 0x00, 0xCD, 0x10, 0xF4])) for n in std]
     sets += [('VBE %03Xh' % n, b'\xB8\x02\x4F\xBB' + struct.pack('<H', n) + b'\xCD\x10\xF4')
@@ -716,7 +721,7 @@ def t_int10_sra(c: RomCtx) -> None:
     for name, code in sets:
         m.far_call(code)
         sra = m.r['seq'].get(0x0A, 0)
-        check(sra & 0x80, '%s: SRA = %02Xh, expected bit 7 = 1 as POST left it' % (name, sra))
+        check(sra & 0x80 == want, '%s: SRA = %02Xh, expected bit 7 = %d as POST left it' % (name, sra, want >> 7))
     # mov dx,3C4h ; mov ax,0608h ; out dx,ax ; mov ax,xx0Ah ; out dx,ax: SR08 = 06h, SRA = xx
     def sra_code(v: int) -> bytes:
         return b'\xBA\xC4\x03\xB8\x08\x06\xEF\xB8\x0A' + bytes((v,)) + b'\xEF\xF4'

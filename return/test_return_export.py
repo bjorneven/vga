@@ -246,7 +246,7 @@ class ReturnExport(unittest.TestCase):
         name any of them."""
         os.remove(self.rom)
         build = '(cat src/rom/rom.asm; echo chip{ids}) > {out}'
-        names = ('86c764_m50', '86c764_m55', '86c765_m50', '86c765_m55')
+        names = ('86c764_m50', '86c764_m55', '86c764_m60', '86c765_m50', '86c765_m55', '86c765_m60')
         for name in names:
             chip, speed = name[3:].split('_')
             with open(os.path.join(self.romdir, name + '.vbi'), 'w') as f:

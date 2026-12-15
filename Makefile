@@ -1,11 +1,11 @@
 # The clean-room distribution: the allowlisted tools, and the VBIOS, PCI option ROM, built from
 # src/rom/ with NASM and run in the emulator.
 #   make tools NASM=/path/to/nasm-3.02
-#   make vbios   (build/video/rein/86c764_m50.vbi, 86c764_m55.vbi, 86c765_m50.vbi and 86c765_m55.vbi
+#   make vbios   (build/video/rein/86c764_m50.vbi, _m55 and _m60, 86c765_m50.vbi, _m55 and _m60
 #                 with the Trio64's PCI IDs, 5333:8811, which the Trio64V+ shares (POST-43): the 32 KB
 #                 image twice in the 64 KB file, so a board may map either half, ROM-4; 86c765 is the
-#                 one for the Trio64V+ cards, with VBE/DDC, build.py --chip 765; _m50 and _m55 the
-#                 memory clock, 50.11 and 54.89 MHz, build.py --speed)
+#                 one for the Trio64V+ cards, with VBE/DDC, build.py --chip 765; _m50, _m55 and
+#                 _m60 the memory clock, 50.11, 54.89 and 59.96 MHz, build.py --speed)
 #   make vbios VENDOR=0x10B7 DEVICE=0x9055   (the same for another card's IDs)
 #   make vbios-test   (build the ROMs, then run the emulator tests in src/emu/rom_test.py: 86c764_m55.vbi
 #                      with the Trio64 model, 86c765_m55.vbi with the Trio64V+ model)
@@ -23,7 +23,7 @@
 #   make clean   (empty build/, so the next make rebuilds the tools and the ROM)
 #   make return-export DIR=../out [ROMDIR=folder] [CARDLOGS=folder] [QUESTIONS=file]
 #                (the return export to the dirty side, return/return_export.py: every *.vbi in
-#                 ROMDIR, by default build/video/rein with the four ROMs, built first; the questions file
+#                 ROMDIR, by default build/video/rein with the six ROMs, built first; the questions file
 #                 is return/dirty-side-questions.md unless QUESTIONS names another; ALLOW_MODIFIED=1
 #                 makes a trial export of a modified tree, not to be handed over)
 #   make fonts   (fetch Gil's FNTCOL16 fonts into build/fonts/ and build the 9x14 and 9x16
@@ -44,11 +44,13 @@ VTINCS = src/tools/validate/vtshared.inc src/tools/validate/vgaref.inc
 # the tools this distribution can build: each needs all of its source and includes, and a file held
 # by a leak review is not in the distribution (MANIFEST.txt), so neither is a tool that needs it
 TOOLS = build/VALIDATE.COM build/S3TESTS.COM build/VBESHOW.COM build/VGASHOW.COM build/EGASHOW.COM build/CGASHOW.COM build/DACDUMP.COM build/VGALOG.COM build/VGAREGS.COM build/VGAREGSW.EXE build/NEXTNAME.COM build/DDCREAD.COM build/RUNTESTS.BAT build/ZIP.EXE
-# four images: each chip's at both memory clocks (build.py MCLK_SPEEDS), 50.11 MHz (_m50) and 54.89
-# MHz (_m55); make check, vbios-test and CI test the _m55 images (owner, 15 December 2026)
+# six images: each chip's at three memory clocks (build.py MCLK_SPEEDS), 50.11 MHz (_m50), 54.89 MHz
+# (_m55) and 59.96 MHz (_m60); make check, vbios-test and CI test the _m55 images (owner, 15 December
+# 2026)
 VBIOS764 = build/video/rein/86c764_m55.vbi
 VBIOS765 = build/video/rein/86c765_m55.vbi
-VBIOS = build/video/rein/86c764_m50.vbi $(VBIOS764) build/video/rein/86c765_m50.vbi $(VBIOS765)
+VBIOS = build/video/rein/86c764_m50.vbi $(VBIOS764) build/video/rein/86c764_m60.vbi \
+        build/video/rein/86c765_m50.vbi $(VBIOS765) build/video/rein/86c765_m60.vbi
 # the ROM source: the main file and the .inc files it includes, at any depth under src/rom (the
 # layer folders vga/ and s3-trio64/, their topic folders, the chip folders)
 ROM_INCS = $(shell find src/rom -name '*.inc')
@@ -179,7 +181,7 @@ build/FONTS.TXT: src/rom/FONTS.TXT | build
 
 # the VBIOS, PCI option ROM: the 32 KB image in every 32 KB block of PAD KB (ROM-4), named
 # 86c<chip>_<speed>.vbi: the chip (build.py --chip, 764 or 765) and the memory clock in MHz rounded
-# to a whole number after an m (build.py --speed, m50 or m55); VENDOR/DEVICE = another card's IDs (the images
+# to a whole number after an m (build.py --speed, m50, m55 or m60); VENDOR/DEVICE = another card's IDs (the images
 # have the Trio64's, 5333:8811, which the Trio64V+ shares, POST-43).
 build/video/rein/86c%.vbi: src/rom/vga/rom.asm $(ROM_INCS) $(ROM_GEN) $(FONTS) build/sha.txt | build/video/rein
 	python3 src/rom/build.py --nasm "$(NASMBIN)" --fonts build/fonts -o $@ --chip $(word 1,$(subst _, ,$*)) --speed $(word 2,$(subst _, ,$*)) --pad $(PAD) $(if $(VENDOR),--vendor $(VENDOR)) $(if $(DEVICE),--device $(DEVICE))
@@ -205,7 +207,7 @@ vbios-test: $(VBIOS)
 	python3 src/emu/rom_test.py $(VBIOS765) --chip 765
 
 # the return export (cleanroom-facts/s3/cleanroom/return-export.md): the ROMs (every *.vbi in
-# ROMDIR; without ROMDIR, build/video/rein with the four images, built here first), their build record,
+# ROMDIR; without ROMDIR, build/video/rein with the six images, built here first), their build record,
 # the emulator test output, the card logs and the questions, checked and packed into $(DIR).zip;
 # VENDOR/DEVICE/PAD as the images were built with them, so that the export can build them again (the
 # chip and the memory clock come from each image's name)

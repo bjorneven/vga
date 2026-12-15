@@ -16,7 +16,7 @@ video ROM but the clean ROM, on a board without onboard video, and the system BI
 ### Testing a pull request: run it from the PR's worktree
 
 `rein86.py` takes everything from the checkout it lies in (the root three folders above it):
-the ROM (`build/video/rein/86c765_m55.vbi`, or `86c764_m55.vbi` for the Trio64; `REIN_SPEED=m50` for the _m50 images), the tools (`make tools`, then `build/*.COM`, `*.EXE`,
+the ROM (`build/video/rein/86c765_m55.vbi`, or `86c764_m55.vbi` for the Trio64; `REIN_SPEED=m50` or `m60` for the others), the tools (`make tools`, then `build/*.COM`, `*.EXE`,
 `*.BAT`) and the scratch VM (`build/86box-vm/`). To test a branch, run the copy in its worktree,
 from the worktree's root, so the VM gets that branch's ROM and that branch's tools:
 
@@ -120,7 +120,7 @@ If any of them shows it, stop and tell the user; never open the pull request.
 | 86Box, our fork (built with `-D AUTOMATION=ON`) | `../86Box/build/src/86Box` | `BOX86` |
 | The VM to copy | `~/.local/share/86Box/Virtual Machines/rein_1` | `REIN_VM` |
 | The card: `765` the S3 Trio64V+ PCI, `764` the S3 Trio64 PCI, each with our BIOS choice | `765` | `prepare [board] 764\|765` (names `trio64v+`, `trio64` too), or `REIN_CARD` when `prepare` is given none; later commands take the scratch VM's card |
-| The clean ROM, built by `make` | `build/video/rein/86c765_m55.vbi` (Trio64V+) and `86c764_m55.vbi` (Trio64), copied to `build/86box-roms/video/rein/86c765.vbi` and `86c764.vbi`, found through `-R build/86box-roms` | `REIN_SPEED=m50`: the _m50 images |
+| The clean ROM, built by `make` | `build/video/rein/86c765_m55.vbi` (Trio64V+) and `86c764_m55.vbi` (Trio64), copied to `build/86box-roms/video/rein/86c765.vbi` and `86c764.vbi`, found through `-R build/86box-roms` | `REIN_SPEED=m50` or `m60`: those images |
 | The tools, built by `make tools` | `build/*.COM`, `*.EXE`, `*.BAT` of the same checkout | |
 
 Everything it writes goes to `build/86box-vm/` (a scratch VM, not an 86Box build: 86Box is
@@ -131,7 +131,7 @@ run or changed. In the scratch config: `gfxcard = s3_trio64vplus_pci` with
 with `bios = rein_trio64_pci` ("reinVGA Trio64"), `time_sync = disabled` (for repeatable runs), the disk copy, and no floppy or
 CD image. Every check copies the clean ROMs to `build/86box-roms/video/rein/` under the names our
 fork's entries load, `86c765.vbi` and `86c764.vbi` (from `build/video/rein/86c765_m55.vbi` and
-`86c764_m55.vbi`, or the _m50 images with `REIN_SPEED=m50`), and 86Box gets `build/86box-roms` as a
+`86c764_m55.vbi`, or the _m50 or _m60 images with `REIN_SPEED=m50` or `m60`), and 86Box gets `build/86box-roms` as a
 ROM path (`-R`); it maps the file's first 32 KB, the ROM image, at C0000h.
 
 ## Steps
@@ -148,7 +148,7 @@ ROM path (`-R`); it maps the file's first 32 KB, the ROM image, at C0000h.
    and `disk` included, first checks (86BOX-HOST), and halts with an error if one fails:
    - The ROM set: no ROM path 86Box searches (the executable's `roms/`, the VM's `roms/`, the XDG
      data directories) may have a `video` directory holding anything but the clean ROM (a file
-     byte for byte one of the four `build/video/rein/86c76x_m50.vbi`/`_m55.vbi` images passes;
+     byte for byte one of the six `build/video/rein/86c76x_m50.vbi`/`_m55.vbi`/`_m60.vbi` images passes;
      `build/86box-roms/video/rein/` must hold the card's clean ROM, and nothing but the two clean
      ROMs), and the executable's `roms/` must exist. The clean ROM's place is `video/rein/`: the
      check copies the images there afresh each time, so `-R build/86box-roms` is a ROM path with the

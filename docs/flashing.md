@@ -6,9 +6,10 @@ emulator first" in [getting-started.md](../getting-started.md)); a real card is 
 
 ## The image
 
-- The file is `86c764_m50.vbi` or `86c764_m55.vbi` for a Trio64 card (86C764-P, 86C764X) and
-  `86c765_m50.vbi` or `86c765_m55.vbi` for a Trio64V+ card (86C765): _m50 loads a 50.11 MHz memory
-  clock, for 1 MB cards, _m55 54.89 MHz, for 2 MB cards that need the bandwidth ("Which ROM image" in
+- The file is `86c764_m50.vbi`, `_m55` or `_m60` for a Trio64 card (86C764-P, 86C764X) and
+  `86c765_m50.vbi`, `_m55` or `_m60` for a Trio64V+ card (86C765): _m50 loads a 50.11 MHz memory
+  clock, for 1 MB cards, _m55 54.89 MHz, for 2 MB cards that need the bandwidth, _m60 59.96 MHz, for
+  memory that takes it ("Which ROM image" in
   [getting-started.md](../getting-started.md)). They are in `rom-<version>.zip` from [Releases](https://github.com/reinvga/vga/releases), or
   in `build/video/rein/` after `make` ([bios.md](../bios.md)).
 - It is a raw binary of 65536 bytes (64 KB), with no header: load it into the programmer as a
@@ -45,8 +46,8 @@ The steps, in the programmer's software or with minipro:
 1. Pick the exact part on the chip's marking.
 2. Blank check the spare chip. A UV EPROM that is not blank must be erased under UV light first; an
    EEPROM is erased by the programmer.
-3. Load the image for your card (`86c764_m50.vbi`, `86c764_m55.vbi`, `86c765_m50.vbi` or
-   `86c765_m55.vbi`) as a binary file and program it.
+3. Load the image for your card (`86c764_m50.vbi`, `_m55` or `_m60`, or `86c765_m50.vbi`, `_m55`
+   or `_m60`) as a binary file and program it.
 4. Verify: read the chip back and compare it with the file. Most programmers do this after
    programming; do not skip it.
 
