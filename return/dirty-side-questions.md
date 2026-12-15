@@ -1496,3 +1496,58 @@ T64-MEM-6 (the CR68 and CR6B conflict); the TC514256AP/AJ/AZ data sheet (AC char
 **Wanted:** a rule for CR68 bits 3-0 and CR58 bit 7 after POST: keep the strapping (POST-18 stands),
 or the values POST writes and what they depend on. If the rule allows POST to write CR68, it should
 also say whether T64-MEM-6 is settled for CR68 bits 1-0.
+
+## Q-2026-12-15-1
+
+**Milestone:** later
+
+**Rules:** POST-7, POST-13 to POST-15, POST-18, POST-47, POST-49, POST-53, POST-54, MODE-150,
+VP-SYS-1, VP-MEM-3, T64-MEM-5, T64-MEM-6, V2-MEM-2
+
+**Question:** For each of the project's test boards with its own BIOS, what must a program read
+after POST in the registers that come from the power-on strapping, and which of those values did
+POST write rather than leave as the pins latched them? The registers: CR36 (all bits), CR37 (all
+bits), CR68 (all bits), CR58 bit 7, CR6B (T64-MEM-6), and on the Trio64V+ and Trio64V2/DX CR6F
+bits 2-0 and CR81-CR84 with CR37 bit 2 (POST-53). The memory clock (SR10, SR11) too, since the
+strapped DRAM timing only means something at a given MCLK. Where POST writes a value, on what does
+it depend (the chip, the revision in CR2F, the strapped value itself, the memory type or size, the
+MCLK)? Where a board's pins float (below), does its own BIOS read the same value after every boot,
+and which? This widens Q-2026-12-14-3, which stays open for the CR68 rule itself, to every
+strapped register and every board. We ask for all of the values the dirty side has, so the clean
+ROM can leave each board in the state a program sees with the board's own BIOS.
+
+The boards:
+- ExpertColor DSP-3364P (86C764X, Trio64 PnP, 2 MB fast page, CR2F = 20h)
+- ECS VI-940 (86C764-P, 1 MB fast page, early revision; two boards taken as one)
+- ECS VI-941B (86C764-P, 2 MB fast page, late revision, Toshiba TC514256AJ-70; CR2F = 02h on
+  both ECS boards)
+- STB Powergraph 64 (86C765, CR2F = 41h, PCI revision 40h; 1 MB now, 2 MB before run 765_011)
+- Hercules Terminator 64 (86C765, CR2F = 54h, 2 MB)
+- Gainward GW503A (86C775, board ICUVGA-GW503A, 2 MB EDO 40 ns, PCI 5333:8901)
+- ST775C revision C (86C775, 1 MB EDO)
+
+**Observed:** With the clean ROM, which writes none of CR37, CR68 and CR36 bits 4-0 (POST-14,
+POST-18, MODE-150), these registers read as follows after POST:
+- DSP-3364P: CR36 CR37 CR68 = 8Eh 0Eh 8Dh in most boots, 9Eh 7Fh FDh, 8Eh 0Fh 8Dh or 9Eh 3Fh 8Dh in
+  others. Only the VL-Bus bits (CR36 bit 4, CR37 bits 0 and 4) and the monitor ID bits (CR37 bits
+  6-5, CR68 bits 6-4) change; CR68 bits 3-0 stay Dh. CR69 bits 6-5 and CR6A bit 6 follow the CR68
+  monitor ID bits (E0h C0h with FDh, 80h 80h with 8Dh).
+- VI-940: CR36 CR37 = CEh 0Bh, CEh 0Ah, DEh 2Bh, DEh 7Bh, DEh 3Bh or DEh FBh; CR68 = 00h in every
+  boot.
+- VI-941B: CR36 = 8Eh with bit 4 floating; CR37 floating; CR68 bits 3-0 = Dh, 4h, 2h or 0h,
+  bits 6-4 floating, bit 7 steady (Q-2026-12-14-3 has the runs).
+- STB Powergraph 64: CR36 = D2h (1 MB), 92h with 2 MB; CR6F bit 0 = 0 (LPB mode).
+- Hercules Terminator 64: CR36 bits 3-2 = 00b (2 MB, 1-cycle EDO); CR6F bit 0 = 0 (LPB mode).
+- GW503A and ST775C: CR36 bits 3-2 = 00b (1-cycle EDO) on both (V2-MEM-2).
+Where a value is not listed, we have not recorded it with the clean ROM.
+
+**Tried:** the Trio32/Trio64 data book, table 5-2 (PD[23:0] strapping) and the CR36, CR37, CR58,
+CR68 and CR6B descriptions; the Trio64V+ data book, table 5-1 and the CR36, CR37, CR68 and CR6F
+descriptions; the Trio64V2/DX data book, 3.8 and 4.1 (CR36, CR37, CR68, CR81-CR84). They give
+what each pin selects, not what a board straps or what its BIOS writes over the straps.
+
+**Wanted:** a table for each board, as black-box observations in a cleanroom export (like POST-47's
+"both project Trio64V+ boards strap 00b"): register, bits, the value after POST with the board's
+own BIOS, and whether that value is the strapping's or written by POST. Where POST writes, a rule
+saying what the value depends on, so it holds for a board strapped another way. Where pins float,
+whether the board's own BIOS reads the same value after every boot.
