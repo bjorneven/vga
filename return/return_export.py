@@ -11,7 +11,7 @@ build record, the emulator test output, the card logs and the questions file. It
 the ROM's source.
 
 The export carries every ROM image of the clean build: each *.vbi in --romdir (make return-export:
-build/video/rein, 86c764_m50.vbi, 86c764_m55.vbi, 86c765_m50.vbi and 86c765_m55.vbi, built first), where
+build/video/rein, 86c764_m50.vbi, _m55 and _m60 and 86c765_m50.vbi, _m55 and _m60, built first), where
 RX-3 names one ROM=<image>; the chip and the memory clock of each image are in its name,
 86c<chip>_<speed>.vbi (build.py --chip and --speed).
 

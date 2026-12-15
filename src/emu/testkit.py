@@ -1138,7 +1138,7 @@ def fonts(m: Recorder) -> None:
 # it they streaked; MODE-136's old M = 31 streaked), every mode and memory size at the bound (owner,
 # 13 December 2026). The planar and text modes keep the VGA modes' 31 (MODE-148). None: the mode
 # needs more than 1 MB. set_image_mclk fills it for the image (tests.py, rom_test.py): make builds
-# each image at 50.11 and 54.89 MHz (86c764_m50.vbi, 86c764_m55.vbi; build.py MCLK_SPEEDS) and make
+# each image at 50.11, 54.89 and 59.96 MHz (86c764_m50.vbi, _m55, _m60; build.py MCLK_SPEEDS) and make
 # check tests the _m55 ones. The values here are 50.11 MHz's, the default build's, until then. Other
 # MCLKs: tests.py rom.image.mclk_build.
 FIFO_M: dict[int, tuple[int | None, int]] = {0x100: (13, 27), 0x101: (13, 27), 0x102: (31, 31), 0x103: (7, 16), 0x104: (31, 31),

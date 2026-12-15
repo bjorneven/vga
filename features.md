@@ -6,9 +6,9 @@ tools do. For details, see [bios.md](bios.md) and [tools.md](tools.md).
 
 ## Chips
 
-Four ROM images, one source: `86c764_m50.vbi` and `86c764_m55.vbi` for the Trio64 cards (86C764-P,
-86C764X) and `86c765_m50.vbi` and `86c765_m55.vbi` for the Trio64V+ cards (86C765), each chip's at a
-50.11 MHz and a 54.89 MHz memory clock. The chips share the PCI IDs 5333:8811, and the ROM tells them 
+Six ROM images, one source: `86c764_m50.vbi`, `_m55` and `_m60` for the Trio64 cards (86C764-P,
+86C764X) and `86c765_m50.vbi`, `_m55` and `_m60` for the Trio64V+ cards (86C765), each chip's at a
+50.11, 54.89 and 59.96 MHz memory clock. The chips share the PCI IDs 5333:8811, and the ROM tells them 
 apart by their revision register (CR2F). The 765 image adds VBE/DDC.
 
 | Chip | ROM | Tools | Test cards |

@@ -62,9 +62,9 @@ checked against the SHA-256 in its `<file>_SHA256.txt` in the same release:
   and the 8-digit SHA its contents print. For the ROM that is the last commit that changed src/rom,
   as in the sign-on, so a commit elsewhere leaves the image as it was.
 - The tools zip holds the tools flat, as in `build/TOOLS.ZIP`.
-- The ROM zip holds, flat, the four ROMs, `86c764_m50.vbi` and `86c764_m55.vbi` for the Trio64 and
-  `86c765_m50.vbi` and `86c765_m55.vbi` for the Trio64V+ (the same source, with VBE/DDC in the 765 ones;
-  _m50 and _m55 the memory clock, 50.11 and 54.89 MHz; each image in both halves of the 64 KB
+- The ROM zip holds, flat, the six ROMs, `86c764_m50.vbi`, `_m55` and `_m60` for the Trio64 and
+  `86c765_m50.vbi`, `_m55` and `_m60` for the Trio64V+ (the same source, with VBE/DDC in the 765 ones;
+  _m50, _m55 and _m60 the memory clock, 50.11, 54.89 and 59.96 MHz; each image in both halves of the 64 KB
   file, built with the Trio64's IDs, 5333:8811, the default, which the Trio64V+ shares),
   `COPYLEFT.TXT` and `FONTS.TXT`, as the font licence asks. What the ROM does is in
   [features.md](features.md).
@@ -79,7 +79,7 @@ In a pull request, the rom job fails if src/rom changed (its Markdown files apar
 ## Emulator suite
 
 - [src/emu/suite.py](src/emu/suite.py) runs [src/emu/tests.py](src/emu/tests.py) on the _m55 ROMs
-  (the _m50 ones differ only in the memory clock and the display FIFO M it gives; owner, 15 December
+  (the _m50 and _m60 ones differ only in the memory clock and the display FIFO M it gives; owner, 15 December
   2026) and the tools the other two jobs built, once: every test on the 86C764P model (`--chip 764p`), and the
   tests whose result depends on the chip model (`CHIP_GROUPS` in suite.py) once more on the
   Trio64V+ model, in the `765` group; the Trio64-only tests are in the `764` group. A test of

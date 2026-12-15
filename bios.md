@@ -19,10 +19,10 @@ clean-room distribution: its contents and the emulator setup.
 
 ## Key files, assembly
 
-- The VBIOS is four files, `build/video/rein/86c764_m50.vbi` and `86c764_m55.vbi` for the Trio64
-  cards and `86c765_m50.vbi` and `86c765_m55.vbi` for the Trio64V+ cards, built from the same source
-  by `build.py --chip 764` and `--chip 765`; _m50 and _m55 are the memory clock POST loads, 50.11 and
-  54.89 MHz (`build.py --speed`, "Memory clock" below). Each chip has a profile,
+- The VBIOS is six files, `build/video/rein/86c764_m50.vbi`, `_m55` and `_m60` for the Trio64
+  cards and `86c765_m50.vbi`, `_m55` and `_m60` for the Trio64V+ cards, built from the same source
+  by `build.py --chip 764` and `--chip 765`; _m50, _m55 and _m60 are the memory clock POST loads,
+  50.11, 54.89 and 59.96 MHz (`build.py --speed`, "Memory clock" below). Each chip has a profile,
   [src/rom/s3-trio64/764.inc](src/rom/s3-trio64/764.inc) and
   [src/rom/s3-trio64/765.inc](src/rom/s3-trio64/765.inc): the PCI IDs and the capabilities
   (`HAS_x`, 0 or 1) that choose the chip's code; build.py passes it to NASM as `PROFILE`, and
@@ -79,12 +79,16 @@ governs the use of the fonts and is kept whole with them.
 Options: `VENDOR=0x.... DEVICE=0x....` write another card's PCI IDs into the image, and `PAD=32|64|128` sets the file size in KB, with the image in
 every 32 KB block (one, two or four copies; `make clean` after changing `PAD`).
 
-Memory clock: `make` builds each chip's image at two memory clocks, named by the clock rounded to
+Memory clock: `make` builds each chip's image at three memory clocks, named by the clock rounded to
 whole MHz (owner, 15 December 2026; [src/rom/build.py](src/rom/build.py) `MCLK_SPEEDS`, `--speed`):
 _m50 is 50.11 MHz (SR10/SR11 = 41h/28h, `MCLK_DEFAULT`), _m55 is 54.89 MHz (41h/2Ch), the highest below
-the 55-57 MHz the build refuses. A 1 MB card takes _m50; a 2 MB card that streaks in video playback
-at 1024x768 with 64K colours takes _m55 (the VI-941B played clean only at 54.89 MHz, not at 50.11 or
-51.90). make check and CI test the _m55 images. `build.py --mclk` builds any clock of 50 to 70 MHz but
+the 55-57 MHz the build refuses, and _m60 is 59.96 MHz (42h/41h), the highest PLL setting below the
+data book's 60 MHz (MEM-1); from 57 MHz POST leaves SRA bit 7 = 0 (3-MCLK CPU writes, POST-20), so
+_m60 gives the display more bandwidth and the CPU's writes less. A 1 MB card takes _m50; a 2 MB
+card that streaks in video playback at 1024x768 with 64K colours takes _m55 (the VI-941B played
+clean only at 54.89 MHz, not at 50.11 or 51.90); _m60 is for memory and boards that take it. Each
+DRAM's data sheet sets the limit: two MCLKs a page mode cycle (T32/64 7.4) against its tPC. make
+check and CI test the _m55 images. `build.py --mclk` builds any clock of 50 to 70 MHz but
 not 55 to 57: it takes the PLL setting nearest to it (spec A POST-23), so `--mclk 60` gives 59.96 MHz
 (42h/41h). 50.11 MHz was the default of every image
 before 2 December 2026. From then the default was 54.9 MHz, 54.89 MHz (41h/2Ch, owner decision
