@@ -20,8 +20,8 @@
 #                 "Layers"; make check and CI run it)
 #   make rom-compare BASE=<git ref>   (a refactor: are this tree's ROMs the same as BASE's? byte for
 #                 byte, else every INT 10h call of src/emu/romcompare.py side by side in the emulator)
-#   make coverage   (the share of the ROM's code the emulator tests execute, per image, from the
-#                 image's NASM listing; fails under COVER_MIN, 90; src/emu/codemap.py)
+#   make coverage   (the share of each _m55 image's code the emulator suite executes, the code from
+#                 the image's NASM listing; fails under COVER_MIN, 90; build/coverage/, CI.md)
 #   make clean   (empty build/, so the next make rebuilds the tools and the ROM)
 #   make return-export DIR=../out [ROMDIR=folder] [CARDLOGS=folder] [QUESTIONS=file]
 #                (the return export to the dirty side, return/return_export.py: every *.vbi in
@@ -246,25 +246,22 @@ check: tools $(if $(ROM),,$(VBIOS764)) $(if $(ROM765),,$(VBIOS765)) | nasm-check
 	python3 src/emu/suite.py --out src/emu/logs --at-once $(JOBS) --rom765 "$(or $(ROM765),$(VBIOS765))" \
 	  -- --nasm "$(NASMBIN)" --rom "$(or $(ROM),$(VBIOS764))" --build build -t clean --chip $(CHIP)
 
-# the ROM's test coverage, the goal of AGENTS.md (at least COVER_MIN %, 90): tests.py -t clean on
-# the images make check tests (_m55), each with its chip's model, recording only the machines that
-# run that image (--coverage), then src/emu/codemap.py with the code from the image's NASM listing
-# (issue #394); the coverage files, the logs and the unexecuted code ranges (codemap.py --list) go
-# to build/coverage/. One process per image (--coverage takes no -j), both at once: about an hour
-# (64 minutes for the Trio64V+ image, 15 December 2026), too long for each CI run.
+# the ROM's test coverage, the requirement of AGENTS.md (at least COVER_MIN %, 90, of the code of
+# each image make check tests, 86c764_m55.vbi and 86c765_m55.vbi): the suite of make check with
+# suite.py --coverage (each process records the ROM bytes its tests execute on its own image), then
+# src/emu/codemap.py with the code from each image's NASM listing (issue #394). The outputs, the
+# coverage files and the code no test executes (86c<chip>_m55.txt) go to build/coverage/. The
+# coverage workflow (.github/workflows/coverage.yml, started by hand) runs this.
 COVER_MIN ?= 90
 coverage: tools $(VBIOS764) $(VBIOS765) | nasm-check
-	$(MAKE) --no-print-directory -j2 $(patsubst build/video/rein/%.vbi,build/coverage/%.txt,$(VBIOS764) $(VBIOS765))
-
-# one image's coverage run (make coverage): a 764 image on the Trio64 model (CHIP), a 765 image on the Trio64V+
-build/coverage/86c%.txt: build/video/rein/86c%.vbi build/listing/86c%.lst FORCE
-	mkdir -p build/coverage
-	python3 src/emu/tests.py --nasm "$(NASMBIN)" --rom $< --build build -t clean \
-	  --chip $(if $(filter 764,$(word 1,$(subst _, ,$*))),$(CHIP),$(word 1,$(subst _, ,$*))) \
-	  --coverage build/coverage/86c$*.cov --logs build/coverage/logs$* > build/coverage/tests$*.txt \
-	  || { tail -n 5 build/coverage/tests$*.txt; exit 1; }
-	python3 src/emu/codemap.py --rom $< --cover build/coverage/86c$*.cov --listing build/listing/86c$*.lst \
-	  --map build/listing/86c$*.map --list --fail-under $(COVER_MIN) > $@; s=$$?; grep -v '^[0-9A-F]\{4\}-' $@; exit $$s
+	rm -rf build/coverage && mkdir -p build/coverage
+	python3 src/emu/suite.py --out build/coverage/logs --at-once $(JOBS) --coverage build/coverage --rom765 "$(VBIOS765)" \
+	  -- --nasm "$(NASMBIN)" --rom "$(VBIOS764)" --build build -t clean --chip $(CHIP) > build/coverage/suite.txt \
+	  || { tail -n 3 build/coverage/suite.txt; exit 1; }
+	@fail=0; for rom in $(VBIOS764) $(VBIOS765); do b=$$(basename $$rom .vbi); \
+	  python3 src/emu/codemap.py --rom $$rom --cover build/coverage/$$b.cov --listing build/listing/$$b.lst \
+	    --map build/listing/$$b.map --list --fail-under $(COVER_MIN) > build/coverage/$$b.txt || fail=1; \
+	  grep -v '^[0-9A-F]\{4\}-' build/coverage/$$b.txt; done; exit $$fail
 
 # empty build/ (the tools, the ROM and everything else in it);
 # without this, a stale build/video/rein/86c764_m50.vbi or another image makes "make all" say "Nothing to be done" forever

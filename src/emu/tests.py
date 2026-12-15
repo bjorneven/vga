@@ -541,7 +541,7 @@ def main() -> None:
             ap.error('NASM 3.02 needed (--nasm), %s is: %s' % (nasm, ver or 'no version'))
     c = Ctx(a.rom, a.build, a.v, a.logs)
     testkit.set_image_mclk(c.rom)           # FIFO_M for the MCLK the image loads (86c764_m50/_m55.vbi)
-    testkit.POST_CACHE_OFF = bool(a.coverage or a.profile or a.calls or a.noop)
+    testkit.POST_CACHE_OFF = bool(a.profile or a.calls or a.noop)
     counts = dict.fromkeys(COUNTED, 0)          # the results of the tests and their checks
     tests = TESTS
     if a.tests:

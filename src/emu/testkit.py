@@ -114,8 +114,9 @@ def cga(i: int) -> tuple[int, int, int]:
 
 # One POST snapshot per process, keyed by (chip, memory size, ROM): Ctx.machine starts every Machine
 # from it instead of running the ROM initialisation again (Machine.post_snapshot/load_post_snapshot).
-# Off when coverage, a profile, a call list or a noop mutation is recorded (POST_CACHE_OFF): those
-# must see POST run in the machine under test. With -j, main() primes the cache before the worker
+# Off when a profile, a call list or a noop mutation is recorded (POST_CACHE_OFF): those must see
+# POST run in the machine under test. Coverage keeps it: the machine that runs POST for the cache is
+# recorded too, and the union is the same (about 2.5 times faster). With -j, main() primes the cache before the worker
 # processes are forked, so they inherit it.
 POST_CACHE: dict[tuple[str, Any, bytes], dict[str, Any]] = {}
 

@@ -2303,6 +2303,6 @@ class Machine:
             """Mark a data read of the ROM."""
             for a in range(addr, min(addr + size, 0xC8000)):
                 data[a - 0xC0000] = 1
-        self.mu.hook_add(UC_HOOK_BLOCK, blk)
+        self.mu.hook_add(UC_HOOK_BLOCK, blk, None, 0xC0000, 0xC7FFF)     # the ROM's blocks only, not the tools'
         self.mu.hook_add(UC_HOOK_MEM_READ, rd, None, 0xC0000, 0xC7FFF)
         return code, data

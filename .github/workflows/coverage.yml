@@ -1,0 +1,72 @@
+# Summary: CI.md, "Coverage".
+# The ROM's test coverage (AGENTS.md: at least 90 % of the code of each image make check tests,
+# 86c764_m55.vbi and 86c765_m55.vbi). One job, make coverage: it builds the tools, the ROMs and their
+# NASM listings, runs the emulator suite as make check does with suite.py --coverage, and measures
+# each image with src/emu/codemap.py, the code taken from the image's listing (issue #394). It fails
+# when a test fails or an image is under 90 %. The suite runs slower with coverage on, so this
+# workflow does not run on pull requests: start it by hand (Actions tab, "coverage", "Run
+# workflow", on main or a branch). The figures go to the job summary, build/coverage/ (the
+# outputs, the coverage files and the code no test executes) to the coverage artifact.
+name: coverage
+
+on:
+  workflow_dispatch:
+
+env:
+  NASM_TGZ: nasm-3.02-linux-x86_64.tgz
+  NASM_SUM: nasm-3.02-linux-x86_64_SHA256.txt
+  FONT_ZIP: FNTCOL16.ZIP
+  FONT_SUM: FNTCOL16.ZIP_SHA256.txt
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on:
+      group: Default
+      labels: [bigger]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0          # the sign-on names the last commit that changed src/rom (build.py)
+
+      - name: Fetch NASM 3.02 and Gil's FNTCOL16
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download ci_files -R "$GITHUB_REPOSITORY" -p "$NASM_TGZ" -p "$NASM_SUM" -p "$FONT_ZIP" -p "$FONT_SUM"
+          sha256sum -c "$NASM_SUM" "$FONT_SUM"
+          tar xzmf "$NASM_TGZ"   # -m: unpacked now, so make sees nasm/ as newer than the tarball
+          nasm/nasm-3.02/nasm -v | grep -q 'version 3\.02'
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - name: Install the emulator dependencies
+        run: pip install .
+
+      - name: Build the fonts
+        run: make fonts FONTZIP="$FONT_ZIP"
+
+      - name: Measure the coverage
+        run: make coverage
+
+      - name: Summarise the coverage
+        if: always()
+        run: |
+          {
+            echo "## ROM test coverage (make coverage, at least 90 %)"
+            echo
+            echo '```'
+            cat build/coverage/86c76*_m55.txt 2>/dev/null || echo "(no figures: see the log)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: build/coverage/
+          if-no-files-found: warn
