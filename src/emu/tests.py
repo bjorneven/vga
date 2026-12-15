@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """tests.py - emulator tests for the S3 Trio64-family VBIOS and the DOS tools (needs python3 and unicorn).
 
-    python3 src/emu/tests.py --rom build/video/rein/86c764.vbi [--build build] [-k name] [-v]
+    python3 src/emu/tests.py --rom build/video/rein/86c764_m55.vbi [--build build] [-k name] [-v]
                                    (--chip 764p, the default)
     python3 src/emu/tests.py --rom ... --tests bios.text.tty,bios.gfx.pixel
     python3 src/emu/tests.py --rom ... -k bios.vbe.      (every test of a group: the name contains it)
-    make check                     (-t clean through suite.py on the ROMs built here, 86c764.vbi, and 86c765.vbi for the 765 group)
+    make check                     (-t clean through suite.py on the _m55 ROMs built here, 86c764_m55.vbi, and 86c765_m55.vbi for the 765 group)
     make check ROM=<image> CHIP=764x
 
 --rom takes the 64 KB image (make vbios builds it). The tools run with /V;
@@ -71,7 +71,7 @@ Options
   --rom-chip 764|765
     the profile the image was built with (src/rom/s3-trio64/<code>.inc): the tests take what
     the image does from it (testkit.rom_has) and what the hardware does from --chip. Default:
-    the image's name (86c765.vbi), else --chip when it has a profile, else 764
+    the image's name (86c765_*.vbi), else --chip when it has a profile, else 764
   --vram 1|2|4
     the video memory size in MB (CR36 and Machine.vram: 2 the card, 4 the chip maximum,
     1 the smallest). The BIOS finds the size at POST; the model answers with the size given
@@ -134,7 +134,7 @@ EXPECTED_FAIL: dict[str, str] = {
 
 # EXPECTED_FAIL entries for one chip model only (Machine.chip), merged in by main.
 CHIP_EXPECTED_FAIL: dict[str, dict[str, str]] = {
-    chip: {'bios.vbe.ddc': 'VBE/DDC 4F15h on the %s model: 86c765.vbi reads the EDID on the Trio64V+ only and on any '
+    chip: {'bios.vbe.ddc': 'VBE/DDC 4F15h on the %s model: 86c765_*.vbi reads the EDID on the Trio64V+ only and on any '
                       'other chip answers as a board without DDC lines (VBE-84, vga/vbe/ddc.inc); the Trio64V2 gets '
                       'its own image (POST-51, issue #260)' % name}
     for chip, name in (('v2', 'Trio64V2'), ('uvplus', 'Trio64UV+'))
@@ -388,14 +388,6 @@ def summary(counts: dict[str, int], logs: str) -> None:
           % (counts['PASS'], counts['FAIL'], counts['XFAIL'], counts['XPASS'], counts['SKIP'], logs))
 
 
-def rom_chip(given: str | None, rom: str, chip: str) -> str:
-    """The profile of the image under test: given (--rom-chip), else the one its name says
-    (86c765.vbi), else the model's chip when it has a profile, else 764."""
-    codes = testkit.chips.codes()
-    named = re.fullmatch(r'86c(\w+)\.vbi', os.path.basename(rom).lower())
-    return given or (named.group(1) if named and named.group(1) in codes else chip if chip in codes else '764')
-
-
 def make_parser() -> argparse.ArgumentParser:
     """The command line of main()."""
     ap = argparse.ArgumentParser(description='emulator tests for the S3 Trio64-family VBIOS and the DOS tools')
@@ -530,7 +522,7 @@ def main() -> None:
     Machine.vram = a.vram
     Machine.chip = CHIP_CODES[a.chip]
     Machine.cr2f = CHIP_CR2F.get(a.chip)
-    testkit.ROM_PROFILE = testkit.chips.load(rom_chip(a.rom_chip, a.rom, a.chip))
+    testkit.ROM_PROFILE = testkit.chips.load(testkit.rom_chip(a.rom_chip, a.rom, a.chip))
     EXPECTED_FAIL.update(CHIP_EXPECTED_FAIL.get(Machine.chip, {}))
     assert set(TAGS) == {n for n, _ in TESTS}, 'TAGS and TESTS differ'
     if a.list:
@@ -548,6 +540,7 @@ def main() -> None:
         if not re.search(r'version 3\.02\b', ver):
             ap.error('NASM 3.02 needed (--nasm), %s is: %s' % (nasm, ver or 'no version'))
     c = Ctx(a.rom, a.build, a.v, a.logs)
+    testkit.set_image_mclk(c.rom)           # FIFO_M for the MCLK the image loads (86c764_m50/_m55.vbi)
     testkit.POST_CACHE_OFF = bool(a.coverage or a.profile or a.calls or a.noop)
     counts = dict.fromkeys(COUNTED, 0)          # the results of the tests and their checks
     tests = TESTS

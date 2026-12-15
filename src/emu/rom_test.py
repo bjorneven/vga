@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """rom_test.py - the emulator tests that call the VBIOS directly, alone (needs python3 and unicorn).
 
-    python3 src/emu/rom_test.py [ROM image, default build/video/rein/86c764.vbi] [--chip 764p] (86c765.vbi with --chip 765) [-k name] [-v] [-j N, tests at once, default the number of cores]
+    python3 src/emu/rom_test.py [ROM image, default build/video/rein/86c764_m55.vbi] [--chip 764p] (86c765_m55.vbi with --chip 765) [--rom-chip 764|765] [-k name] [-v] [-j N, tests at once, default the number of cores]
     make vbios-test   (this, with the Trio64 model and then with --chip 765)
 
 These are the tests of the RomTest kind of the group modules (testkit.GROUPS: rom.image, rom.post,
@@ -20,7 +20,8 @@ import argparse, concurrent.futures, importlib, os, sys, traceback
 from typing import Any, Callable
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from testkit import GROUPS, RomCtx, RomTest, Skip  # noqa: E402
+import testkit  # noqa: E402
+from testkit import GROUPS, RomCtx, RomTest, Skip, set_image_mclk  # noqa: E402
 from vgaemu import Machine, CHIP_CODES, CHIP_CR2F  # noqa: E402
 
 # the RomTest tests of the group modules, in tests.py's order
@@ -29,9 +30,11 @@ TESTS: list[tuple[str, Callable[[RomCtx], object]]] = [
 _W: dict[str, Any] = {}                          # the worker's ROM and POST snapshot cache
 
 
-def _init(chip: str, data: bytes) -> None:
+def _init(chip: str, rom_chip: str, data: bytes) -> None:
     Machine.chip = CHIP_CODES[chip]
     Machine.cr2f = CHIP_CR2F.get(chip)
+    testkit.ROM_PROFILE = testkit.chips.load(rom_chip)    # what the image does, as tests.py
+    set_image_mclk(data)                        # FIFO_M for the MCLK the image loads
     _W.update(data=data, cache={})
 
 
@@ -51,9 +54,11 @@ def _run(name: str, verbose: bool) -> tuple[str, str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description='emulator tests for the VBIOS, PCI option ROM')
-    ap.add_argument('rom', nargs='?', default='build/video/rein/86c764.vbi', help='ROM file')
+    ap.add_argument('rom', nargs='?', default='build/video/rein/86c764_m55.vbi', help='ROM file')
     ap.add_argument('--chip', choices=sorted(CHIP_CODES), default='764p',
                     help='the chip model (default 764p: the 86C764-P, a Trio64; 765 the Trio64V+)')
+    ap.add_argument('--rom-chip', help='the profile the image was built with (src/rom/s3-trio64/<code>.inc); '
+                    'default: from its name, 86c<code>.vbi, else --chip when it has a profile, else 764')
     ap.add_argument('-k', action='append', help='run only these tests (repeatable)')
     ap.add_argument('-v', action='store_true', help='print the traceback of a failure')
     ap.add_argument('-j', type=int, default=os.cpu_count() or 1,
@@ -61,13 +66,14 @@ def main() -> int:
     a = ap.parse_args()
     with open(a.rom, 'rb') as f:
         data = f.read()
+    rom_chip = testkit.rom_chip(a.rom_chip, a.rom, a.chip)
     names = [n for n, _ in TESTS if not a.k or n in a.k]
     if a.k and len(names) != len(set(a.k)):
         ap.error('unknown test in -k; tests: ' + ', '.join(n for n, _ in TESTS))
     counts = {'PASS': 0, 'FAIL': 0, 'SKIP': 0}
     width = max((len(n) for n in names), default=0)
     with concurrent.futures.ProcessPoolExecutor(max(1, min(a.j, len(names))), initializer=_init,
-                                                initargs=(a.chip, data)) as pool:
+                                                initargs=(a.chip, rom_chip, data)) as pool:
         futs = [pool.submit(_run, n, a.v) for n in names]
         for name, fut in zip(names, futs):       # printed in the order of TESTS
             res, why = fut.result()

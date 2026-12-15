@@ -241,36 +241,40 @@ class ReturnExport(unittest.TestCase):
 
 
     def test_10_every_image_of_the_rom_folder(self) -> None:
-        """Every *.vbi of the ROM folder is exported, each built again with its chip (86c<chip>.vbi)
-        and run in the emulator with its model; a card run may name any of them."""
+        """Every *.vbi of the ROM folder is exported, each built again with the chip and speed of its
+        name (86c<chip>_<speed>.vbi) and run in the emulator with its chip's model; a card run may
+        name any of them."""
         os.remove(self.rom)
         build = '(cat src/rom/rom.asm; echo chip{ids}) > {out}'
-        for chip, ids in (('764', ' --chip 764'), ('765', ' --chip 765')):
-            with open(os.path.join(self.romdir, '86c%s.vbi' % chip), 'w') as f:
-                f.write(SOURCE + 'chip%s\n' % ids)
+        names = ('86c764_m50', '86c764_m55', '86c764_m60', '86c765_m50', '86c765_m55', '86c765_m60')
+        for name in names:
+            chip, speed = name[3:].split('_')
+            with open(os.path.join(self.romdir, name + '.vbi'), 'w') as f:
+                f.write(SOURCE + 'chip --chip %s --speed %s\n' % (chip, speed))
         with open(os.path.join(self.romdir, 'README.txt'), 'w') as f:
             f.write('not an image\n')
-        self.rom = os.path.join(self.romdir, '86c765.vbi')       # the card run's image
+        self.rom = os.path.join(self.romdir, '86c765_m55.vbi')    # the card run's image
         r = self.export('--build-cmd', build, '--cardlogs', self.card_run(),
-                        questions=self.write_questions('logs/emu/86c765/tests.txt:1'),
+                        questions=self.write_questions('logs/emu/86c765_m55/tests.txt:1'),
                         emu='tests=echo model {chip}')
         self.assertExit(r, 0)
         self.assertEqual(sorted(os.listdir(os.path.join(self.out, 'rom'))),
-                         ['86c764.vbi', '86c765.vbi', 'BUILD.txt'])
-        self.assertEqual(read(os.path.join(self.out, 'logs', 'emu', '86c764', 'tests.txt')), 'model 764p\n')
-        self.assertEqual(read(os.path.join(self.out, 'logs', 'emu', '86c765', 'tests.txt')), 'model 765\n')
+                         [n + '.vbi' for n in names] + ['BUILD.txt'])
+        for name in names:
+            self.assertEqual(read(os.path.join(self.out, 'logs', 'emu', name, 'tests.txt')),
+                             'model %s\n' % ('765' if name.startswith('86c765') else '764p'))
         build_txt = read(os.path.join(self.out, 'rom', 'BUILD.txt'))
-        self.assertIn('Image: 86c764.vbi', build_txt)
-        self.assertIn('Image: 86c765.vbi', build_txt)
-        self.assertIn('86c765.vbi tests: exit code 0', read(os.path.join(self.out, 'MANIFEST.txt')))
+        for name in names:
+            self.assertIn('Image: %s.vbi' % name, build_txt)
+        self.assertIn('86c765_m55.vbi tests: exit code 0', read(os.path.join(self.out, 'MANIFEST.txt')))
         shutil.rmtree(self.out)
         os.remove(self.out + '.zip')
-        with open(os.path.join(self.romdir, '86c764.vbi'), 'a') as f:    # one image not the build's
+        with open(os.path.join(self.romdir, '86c764_m50.vbi'), 'a') as f:    # one image not the build's
             f.write('x')
         self.assertExit(self.export('--build-cmd', build), 1)
 
     def test_11_rom_folder_names(self) -> None:
-        """Without --build-cmd, an image named otherwise than 86c<chip>.vbi, or no image at all,
+        """Without --build-cmd, an image named otherwise than 86c<chip>_<speed>.vbi, or no image at all,
         is a usage error."""
         def export() -> subprocess.CompletedProcess[str]:
             return subprocess.run([sys.executable, EXPORTER, '--dir', self.out, '--romdir', self.romdir,
@@ -278,7 +282,7 @@ class ReturnExport(unittest.TestCase):
                                   cwd=self.repo, capture_output=True, text=True)
         r = export()
         self.assertExit(r, 2)
-        self.assertIn('86c<chip>.vbi', r.stderr)
+        self.assertIn('86c<chip>_<speed>.vbi', r.stderr)
         os.remove(self.rom)
         r = export()
         self.assertExit(r, 2)

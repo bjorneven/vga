@@ -42,9 +42,13 @@ BOX86 = Path(os.environ.get("BOX86", BIOS.parent / "86Box/build/src/86Box"))  # 
 VM = Path(os.environ.get("REIN_VM",
                          Path.home() / ".local/share/86Box/Virtual Machines/rein_1"))
 TOOLS = BIOS  # the tools are in this repository (src/tools); make tools builds them in build/
-ROMS = BIOS / "build"  # the ROM path given with -R: make builds the clean ROM in it
-# the clean ROM's file name under a ROM path, by card: make builds one image per chip, 86c764.vbi for
-# the Trio64 and 86c765.vbi (with VBE/DDC) for the Trio64V+; our fork's reinVGA Trio64 entry loads the
+# make builds six images in build/video/rein: 86c764_m50.vbi, _m55 and _m60 for the Trio64,
+# 86c765_m50.vbi, _m55 and _m60 (with VBE/DDC) for the Trio64V+, the memory clock 50.11, 54.89 and
+# 59.96 MHz. REIN_SPEED picks the one 86Box gets (default m55, the images make check tests)
+BUILT = BIOS / "build/video/rein"
+SPEED = os.environ.get("REIN_SPEED", "m55")
+ROMS = BIOS / "build/86box-roms"  # the ROM path given with -R: stage_roms copies the images into it
+# the clean ROM's file name under a ROM path, by card: our fork's reinVGA Trio64 entry loads the
 # first, its reinVGA Trio64V+ entry the second
 CARD_ROMS = {"764": "video/rein/86c764.vbi", "765": "video/rein/86c765.vbi"}
 DEFAULT_CARD = "765"  # the Trio64V+ (owner, 30 November 2026)
@@ -66,6 +70,7 @@ CARDS = {
             ("S3 Trio64V+ PCI #1", "bios", "rein_trio64vplus_pci", "reinVGA Trio64V+")),
 }
 CARD, CARD_BIOS = CARDS[DEFAULT_CARD]
+CARD_CODE = DEFAULT_CARD
 CARD_ROM = CARD_ROMS[DEFAULT_CARD]
 ROM = ROMS / CARD_ROM
 HOSTS = {"ninja", "k6bv3p_a"}  # host boards checked to have no onboard video (86BOX-HOST, cleanroom-facts/s3/clean-room.md)
@@ -108,8 +113,9 @@ def card_code(name: str) -> str:
 
 def use_card(code: str) -> None:
     """Check, set up and run this card (764 or 765) from now on."""
-    global CARD, CARD_BIOS, CARD_ROM, ROM
+    global CARD, CARD_BIOS, CARD_CODE, CARD_ROM, ROM
     CARD, CARD_BIOS = CARDS[code]
+    CARD_CODE = code
     CARD_ROM = CARD_ROMS[code]
     ROM = ROMS / CARD_ROM
 
@@ -131,11 +137,27 @@ def rom_paths() -> list[Path]:
     return paths
 
 
+def built(code: str, speed: str = SPEED) -> Path:
+    """The image make built for a card and speed, build/video/rein/86c<code>_<speed>.vbi."""
+    return BUILT / f"86c{code}_{speed}.vbi"
+
+
+def stage_roms() -> None:
+    """Copy the images of SPEED into ROMS under the names our fork's entries load (CARD_ROMS), and
+    nothing else: the ROM path holds the clean ROM only (86BOX-HOST)."""
+    shutil.rmtree(ROMS, ignore_errors=True)
+    for code, rel in CARD_ROMS.items():
+        if built(code).is_file():
+            (ROMS / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(built(code), ROMS / rel)
+
+
 def ours(path: str | Path) -> bool:
-    """True if the file is one of the clean ROMs make built (86c764.vbi, 86c765.vbi), byte for byte."""
+    """True if the file is one of the clean ROMs make built (86c76x_m50.vbi, _m55, _m60), byte for byte."""
     try:
         data = Path(path).read_bytes()
-        return any((ROMS / r).is_file() and data == (ROMS / r).read_bytes() for r in set(CARD_ROMS.values()))
+        return any(built(c, sp).is_file() and data == built(c, sp).read_bytes()
+                   for c in CARD_ROMS for sp in ("m50", "m55", "m60"))
     except OSError:
         return False
 
@@ -237,6 +259,7 @@ def config(which: str) -> None:
 
 def check() -> None:
     """Fail unless the clean ROM is the only video ROM 86Box can find (86BOX-HOST)."""
+    stage_roms()
     check_rom_set()
     bad = []
     for d in video_dirs(ROMS):
@@ -246,7 +269,7 @@ def check() -> None:
                 or not all(ours(ROMS / f) for f in files):
             bad.append(f"{d}: {files}")
     if not ROM.is_file():
-        bad.append(f"{ROM} missing: make vbios")
+        bad.append(f"{ROM} missing: make vbios (it is copied from {built(CARD_CODE)})")
     if bad:
         die("86BOX-HOST not met:\n  " + "\n  ".join(bad))
     check_cfg(VM / "86box.cfg")

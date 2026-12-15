@@ -103,7 +103,7 @@ What is not emulated (results that depend on it are meaningless here)
   - Equipment-dependent BIOS state (AH=1Bh +26h alternate display, +2Dh flags).
 
 Usage (see tests.py and rom_test.py for complete examples)
-  m = Machine(open('build/video/rein/86c764.vbi','rb').read())
+  m = Machine(open('build/video/rein/86c764_m55.vbi','rb').read())
   m.post()
   m.int10(0x0003); print(m.snapshot())         # registers after a mode set
   r = m.run_com(open('build/VALIDATE.COM','rb').read(), '/V /S')

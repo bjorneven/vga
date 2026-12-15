@@ -7,7 +7,7 @@
 With --base, both images of the ref (a temporary git worktree) and of the working tree are built with
 one build number (--sha 00000000) and this tree's VERSION, so the sign-on reads the same. Each pair is
 first compared byte for byte; a pair that differs is run in the emulator on every model of its chip
-(86c764.vbi: the 86C764-P with 2 and 1 MB and the 86C764X; 86c765.vbi: the Trio64V+ with 2 and 1 MB),
+(86c764_*.vbi: the 86C764-P with 2 and 1 MB and the 86C764X; 86c765_*.vbi: the Trio64V+ with 2 and 1 MB),
 one process each, both images side by side: POST, then in every standard and VESA mode and with each
 graphics font the calls of mode_calls, then the calls of GLOBAL_CALLS in mode 03h. After each call the
 returned registers, the register and port writes in their order (OrderRecorder), the DDC monitor's

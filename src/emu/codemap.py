@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """codemap.py - which bytes of the video BIOS are code, and how much of that code the tests execute.
 
-    python3 src/emu/tests.py --rom build/video/rein/86c765.vbi --coverage cov.bin
+    python3 src/emu/tests.py --rom build/video/rein/86c765_m55.vbi --coverage cov.bin
                                    (records what the tests execute)
-    python3 src/emu/codemap.py --rom build/video/rein/86c765.vbi --cover cov.bin \
-                               --listing build/listing/86c765.lst --map build/listing/86c765.map [--list] [--min 8]
+    python3 src/emu/codemap.py --rom build/video/rein/86c765_m55.vbi --cover cov.bin \
+                               --listing build/listing/86c765_m55.lst --map build/listing/86c765_m55.map [--list] [--min 8]
     make coverage          (both images, from their listings; fails under the 90 % goal of AGENTS.md)
 
 With --listing and --map (build.py writes both, the Makefile into build/listing/), the code is what NASM

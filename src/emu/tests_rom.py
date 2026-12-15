@@ -126,11 +126,11 @@ Tests
       a warm boot that finds the graphics engine busy: POST loads the MCLK only once it is
       idle; an engine that never goes idle is reset first, and POST goes on (project choice)
   rom.post.trio64vplus
-      86c765.vbi on the Trio64V+ model (CR2F 40h, 41h, 54h; CR6F bit 0 = 0 and 1, never
+      86c765_*.vbi on the Trio64V+ model (CR2F 40h, 41h, 54h; CR6F bit 0 = 0 and 1, never
       read by POST, #267): 3C3h = 01h after the unlock (POST-46), CR65 bits 4-3 and CR66
       bit 3 cleared, bit 3 before bit 7 (POST-50 d, e), the sign-on names the chip and
       1-cycle EDO (POST-44, POST-47); on a Trio64 model CR65 bit 2 kept, and the 3C3h write
-      only from an image whose profile has HAS_3C3_WAKE (86c765.vbi, suite group 765_on_764)
+      only from an image whose profile has HAS_3C3_WAKE (86c765_*.vbi, suite group 765_on_764)
   rom.post.no_sound
       POST makes no sound: no 61h write with the speaker data bit set
   rom.post.signon_hold
@@ -537,7 +537,7 @@ def t_memsize(c: RomCtx) -> None:
     """1 MB and 2 MB EDO, 2 MB and 4 MB fast page cards: POST sets CR36 bits 7-5 to the size (110b,
     100b, 000b) and the sign-on shows it; on 1 MB the 2 MB pages wrap; SRA bit 6 is set only on
     fast page while 4 MB is tried, and stays 1 only with 4 MB, also when a warm boot left SRA = C0h.
-    An image whose profile has HAS_4MB_EDO (86c765.vbi) tries 4 MB with EDO too (POST-48), on any
+    An image whose profile has HAS_4MB_EDO (86c765_*.vbi) tries 4 MB with EDO too (POST-48), on any
     model; with HAS_EDO1 on the Trio64V+ model (always 1-cycle EDO there) the sign-on names the type
     "1-cycle EDO" (POST-47). A warm boot that left
     memory-mapped I/O on (CR53 bit 4 or 4AE8h bit 5) gives the same size on 1, 2 and 4 MB: POST
@@ -1072,7 +1072,7 @@ def t_engine_warm(c: RomCtx) -> None:
 
 def t_vplus(c: RomCtx) -> None:
     """rom.post.trio64vplus: vplus is the S3 86C765 (Trio64V+), trio64 the S3 86C764 (Trio64; vgaemu.CHIPS).
-    The Trio64V+ rows of POST, built into 86c765.vbi (its profile's HAS_x) and run on the Trio64V+ model
+    The Trio64V+ rows of POST, built into 86c765_*.vbi (its profile's HAS_x) and run on the Trio64V+ model
     (--chip 765) with CR2F 40h, 41h, 54h and CR6F bit 0 = 0 and 1: POST never reads CR6F (#267),
     so the Trio64-compatible mode takes the same rows. 3C3h = 01h is written after the unlock even
     though the chip answered the 46E8h wake-up (POST-46); CR65 bits 4-3 cleared from 18h
@@ -1080,7 +1080,7 @@ def t_vplus(c: RomCtx) -> None:
     the sign-on names the chip, the memory size and 1-cycle EDO (POST-44, POST-47). On the Trio64 model
     (86C764-P): CR65 bit 2 kept (its setup port select, from 1Ch to 04h), the CR66 order the same.
     The 3C3h write is the image's, on any model: 01h from an image whose profile has HAS_3C3_WAKE
-    (86c765.vbi), none from the others (86c764.vbi); the chip and the CR65 values are the model's."""
+    (86c765_*.vbi), none from the others (86c764_*.vbi); the chip and the CR65 values are the model's."""
     vp = Machine.chip == 'vplus'
     cases = ((0x40, 0), (0x41, 0), (0x54, 0), (0x54, 1)) if vp else ((Machine.cr2f, 0),)
     saved = Machine.cr2f
