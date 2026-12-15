@@ -25,7 +25,8 @@
 #   make clean   (empty build/, so the next make rebuilds the tools and the ROM)
 #   make return-export DIR=../out [ROMDIR=folder] [CARDLOGS=folder] [QUESTIONS=file]
 #                (the return export to the dirty side, return/return_export.py: every *.vbi in
-#                 ROMDIR, by default build/video/rein with the six ROMs, built first; the questions file
+#                 ROMDIR, by default the two _m50 ROMs, 86c764_m50.vbi and 86c765_m50.vbi, built
+#                 first and copied to build/return-export-roms (owner, 15 December 2026); the questions file
 #                 is return/dirty-side-questions.md unless QUESTIONS names another; ALLOW_MODIFIED=1
 #                 makes a trial export of a modified tree, not to be handed over)
 #   make fonts   (fetch Gil's FNTCOL16 fonts into build/fonts/ and build the 9x14 and 9x16
@@ -216,9 +217,13 @@ vbios-test: $(VBIOS)
 # VENDOR/DEVICE/PAD as the images were built with them, so that the export can build them again (the
 # chip and the memory clock come from each image's name)
 QUESTIONS ?= return/dirty-side-questions.md
-return-export: $(FONTS) $(if $(ROMDIR),,$(VBIOS)) | nasm-check
+# the images the return export carries by default: the _m50 ones (owner, 15 December 2026)
+RETURN_VBIOS = build/video/rein/86c764_m50.vbi build/video/rein/86c765_m50.vbi
+RETURN_ROMDIR = build/return-export-roms
+return-export: $(FONTS) $(if $(ROMDIR),,$(RETURN_VBIOS)) | nasm-check
 	@test -n "$(DIR)" || { echo "return-export: set DIR=<folder>"; exit 2; }
-	python3 return/return_export.py --dir "$(DIR)" --romdir "$(or $(ROMDIR),build/video/rein)" --questions "$(QUESTIONS)" \
+	$(if $(ROMDIR),,rm -rf $(RETURN_ROMDIR) && mkdir -p $(RETURN_ROMDIR) && cp $(RETURN_VBIOS) $(RETURN_ROMDIR)/)
+	python3 return/return_export.py --dir "$(DIR)" --romdir "$(or $(ROMDIR),$(RETURN_ROMDIR))" --questions "$(QUESTIONS)" \
 	  --nasm "$(NASMBIN)" --fonts build/fonts --pad $(PAD) \
 	  $(if $(CARDLOGS),--cardlogs "$(CARDLOGS)") $(if $(ALLOW_MODIFIED),--allow-modified) \
 	  $(if $(VENDOR),--vendor $(VENDOR)) $(if $(DEVICE),--device $(DEVICE))
