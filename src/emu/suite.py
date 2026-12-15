@@ -26,6 +26,10 @@ at once. They start the slowest first (SECONDS), so that a long one does not sta
 the end. Each process writes its own output, <out>/<name>.txt (stdout and stderr), and its tool
 logs to <out>/<name>/ (tests.py --logs).
 
+With --coverage DIR each process records the ROM bytes its tests execute on its own image
+(tests.py --coverage DIR/<process>.cov), and at the end the files of each image are merged into
+DIR/<image name>.cov, for src/emu/codemap.py (make coverage, CI.md "Coverage").
+
 When all have ended, the outputs are printed one after the other, then the combined summary line,
 in tests.py's form (the counts added up), so the result lines and the last line read as one
 tests.py run. Above that line a table has the counts of each process (each group), so a run whose
@@ -227,6 +231,28 @@ def print_groups(rows: list[tuple[str, list[int]]], names: list[str]) -> None:
     print()
 
 
+def merge_coverage(folder: str, jobs: list[tuple[str, list[str]]], targs: list[str]) -> None:
+    """--coverage: the coverage files of the processes that ran one image, ORed byte by byte (tests.py
+    --coverage: 32 KB of code flags, then 32 KB of data flags) into <folder>/<image name>.cov."""
+    images: dict[str, bytearray] = {}
+    for name, extra in jobs:
+        args = targs + extra
+        rom = args[len(args) - 1 - args[::-1].index('--rom') + 1]      # the last --rom is the process's
+        path = os.path.join(folder, name + '.cov')
+        if not os.path.exists(path):
+            continue                            # a process that crashed before writing it
+        with open(path, 'rb') as f:
+            cov = f.read()
+        acc = images.setdefault(os.path.splitext(os.path.basename(rom))[0], bytearray(len(cov)))
+        for i, b in enumerate(cov):
+            acc[i] |= b
+    for image, acc in sorted(images.items()):
+        with open(os.path.join(folder, image + '.cov'), 'wb') as f:
+            f.write(acc)
+        print('suite: coverage of %s in %s: %d bytes executed' % (image, os.path.join(folder, image + '.cov'),
+                                                                 sum(b & 1 for b in acc[:0x8000])))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description='the emulator suite split over several processes')
     ap.add_argument('--out', default=os.path.join(HERE, 'logs'), help='folder for the outputs and logs of each process')
@@ -234,6 +260,10 @@ def main() -> None:
                     help='processes run at a time (default: the number of cores, here %d)' % cores())
     ap.add_argument('--rom765', help='the ROM image of the 765 group (86c765_*.vbi; default: the --rom of tests.py)')
     ap.add_argument('--domain', choices=DOMAINS, help='run only the tests of this domain (DOMAINS; default: all)')
+    ap.add_argument('--coverage', metavar='DIR',
+                    help='each process records the ROM bytes its tests execute (tests.py --coverage, only the machines '
+                         'running its image) to DIR/<process>.cov; then the files of each image are merged into '
+                         'DIR/<image name>.cov, for src/emu/codemap.py')
     ap.add_argument('targs', nargs=argparse.REMAINDER, help='-- then the arguments for tests.py')
     a = ap.parse_args()
     targs = a.targs[1:] if a.targs[:1] == ['--'] else a.targs
@@ -271,6 +301,9 @@ def main() -> None:
     print('suite: %s%d processes, %d at a time, slowest first: %s; outputs in %s'
           % ('domain %s, ' % a.domain if a.domain else '', len(jobs), a.at_once, ' '.join(n for n, _ in jobs), a.out),
           flush=True)
+    if a.coverage:
+        os.makedirs(a.coverage, exist_ok=True)
+        jobs = [(n, e + ['--coverage', os.path.join(a.coverage, n + '.cov')]) for n, e in jobs]
     with ThreadPoolExecutor(max(1, a.at_once)) as pool:
         futs = [pool.submit(run, n, e + ['-j', '1'], targs, a.out) for n, e in jobs]
         ended = {f.result()[0]: f.result()[1] for f in futs}
@@ -290,6 +323,8 @@ def main() -> None:
         if ended[name] not in (0, 1):
             bad.append('%s: exit code %d' % (name, ended[name]))
     print_groups(rows, [n for n, _ in jobs])
+    if a.coverage:
+        merge_coverage(a.coverage, jobs, targs)
     for b in bad:
         print('suite: %s' % b)
     print('%d passed, %d failed, %d expected failures, %d unexpected passes, %d skipped; '

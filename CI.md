@@ -1,7 +1,9 @@
 # CI
 
-One GitHub Actions workflow, `build`, in [.github/workflows/build.yml](.github/workflows/build.yml),
-on Python 3.15. The comments in that file are the detailed reference; this is the summary.
+Two GitHub Actions workflows, on Python 3.15: `build`, in [.github/workflows/build.yml](.github/workflows/build.yml),
+on every pull request, and `coverage`, in [.github/workflows/coverage.yml](.github/workflows/coverage.yml),
+only when started by hand ("Coverage" below). The comments in those files are the detailed
+reference; this is the summary.
 
 ## When it runs
 
@@ -133,6 +135,32 @@ In a pull request, the rom job fails if src/rom changed (its Markdown files apar
 - The results go to the job summary (the table of the groups and the summary line, then failures,
   unexpected passes and skips, then every result) and to the `emu-suite-<domain>` artifact (`emu-suite.txt`, `emu-logs/`), also when the
   suite fails.
+
+## Coverage
+
+The ROM's test coverage requirement (AGENTS.md): the emulator suite executes at least 90 % of the
+code of each image it tests, `86c764_m55.vbi` and `86c765_m55.vbi`.
+
+- Locally: `make coverage` (with `NASM=` as for `make check`). It builds the tools, the ROMs and
+  their NASM listings (`build/listing/`), runs the suite of `make check` with `suite.py --coverage`,
+  and measures each image with [src/emu/codemap.py](src/emu/codemap.py). It prints one line per
+  image and fails when a test fails or an image is under `COVER_MIN` (90):
+
+      build/video/rein/86c764_m55.vbi: code 13147 bytes (from the NASM listing), executed by the tests 13102 bytes: 99.7%
+      build/video/rein/86c765_m55.vbi: code 14038 bytes (from the NASM listing), executed by the tests 13965 bytes: 99.5%
+
+  `build/coverage/` keeps the suite's output (`suite.txt`, `logs/`), the coverage files (one per
+  process, and one per image, `86c<chip>_m55.cov`) and, in `86c<chip>_m55.txt`, the code no test
+  executes, as address ranges with the label before them. That list shows which routine needs a test.
+- In CI: the `coverage` workflow runs `make coverage` in one job. It does not run on pull requests,
+  because recording slows the suite down. Start it from the Actions tab ("coverage", "Run
+  workflow") on main or a branch. The figures go to the job summary, and `build/coverage/` to the
+  `coverage` artifact.
+- How it counts: each tests.py process records only the machines that run its own image (tests that
+  build other images, such as the MCLK variants, are left out), and the code is every byte NASM's
+  listing of that build lists for an instruction in `.text` (data rows and the `modedata` and `fonts`
+  sections are not code). A listing from another build is refused. Issue #394 has the background.
+- Compare two images only by this measure, each built and run from its own checkout.
 
 ## Running it locally
 
