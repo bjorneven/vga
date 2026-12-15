@@ -1551,3 +1551,48 @@ what each pin selects, not what a board straps or what its BIOS writes over the 
 own BIOS, and whether that value is the strapping's or written by POST. Where POST writes, a rule
 saying what the value depends on, so it holds for a board strapped another way. Where pins float,
 whether the board's own BIOS reads the same value after every boot.
+
+## Q-2026-12-15-2
+
+**Milestone:** later
+
+**Rules:** POST-23, POST-22, POST-20, POST-49, MODE-137, MODE-153, VP-MEM-5, VP-MEM-6, T64-MEM-7, MEM-1
+
+**Question:** Does the memory clock a board's own BIOS loads at POST (SR10, SR11) depend on anything
+the BIOS reads or measures, or is it one fixed value per board? For each project test board, does
+SR10/SR11 after POST with its own BIOS change with: (1) the installed memory size (CR36 bits 7-5;
+the STB Powergraph 64 has run with 2 MB and with 1 MB); (2) the memory type and DRAM timing straps
+(CR36 bits 3-2, CR68 bits 3-0, CR58 bit 7), in particular on the boards whose straps float (ECS
+VI-941B, ExpertColor DSP-3364P); (3) the chip and its revision (CR2E, CR2F, the PCI revision);
+(4) anything POST times on the machine (the PCI clock, the CPU speed), so that the same board loads
+another value in another machine; (5) a cold or a warm boot? The same for the MM81EC value the
+Trio64V+ BIOSes write at POST (spec A open question 16: bit 15 set by all four, bits 16 and 18
+varying): which of these inputs decides bits 15, 16 and 18?
+
+**Observed:** With the clean ROM, which loads one memory clock per build, the two directions conflict
+between boards, under stock Windows 98 SE with its S3 Trio32/64 display driver:
+- ECS VI-941B (86C764-P, 2 MB fast page, Toshiba TC514256AJ-70, CR68 bits 3-0 = 0h in most boots):
+  clean at MODE-137's display FIFO bound at 54.89 MHz in every mode it offers, 117h included (the
+  owner, Q-2026-12-12-3). At 50.11 MHz (ROM 0.9.25,
+  14 December 2026) 1024x768 in 64K colours (117h, M = 4 by MODE-137) streaks when a window playing
+  video is moved; the other modes tried play clean (Q-2026-12-14-3).
+- STB Powergraph 64 (86C765, PCI revision 40h, 1 MB 1-cycle EDO): thin black lines in windowed video
+  at 1024x768 in 256 colours at 54.89 MHz with every display FIFO M tried, none at 50.11 MHz
+  (Q-2026-12-13-2).
+- ECS VI-940 (86C764-P, 1 MB fast page): streaks in windowed video in 111h and 114h at the bound at
+  54.89 MHz (Q-2026-12-12-3).
+So the 1 MB boards play clean at 50.11 MHz and not at 54.89 MHz, the 2 MB fast page board at 54.89 MHz
+and not at 50.11 MHz: no single default serves all of them. MODE-137 makes M scale with the memory clock, so a lower clock lowers
+both the bandwidth and the bound.
+
+**Tried:** POST-20 to POST-23 (one default per build), MODE-137 (M from the MCLK, the FIFO size and
+the mode, nothing else), MODE-153, VP-MEM-5 and VP-MEM-6 (MM81EC bit 15, the RAS low time override),
+T64-MEM-7 (70 MHz on the DSP-3364P as a board setting), MEM-1 (60 MHz on the Trio32/64); the
+Trio32/Trio64 data book, SR10, SR11, CR68 and section 7.4; the Trio64V+ data book, section 7.5 and
+MM81EC.
+
+**Wanted:** as black-box observations in a cleanroom export, for each board: SR10/SR11 (and on the
+Trio64V+ MM81EC) after POST with its own BIOS, and whether the value changed with any of (1) to (5).
+Where it does, a POST-23 rule saying what the memory clock (and MM81EC) depends on, so it holds for a
+board strapped or fitted another way; where it does not, POST-23 with a default by chip and memory
+size (and type) that the boards above play clean with.
