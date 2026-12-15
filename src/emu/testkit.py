@@ -25,9 +25,17 @@ import chips  # noqa: E402
 
 # The profile of the image under test (src/rom/s3-trio64/<code>.inc): what the image does is its
 # profile's (the 3C3h write, 4F15h, 1-cycle EDO, the FIFO M), what the hardware does the model's
-# (--chip); the 86c765_*.vbi image may run on the Trio64 model. tests.py sets it (--rom-chip, else
-# the image's name, 86c<code>.vbi, else the model's chip when it has a profile, else 764).
+# (--chip); the 86c765_*.vbi image may run on the Trio64 model. tests.py and rom_test.py set it
+# (rom_chip).
 ROM_PROFILE: chips.Profile = chips.load('764')
+
+
+def rom_chip(given: str | None, rom: str, chip: str) -> str:
+    """The profile of the image under test: given (--rom-chip), else the one its name says
+    (86c765_m55.vbi, also 86c765.vbi), else the model's chip when it has a profile, else 764."""
+    codes = chips.codes()
+    named = re.fullmatch(r'86c(\w+?)(?:_m\d+)?\.vbi', os.path.basename(rom).lower())
+    return given or (named.group(1) if named and named.group(1) in codes else chip if chip in codes else '764')
 
 
 def rom_has(cap: str) -> bool:

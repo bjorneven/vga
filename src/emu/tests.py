@@ -387,14 +387,6 @@ def summary(counts: dict[str, int], logs: str) -> None:
           % (counts['PASS'], counts['FAIL'], counts['XFAIL'], counts['XPASS'], counts['SKIP'], logs))
 
 
-def rom_chip(given: str | None, rom: str, chip: str) -> str:
-    """The profile of the image under test: given (--rom-chip), else the one its name says
-    (86c765_m55.vbi, also 86c765.vbi), else the model's chip when it has a profile, else 764."""
-    codes = testkit.chips.codes()
-    named = re.fullmatch(r'86c(\w+?)(?:_m\d+)?\.vbi', os.path.basename(rom).lower())
-    return given or (named.group(1) if named and named.group(1) in codes else chip if chip in codes else '764')
-
-
 def make_parser() -> argparse.ArgumentParser:
     """The command line of main()."""
     ap = argparse.ArgumentParser(description='emulator tests for the S3 Trio64-family VBIOS and the DOS tools')
@@ -518,7 +510,7 @@ def main() -> None:
     Machine.vram = a.vram
     Machine.chip = CHIP_CODES[a.chip]
     Machine.cr2f = CHIP_CR2F.get(a.chip)
-    testkit.ROM_PROFILE = testkit.chips.load(rom_chip(a.rom_chip, a.rom, a.chip))
+    testkit.ROM_PROFILE = testkit.chips.load(testkit.rom_chip(a.rom_chip, a.rom, a.chip))
     EXPECTED_FAIL.update(CHIP_EXPECTED_FAIL.get(Machine.chip, {}))
     assert set(TAGS) == {n for n, _ in TESTS}, 'TAGS and TESTS differ'
     if a.list:
