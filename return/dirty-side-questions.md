@@ -1596,3 +1596,46 @@ Trio64V+ MM81EC) after POST with its own BIOS, and whether the value changed wit
 Where it does, a POST-23 rule saying what the memory clock (and MM81EC) depends on, so it holds for a
 board strapped or fitted another way; where it does not, POST-23 with a default by chip and memory
 size (and type) that the boards above play clean with.
+
+## Q-2026-12-15-3
+
+**Milestone:** later
+
+**Rules:** POST-20, POST-23, MODE-137, MODE-146
+
+**Question:** How fast can a program write and read video memory on each project test board with the
+board's own BIOS, in each mode VIDSPEED tests? We ask for VIDSPEED's figures from each board, run as
+below, as a baseline for the clean ROM's speed on the same boards: the clean side does not measure a
+board with its own BIOS.
+
+The benchmark: VIDSPEED 4.0 by John Bridges ("Video memory performance test, Version 4.0 - Oct 06
+1992"; VIDSPEED.EXE, SHA-256 3372a4b8a849b77cb3f6326b19f74ba267ce1e2596b615334ecb895c4cdb41b8), run
+as `VIDSPEED * + > <board>.SPD` from plain DOS after a cold boot, with no memory manager, no display
+or mouse driver and no resident program loaded, and no key touched while it runs (its documentation
+says the keyboard handler skews the figures). `*` measures normal RAM for comparison, `+` every
+video mode it finds valid. Each mode gives bytes per millisecond for 8-, 16- and 32-bit writes and
+reads, and the horizontal and vertical rates it measured.
+
+The boards:
+- ExpertColor DSP-3364P (86C764X, 2 MB fast page)
+- ECS VI-940 (86C764-P, 1 MB fast page)
+- ECS VI-941B (86C764-P, 2 MB fast page)
+- STB Powergraph 64 (86C765, 1 MB 1-cycle EDO)
+- Hercules Terminator 64 (86C765, 2 MB 1-cycle EDO)
+- Gainward GW503A (86C775, 2 MB EDO)
+- ST775C revision C (86C775, 1 MB EDO)
+
+**Observed:** The clean ROM's figures with the same command on the project test machine (AMD K6-2,
+CPUID 058Ch, plain DOS) are in the clean side's own runs; none of them can be compared with the
+boards' own BIOSes. The figures depend on the memory clock (POST-23), SRA bit 7 (2-MCLK CPU writes,
+POST-20), CR31 bit 2 (16-bit CPU access, MODE-146) and, in the packed and direct colour modes, the
+display FIFO M (MODE-137) and the mode's timing, so a board's own BIOS may differ in any of these.
+
+**Tried:** the Trio32/Trio64 data book, 7.4 and 7.5 (memory cycles; no CPU throughput figure); the
+Trio64V+ and Trio64V2/DX data books (the same); VIDSPEED's documentation (how to read its output, no
+figures for these chips).
+
+**Wanted:** as black-box observations in a cleanroom export, for each board: VIDSPEED's whole output
+as above, with the machine it ran on (CPU, its clock, the chipset and the PCI clock), the memory clock
+the board's own BIOS left (SR10, SR11) and its PCI revision. Best on the project test machine (AMD
+K6-2) so the clean ROM's figures compare directly; if another machine, also its normal RAM line.
