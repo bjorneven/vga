@@ -25,11 +25,14 @@ The path from first look to a tested card. [README.md](README.md) says what the 
 
 ## Which ROM image
 
-The release has one image for each chip: `86c764.vbi` for the Trio64 (86C764) cards and
-`86c765.vbi` for the Trio64V+ (86C765) cards. Pick the one for the chip on your card.
+The release has two images for each chip: `86c764_m50.vbi` and `86c764_m55.vbi` for the Trio64
+(86C764) cards, `86c765_m50.vbi` and `86c765_m55.vbi` for the Trio64V+ (86C765) cards. Pick the chip on
+your card, then the memory clock: _m50 (50.11 MHz) for a card with 1 MB, _m55 (54.89 MHz) for a 2 MB
+card that needs the bandwidth, such as for video playback at 1024x768 with 64K colours. In an
+emulator either one does.
 
 A Trio64V+ can be strapped on the board (CR6F bit 0) to run as a Trio64. Such a card needs our
-Trio64 image, `86c764.vbi`. This does not appear to be common. If your card calls itself a Trio64
+Trio64 image, `86c764_m50.vbi` or `86c764_m55.vbi`. This does not appear to be common. If your card calls itself a Trio64
 at boot but the chip on the board is labeled Trio64V+ (86C765), this may be your card: use the
 Trio64 image. Check this with the card's original BIOS.
 
@@ -42,8 +45,8 @@ takes the place of the Phoenix BIOS that 86Box has for its S3 Trio64 and S3 Trio
 1. Set up 86Box's ROM set ([86Box/roms](https://github.com/86Box/roms)) next to the binary, as
    for any 86Box install.
 2. Copy the images from the latest release of reinVGA, `rom-<version>.zip`, over the two Phoenix BIOS
-   files of the ROM set, keeping their names: `86c764.vbi` over `roms/video/s3/86c764x1.bin` (Trio64)
-   and `86c765.vbi` over `roms/video/s3/octekmirage64.VBI` (Trio64V+). Keep a copy of the two original files if you want the
+   files of the ROM set, keeping their names: `86c764_m55.vbi` over `roms/video/s3/86c764x1.bin` (Trio64)
+   and `86c765_m55.vbi` over `roms/video/s3/octekmirage64.VBI` (Trio64V+). Keep a copy of the two original files if you want the
    Phoenix BIOS back.
 3. Make a PCI machine. Under Display, pick the "S3 Trio64V+ PCI" card (or the "S3 Trio64 PCI" card)
    and, in its settings, the BIOS "Phoenix", the default.

@@ -20,8 +20,11 @@ on the MCLK too, so s3-trio64/vbe/vesaregs.inc is written here for that MCLK (ve
 temporary folder NASM runs in: NASM looks for an include in its current folder before the -i ones
 (NASM manual 4.6.1), so the build takes that file, not the tree's (the default MCLK's).
 
---chip picks the image by its profile, s3-trio64/<chip>.inc: 764 (86c764.vbi, the default) or 765
-(86c765.vbi), the same source. NASM gets the profile as -DPROFILE and the main file includes it
+--speed m50 or m55 is the MCLK by the name make gives the image (MCLK_SPEEDS): 86c764_m50.vbi is
+built with --speed m50 (50.11 MHz), 86c764_m55.vbi with --speed m55 (54.89 MHz); --speed overrides --mclk.
+
+--chip picks the image by its profile, s3-trio64/<chip>.inc: 764 (86c764_m50.vbi and 86c764_m55.vbi,
+the default) or 765 (86c765_m50.vbi and 86c765_m55.vbi), the same source. NASM gets the profile as -DPROFILE and the main file includes it
 first; its capabilities (HAS_x) choose the chip's code, so the 765 image adds VBE/DDC through the
 Trio64V+ serial port (HAS_DDC, vga/vbe/ddc.inc, issue #136) and the 764 image answers 4F15h as a board
 without DDC lines (VBE-84). chips.py reads the profile for this script: the unit of the display
@@ -65,7 +68,7 @@ IMAGE_SIZE = 32 * 1024
 # that changes src/rom (build.py --bump, make rom-bump; src/rom/CLAUDE.md). The sign-on shows
 # "Version <VERSION>" and "Build reinVGA-<VERSION>-<short SHA of the last src/rom commit>", both
 # padded (ABC_FIELD, VERSION_FIELD); VALIDATE (VROMID) and VGALOG read the second.
-VERSION = "0.9.26"
+VERSION = "0.9.27"
 # the sign-on's version field, padded with trailing spaces to this many characters, so the banner
 # is as long, and POST makes as many INT 10h calls, whatever the version, the SHA and the "+"
 # (project choice: a NUL would end the string early and change the count again)
@@ -89,6 +92,12 @@ PAD_KB = 64
 MCLK_DEFAULT = 50.0
 MCLK_MIN, MCLK_MAX = 50.0, 70.0
 MCLK_SKIP = (55.0, 57.0)
+# the two MCLKs make builds each image at, by the speed in the image's name (86c764_m50.vbi,
+# 86c764_m55.vbi), "m" and the MHz rounded to the nearest whole number: m50 gives 50.11 MHz, the
+# default; m55 gives 54.89 MHz, the highest below MCLK_SKIP, for the 2 MB cards that need the
+# bandwidth (owner, 15 December 2026: the VI-941B played video at 1024x768x16 clean only at 54.89
+# MHz). make check and CI test the m55 images
+MCLK_SPEEDS = {"m50": 50.0, "m55": 54.9}
 FREF = 14.31818                                 # MHz, the PLL reference (PLL-1)
 
 
@@ -228,6 +237,9 @@ def main() -> None:
                     help="the memory clock POST loads, in MHz, %g to %g but not %g to %g"
                          " (default %g); the nearest PLL setting is taken (POST-23), e.g. 60"
                          " gives 59.96" % (MCLK_MIN, MCLK_MAX, MCLK_SKIP[0], MCLK_SKIP[1], MCLK_DEFAULT))
+    ap.add_argument("--speed", choices=sorted(MCLK_SPEEDS),
+                    help="the MCLK by the image's name (MCLK_SPEEDS): m50 is 50.11 MHz, m55 is 54.89"
+                         " MHz; overrides --mclk")
     ap.add_argument("--symbols", metavar="FILE",
                     help="also write the code's labels to FILE, one \"offset label\" line each (hex, the"
                          " .text section of NASM's map), for the emulator's layer check")
@@ -245,6 +257,8 @@ def main() -> None:
         die("--pad must be a multiple of %d KB (32, 64, 128, ...)"
             % (IMAGE_SIZE // 1024))
 
+    if args.speed:
+        args.mclk = MCLK_SPEEDS[args.speed]
     if not MCLK_MIN <= args.mclk <= MCLK_MAX:
         die("--mclk must be %g to %g MHz (POST-22)" % (MCLK_MIN, MCLK_MAX))
     if MCLK_SKIP[0] <= args.mclk <= MCLK_SKIP[1]:

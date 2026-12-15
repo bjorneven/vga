@@ -55,15 +55,16 @@ checked against the SHA-256 in its `<file>_SHA256.txt` in the same release:
   three jobs run what one suite run does (`make check` still runs all of it in one), and a red
   job names the area. One failing job does not cancel the others (`fail-fast: false`).
 - rom does not run `make vbios-test`: the emulator suite has every rom_test.py test as
-  `rom.<name>`, on 86c764.vbi with the Trio64 model and on 86c765.vbi with the Trio64V+ model (the
+  `rom.<name>`, on 86c764_m55.vbi with the Trio64 model and on 86c765_m55.vbi with the Trio64V+ model (the
   765_rom group), so emu-suite runs them on the zip rom published.
 - The tools version comes from [src/tools/common/version.inc](src/tools/common/version.inc), the ROM
   version from `VERSION` in [src/rom/build.py](src/rom/build.py). Each zip name carries the version
   and the 8-digit SHA its contents print. For the ROM that is the last commit that changed src/rom,
   as in the sign-on, so a commit elsewhere leaves the image as it was.
 - The tools zip holds the tools flat, as in `build/TOOLS.ZIP`.
-- The ROM zip holds, flat, the two ROMs, `86c764.vbi` for the Trio64 and `86c765.vbi` for the
-  Trio64V+ (the same source, with VBE/DDC in the 765 one; each image in both halves of the 64 KB
+- The ROM zip holds, flat, the four ROMs, `86c764_m50.vbi` and `86c764_m55.vbi` for the Trio64 and
+  `86c765_m50.vbi` and `86c765_m55.vbi` for the Trio64V+ (the same source, with VBE/DDC in the 765 ones;
+  _m50 and _m55 the memory clock, 50.11 and 54.89 MHz; each image in both halves of the 64 KB
   file, built with the Trio64's IDs, 5333:8811, the default, which the Trio64V+ shares),
   `COPYLEFT.TXT` and `FONTS.TXT`, as the font licence asks. What the ROM does is in
   [features.md](features.md).
@@ -77,12 +78,13 @@ In a pull request, the rom job fails if src/rom changed (its Markdown files apar
 
 ## Emulator suite
 
-- [src/emu/suite.py](src/emu/suite.py) runs [src/emu/tests.py](src/emu/tests.py) on the ROM and the
-  tools the other two jobs built, once: every test on the 86C764P model (`--chip 764p`), and the
+- [src/emu/suite.py](src/emu/suite.py) runs [src/emu/tests.py](src/emu/tests.py) on the _m55 ROMs
+  (the _m50 ones differ only in the memory clock and the display FIFO M it gives; owner, 15 December
+  2026) and the tools the other two jobs built, once: every test on the 86C764P model (`--chip 764p`), and the
   tests whose result depends on the chip model (`CHIP_GROUPS` in suite.py) once more on the
   Trio64V+ model, in the `765` group; the Trio64-only tests are in the `764` group. A test of
   another chip SKIPs.
-- `86c765.vbi` gets two more groups on the Trio64V+ model: `765_rom` (the emulator tests of the
+- `86c765_m55.vbi` gets two more groups on the Trio64V+ model: `765_rom` (the emulator tests of the
   ROM's code: POST, INT 10h, VBE, every standard mode, the fonts and tables as INT 10h returns
   them) and `765_tools` (the VALIDATE and S3TESTS groups `post`, `core`, `vgamodes`, `biosfn` and
   `vesafn`). The two images share their data (the fonts and the mode and parameter tables, the
@@ -93,7 +95,7 @@ In a pull request, the rom job fails if src/rom changed (its Markdown files apar
   `--rom-chip`, else the image's name) and the hardware from the model, so there 4F15h answers "no
   DDC" and no streams register is written. The
   tests of the tools themselves and the long runs (VGATEST, VBESHOW, the whole VALIDATE runs) stay
-  on `86c764.vbi` alone. On the two-core runner the two groups add about 35 s.
+  on `86c764_m55.vbi` alone. On the two-core runner the two groups add about 35 s.
 - The tests whose result depends on the video memory size (`VRAM_GROUPS` in suite.py: the VBE
   functions, CR31 by mode, the sign-on, the clock loads, the BIOS output in the VESA modes, the
   engine model, VALIDATE's VESA text modes, S3TESTS `/O`) run once more at 1 MB (`--vram 1`), on
@@ -135,10 +137,10 @@ In a pull request, the rom job fails if src/rom changed (its Markdown files apar
 ## Running it locally
 
 - `make check` builds the tools and the ROM and runs the tests tagged `clean` on it through
-  suite.py, as CI does (the 765 group on the Trio64V+ model with `86c765.vbi` included), with the
+  suite.py, as CI does (the 765 group on the Trio64V+ model with `86c765_m55.vbi` included), with the
   bundled NASM 3.02 (`ROM=<image>` and `ROM765=<image>` for other images); tests.py refuses another
   NASM version.
-- Every test: `python3 src/emu/tests.py --rom build/video/rein/86c764.vbi -j $(nproc)` (and
-  `--rom build/video/rein/86c765.vbi --chip 765` for the Trio64V+ image).
+- Every test: `python3 src/emu/tests.py --rom build/video/rein/86c764_m55.vbi -j $(nproc)` (and
+  `--rom build/video/rein/86c765_m55.vbi --chip 765` for the Trio64V+ image).
   `--list` lists the tests, `-k`, `-t` and `--tests` select them, `--logs` keeps the tools' output.
-- As CI does: `python3 src/emu/suite.py --out emu-logs --rom765 build/video/rein/86c765.vbi -- --rom build/video/rein/86c764.vbi`.
+- As CI does: `python3 src/emu/suite.py --out emu-logs --rom765 build/video/rein/86c765_m55.vbi -- --rom build/video/rein/86c764_m55.vbi`.

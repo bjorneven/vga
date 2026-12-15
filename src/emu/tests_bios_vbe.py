@@ -71,11 +71,11 @@ Tests
       models, which this image does not serve (CHIP_EXPECTED_FAIL)
   bios.vbe.ddc_faults
       (emulator only, --chip 765) a monitor that stretches SCL still gives the EDID, one that
-      holds SCL LOW for good makes BL=01h fail without a hang; 86c765.vbi on the Trio64 model
+      holds SCL LOW for good makes BL=01h fail without a hang; 86c765_*.vbi on the Trio64 model
       answers as a board without DDC lines (VBE-84, VBE-104)
   bios.vbe.fifo_m
       4F02h sets the display FIFO M of FIFO_M for the installed memory (issue #156), and a
-      VGA mode set after it M = 31 again (MODE-148); on the Trio64V+ model (86c765.vbi)
+      VGA mode set after it M = 31 again (MODE-148); on the Trio64V+ model (86c765_*.vbi)
       CR54 = 30h in every mode and memory size (FIFO_M_VPLUS, MODE-153, issue #364), with
       CR6F bit 0 = 0 and 1, and no mode set reads CR6F (#267)
   bios.vbe.tty
@@ -307,7 +307,7 @@ def _vbe_set_101(c: Ctx, m: Machine) -> None:
     left = sum(1 for x in m.vram if x)
     check(not left, 'VBE-43: %d of %d bytes of video memory not cleared' % (left, len(m.vram)))
     cr, sr = m.r['crtc'], m.r['seq']
-    # CR54: by MODE-137 the default build's 50.11 MHz gives M = 27 (D8h, MODE-136's value)
+    # CR54: by MODE-137 for the image's MCLK (FIFO_M): at 50.11 MHz M = 27 (D8h, MODE-136's value)
     # with 2 MB and 13 with 1 MB (FIFO_M; issue #331); an image whose profile counts M in MCLKs (the
     # Trio64V+'s, HAS_FIFO_M_MCLK) 6 MCLKs in every mode, CR54 = 30h (FIFO_M_VPLUS, MODE-153; issue #364)
     fifo_m = FIFO_M_VPLUS if rom_has('HAS_FIFO_M_MCLK') else FIFO_M[0x101][0 if Machine.vram == 1 else 1]
@@ -1326,8 +1326,8 @@ def t_vbe_ddc(c: Ctx) -> str:
     answer of VBE-84 without a device (AX = 004Fh, BX = 0000h), and the bus times of VBE-104
     (vbe_ddc_call). The Trio32 and Trio64 models have no MMFF20 (their boards' DDC lines through the
     General Output and Input Ports are not modelled): SKIP. The image with VBE/DDC is the one whose
-    profile has HAS_DDC, 86c765.vbi (make check runs this test with it, suite.py --rom765); an image
-    without it (86c764.vbi) answers as VBE-84 (bios.vbe.functions) and SKIPs here."""
+    profile has HAS_DDC, 86c765_*.vbi (make check runs this test with it, suite.py --rom765); an image
+    without it (86c764_*.vbi) answers as VBE-84 (bios.vbe.functions) and SKIPs here."""
     if not CHIPS[Machine.chip]['mmff20']:
         raise Skip('no serial port register MMFF20 on the %s model (DDC through the General Output and '
                    'Input Ports is not modelled)' % CHIPS[Machine.chip]['name'])
@@ -1398,7 +1398,7 @@ class StretchScl(DdcMonitor):
 
 def t_vbe_ddc_more(c: Ctx) -> str:
     """(emulator only) 4F15h paths t_vbe_ddc does not reach (issue #331), in an image whose profile has
-    HAS_DDC (86c765.vbi). On the Trio64V+ model: a monitor that stretches the clock at every ninth rise
+    HAS_DDC (86c765_*.vbi). On the Trio64V+ model: a monitor that stretches the clock at every ninth rise
     for 5 reads of the lines (well inside DDC_STRETCH, VBE-104) still gives the 128 bytes with AX =
     004Fh; one that holds SCL LOW for good makes BL = 01h fail (AX other than 004Fh, the buffer as it
     was, the lines released) without hanging. On a Trio64 model (no MMFF20; ext_chip_match fails,
@@ -1440,7 +1440,7 @@ def t_vbe_ddc_more(c: Ctx) -> str:
 
 def t_vbe_fifo_m(c: RomCtx) -> None:
     """4F02h sets the display FIFO M of FIFO_M for the installed memory (issue #156), and a VGA mode set
-    after it (03h, 12h, 13h) M = 31 again (MODE-148). On the Trio64V+ model (86c765.vbi, --chip 765) FIFO_M_VPLUS in
+    after it (03h, 12h, 13h) M = 31 again (MODE-148). On the Trio64V+ model (86c765_*.vbi, --chip 765) FIFO_M_VPLUS in
     every mode, VESA and VGA, with every memory size: CR54 = 30h (MODE-153; issue #364); there with
     CR6F bit 0 = 0 (LPB) and 1 (compatible): the same values, and no mode set reads CR6F (#267: the
     image is for the LPB mode and never asks)."""
