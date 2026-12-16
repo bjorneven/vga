@@ -35,7 +35,7 @@ Developers are welcome to take the [clean-room export](https://github.com/reinvg
 tools and the emulator) and build their own software from it,
 including video BIOSes of their own, for these chips or others.
 
-## Our goals:
+# Our goals:
 
 1. **Public code and documentation for everyone** to use in their own projects. That includes
    people who write emulators and need video ROM code they can read, debug and learn from. Every
@@ -45,7 +45,7 @@ including video BIOSes of their own, for these chips or others.
 3. **Better speed** than the original Trio64 video BIOSes.
 
 
-## Why it matters
+# Why it matters
 
 - Free for anyone to use. The ROM is written from scratch and released under the MIT licence. Emulators, hobbyists and hardware makers can read it, change it and ship it, in free and commercial products alike. The ROM fonts keep their author's own notice (bios.md, "Fonts").
 - Tested on real hardware. It runs on real S3 Trio64 and Trio64V+ cards and in 86Box, and has run every one of the 600+ DOS games tried, and Windows 98.
