@@ -35,7 +35,7 @@ Developers are welcome to take the [clean-room export](https://github.com/reinvg
 tools and the emulator) and build their own software from it,
 including video BIOSes of their own, for these chips or others.
 
-Our goals:
+## Our goals:
 
 1. **Public code and documentation for everyone** to use in their own projects. That includes
    people who write emulators and need video ROM code they can read, debug and learn from. Every
@@ -43,6 +43,14 @@ Our goals:
    source, so the ROM can be understood and checked.
 2. **Great compatibility with DOS games.**
 3. **Better speed** than the original Trio64 video BIOSes.
+
+
+## Why it matters
+
+- Free for anyone to use. The ROM is written from scratch and released under the MIT licence. Emulators, hobbyists and hardware makers can read it, change it and ship it, in free and commercial products alike. The ROM fonts keep their author's own notice (bios.md, "Fonts").
+- Tested on real hardware. It runs on real S3 Trio64 and Trio64V+ cards and in 86Box, and has run every one of the 600+ DOS games tried, and Windows 98.
+- The VGA documentation of the 1990s, made into code. Finn Thøgersen's VGADOC and the FreeVGA Project described how VGA works. reinVGA turns that public knowledge into a working ROM: each of the 597 rules of its specification names its public source, and the code comments say what each part does and why. People and AI models can learn from it.
+- A bridge to FPGA VGA cards. A new VGA card built on an FPGA needs a video BIOS that its maker may ship. About 70 % of the specification is general CGA, EGA and VGA behaviour that works on any VGA chip, and VALIDATE tests a BIOS with only the standard VGA registers, INT 10h and VBE. The ROM, the specification and the tools can serve as a starting point and a test bench for such cards.
 
 
 # Supported chips
@@ -54,6 +62,8 @@ Our goals:
 ## Planned
 
 - 86c755, Trio64v2
+- Virge family
+- Cirrus Logic GD5446
 
 # How it is checked
 
