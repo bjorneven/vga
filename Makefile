@@ -141,12 +141,12 @@ build/DDCREAD.COM: src/tools/ddcread/ddcread.asm $(INCS) build/toolsha.txt | bui
 	"$(NASMBIN)" -f bin $(TOOLDEFS) -i$(COMMON)/ -o $@ $<
 
 # S3_MCLK, shows, sets (/S) or tests (/T) the memory clock (SR10/SR11), with the memory size and
-# type (issue #413, ported from the cleanroom export 89e28ec as MCLK); not run by RUNTESTS.BAT
+# type (issue #413, ported from the cleanroom export 89e28ec as MCLK); RUNTESTS.BAT runs the report
 build/S3_MCLK.COM: src/tools/s3_mclk/s3_mclk.asm $(INCS) build/toolsha.txt | build
 	"$(NASMBIN)" -f bin $(TOOLDEFS) -i$(COMMON)/ -o $@ $<
 
-# RUNTESTS.BAT, the test run (VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and CGASHOW /R under
-# VGALOG, VGAREGS snapshots): copied next to the tools
+# RUNTESTS.BAT, the test run (the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R
+# and CGASHOW /R under VGALOG, VGAREGS snapshots): copied next to the tools
 build/RUNTESTS.BAT: src/tools/runtests.bat | build
 	cp $< $@
 

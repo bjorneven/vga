@@ -29,7 +29,8 @@ Tests
       maximum and puts the clock found at the start back. SR08, CR38 and CR39 as found after each
   tool.runtests_bat
       RUNTESTS.BAT read as text: every file it writes zipped and nothing else, the header
-      names them, every DOS tool runs (RUNTESTS_NOT_RUN apart), VGALOG /M, /D, /U in turn
+      names them, every DOS tool runs (RUNTESTS_NOT_RUN apart), VGALOG /M, /D, /U in turn,
+      S3_MCLK with no switch (the report, which changes nothing) before the first VGALOG /M
   tool.common.summary
       every VALIDATE and S3TESTS run of every test (Machine.on_exit, tool_summary): the exit
       code is 1 exactly when a line FAILs (2 when the environment check failed), the summary
@@ -259,8 +260,7 @@ def t_mclk(c: Ctx) -> str:
 
 
 # the DOS tools of TOOLS.ZIP that RUNTESTS.BAT does not run, with why (t_runtests_bat)
-RUNTESTS_NOT_RUN = {'S3_MCLK': 'a bench utility that changes the memory clock (/S, /T); its report alone judges nothing',
-                    'DACDUMP': 'a bench dump of the DAC by hand; VALIDATE and S3TESTS read the DAC themselves',
+RUNTESTS_NOT_RUN = {'DACDUMP': 'a bench dump of the DAC by hand; VALIDATE and S3TESTS read the DAC themselves',
                     'VGAREGSW': 'the Win32 build of VGAREGS, for a DOS box under Windows'}
 
 
@@ -274,7 +274,9 @@ def t_runtests_bat(c: Ctx) -> str:
     """RUNTESTS.BAT, read as text (issue #331; the emulator runs no COMMAND.COM): every file the run
     writes is packed by a ZIP line (the redirections, the REN targets, the .DBG of each tool run with
     /V, VGAREGS.TXT, VGALOG.BIN, CARD.TXT) and nothing else is, the header names the same files, every DOS tool of the
-    Makefile's TOOLS runs (RUNTESTS_NOT_RUN apart), and every VGALOG /M is followed by /D and /U."""
+    Makefile's TOOLS runs (RUNTESTS_NOT_RUN apart), every VGALOG /M is followed by /D and /U, and S3_MCLK
+    runs as a report only (no /S or /T: the memory clock stays the one POST loaded for every test after
+    it) before the first VGALOG /M, so its 4F00h call is in no VGALOG file."""
     lines = [l.strip() for l in open(RUNTESTS, encoding='latin1') if l.strip()]
     head = ' '.join(l[4:] for l in lines if l.lower().startswith('@rem'))
     body = [l.lstrip('@') for l in lines if not l.lower().startswith('@rem')]
@@ -300,6 +302,10 @@ def t_runtests_bat(c: Ctx) -> str:
     vl = [l.split()[1].upper() for l in body if l.lower().startswith('vgalog ')]
     order = ''.join({'/M': 'M', '/D': 'D', '/U': 'U'}.get(a, '?') for a in vl)
     check(re.fullmatch(r'(MDU)+', order) is not None, 'VGALOG /M, /D, /U order in RUNTESTS.BAT: %s' % order)
+    mclk = [i for i, l in enumerate(body) if l.split()[0].upper() == 'S3_MCLK']
+    first_log = next(i for i, l in enumerate(body) if l.lower().startswith('vgalog /m'))
+    check(all([w.upper() for w in body[i].split()[1:]] == ['>', 'S3_MCLK.LOG'] and i < first_log for i in mclk),
+          'S3_MCLK in RUNTESTS.BAT not "S3_MCLK > S3_MCLK.LOG" before the first VGALOG /M: %s' % [body[i] for i in mclk])
     return '%d files zipped, %d tools run, %d VGALOG runs' % (len(zipped), len(dos & ran), order.count('M'))
 
 

@@ -27,8 +27,8 @@ in `cleanroom/`) and [cleanroom-facts/s3/](cleanroom-facts/s3/) (`chip-rules.md`
 - `DDCREAD.COM`: reads a DDC2 monitor's EDID through the serial port register MMFF20 (Trio64V+,
   Trio64V2, Trio64UV+), without a BIOS call;
 - `S3_MCLK.COM`: shows, sets (/S) or tests (/T) the memory clock (SR10/SR11), with the memory size and type;
-- `RUNTESTS.BAT`: runs VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and CGASHOW /R under VGALOG,
-  with VGAREGS snapshots, then DDCREAD, and packs the logs into a new archive in `RESULTS`, named by NEXTNAME;
+- `RUNTESTS.BAT`: runs the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and
+  CGASHOW /R under VGALOG, with VGAREGS snapshots, then DDCREAD, and packs the logs into a new archive in `RESULTS`, named by NEXTNAME;
 - `ZIP.EXE`: Info-ZIP for DOS, which `RUNTESTS.BAT` packs the results with;
 - `TOOLS.ZIP`: all of the above in one flat archive, to copy to the DOS machine.
 
@@ -449,8 +449,9 @@ far its memory goes.
 
 The question goes to stderr and reads the BIOS keyboard (INT 16h), so a redirected stdin cannot
 answer it. Exit code 0 for a report, a clock set and read back, or a `/T` run with a step that
-passed; 1 otherwise. The BIOS loads its own clock again at the next boot. RUNTESTS.BAT does not run
-it (it changes the clock, and `/T` is slow on purpose).
+passed; 1 otherwise. The BIOS loads its own clock again at the next boot. RUNTESTS.BAT runs the
+report alone, first, into `S3_MCLK.LOG`, so each results archive records the memory clock the card ran
+at; never `/S` or `/T` (they change the clock, and `/T` is slow on purpose).
 
 Example: `S3_MCLK /T > MCLKT.LOG`, then `S3_MCLK /S 59.96` and the card run at that clock.
 
@@ -621,7 +622,8 @@ does when the file cannot be written; else exit code 0. It does not make `RESULT
 
 ### RUNTESTS.BAT
 
-The test run for a real card. It runs VALIDATE, S3TESTS, `VBESHOW /R`, `VGASHOW /R`, `EGASHOW /R`
+The test run for a real card. It runs `S3_MCLK` (the report, before VGALOG is loaded: the chip, the
+memory and the memory clock POST left), then VALIDATE, S3TESTS, `VBESHOW /R`, `VGASHOW /R`, `EGASHOW /R`
 and `CGASHOW /R`, each with `/V /S` and under `VGALOG /M /XL`, then DDCREAD (no BIOS call, so not
 under VGALOG), takes a VGAREGS snapshot before each tool and at the end,
 and packs the logs with `ZIP.EXE` (Info-ZIP for DOS) into a new archive in the `RESULTS` folder,
@@ -641,7 +643,7 @@ The archive holds `VALIDATE.LOG`, `S3TESTS.LOG`, `VBESHOW.LOG`, `VGASHOW.LOG`, `
 `CGASHOW.LOG`, their `.DBG` files, `VGAREGS.TXT`, `VGALOG.BIN`, `VGALOG1.BIN` (VALIDATE),
 `VGALOG2.BIN` (VBESHOW), `VGALOG3.BIN` (VGASHOW), `VGALOG4.BIN` (EGASHOW), `VGALOG5.BIN` (CGASHOW),
 `VGALOG6.BIN` (S3TESTS, which runs right after VALIDATE; the number is the next free one),
-`DDCREAD.LOG` and `CARD.TXT`. Which ROM ran is in the `.DBG` files (`D:ENV VROMID=` and the
+`DDCREAD.LOG`, `S3_MCLK.LOG` and `CARD.TXT`. Which ROM ran is in the `.DBG` files (`D:ENV VROMID=` and the
 `CRC=` of the `D:ENV ... VROM=` record, [src/tools/common/vdebug.inc](src/tools/common/vdebug.inc)).
 
 ## Requirements
