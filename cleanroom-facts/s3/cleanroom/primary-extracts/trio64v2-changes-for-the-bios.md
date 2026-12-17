@@ -5,7 +5,7 @@ Source: S3 Trio64V2/DX & GX Graphics/Video Accelerators, preliminary, April 1997
 feature list (page 1-2), 1.4 and 1.5 (pages 1-4, 1-5), table 2-1 SPCLK and SPD (page 2-7), 3.1 and
 3.1.2 (pages 3-1, 3-2), 3.2.5 (page 3-4), 3.5 and 3.6 (page 3-6), section 4.1 (pages 4-1 to 4-5,
 the rows a BIOS meets), section 4.2 (pages 4-6 to 4-13, the registers a BIOS meets) and table 5-7
-with its notes (page 5-4). Used for [`docs/cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) V2-ID-1, V2-PLL-1
+with its notes (page 5-4). Used for [`cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) V2-ID-1, V2-PLL-1
 to V2-PLL-3, V2-CLK-1, V2-CLK-2, V2-MEM-1, V2-MEM-2, V2-MEM-4, V2-REG-1 to V2-REG-6 and V2-DDC-1,
 part A POST-51 to POST-60, part B MODE-154 to MODE-161 and part C VBE-121 to VBE-127 (milestone 7).
 The PCI subsystem ID (3.8) is in its own extract,
@@ -89,7 +89,7 @@ increased to 3 bits by adding SR12_7. When SR12_7-5 = 100b, the frequency divide
 
 | Register | Bit(s) | Description |
 | --- | --- | --- |
-| SR1 | 4 | "When this bit is set, up to 3 HSYNCs may elapse before the screen is turned off. Software must be careful to allow this amount of time to pass before writing to registers that must be programmed during screen off." (The CR40 and CR66 rows below name the screen-off bit SR1_5; see [`docs/cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) "Datasheet errors and gaps".) |
+| SR1 | 4 | "When this bit is set, up to 3 HSYNCs may elapse before the screen is turned off. Software must be careful to allow this amount of time to pass before writing to registers that must be programmed during screen off." (The CR40 and CR66 rows below name the screen-off bit SR1_5; see [`cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) "Datasheet errors and gaps".) |
 | SRA | 4-0 | "LPB N parameter. These are the 5 low order bits of a six bit value controlling the time the LPB has control of the memory bus. The most significant bit of this field is always 1." |
 | SRD | 1 | "0 = No function (Trio64-compatible VAFC feature connector eliminated)" |
 | SR12 | 7 | "Third bit of the PLL R divider. When SR12_7-5 = 100b, the frequency divider is 16." |

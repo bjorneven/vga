@@ -100,12 +100,25 @@ indexes and the locks as found). They meet VBE-135 for the 49 other INT 10h call
 refused mode set (AH=00h with AL = 7Fh, 4F02h with 017Fh) and for a 4F04h restore. Two findings added, on one behaviour: a mode
 set clears SR0D bits 7-4, so it writes SRD (MODE-150) and the power state ends there (VBE-135).
 
+Checked on 15 December 2026 on the two ROMs of the return export of clean commit
+`f4155473b08bd3cf286344983e6a22a0a9ea1913`: `86c764.vbi` (SHA-256
+`b9dff0c31d17f20660f3e6cc26f486dfbd4b3bee96f20a6450f0e0a5600d7d8e`, model 86C764-P) and `86c765.vbi`
+(SHA-256 `39e28ccdc3318e46d5b86d1c37bba31d438958c80abe9fb43a01bc668009b854`, model Trio64V+), 1 and
+2 MB. Both meet MODE-137 (all modes) and MODE-153 in all 27 calls each, and MODE-150 and VBE-135 in all
+75 cases per image and memory size (AX=4F10h BL=01h with BH = 01h, 02h and 04h, then AH=00h with AL =
+00h-07h, 0Dh-13h, 83h and 92h or 4F02h with 0100h, 0101h, 0103h, 0105h, 0111h, 0114h, 8101h and 8103h:
+SR0D unchanged and BL = 02h returns the state set), so those four rows are taken out. One finding added:
+both images are built without an MCLK input and load 50.11 MHz where POST-23 gives the default input
+54.9 MHz; the clean side's question Q-2026-12-13-2 asks for that default to change.
+
+The same day the owner made 50 MHz the default MCLK input on every chip (decision MCLK-50, POST-23), so
+both images meet POST-23 as changed and the row is taken out; and decided that a mode set of 0Dh-13h
+leaves 0040:0065h and 0040:0066h as they were (decision B0B-KEEP, B0B-8). Both images write them in
+those modes: one finding added.
+
 | Rule | Call and inputs | The clean ROM returned | A program must see |
 | --- | --- | --- | --- |
-| MODE-137 (all modes) | 1 MB of video memory, the 86c764 image, model 86C764-P; AX=4F02h with BX = 0111h or 0114h; read CR54 | 0111h: CR54 = 20h (M = 4); 0114h: CR54 = 10h (M = 2). The 15-bit modes of the same resolutions, 0110h and 0113h, give the M of the bound (30h, 18h), and so does every other packed and direct colour mode with 1 and 2 MB | 0111h: CR54 = 30h (M = 6), the bound with F = 64, P = 25.057 MHz (640x480 as programmed, MODE-119), B = 2 at the MCLK POST loaded (54.89 MHz); 0114h: CR54 = 18h (M = 3) with P = 40.091 MHz (800x600). The row gives M as the value of the bound, not as an upper limit |
-| MODE-153 | The 86c765 image, model Trio64V+ (LPB mode), 1 and 2 MB; AX=4F02h with BX = each packed and direct colour mode 4F00h lists, and AH=00h with 03h, 12h and 13h; read CR54 | CR54 other than 30h in all 27 VESA calls, with bit 2 = 1 in 26 of them. 2 MB: FCh (V+ M = 63) in 100h, 101h, 103h, 105h, 10Dh-111h, 113h, 114h; BCh (55) in 107h; ECh (61) in 112h; 14h (34) in 115h; 64h (44) in 116h and 117h. 1 MB: FCh (63) in 100h, 101h, 103h, 10Dh, 10Eh; ECh (61) in 10Fh, 110h; 64h (44) in 105h; 24h (36) in 111h; 14h (34) in 113h; 90h (18) in 114h. The VGA modes give F8h (31) | CR54 = 30h in every mode, VGA and VESA, with 1 and 2 MB: the 6-bit V+ M = 6 MCLKs, bit 2 = 0 (MODE-153 as changed by decision VP-FIFO-2, 8 December 2026) |
-| MODE-150 | Both images, models 86C764-P and Trio64V+, 1 and 2 MB; SR0D bits 7-4 = 0001b, 0100b or 0101b (set with AX=4F10h BL=01h and BH = 01h, 02h or 04h, or written with SR8 unlocked), then AH=00h with AL = 00h-07h, 0Dh-13h, 83h or 92h, or AX=4F02h with BX = each mode 4F00h lists, also with bit 15 set; read SR0D | SR0D bits 7-4 = 0000b after every one of these mode sets that succeeds; bits 3-0 as before (5Fh before gives 0Fh; 0Fh, 03h, 02h and 01h before stay as they were). A 4F02h refused with 014Fh leaves SR0D as it was | SR0D as it was before the mode set, all eight bits: a mode set does not write SRD (MODE-150) |
-| VBE-135 | Both images, models 86C764-P and Trio64V+, 1 and 2 MB; AX=4F10h BL=01h with BH = 01h, 02h or 04h, then one of the mode sets of the MODE-150 row, then AX=4F10h BL=02h | AX = 004Fh, BH = 00h (on), SR0D bits 7-4 = 0000b: the mode set ended the state | BH = the state set before the mode set (01h, 02h or 04h), with SR0D bits 7-4 unchanged: the state lasts through AH=00h and 4F02h, with or without bit 7 or bit 15 (VBE-135, should) |
+| B0B-8 | Both images, models 86C764-P and Trio64V+, 1 and 2 MB; 0040:0065h = 5Ah and 0040:0066h = 5Ah put in, then AH=00h with AL = 0Dh, 0Eh, 0Fh, 10h, 11h, 12h or 13h; read 0040:0065h and 0040:0066h (or the AH=1Bh state block at 20h and 21h) | 0Dh, 0Eh, 10h-13h: 0040:0065h = 1Eh, 0040:0066h = 3Fh; 0Fh: 29h and 30h. 00h-07h give the values B0B-8 and BDA-10 ask | 5Ah in both bytes: a mode set of 0Dh-13h leaves 0040:0065h and 0040:0066h as they were (B0B-8, BDA-10, BDA-11, B00-19) |
 
 Written 23 November 2026; emptied with the export of 8d8adeb3 on 25 November 2026; five findings added
 on 26 November 2026; checked again with the export of 81c6ea15 on 28 November 2026; nine findings added on 28 November 2026
@@ -119,4 +132,5 @@ taken out with the decision CR31-2 on 4 December 2026; POST-23 and VBE-65 taken 
 changed and MODE-153 added with the export of cefce1d8 on 8 December 2026; the MODE-153 row restated the
 same day for the decision VP-FIFO-2; checked on the cards with bench run #441 on 12 December 2026, and
 with the export of ab80517f the same day; MODE-150 and VBE-135 added the same day for the rules of the
-decisions VBE-PM, PM-STATES, PM-LASTS and PM-SYNC, which cross with them.
+decisions VBE-PM, PM-STATES, PM-LASTS and PM-SYNC, which cross with them; MODE-137 (all modes), MODE-153, MODE-150 and VBE-135
+taken out and POST-23 added with the export of f4155473 on 15 December 2026; POST-23 taken out and B0B-8 added the same day for the decisions MCLK-50 and B0B-KEEP, which cross with them.

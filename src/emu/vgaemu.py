@@ -257,7 +257,7 @@ _BYTES = [bytes((v,)) for v in range(256)]                                      
 class DdcMonitor:
     """A DDC2B monitor on the two DDC lines: an I2C slave at the address pair A0h/A1h that holds a
     128-byte EDID (DDC2B and its EDID read: spec C VBE-103; the bus conditions: the I2C-bus
-    specification, cleanroom-facts/s3/cleanroom/primary-extracts/i2c-bus-standard-mode.md). A write
+    specification, cleanroom-facts/common/cleanroom/primary-extracts/i2c-bus-standard-mode.md). A write
     sets the word offset; a read, after a repeated START, sends the bytes from that offset on, the
     master's ACK asks for the next byte and its NACK ends the transfer. No clock stretching here
     (scl_out stays 1; a subclass may hold SCL LOW, on_read is called at each read of the lines). step()

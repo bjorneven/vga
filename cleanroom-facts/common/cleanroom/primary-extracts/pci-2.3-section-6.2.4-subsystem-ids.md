@@ -5,7 +5,7 @@ Source: PCI Local Bus Specification, Revision 2.3,
 Registers", the paragraph "Subsystem Vendor ID and Subsystem ID" (document pages 204-205), and
 section 6.1 (the sentence under Figure 6-1). Used for part A POST-53 and ROM-13 (the
 Trio64V2/DX subsystem ID, milestone 7) next to the Trio64V2 data book section 3.8
-([`trio64v2-3.8-pci-subsystem-id.md`](trio64v2-3.8-pci-subsystem-id.md)).
+([`trio64v2-3.8-pci-subsystem-id.md`](../../../s3/cleanroom/primary-extracts/trio64v2-3.8-pci-subsystem-id.md)).
 
 ASCII transcription. Prefer the PDF on any conflict.
 

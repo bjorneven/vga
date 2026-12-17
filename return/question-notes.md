@@ -4,7 +4,7 @@ The background to the questions in [dirty-side-questions.md](dirty-side-question
 side found, the sources it checked against its own ROM source, and its plans while a question is
 open. These notes stay on the clean side: the return export carries the questions file only, and
 the questions file names no clean source and no design (RX-21 in
-[return-export.md](../cleanroom-facts/s3/cleanroom/return-export.md)).
+[return-export.md](../cleanroom-facts/common/cleanroom/return-export.md)).
 
 The notes below are the questions file as it stood on 22 November 2026, before the questions were
 rewritten in the return export's format. Its question 1 became Q-2026-11-22-1 and Q-2026-11-22-2,
@@ -14,10 +14,10 @@ rule the answer became.
 ### Answers in the cleanroom export of 24 November 2026 (b88fe46)
 
 The export (dirty-side commit dd8ae74) answered every question but Q-2026-11-24-3 (the 132-column
-text timing), which stays open. The rules are in [bios-rules.md](../cleanroom-facts/s3/bios-rules.md)
+text timing), which stays open. The rules are in [bios-rules.md](../cleanroom-facts/common/bios-rules.md)
 and [spec-b-modeset.md](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md); the dirty side's check of
 the ROM of the return export of 7c91c30 is in
-[findings.md](../cleanroom-facts/s3/cleanroom/findings.md). The sections below keep their "open"
+[findings.md](../cleanroom-facts/common/cleanroom/findings.md). The sections below keep their "open"
 titles as the record of what was asked.
 
 | Question | Rule | ROM |
@@ -47,7 +47,7 @@ Q-2026-11-25-1 (ROM-4, one image per EEPROM file; withdrawn by the owner on 28 N
 the build went to ROM-4's two copies), and part of Q-2026-11-25-4
 (the black picture on the LPB-strapped Trio64V+ and the LPB registers after a warm boot, open
 questions 15 and 16 of [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md)). Its
-[findings.md](../cleanroom-facts/s3/cleanroom/findings.md) is the dirty side's check of the ROM of
+[findings.md](../cleanroom-facts/common/cleanroom/findings.md) is the dirty side's check of the ROM of
 6f49759. The ROM column is the clean side's reading of src/rom at 6f49759, with emulator runs.
 
 | Question | Rule | ROM |
@@ -84,7 +84,7 @@ The export (dirty-side commit 6e95a41) answered Q-2026-11-28-3, Q-2026-11-28-4, 
 Q-2026-12-01-3, Q-2026-12-01-4, Q-2026-12-02-1 and Q-2026-12-02-2, and Q-2026-11-29-2 in part (4 MB
 on a Trio64V2/DX and the BX of 4F15h BL = 00h stay open). Q-2026-11-29-1 (VBE 2.0) stays open: the
 export names a part E (`spec-e-vbe2.md`) and two primary extracts for it, but holds all three back.
-Its [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) is the dirty side's check of the ROM
+Its [findings.md](../cleanroom-facts/common/cleanroom/findings.md) is the dirty side's check of the ROM
 of fd847a9a, in the emulator and on the cards (bench run #411). The ROM column is the clean side's
 reading of src/rom at main 24332ad (ROM 0.9.4). The four questions whose rule the ROM meets are
 taken out of [dirty-side-questions.md](dirty-side-questions.md); their text stays in its history.
@@ -115,11 +115,11 @@ issue #282.
 ### Answers in the cleanroom export of 12 December 2026 (5bf2ef3)
 
 The export (dirty-side commit 6020022) answered Q-2026-11-29-1 (VBE 2.0: part E,
-[spec-e-vbe2.md](../cleanroom-facts/s3/cleanroom/spec-e-vbe2.md), now crosses with its two primary extracts),
+[spec-e-vbe2.md](../cleanroom-facts/common/cleanroom/spec-e-vbe2.md), now crosses with its two primary extracts),
 Q-2026-12-05-1, Q-2026-12-05-2, Q-2026-12-06-1, Q-2026-12-07-1, Q-2026-12-10-1, Q-2026-12-10-2,
 Q-2026-12-10-3 and Q-2026-12-12-1. It also answered Q-2026-11-25-4 further: open question 15 of part A
 was answered by the owner, and open question 16 in part. Q-2026-11-29-2 gained black-box observations,
-and its two open points stay open. Its [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) is the dirty
+and its two open points stay open. Its [findings.md](../cleanroom-facts/common/cleanroom/findings.md) is the dirty
 side's check of the ROMs of cefce1d8, 4b2203f6 and ab80517f, in the emulator and on the cards (bench
 run #441). The ROM column is the clean side's reading of src/rom at main ab80517 (ROM 0.9.16). The six
 questions whose rules the ROM meets are taken out of
@@ -145,6 +145,44 @@ The findings rows the ROM does not meet yet:
 - MODE-150 and VBE-135: met since #365 (ROM 0.9.18); no mode set writes SRA either.
 
 Besides the findings, the export's new rows VBE-132 (a second FFFFh after the mode list, issue #367), B10-13 and B10-15 (the screen off during DAC block transfers, grey with a monochrome display, issue #368) are not met. ROM-14, B10-14, POST-61 and POST-62 are. The export changes no tool source (only version.inc, 1.0.6 to 1.1.0), so there is nothing to port this time.
+
+### Answers in the cleanroom export of 17 December 2026 (89e28ec)
+
+The export (dirty-side commit ed42d9e) splits every rule file into the general rules (`docs/`, here
+[cleanroom-facts/common/](../cleanroom-facts/common/)) and those of the S3 Trio64 family (`docs-s3/`,
+here [cleanroom-facts/s3/](../cleanroom-facts/s3/)); every rule keeps its ID. It answered
+Q-2026-12-12-2, Q-2026-12-13-1, Q-2026-12-13-2, Q-2026-12-14-1, Q-2026-12-14-2, Q-2026-12-14-3,
+Q-2026-12-15-1, Q-2026-12-15-2 and Q-2026-12-15-3, Q-2026-12-13-3 in part, and Q-2026-11-25-4 further
+(open question 16 of [spec-a-post.md (S3)](../cleanroom-facts/s3/cleanroom/spec-a-post.md)). The
+VIDSPEED logs of Q-2026-12-15-3 are in
+[cleanroom-facts/s3/results/456-M1-STOCK/](../cleanroom-facts/s3/results/456-M1-STOCK/). Its
+[findings.md](../cleanroom-facts/common/cleanroom/findings.md) is the dirty side's check of the two
+ROMs of the return export of f4155473, 1 and 2 MB, in the emulator. The ROM column is the clean
+side's reading of src/rom at main 40678bf (ROM 0.9.29). Seven questions whose rules the ROM meets
+are taken out of [dirty-side-questions.md](dirty-side-questions.md); their text stays in its history.
+Each answer has an issue of its own (owner, 17 December 2026).
+
+| Question | Rule | ROM |
+| --- | --- | --- |
+| Q-2026-11-25-4 | spec A open question 16 (MM81EC and MMFF00 after POST with the boards' own BIOSes, cold and warm; decision MM81EC-OBS) | meets POST-49; MMFF00 after a warm boot following the LPB still open (issue #424) |
+| Q-2026-12-12-2 | POST-49, MODE-153, MODE-162, POST-57 (decision VP-FIFO-5): MM81EC written once at POST, never in a mode set | meets it since #372; citations to update (issue #414); question taken out |
+| Q-2026-12-13-1 | ROM-9, ROM-10 (decision ROM-IBM): "IBM" at 1Eh-20h allowed, not required | meets it; citations to update, ROM-14 not amended (issue #415); question taken out |
+| Q-2026-12-13-2 | POST-23 (decision MCLK-50): the default 50 MHz on every chip | meets it since #378; citations to update (issue #416); question taken out |
+| Q-2026-12-13-3 | spec A open question 21 (c): the boards' own BIOSes leave SRD bits 1-0 = 11b or 10b; POST-36e stands | meets POST-36e; (a), (b), (d) still open (issue #417, #387) |
+| Q-2026-12-14-1 | B0D-1, B101B-1, B12.32-1, VBE-25, VBE-34, readings rows 7 and 10 | meets them; the two IDs to rename in our citations (issue #418); question taken out |
+| Q-2026-12-14-2 | B0B-8, BDA-10, BDA-11, B00-19 (decision B0B-KEEP) | to change: a mode set of 0Dh-13h writes 0040:0065h and 0040:0066h (issue #411; answer issue #419) |
+| Q-2026-12-14-3 | POST-18 (decision CR68-MAY): CR68 bits 3-2 may be written 00b, bits 7-4 and 1-0 and CR37 never; CR58 bit 7 = 0 | meets it; whether to write CR68 bits 3-2 on the VI-941B is the owner's (issue #420); question taken out |
+| Q-2026-12-15-1 | spec A open question 22 (decision STRAP-OBS): the strapped registers after POST per board | meets POST-14 and POST-18; notes for the 86C775 image (issue #421); question taken out |
+| Q-2026-12-15-2 | spec A open question 4 (MCLK-OBS), POST-22, POST-23, POST-45, POST-56, T64-MEM-7 (MCLK-RANGE), open question 16 (MM81EC-OBS) | to change: the build takes up to 70 MHz without an overclock flag (issue #412; answer issue #422) |
+| Q-2026-12-15-3 | the VIDSPEED 4.0 logs of the seven boards with their own BIOSes (results/456-M1-STOCK) | a baseline; our ROM's runs to make and compare (issue #423); question taken out |
+
+The findings row the ROM does not meet yet:
+- B0B-8 (with BDA-10, BDA-11 and B00-19): both images write 1Eh/3Fh (29h/30h in 0Fh) in 0Dh-13h (issue #411).
+
+Besides the findings, the new POST-22 and POST-23 text (decision MCLK-RANGE) asks for an overclock flag
+above the chip's 60 MHz, which the build does not have (issue #412). The export also changes the tools:
+VALIDATE checks B0B-8 with a marker in 0040:0065h/0066h, and a new tool, MCLK.COM, shows, sets and
+tests the memory clock; both are to be ported (issue #413).
 
 ### 1. The full vgaref.inc, with the sequencer, attribute and graphics values (open, 22 November 2026)
 

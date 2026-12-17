@@ -211,7 +211,7 @@ vbios-test: $(VBIOS)
 	python3 src/emu/rom_test.py $(VBIOS764)
 	python3 src/emu/rom_test.py $(VBIOS765) --chip 765
 
-# the return export (cleanroom-facts/s3/cleanroom/return-export.md): the ROMs (every *.vbi in
+# the return export (cleanroom-facts/common/cleanroom/return-export.md): the ROMs (every *.vbi in
 # ROMDIR; without ROMDIR, build/video/rein with the six images, built here first), their build record,
 # the emulator test output, the card logs and the questions, checked and packed into $(DIR).zip;
 # VENDOR/DEVICE/PAD as the images were built with them, so that the export can build them again (the

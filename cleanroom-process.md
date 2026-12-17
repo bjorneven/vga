@@ -91,8 +91,8 @@ a written brief:
 - **Forbidden reading.** The brief barred the writers from Phoenix's BIOS source material and the
   third-party disassembly. Identification facts taken from S3's driver files stay on the dirty side.
 - **Primary extracts.** The pages of public sources that rules rest on are extracted into
-  [`primary-extracts/`](cleanroom-facts/s3/cleanroom/primary-extracts/), so that a citation can be checked without the whole document.
-- **Milestone contracts.** Milestone 1 uses the host POST text contract from public sources. The dirty side recorded caller activity for milestones 2-4 on a card on 2 and 20 November. The reviewed contract gives the calls, counting limits and acceptance criteria. The run files stay on the dirty side. For milestones 6 to 10 the clean side records the calls itself, in 86Box with the clean ROM (owner decision 86BOX-CONTRACT, 24 November 2026; [clean-room.md](cleanroom-facts/s3/clean-room.md) "Group B").
+  `primary-extracts/` ([general](cleanroom-facts/common/cleanroom/primary-extracts/), [S3](cleanroom-facts/s3/cleanroom/primary-extracts/)), so that a citation can be checked without the whole document.
+- **Milestone contracts.** Milestone 1 uses the host POST text contract from public sources. The dirty side recorded caller activity for milestones 2-4 on a card on 2 and 20 November. The reviewed contract gives the calls, counting limits and acceptance criteria. The run files stay on the dirty side. For milestones 6 to 10 the clean side records the calls itself, in 86Box with the clean ROM (owner decision 86BOX-CONTRACT, 24 November 2026; [clean-room.md](cleanroom-facts/common/clean-room.md) "Group B").
 - **Scope.** What has crossed covers milestones 1 to 4: the card posts with legible text; MS-DOS 6.22
   with EDIT, DIR, MORE and the CTMOUSE mouse driver; Superscape 3D Bench 1.0c; Chris's 3D Benchmark,
   which uses VESA mode 101h. Milestone 5 (the monitor sense) is dropped (24 November 2026). The
@@ -100,7 +100,7 @@ a written brief:
   (DDC through VBE 4F15h, judged on the Trio64V2/DX, with the same ROM running on the Trio64,
   Trio64V+ and Trio64V2/DX), milestone 8 (DOS games under MS-DOS 6.22), milestone 9 (Windows 98 SE
   in safe mode) and milestone 10 (Windows 98 SE at 800x600 in 256 colours with its S3 driver) have
-  pass conditions in [clean-room.md](cleanroom-facts/s3/clean-room.md) "Scope"; their rules are still to be written.
+  pass conditions in [clean-room.md](cleanroom-facts/common/clean-room.md) "Scope"; their rules are still to be written.
 
 ## Open-source BIOSes and emulators
 
@@ -202,7 +202,7 @@ Later reviews are not recorded here, but are available in git history for the cl
 
 `make cleanroom-export DIR` assembles the crossing material into a directory, mechanically, from a
 control file on the dirty side, which holds the clearance table and the pinned files and never
-crosses. The crossing [`allowlist.md`](cleanroom-facts/s3/cleanroom/allowlist.md) is a reviewed, dated snapshot of the decisions,
+crosses. The crossing [`allowlist.md`](cleanroom-facts/common/cleanroom/allowlist.md) is a reviewed, dated snapshot of the decisions,
 pinned like the other process documents. The dirty side's continuous integration runs the export on
 every change to the control file, the tools, the emulator or the export script.
 
@@ -246,7 +246,7 @@ The owner copied the export into three clean repositories:
 | reinvga/tools | The DOS test tools and their shared includes, with the rule files and specifications |
 | reinvga/bios | The clean emulator core and its tests, and the PoC option ROM |
 
-The three repositories were later merged into this one ([git-history-note.md](git-history-note.md)).
+The three repositories were later merged into this one ("[Note on git history](#note-on-git-history)" below).
 
 The first export on 20 November came from a modified local checkout. It omitted emulator and PoC files and differed from the main-branch export in generated files and the allowlist. Early pushes also included a dirty-side working note and a manifest with private paths and commit messages. The owner reports that the export was replaced and the history force-pushed on 21 November, with no reference to the old history remaining. The replacement export's manifest was edited before its first commit: the owner tried a list of renamed and deleted files in it, then decided against the list. That departed from the procedure, which commits the export unmodified; the owner states that nothing in the edit came from the dirty side. No clean-side session read the two stray items of the first export before it was replaced (the owner's statement). The earlier full-export clean test run is recorded separately. The review decisions are applied (21 November), and the delta review of the corrections to the six returned files cleared them the same day. The owner recreates the clean repositories from an unmodified export and records its source commit, manifest and test result. The corrections that followed the correctness notes were cleared by a delta review of their own the same day. Later changes on the dirty side wait for a delta review; until it has cleared them, the export carries the reviewed versions.
 
@@ -262,7 +262,7 @@ Dates before 2026-11-22 on commits may be wrong.
 
 May:
 
-- read the public sources in the order of [`readings.md`](cleanroom-facts/s3/cleanroom/readings.md): the data books, PCI 2.3,
+- read the public sources in the order of [`readings.md`](cleanroom-facts/common/cleanroom/readings.md): the data books, PCI 2.3,
   the PCI ID database, the DRAM data sheet, VBE 1.2 and 2.0, VESA DMT, the IBM reference and
   VGATEST first, then Ralf Brown's list, Ferraro and VGADOC;
 - read the Group B hardware models for chip behaviour;

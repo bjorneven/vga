@@ -16,7 +16,7 @@ Sources:
   [`datasheets/s3/pdf/DB024-A_Trio64UV+_UMA_Graphics_Video_Accelerator_Mar1996.pdf`](../../../../datasheets/s3/pdf/DB024-A_Trio64UV+_UMA_Graphics_Video_Accelerator_Mar1996.pdf):
   1 (feature list), table 2-1 (GOP[1:0], STWR, SPCLK, SPD), 4.1 (SR1C, CR6F).
 
-Used for [`docs/cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) T64-GOP-1, T64-GIP-1, T64-DDC-2, VP-GOP-1,
+Used for [`cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) T64-GOP-1, T64-GIP-1, T64-DDC-2, VP-GOP-1,
 V2-GOP-1, UV-GOP-1 and UV-DDC-1, and through them for part C VBE-116 to VBE-119 and VBE-128 to
 VBE-130 ([`spec-c-vbe.md`](../spec-c-vbe.md)). ASCII transcription of the OCR text, lightly
 corrected; prefer the PDF on any conflict.

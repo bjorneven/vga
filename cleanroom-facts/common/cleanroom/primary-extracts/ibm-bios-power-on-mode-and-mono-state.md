@@ -49,7 +49,7 @@ no monitor detected means behave exactly as on a colour monitor.
 - The sense procedure itself (which outputs to drive and with what DAC values): the
   book is a BIOS interface reference, not POST internals. That comes from the S3
   books: the procedure and classification from
-  [`vision964-sense-input-utilization.md`](vision964-sense-input-utilization.md), the
+  [`vision964-sense-input-utilization.md`](../../../s3/cleanroom/primary-extracts/vision964-sense-input-utilization.md), the
   mechanism and threshold from the Trio32/64 data book section 8.4.
 - The bit definitions of 0040:0087h and 0040:0088h: the book lists both as "Video
   Control States" (page 3-9) without bit definitions, and 0040:0089h as "Reserved".

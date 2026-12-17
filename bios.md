@@ -56,7 +56,7 @@ origin is the x2ftp mirror
 ([fntcol16.zip](http://ftp.lanet.lv/ftp/mirror/x2ftp/msdos/programming/misc/fntcol16.zip)). It checks
 `VGA-ROM.F08`, `VGA-ROM.F14`, `VGA-ROM.F16` and `COPYLEFT.TXT` against the SHA-256 hashes in the
 allowlist entry
-([allowlist.md](cleanroom-facts/s3/cleanroom/allowlist.md), "Public sources cleared to cross") and writes them to `build/fonts/` (`src/rom/gilfonts.py`).
+([allowlist.md](cleanroom-facts/common/cleanroom/allowlist.md), "Public sources cleared to cross") and writes them to `build/fonts/` (`src/rom/gilfonts.py`).
 `FONTZIP=path/to/fntcol16.zip` uses a local copy instead of the download, either one, as the files
 are checked by their hashes, not by the archive's.
 

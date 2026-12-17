@@ -1,7 +1,7 @@
 # Third-party reference texts
 
 The order in which the clean room reads these, and the books that are not stored here, is
-[`docs/cleanroom/readings.md`](../cleanroom-facts/s3/cleanroom/readings.md). This folder is the catalogue of
+[`docs/cleanroom/readings.md`](../cleanroom-facts/common/cleanroom/readings.md). This folder is the catalogue of
 the copies. VGADOC sits under the VESA standards and under Ralf Brown's Interrupt List.
 
 ## thoegersen/
@@ -42,9 +42,9 @@ distributed as modified lists. Programs contributed by others in the distributio
 authors' rights.
 
 Of use here: `MEMORY.LST` (the BIOS data area, tables M0024-M0027, cited by
-[`docs/bios-rules.md`](../cleanroom-facts/s3/bios-rules.md) BDA-1, BDA-14 to BDA-17), `INTERRUP.A`
+[`docs/bios-rules.md`](../cleanroom-facts/common/bios-rules.md) BDA-1, BDA-14 to BDA-17), `INTERRUP.A`
 (INT 10h, including AH=12h BL=30h-35h), `GLOSSARY.LST`, `BIBLIO.LST`. The reading order is
-[`docs/cleanroom/readings.md`](../cleanroom-facts/s3/cleanroom/readings.md) row 9; the list outranks VGADOC and
+[`docs/cleanroom/readings.md`](../cleanroom-facts/common/cleanroom/readings.md) row 9; the list outranks VGADOC and
 is outranked only by the standards and data books.
 
 ## The PCI ID database (not kept here)
@@ -60,4 +60,4 @@ or higher or 3-clause BSD; the copy this folder held from 10 November 2026 was r
 Of use here: the vendor:device IDs and names under vendor 5333 "S3 Graphics Ltd." (8811, 8812, 8814,
 8901, 8904, 8a13 and the rest), cited as PCI-IDS by [`docs/chip-rules.md`](../cleanroom-facts/s3/chip-rules.md).
 Public source for the clean side (owner decision, 10 November 2026); reading order
-[`docs/cleanroom/readings.md`](../cleanroom-facts/s3/cleanroom/readings.md).
+[`docs/cleanroom/readings.md`](../cleanroom-facts/common/cleanroom/readings.md).

@@ -8,7 +8,7 @@
 ; (at least 1 Hz) of the rate the standard CRTC and clock registers predict, a factor 2 either way a
 ; WARN (a doubled or halved scan), and the DAC tolerance per component that each DAC check states.
 ; This tool IS allowed for the clean-room implementation team
-; (cleanroom-facts/s3/cleanroom/allowlist.md). It runs on any ROM - a stock BIOS, a clean ROM or ours.
+; (cleanroom-facts/common/cleanroom/allowlist.md). It runs on any ROM - a stock BIOS, a clean ROM or ours.
 ;
 ; VALIDATE is chip-free (issue #253): it reads only the registers of the IBM VGA (MISC, FEAT, SR00-04,
 ; CR00-18, GR00-08, AR00-14, the DAC) and calls only INT 10h, the VESA BIOS and INT 15h AH=87h; it

@@ -14,23 +14,32 @@ public reference texts, and the clean-room facts the BIOS and tools are written 
 ├── cleanroom.md                 the clean-room distribution's description of this repository
 ├── cleanroom-process.md         how the clean side, the dirty side and the leak reviewer work
 ├── reinvga-banner.svg           the banner at the top of this file
-├── cleanroom-facts/
-│   └── s3/                      the clean-room facts for the S3 Trio64 BIOS
-│       ├── 86c764-rom.md
-│       ├── bios-rules.md        the BIOS rules (BDA-1, ...)
+├── cleanroom-facts/             the clean-room facts, split as the export splits them (12 December 2026)
+│   ├── common/                  the general rules (the export's docs/)
+│   │   ├── bios-rules.md        the BIOS rules (BDA-1, ...)
+│   │   ├── clean-room.md        the clean-room process
+│   │   └── cleanroom/
+│   │       ├── allowlist.md     the files cleared for the distribution
+│   │       ├── findings.md      the dirty side's check of our ROM
+│   │       ├── freedos-1.4.md
+│   │       ├── milestone-calls.md
+│   │       ├── readings.md      the ranked information sources and reading order
+│   │       ├── return-export.md the return export to the dirty side
+│   │       ├── spec-a-post.md   specification A, the general rules: POST, conventions, option ROM
+│   │       ├── spec-b-modeset.md  specification B, the general rules: mode set
+│   │       ├── spec-c-vbe.md    specification C, the general rules: VBE 1.2
+│   │       ├── spec-e-vbe2.md   specification E, the general rules: VBE 2.0 (a later milestone)
+│   │       └── primary-extracts/  short extracts from the primary sources (standards, DRAM sheets)
+│   └── s3/                      the rules of the S3 Trio64 family (the export's docs-s3/)
+│       ├── 86c764-rom.md        the PoC option ROM notes (the export's docs/poc-rom.md)
 │       ├── chip-rules.md        the chip rules
-│       ├── clean-room.md        the clean-room process
-│       └── cleanroom/
-│           ├── allowlist.md     the files cleared for the distribution
-│           ├── findings.md
-│           ├── freedos-1.4.md
-│           ├── milestone-calls.md
-│           ├── readings.md      the ranked information sources and reading order
-│           ├── return-export.md the return export to the dirty side
-│           ├── spec-a-post.md   specification A: POST
-│           ├── spec-b-modeset.md  specification B: mode set
-│           ├── spec-c-vbe.md    specification C: VBE
-│           └── primary-extracts/  short extracts from the primary sources
+│       ├── cleanroom/
+│       │   ├── spec-a-post.md   specification A, the S3 rules (each rule ID lives in one of the two halves)
+│       │   ├── spec-b-modeset.md
+│       │   ├── spec-c-vbe.md
+│       │   ├── spec-e-vbe2.md
+│       │   └── primary-extracts/  short extracts from the S3 data books
+│       └── results/             the dirty side's bench logs of the boards with their own BIOSes
 ├── datasheets/
 │   ├── dram/                    DRAM datasheets
 │   └── s3/                      S3 graphics accelerator data books
@@ -50,7 +59,7 @@ public reference texts, and the clean-room facts the BIOS and tools are written 
 ## Where to start
 
 Read the catalogue below first, then
-[`cleanroom-facts/s3/cleanroom/readings.md`](cleanroom-facts/s3/cleanroom/readings.md): the order
+[`cleanroom-facts/common/cleanroom/readings.md`](cleanroom-facts/common/cleanroom/readings.md): the order
 in which the clean room reads these sources, and the books that are not stored here. Standards and
 data books come first, then the interrupt list and VGADOC.
 
@@ -96,9 +105,9 @@ distributed as modified lists. Programs contributed by others in the distributio
 authors' rights.
 
 Of use here: `MEMORY.LST` (the BIOS data area, tables M0024-M0027, cited by
-[`cleanroom-facts/s3/bios-rules.md`](cleanroom-facts/s3/bios-rules.md) BDA-1, BDA-14 to BDA-17),
+[`cleanroom-facts/common/bios-rules.md`](cleanroom-facts/common/bios-rules.md) BDA-1, BDA-14 to BDA-17),
 `INTERRUP.A` (INT 10h, including AH=12h BL=30h-35h), `GLOSSARY.LST`, `BIBLIO.LST`. The reading
-order is [`cleanroom-facts/s3/cleanroom/readings.md`](cleanroom-facts/s3/cleanroom/readings.md)
+order is [`cleanroom-facts/common/cleanroom/readings.md`](cleanroom-facts/common/cleanroom/readings.md)
 row 9; the list outranks VGADOC and is outranked only by the standards and data books.
 
 ### PCI ID database (external, not stored here)
@@ -118,4 +127,4 @@ IDs and names of the Trio64 family and its relatives, under vendor `5333` "S3 Gr
 T3D2X-ID-1 and the ID rows). The vendor:device IDs are hardware facts, not vendor-BIOS or
 vendor-driver material, so the database is a public source for the clean side (owner decision,
 10 November 2026); reading order
-[`cleanroom-facts/s3/cleanroom/readings.md`](cleanroom-facts/s3/cleanroom/readings.md).
+[`cleanroom-facts/common/cleanroom/readings.md`](cleanroom-facts/common/cleanroom/readings.md).

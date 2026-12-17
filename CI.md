@@ -21,7 +21,7 @@ reference; this is the summary.
   `cleanroom-facts/**` again (the last matching pattern wins).
 - Markdown under [cleanroom-facts/](cleanroom-facts/) still runs it, because those files are inputs:
   [src/rom/vgaparm.py](src/rom/vgaparm.py) builds the ROM's tables from the Ferraro table extracts in
-  `cleanroom-facts/s3/cleanroom/primary-extracts/`, and [src/emu/rom_test.py](src/emu/rom_test.py)
+  `cleanroom-facts/common/cleanroom/primary-extracts/`, and [src/emu/rom_test.py](src/emu/rom_test.py)
   and [src/emu/tests.py](src/emu/tests.py) check against them.
 - For a pull request, the filter looks at every file the pull request changes, so a pull request
   with one code change and many Markdown changes runs it.

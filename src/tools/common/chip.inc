@@ -32,7 +32,7 @@
 ; chipname   DX -> the '$' string with the chip's market name ([chip]). On CHIP_T64V2, CR6F bit 0
 ;            selects Trio64V2/DX vs Trio64V2/GX.
 ; The S3 part numbers and the variant names of the CR2F code are not in the clean tools
-; (cleanroom-facts/s3/cleanroom/allowlist.md).
+; (cleanroom-facts/common/cleanroom/allowlist.md).
 ;
 ; Limits per chip (kHz), rule IDs from cleanroom-facts/s3/chip-rules.md:
 ;   [vcomin]   DCLK PLL VCO minimum below which a VCO in the datasheet range is a WARN: 135 MHz on every

@@ -6,14 +6,15 @@ Utilization" (page 8-6), in
 (markdown copy:
 [`datasheets/s3/markdown/86c964-vision964.pdf.md`](../../../../datasheets/s3/markdown/86c964-vision964.pdf.md);
 that conversion is lossy on this two-column page, so this excerpt is the
-authoritative text, provided by the owner on 8 November 2026). The same section,
+authoritative text, provided by the owner on 8 November 2026; "S3" before "BIOS" in its first
+sentence restored on 12 December 2026, as both scans have it). The same section,
 verbatim the same, is in the Vision864 book (db008-b, section 8.2.7,
 [`datasheets/s3/pdf/DB008-B_86C864_Vision864_Graphics_Accelerator_199410.pdf`](../../../../datasheets/s3/pdf/DB008-B_86C864_Vision864_Graphics_Accelerator_199410.pdf)).
 Kept for milestone 5, the monitor sense (decisions M-SENSE).
 
 ## Verbatim excerpt
 
-> The SENSE output of the RAMDAC is used by the BIOS to detect the existence and
+> The SENSE output of the RAMDAC is used by the S3 BIOS to detect the existence and
 > type of monitor connected to the system. The BIOS sequentially drives the three
 > analog outputs (red, *green*, blue) and determines whether or not the SENSE
 > *signal* is driven active. If no monitor is present, SENSE will never *go
@@ -40,7 +41,7 @@ Kept for milestone 5, the monitor sense (decisions M-SENSE).
   power-on mode, grey summing, any beep) nor the DAC values used to drive the
   outputs. The power-on mode by display type and the software-visible monochrome
   and grey-summing state are extracted at
-  [`ibm-bios-power-on-mode-and-mono-state.md`](ibm-bios-power-on-mode-and-mono-state.md);
+  [`ibm-bios-power-on-mode-and-mono-state.md`](../../../common/cleanroom/primary-extracts/ibm-bios-power-on-mode-and-mono-state.md);
   the DAC drive values and the no-display behaviour were open for milestone 5 and are now
   decided (decisions M5-DAC and M5-NODISP in
   `../decisions-milestones-1-4.md`): drive the selected

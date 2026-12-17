@@ -14,10 +14,12 @@ before speed and size there.
   reviewer can check each choice. Every comment that explains why the code does something, and
   every value or register sequence, cites its clean-side source:
   - first the clean-room rule: the S3 facts of [cleanroom-facts/s3/](../../cleanroom-facts/s3/)
-    (chip rules `T64-...`, `PLL-n`, `REG-n`; spec A `POST-n`, `ROM-n`; spec B `MODE-101` and up;
-    spec C `VBE-n`) or the generic VGA BIOS facts of
-    [bios-rules.md](../../cleanroom-facts/s3/bios-rules.md) (`Bxx-n`, `BDA-n`, `TAB-n`, `MODE-1`
-    to `MODE-28`), checked to exist there;
+    (chip rules `T64-...`, `PLL-n`, `REG-n`, and the S3 rules of specs A, B, C and E) or the
+    general facts of [cleanroom-facts/common/](../../cleanroom-facts/common/): the generic VGA BIOS
+    rules of [bios-rules.md](../../cleanroom-facts/common/bios-rules.md) (`Bxx-n`, `BDA-n`,
+    `TAB-n`, `MODE-1` to `MODE-28`) and the general rules of the specs (spec A `POST-n`, `ROM-n`;
+    spec B `MODE-101` and up; spec C `VBE-n`; each spec is split in two, a rule ID lives in one
+    half); checked to exist there;
   - then, where it helps the reader verify, the allowlisted public source the rule rests on, by
     section, table or register (`T32/64 11.1`, `PCI 2.3 6.3.1.2`, `Ferraro 11.13.7`, `RBIL`,
     `VBE12 n`, `DMT`, `VGATEST`);
@@ -28,7 +30,7 @@ before speed and size there.
   names, and in a few words what the rule requires. Don't copy paragraphs, tables or register
   descriptions from the rules or the sources. The citation legend and the provenance statement
   are at the top of [vga/rom.asm](vga/rom.asm); keep them current, and add a source to the
-  legend only if [readings.md](../../cleanroom-facts/s3/cleanroom/readings.md) or the allowlist
+  legend only if [readings.md](../../cleanroom-facts/common/cleanroom/readings.md) or the allowlist
   names it.
 - Nothing comes from a vendor BIOS: no code, tables, strings, labels, routine structure or comments
   from a vendor ROM, its disassembly or its source. Neither the source nor the image names a BIOS

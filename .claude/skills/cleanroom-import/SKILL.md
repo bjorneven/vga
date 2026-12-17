@@ -1,6 +1,6 @@
 ---
 name: cleanroom-import
-description: Use when a new cleanroom export has arrived from the dirty side (a new commit in ../cleanroom-export) and is to be processed - "process the new cleanroom-export", "import the export". Merges its docs/ into cleanroom-facts/s3, takes its datasheets under their new names, records its answers to our return questions in return/, and files GitHub issues for every findings.md row and new rule the ROM fails, for the work the answers leave, and for tool changes worth porting.
+description: Use when a new cleanroom export has arrived from the dirty side (a new commit in ../cleanroom-export) and is to be processed - "process the new cleanroom-export", "import the export". Merges its docs/ into cleanroom-facts/common and its docs-s3/ into cleanroom-facts/s3, takes its datasheets under their new names, records its answers to our return questions in return/, and files GitHub issues for every findings.md row and new rule the ROM fails, for the work the answers leave, and for tool changes worth porting.
 ---
 
 # Importing a cleanroom export
@@ -61,14 +61,21 @@ At the top of the worktree:
     python3 .claude/skills/cleanroom-import/import_export.py --export ../cleanroom-export
 
 The script ([import_export.py](import_export.py)) does the mechanical part:
-- **Mapping.** `docs/x` goes to `cleanroom-facts/s3/x` and `docs/poc-rom.md` to
-  `cleanroom-facts/s3/86c764-rom.md`. `docs/cleanroom/clean-room-process.md` is reported only:
-  our `cleanroom-process.md` has its own text.
-- **Merge.** Both export versions are first converted to our layout: a link that leaves docs/ gets
-  one `../` more and no trailing slash, and the display path `` `docs/x` `` becomes
-  `` `docs/cleanroom-facts/s3/x` ``. Then `git merge-file` merges them into our file, which keeps
+- **Mapping.** Since 12 December 2026 the export keeps the general rules in `docs/` and those of
+  the S3 Trio64 family in `docs-s3/`, and so do we (owner, 17 December 2026): `docs/x` goes to
+  `cleanroom-facts/common/x`, `docs-s3/x` to `cleanroom-facts/s3/x`, and `docs/poc-rom.md` to
+  `cleanroom-facts/s3/86c764-rom.md` (the PoC ROM of the 86C764 card: S3, though the export keeps it
+  in `docs/`; owner, 17 December 2026). `docs/cleanroom/clean-room-process.md` is reported only:
+  our `cleanroom-process.md` has its own text. Each spec (A, B, C, E) is split in two files of the
+  same name, one in each tree; a rule ID and an open question number live in one of them.
+- **Merge.** Both export versions are first converted to our layout: every relative link is
+  resolved to the file it names and written again from our copy's place, and a display path
+  `` `docs/x` `` or `` `docs-s3/x` `` of a file the export holds becomes `` `cleanroom-facts/common/x` ``
+  or `` `cleanroom-facts/s3/x` ``. Then `git merge-file` merges them into our file, which keeps
   our own edits (rows we added, "Checked by" cells, GitHub links). Files the export added are
-  written converted.
+  written converted; a file it moved from `docs/` to `docs-s3/` is merged from its old place.
+  A rule the export moves from one half of a spec to the other shows as a conflict when we had
+  edited it: put our edit into the half that has the rule now.
 - **Datasheets.** A PDF the export renamed is `git mv`ed to the new name when ours has the old name
   and the same bytes, and a new one is copied in. The owner wants the export's file names. The
   markdown copies under `datasheets/s3/markdown/` keep the names the export gives them. The ViRGE
@@ -128,7 +135,8 @@ issues of earlier imports (#278 to #282, #364 to #369):
 - **One issue per finding or group of related rules the ROM fails.** Group rows with one cause or
   one fix. Sections:
   - **What is wrong.** The rule IDs, their strength and decision, linked to the spec on main
-    (`../blob/main/cleanroom-facts/s3/...`); the values findings.md gives.
+    (`../blob/main/cleanroom-facts/common/...` or `.../s3/...`, the half that has the rule); the
+    values findings.md gives.
   - **Cause.** The source file and routine; the PR or issue that made it so.
   - **Effect of the fix.**
   - **How it is tested.** Emulator test, VALIDATE or S3TESTS line, card runs.
@@ -136,14 +144,15 @@ issues of earlier imports (#278 to #282, #364 to #369):
   End with "Found by the import of the cleanroom export <sha> (<date>)." A deviation that is an
   owner's choice gets `question` and "What to decide" (keep it and ask the dirty side, or follow
   the rule) instead of a fix.
-- **One issue for implementing the answers to our questions** (owner's request): a checklist with
-  one item per answered question. Each item names its rules, says whether the ROM meets them, and
-  lists what is left: tests and expected values that still follow the old rule, `EXPECTED_FAIL`
-  entries, citations in the ROM, open issues the answer settles, later work it schedules. Point to
-  the fix issues instead of repeating them.
+- **One issue for each answered question** (owner, 17 December 2026; until then one issue for all of
+  them, as #369): what the answer says, its rules, whether the ROM meets them, and a checklist of
+  what is left: tests and expected values that still follow the old rule, `EXPECTED_FAIL` entries,
+  citations in the ROM, open issues the answer settles, later work it schedules. Point to the fix
+  issues instead of repeating them. A question answered only in part gets one too.
 - **One issue for porting the tool and emulator changes** when the export's `src/` changed (as #282):
-  what each change does, why we need it, and that it is ported by diff, never copied over our newer
-  files.
+  what each change does, whether we need it, and that it is ported by diff, never copied over our
+  newer files. The owner wants the relevant ones ported right after the import (17 December 2026),
+  in a pull request of their own that names the issue.
 
 ## 7. Commit, check and the pull request
 

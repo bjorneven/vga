@@ -1,0 +1,123 @@
+
+80486 with VGA 2meg Vesa VBE support
+------------------------------------
+212317W 304965R Bytes per millisecond Normal Ram
+229768W 465920R  16 bit writes/reads
+229768W 493327R  32 bit writes/reads
+
+10448W  1809R Bytes per millisecond 27.91KHz 69.78Hz  80x25 (text)
+26947W  3631R  16 bit writes/reads
+51200W  4612R  32 bit writes/reads
+
+10343W  1712R Bytes per millisecond 27.91KHz 69.78Hz  80x25 (text)
+26947W  3424R  16 bit writes/reads
+40960W  4432R  32 bit writes/reads
+
+10291W  1710R Bytes per millisecond 27.91KHz 69.78Hz  160x50 (text)
+26947W  3424R  16 bit writes/reads
+39384W  4432R  32 bit writes/reads
+
+ 7010W  1761R Bytes per millisecond 28.22KHz 70.53Hz  264x25 (text)
+15644W  3527R  16 bit writes/reads
+23797W  4234R  32 bit writes/reads
+
+ 7357W  1832R Bytes per millisecond 24.31KHz 70.53Hz  264x43 (text)
+16896W  3664R  16 bit writes/reads
+29959W  4423R  32 bit writes/reads
+
+10285W  2041R Bytes per millisecond 27.91KHz 69.78Hz  320x200x4 (CGA)
+26742W  4087R  16 bit writes/reads
+56015W  5136R  32 bit writes/reads
+
+10285W  2108R Bytes per millisecond 27.91KHz 69.78Hz  640x200x2 (CGA)
+24821W  2541R  16 bit writes/reads
+25907W  2817R  32 bit writes/reads
+
+10265W  2108R Bytes per millisecond 27.91KHz 69.78Hz  640x200x16 (EGA)
+24674W  2540R  16 bit writes/reads
+25924W  2817R  32 bit writes/reads
+
+10269W  2120R Bytes per millisecond 24.42KHz 69.78Hz  640x350x16 (EGA)
+24975W  2564R  16 bit writes/reads
+26846W  2855R  32 bit writes/reads
+
+10291W  2048R Bytes per millisecond 27.91KHz 69.78Hz  320x200x16 (EGA)
+26947W  2572R  16 bit writes/reads
+28444W  2904R  32 bit writes/reads
+
+10265W  2096R Bytes per millisecond 27.91KHz 69.78Hz  320x200x256 (VGA/MCGA)
+26684W  4191R  16 bit writes/reads
+51360W  5069R  32 bit writes/reads
+
+10272W  2103R Bytes per millisecond 28.65KHz 59.68Hz  640x480x16 (VGA)
+24576W  2529R  16 bit writes/reads
+25533W  2801R  32 bit writes/reads
+
+10272W  2103R Bytes per millisecond 28.65KHz 59.68Hz  640x480x2 (VGA/MCGA)
+24576W  2529R  16 bit writes/reads
+25533W  2801R  32 bit writes/reads
+
+10267W  1995R Bytes per millisecond 33.90KHz 56.51Hz  800x600x2 (S-VGA)
+26666W  2375R  16 bit writes/reads
+27876W  2787R  32 bit writes/reads
+
+10267W  1995R Bytes per millisecond 33.90KHz 56.51Hz  800x600x16 (S-VGA)
+26666W  2375R  16 bit writes/reads
+27876W  2787R  32 bit writes/reads
+
+10265W  2058R Bytes per millisecond 27.91KHz 69.78Hz  640x400x256 (S-VGA)
+26666W  2536R  16 bit writes/reads
+29221W  2805R  32 bit writes/reads
+
+10265W  2056R Bytes per millisecond 28.65KHz 59.68Hz  640x480x256 (S-VGA)
+26666W  2529R  16 bit writes/reads
+29120W  2795R  32 bit writes/reads
+
+10265W  1992R Bytes per millisecond 33.90KHz 56.51Hz  800x600x256 (S-VGA)
+26666W  2374R  16 bit writes/reads
+27955W  2785R  32 bit writes/reads
+
+10265W  1952R Bytes per millisecond 33.07KHz 86.14Hz  1024x768x2 (S-VGA)
+26497W  2351R  16 bit writes/reads
+27140W  2620R  32 bit writes/reads
+
+10265W  1952R Bytes per millisecond 33.07KHz 86.13Hz  1024x768x16 (S-VGA)
+26497W  2351R  16 bit writes/reads
+27140W  2620R  32 bit writes/reads
+
+10268W  2022R Bytes per millisecond 28.67KHz 59.72Hz  360x480x256 (VGA)
+23989W  2534R  16 bit writes/reads
+24908W  2851R  32 bit writes/reads
+
+10265W  1952R Bytes per millisecond 33.07KHz 86.14Hz  1024x768x256 (S-VGA)
+26539W  2351R  16 bit writes/reads
+27184W  2620R  32 bit writes/reads
+
+10265W  1923R Bytes per millisecond 45.41KHz 88.77Hz  1280x1024x16 (S-VGA)
+23791W  2403R  16 bit writes/reads
+24133W  2739R  32 bit writes/reads
+
+10265W  1922R Bytes per millisecond 45.41KHz 88.77Hz  1280x1024x256 (S-VGA)
+23360W  2403R  16 bit writes/reads
+23724W  2737R  32 bit writes/reads
+
+10265W  2005R Bytes per millisecond 28.74KHz 59.86Hz  640x480x16bit (S-VGA)
+23071W  2436R  16 bit writes/reads
+23995W  2745R  32 bit writes/reads
+
+10265W  2008R Bytes per millisecond 36.45KHz 60.74Hz  800x600x16bit (S-VGA)
+22727W  2455R  16 bit writes/reads
+23491W  2765R  32 bit writes/reads
+
+10265W  1992R Bytes per millisecond 33.18KHz 86.41Hz  1024x768x16bit (S-VGA)
+17220W  2454R  16 bit writes/reads
+17958W  2750R  32 bit writes/reads
+
+10265W  2009R Bytes per millisecond 28.65KHz 59.68Hz  640x480x24bit (S-VGA)
+18391W  2468R  16 bit writes/reads
+19301W  2766R  32 bit writes/reads
+
+ 8865W  1935R Bytes per millisecond 36.45KHz 60.74Hz  800x600x24bit (S-VGA)
+13862W  2269R  16 bit writes/reads
+14459W  2544R  32 bit writes/reads
+

@@ -1,0 +1,7 @@
+Date: 15 December 2026 (the run files as received from the owner on that day)
+Card: Hercules Terminator 64 (86C765, PCI 5333:8811)
+Memory: 2 MB 1-cycle EDO
+BIOS: the board's own BIOS, not the clean ROM
+Monitor: not recorded
+PC: AMD K6-2 (VIDSPEED's header reads 80486 on this PC)
+Command: VIDSPEED, output saved as S_HERC.SPD
