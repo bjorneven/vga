@@ -1369,7 +1369,7 @@ of them is the picture free of pixel errors under Windows 98 at 800x600 in 16-bi
 for the values the board's own BIOS leaves there, as rule text:
 1. CR54 (display FIFO M) and CR60 (display FIFO N);
 2. CR58 bit 7 (RAS precharge adjust);
-3. CR68 after the 114h mode set (after POST it reads 80h, Observed);
+3. CR68 after the 114h mode set (after POST it reads what the floating straps give, Observed);
 4. SR0A bit 7 (2-MCLK CPU writes) and SR15 bit 7 (2-MCLK memory writes);
 5. does that BIOS show the same pixel errors (Observed) in that mode, or a clean picture?
 
@@ -1386,9 +1386,11 @@ PCI driver at 800x600 in 16-bit colour (High Color):
 - At 50.11 MHz (SR10/SR11 = 41h/28h, SR0A bit 7 = 1, M = 7 in 114h), everything else as above: no
   errors.
 - VALIDATE (EGA 28, VGA 44, VBE 75) and S3TESTS (102) pass with no failure at 59.96 MHz (764p_030).
-- PROFILER with the board's own BIOS (bios=vendor, under the PROFILER exception, 17 December 2026):
-  cr68=80, mclk.khz=59956, 2 MB fast page. So that BIOS leaves the same CR68 as the clean ROM's
-  build, CAS/OE stretch 00b included, at the same clock.
+- PROFILER with the board's own BIOS (bios=vendor, under the PROFILER exception, 17 December 2026),
+  two runs: cr68=80 and cr68=EF, mclk.khz=59956 and 2 MB fast page in both. So that BIOS does not
+  write a fixed CR68: it leaves the floating straps, CR68 bits 3-0 = 0h (the slowest RAS timing,
+  CAS/OE stretch 00b) in one run and Fh (2.5 MCLK precharge, 3.5 MCLK RAS low, no stretch) in the
+  other, at the same clock.
 - The ExpertColor DSP-3364P (86C764X, 2 MB fast page, CR68 = 8Dh strapped) shows no errors in the
   same Windows mode with the clean ROM at 69.80 MHz, SR0A bit 7 = 0.
 - The data sheet of the TC514256AJ-70 gives tPC 40 ns; the Trio64's page mode cycle is 2 MCLKs
