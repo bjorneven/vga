@@ -31,9 +31,8 @@ Tests
   tool.profiler.run
       PROFILER.COM (issue #413): every line key=value, first profiler=, then format=1 and bios=,
       last end=1, the two questions on stderr; each value against the model (bios=ours,
-      card_name and dram, chip code, PCI IDs, CR2D-CR30, CR6F on the V2 only, CR36/CR37/CR68
-      and their .boot none (#436), the memory, SR10/SR11 and the clock, the ROM's size, sum,
-      CRC-32 and build line); typed answers; the CRTC and sequencer registers and indexes as
+      card_name and dram, chip code, PCI IDs, CR2D-CR30, CR6F on the V2 only, CR36/CR37/CR68,
+      the memory, SR10/SR11 and the clock, the ROM's size, sum, CRC-32 and build line); typed answers; the CRTC and sequencer registers and indexes as
       found. A ROM without our build line: bios=vendor, rom.ours=0, no rom.sum, rom.crc or
       rom.id; no AA55: bios=none, rom.size none. No chip: exit 1, chip=NONE. /H, /X
   tool.runtests_bat
@@ -334,8 +333,8 @@ def profile_want(c: Ctx, m: Machine) -> dict[str, str]:
             'pci.subsys': '%04X:%04X' % (sub & 0xFFFF, sub >> 16),
             'cr2d': '%02X' % ids[0], 'cr2e': '%02X' % ids[1], 'cr2f': '%02X' % ids[2], 'cr30': '%02X' % ids[3],
             'cr6f': '%02X' % crtc.get(0x6F, 0) if Machine.chip == 'v2' else 'none',
-            'cr36': '%02X' % cr36, 'cr36.boot': 'none', 'cr37': '%02X' % crtc.get(0x37, 0), 'cr37.boot': 'none',
-            'cr68': '%02X' % crtc.get(0x68, 0), 'cr68.boot': 'none', 'mem.kb': str(m.vlim >> 10),
+            'cr36': '%02X' % cr36, 'cr37': '%02X' % crtc.get(0x37, 0),
+            'cr68': '%02X' % crtc.get(0x68, 0), 'mem.kb': str(m.vlim >> 10),
             'mem.cr36.kb': str(sizes[cr36 >> 5] or 'reserved'), 'mem.type': types[(cr36 >> 2) & 3],
             'sr10': '%02X' % sr10, 'sr11': '%02X' % sr11, 'mclk.n': str(sr10 & 0x1F), 'mclk.r': str((sr10 >> 5) & 3),
             'mclk.m': str(sr11 & 0x7F), 'mclk.khz': str(mclk_khz(sr10, sr11)),
@@ -346,9 +345,8 @@ def profile_want(c: Ctx, m: Machine) -> dict[str, str]:
 def t_profiler(c: Ctx) -> str:
     """PROFILER.COM (issue #413): every line key=value (profile_run), each value against the model
     (profile_want): card_name and dram none when Enter alone answers, the chip code (as NEXTNAME's), the
-    PCI IDs, CR2D-CR30, CR6F on the Trio64V2 only (#267), CR36, CR37, CR68 as POST left them and their
-    .boot values none (#436), bios=ours, the memory
-    by POST's size and CR36's codes (T64-MEM-5, VP-MEM-3, V2-MEM-2, UV-MEM-1), SR10/SR11 and the clock by
+    PCI IDs, CR2D-CR30, CR6F on the Trio64V2 only (#267), CR36, CR37, CR68 as POST left them, bios=ours,
+    the memory by POST's size and CR36's codes (T64-MEM-5, VP-MEM-3, V2-MEM-2, UV-MEM-1), SR10/SR11 and the clock by
     the PLL formula, and the video ROM's size, sum, CRC-32 (zlib) and build line (rom_id); nothing
     changed. Typed answers: leading and trailing blanks dropped, Backspace, '=' refused. A ROM without
     our build line stands for a vendor ROM: bios=vendor, rom.ours=0 and no rom.sum, rom.crc or rom.id

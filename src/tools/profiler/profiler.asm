@@ -56,17 +56,15 @@
 ;     cr6f=                   CR6F on the Trio64V2 (DX/GX strap, bit 0); "none" on the others: on
 ;                             the Trio64V+ a read sets CR38 = CR39 = 10h until the next POST (#267)
 ;     cr36=                   CR36 as found: bits 7-5 the memory size the BIOS wrote (T64-MEM-5:
-;                             written after reset), bits 4-0 the strapping
-;     cr36.boot=none          CR36 as read at power-on, before POST wrote bits 7-5: "none" until
-;                             our ROM keeps it (issue #436)
+;                             written after reset; boards for an S3 BIOS need not strap them),
+;                             bits 4-0 the strapping
 ;     cr37=                   CR37 as found: the strapping unless the BIOS wrote it (our POST never
 ;                             does)
-;     cr37.boot=none          CR37 as read at power-on: "none" until our ROM keeps it (#436)
 ;     cr68=                   CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the
 ;                             DRAM timing (POST-18: our POST writes no part of it; a board build
 ;                             may write bits 3-2, issue #435)
-;     cr68.boot=none          CR68 as read at power-on, before any such write: "none" until our ROM
-;                             keeps it (#436)
+;                             With our standard ROM (no board build) the strapped bits of these three
+;                             are as read at power-on, so no power-on copy is kept (issue #436)
 ;     mem.kb=2048             video memory by VBE 4F00h (TotalMemory x 64 KB), "none" when 4F00h
 ;                             fails
 ;     mem.cr36.kb=2048        the size code in CR36 bits 7-5 (T64-MEM-5; UV-MEM-1 on the Trio64UV+),
@@ -258,8 +256,7 @@ pcidw:  push di
 .r:     pop di
         ret
 
-; cr2d-cr30, cr6f, cr36, cr36.boot, cr37, cr37.boot, cr68, cr68.boot (the registers open, s3open).
-; The .boot values are "none" until our ROM keeps the registers as read at power-on (#436).
+; cr2d-cr30, cr6f, cr36, cr37, cr68 (the registers open, s3open).
 reglines:
         KEY 'cr2d'
         mov al,[chipcr2d]
@@ -285,20 +282,14 @@ reglines:
         call rdcr
         mov [cr36],al
         call hexnl
-        KEY 'cr36.boot'
-        call none
         KEY 'cr37'
         mov al,0x37
         call rdcr
         call hexnl
-        KEY 'cr37.boot'
-        call none
         KEY 'cr68'
         mov al,0x68
         call rdcr
-        call hexnl
-        KEY 'cr68.boot'
-        jmp none
+        jmp hexnl
 
 ; vbemem: [memkb] = the video memory by VBE 4F00h (TotalMemory, 64 KB blocks, in KB), 0 when the
 ; call fails. Changes EAX, BX, CX, DX, SI.

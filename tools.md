@@ -522,12 +522,9 @@ number.
 | `pci.subsys` | subsystem vendor:subsystem ID, configuration register 2Ch (`0000:0000` before the Trio64V2) |
 | `cr2d`, `cr2e`, `cr2f`, `cr30` | the chip ID registers |
 | `cr6f` | CR6F on the Trio64V2; `none` on the others (a read upsets the Trio64V+, issue #267) |
-| `cr36` | CR36 as found: bits 7-5 the memory size the BIOS wrote, bits 4-0 the strapping |
-| `cr36.boot` | CR36 as read at power-on, before POST wrote bits 7-5: `none` until our ROM keeps it (issue #436) |
+| `cr36` | CR36 as found: bits 7-5 the memory size the BIOS wrote (boards for an S3 BIOS need not strap them), bits 4-0 the strapping |
 | `cr37` | CR37 as found: the strapping unless the BIOS wrote it (our POST never does) |
-| `cr37.boot` | CR37 as read at power-on: `none` until our ROM keeps it (issue #436) |
-| `cr68` | CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the DRAM timing (our POST writes none of it; a board build may write bits 3-2, issue #435) |
-| `cr68.boot` | CR68 as read at power-on, before any such write: `none` until our ROM keeps it (issue #436) |
+| `cr68` | CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the DRAM timing (our POST writes none of it; a board build may write bits 3-2, issue #435). With our standard ROM the strapped bits of `cr36` (bits 4-0), `cr37` and `cr68` are as read at power-on, so the profile keeps no power-on copy (issue #436) |
 | `mem.kb` | video memory by VBE 4F00h, in KB; `none` when 4F00h fails |
 | `mem.cr36.kb` | the size code in CR36 bits 7-5, in KB; `reserved` for a reserved code |
 | `mem.type` | CR36 bits 3-2 by chip: `fpm` (fast page), `edo` (Trio32/64), `edo1` (1-cycle EDO), `edo2` (2-cycle EDO), `sgram`, `reserved` |
