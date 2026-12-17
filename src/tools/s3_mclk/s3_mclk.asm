@@ -51,7 +51,8 @@
 ;
 ; /T: test steps
 ;   0.5 MHz steps from the lowest pair up to the cap, or /P for finer steps, or /I to start
-;   higher. The screen is blanked for the run and mode 03h is restored at the end, with the clock
+;   higher. Where pll.inc has no pair within 0.5 MHz the step is the next pair up (the table has
+;   gaps of 511 to 651 kHz above 60 MHz), and the last step is the highest pair at or below the cap. The screen is blanked for the run and mode 03h is restored at the end, with the clock
 ;   found at the start put back.
 ;   The recommended maximum ("Recommended max" line) is always a clock this run tested and passed,
 ;   and at least 1 percent below the highest clock that passed: the highest passing step at or
@@ -1017,21 +1018,30 @@ sweep:  cmp word [banks],0
         jmp .go
 .end:   ret
 
-; Next pair after [curi]. CF when the next request would pass the cap.
-; 0.5 MHz: the highest pair at or below [curk] + 0.5 MHz. /P: the first pair at or above
-; [curk] + 0.1 MHz (the table is in rising order). Keeps ECX.
+; Next pair after [curi]. CF when no pair above [curi] is at or below the cap.
+; 0.5 MHz: the highest pair at or below [curk] + 0.5 MHz, or at or below the cap when that is
+; lower; the next pair up when none lies in between (pll.inc has gaps over 0.5 MHz, 60340 to
+; 60851 kHz the first; issue #437: the sweep ended there as if at the cap). /P: the first pair
+; at or above [curk] + 0.1 MHz (the table is in rising order). Keeps ECX.
 next_i: cmp byte [precise],1
         je .p
         mov eax,[curk]
         add eax,500
-        jc .no
         cmp eax,[capk]
-        ja .no
-        call find_le
+        jbe .le
+        mov eax,[capk]                  ; the last step: the highest pair at or below the cap
+.le:    call find_le
         jc .no
         cmp bx,[curi]
-        jbe .no
-        mov [curi],bx
+        ja .set
+        mov bx,[curi]                   ; a gap: the next pair up, if not past the cap
+        inc bx
+        cmp bx,PLL_N
+        jae .no
+        call entry
+        cmp eax,[capk]
+        ja .no
+.set:   mov [curi],bx
         clc
         ret
 .p:     push ecx

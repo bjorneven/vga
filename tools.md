@@ -439,7 +439,7 @@ far its memory goes.
 | --- | --- |
 | (none) | report only: the chip (by PCI ID), the memory size (VBE 4F00h, else CR36) and type (CR36 bits 3-2), the clock as found and the data book range of the chip and memory type; writes nothing |
 | `/S MHz` | load the highest PLL pair at or below MHz (from [src/tools/common/pll.inc](src/tools/common/pll.inc), 50.11 MHz up to the data book maximum + 25 %), read SR10/SR11 back; above the maximum only after a Y on the question |
-| `/T` | step from 50.11 MHz up to the cap in 0.5 MHz steps, test the whole video memory at each (patterns, inverse, alternating bits, a row ping-pong, and the reads and writes across the step), report the highest clean step and a recommended maximum at least 1 % below it, then put the clock found back; the screen is blank while it runs, Esc stops it |
+| `/T` | step from 50.11 MHz up to the cap in 0.5 MHz steps (the next pair up where the table has none within 0.5 MHz, up to 651 kHz above 60 MHz; the last step the highest pair at or below the cap), test the whole video memory at each (patterns, inverse, alternating bits, a row ping-pong, and the reads and writes across the step), report the highest clean step and a recommended maximum at least 1 % below it, then put the clock found back; the screen is blank while it runs, Esc stops it |
 | `/P` | with `/T`: steps of about 0.1 MHz |
 | `/I MHz` | with `/T`: start at MHz |
 | `/A 0` or `/A 1` | with `/S` or `/T`: clear or set SRA bit 7 (2-MCLK writes) for the run |
