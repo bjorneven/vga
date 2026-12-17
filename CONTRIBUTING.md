@@ -59,11 +59,15 @@ and not on others, with nothing changed in between.
 
 What can cause it: at power-on the S3 chip reads a few settings from pins on the board, the
 "strapping pins": among them the memory timing, the bus type and the monitor type. The board maker
-ties each pin high or low with a resistor. On a few boards some of these pins are left unconnected,
-so they read differently on each power-on, and with them the memory timing can change. This is a
-fault of the board, and it is rare: most cards read the same values every time. We have seen it on
-two boards, the ECS VI-941B and the ExpertColor DSP-3364P. A profile records these pins, and
-several profiles from separate power-ons show whether they move.
+ties each pin high or low with a resistor. On some boards some of these pins are left unconnected,
+so they read differently on each power-on. The one that matters is the memory timing (register
+CR68): if it comes up shorter than the memory needs, the memory gives errors. This is a fault of the
+board, but not an unusual one. Three of our seven test boards have floating pins, and on one of
+them, the ECS VI-941B, it is the memory timing that moves; on the other two (the ExpertColor
+DSP-3364P and the ECS VI-940) only pins a PCI card does not use move. And 4 of the 17 Trio64 BIOSes
+we know of write a fixed memory timing at start-up whatever the pins say. Our ROM leaves the timing as the pins set it, so a board with
+floating pins needs a build of its own. A profile records these pins, and several profiles from
+separate power-ons show whether they move.
 
 1. Power the PC off, wait a few seconds, and power it on again. A reset or Ctrl+Alt+Del is not
    enough: the pins are read only when the power comes on.
