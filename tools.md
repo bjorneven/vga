@@ -265,8 +265,10 @@ INFO with `chip sets bits 2-0` (WARN 01 still comes first). INFO also for a mode
 offer or set. Issue #311: on the 2 MB Trio64 cards (VI-941B, DSP-3364P) 107h reads CR54 = 31h. The
 ROM writes 30h once in that mode set (VGALOG /T), as in 112h, which reads back 30h; 107h still read
 31h with 30h written after the mode set (`/O CR54=30`), with clock doubling off (`/O SR18-80`) and
-with 3 refreshes a line (`/O CR3A=17`) (764x_005, CR54TEST.BAT on the share). The chip shows bit 0
-in some state of 107h not yet found; the ROM writes no reserved bit. On the current ROM every line
+with 3 refreshes a line (`/O CR3A=17`) (764x_005, CR54TEST.BAT on the share). Read again at once
+after `fifo_res` writes it with bits 2-0 0, CR54 shows all three set (`cr54w=37` after 31h, `2F`
+after 29h, `47` after 41h: the 107h record of every 2 MB RUNTESTS run since 764p_021, both boards,
+50.11 to 69.80 MHz); the emulator model shows bit 0 only. The chip shows bit 0 in some state of 107h not yet found; the ROM writes no reserved bit. On the current ROM every line
 passes on both chips in the emulator, as on the Trio64V+ cards before #364 (1 MB 765_011, 2 MB 765_012), and on the
 2 MB Trio64 cards every line but 107h, which is INFO. With /V a D:FIF record a mode, its `cr54w=` the
 read after that write (`--` when not made). Routine blocks of `s3_fifo` and `fifo_res`.
