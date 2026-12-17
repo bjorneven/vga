@@ -124,7 +124,8 @@ and CR39, #267); a Trio64V+ strapped for the compatible mode takes an 86c764 ima
 header of [src/rom/vesaparm.py](src/rom/vesaparm.py); S3TESTS checks every packed and direct colour
 mode, against the bound on the Trio64 and against 30h on the Trio64V+ (groups `764` and `765`,
 [tools.md](tools.md)). The data book limit is 60 MHz:
-above it is an overclock of the board (POST-22), and VALIDATE reports it as WARN 02 on its MCLK line.
+above it is an overclock of the board (POST-22), and S3TESTS reports it as WARN 02 on its two MCLK
+lines, INFO with `board max 70000` on the 86C764X up to 70 MHz (T64-MEM-7).
 A change of `MCLK` builds the ROM again (`build/mclk.txt`); `make return-export` needs the same `MCLK`.
 
 `make vbios-test` builds the ROM and runs the rom_test tests on it in the emulator, with the Trio64
