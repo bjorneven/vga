@@ -120,7 +120,7 @@ you need", above) and the profile:
 | `MCLK=` | the memory clock in MHz, 50 to 60 but not 55 to 57; the nearest clock the chip can make is taken (`MCLK=54.9` gives 54.89 MHz, `MCLK=60` 59.96 MHz). Without it, the profile's `build.mclk=`, else the clock in the profile |
 | `OVERCLOCK=1` | allow a clock above 60 MHz, up to 70: beyond the data book, at your own risk (the same as `build.overclock=1` in the file) |
 | `NASM=` | the NASM 3.02 binary, if it is not `nasm/nasm-3.02/nasm` in the checkout ([bios.md](bios.md), "Requirements") |
-| `HARDCODE_CR68=1` | the workaround for floating DRAM timing straps ("Work around floating CR68 straps", below): POST sets the longest RAS precharge and RAS low time (CR68 bits 3-2 = 00b). Off by default; `build.hardcode_cr68=1` in the profile does the same |
+| `HARDCODE_CR68=1` | the workaround for floating DRAM timing straps ("Workaround for a rare hardware issue", below): POST sets the longest RAS precharge and RAS low time (CR68 bits 3-2 = 00b). Off by default; `build.hardcode_cr68=1` in the profile does the same |
 
 **The memory clock.** A higher clock gives the display more memory bandwidth (fewer streaks in video
 playback at high resolutions), but your memory has to take it: its data sheet and `S3_MCLK /T` on
@@ -182,7 +182,7 @@ nothing permanent: the next boot loads the ROM's clock again.
    anything fails or the picture shows errors, go back a step or two (for example `build.mclk=61.5`)
    and build again.
 
-### Work around floating CR68 straps
+### Workaround for a rare hardware issue
 
 A few cards have a hardware fault: strapping pins on the board that should be tied high or low are
 left floating. The chip reads them at power-on into CR68, and bits 3-2 of it set the DRAM timing (the
