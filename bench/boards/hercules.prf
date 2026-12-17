@@ -31,4 +31,5 @@ rom.sum=00
 rom.crc=unknown
 rom.id=unknown
 source=765_035.zip
+build.mclk=50.11
 end=1

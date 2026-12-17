@@ -31,4 +31,6 @@ rom.sum=00
 rom.crc=unknown
 rom.id=unknown
 source=764x_010.zip
+build.mclk=69.8
+build.overclock=1
 end=1

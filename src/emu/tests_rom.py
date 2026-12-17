@@ -29,6 +29,12 @@ Tests
       clock's (MODE-137); 49.9 and 70.1 MHz are refused (POST-22), so are 55,
       56 and 57 MHz (POST-23, MCLK-SKIP).
       Needs NASM and build/fonts (make fonts): without them a SKIP, a FAIL on our ROM
+  rom.image.cr68_build
+      build.py --board with and without --hardcode-cr68 (make profile-rom HARDCODE_CR68=1,
+      issue #435), the 764 and the 765 image from a profile: with it POST's only CR68
+      writes clear bits 3-2 and keep bits 7-4 and 1-0 as strapped, for several straps; no
+      CR37 write; CR58 bit 7 = 0 (POST-18, decision CR68-MAY). Without it POST writes no
+      CR68. Needs NASM and build/fonts (make fonts): without them a SKIP
   rom.image.layers
       generic code touches no extension register: both images built from this source with
       build.py --symbols, POST and the calls of romcompare.py in a mode of each kind; every
@@ -303,6 +309,64 @@ def t_mclk_build(c: Ctx) -> str:
     finally:
         Machine.vram = saved_mb
     return '%d clocks as POST-23, out of range, overclock without the flag and 55-57 MHz refused' % len(table)
+
+
+# t_cr68_build: the straps POST finds in CR68, bits 3-2 at each value, the other bits mixed
+CR68_STRAPS = (0x8D, 0xFF, 0x00, 0x74, 0xA8)
+
+
+def t_cr68_build(c: Ctx) -> str:
+    """build.py --hardcode-cr68: POST writes CR68 bits 3-2 = 00b, the longer RAS precharge and RAS
+    low time, by read-modify-write, and nothing else of CR68 or CR37; CR58 bit 7 = 0 after POST
+    (POST-18 as changed by decision CR68-MAY; post_linear in s3-trio64/post/chip.inc; issue #435).
+    Without the flag POST writes no CR68. Both images, each on its chip's model, built through
+    --board from a profile (PROFILER's key=value lines, make profile-rom)."""
+    nasm = need_nasm()
+    fonts = os.path.join(c.build, 'fonts')
+    if not os.path.isdir(fonts):
+        raise Skip('%s not found (make fonts)' % fonts)
+    build = os.path.join(REPO, 'src', 'rom', 'build.py')
+    saved = Machine.chip
+    runs = 0
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            for chip, model in (('764P', 'trio64'), ('765', 'vplus')):
+                prf = os.path.join(tmp, 'card.prf')
+                with open(prf, 'w') as f:
+                    f.write('profiler=unknown\nformat=1\nbios=ours\nchip=%s\nmclk.khz=50113\nend=1\n' % chip)
+                Machine.chip = model        # vgaemu.CHIPS: trio64 the 86C764, vplus the 86C765
+                for hard in (False, True):
+                    out = os.path.join(tmp, 'card.vbi')
+                    subprocess.run([sys.executable, build, '--nasm', nasm, '--fonts', fonts, '-o', out,
+                                    '--sha', '00000000', '--board', prf] + (['--hardcode-cr68'] if hard else []),
+                                   check=True, capture_output=True)
+                    rom = open(out, 'rb').read()
+                    for strap in CR68_STRAPS:
+                        what = '%s image%s, CR68 strapped %02Xh' % (chip, ' with --hardcode-cr68' if hard else '', strap)
+                        m = Recorder(rom)
+                        m.r['crtc'][0x68] = strap
+                        m.wlog = []
+                        m.post()
+                        writes = [w[2] for w in m.wlog if (w[0], w[1]) == ('CR', 0x68)]
+                        cr37 = [w[2] for w in m.wlog if (w[0], w[1]) == ('CR', 0x37)]
+                        m.wlog = None
+                        check(not cr37, '%s: POST wrote CR37 %s (POST-18)' % (what, ['%02Xh' % v for v in cr37]))
+                        want = strap & 0xF3 if hard else strap
+                        check(m.r['crtc'][0x68] == want, '%s: CR68 = %02Xh after POST, expected %02Xh'
+                              % (what, m.r['crtc'][0x68], want))
+                        if hard:
+                            check(writes and all(v == strap & 0xF3 for v in writes),
+                                  '%s: CR68 writes %s, expected only %02Xh (bits 3-2 = 00b, the rest as'
+                                  ' strapped; POST-18)' % (what, ['%02Xh' % v for v in writes], strap & 0xF3))
+                        else:
+                            check(not writes, '%s: POST wrote CR68 %s (POST-18: only a build with'
+                                  ' --hardcode-cr68 does)' % (what, ['%02Xh' % v for v in writes]))
+                        check(not m.r['crtc'].get(0x58, 0) & 0x80, '%s: CR58 = %02Xh after POST, bit 7 must'
+                              ' be 0 (POST-18, MEM-2)' % (what, m.r['crtc'].get(0x58, 0)))
+                        runs += 1
+    finally:
+        Machine.chip = saved
+    return '%d POSTs: CR68 bits 3-2 written 00b only with --hardcode-cr68, no CR37 write' % runs
 
 
 def t_dmt_timings(c: Ctx) -> str:
@@ -1276,6 +1340,7 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('rom.image.unchanged_by_post', RomTest(t_image), 'rom emu cleanroom clean'),
     ('rom.image.driver_reads', RomTest(t_driver_reads), 'rom vbe emu cleanroom clean'),
     ('rom.image.mclk_build', t_mclk_build, 'rom s3 emu cleanroom clean'),
+    ('rom.image.cr68_build', t_cr68_build, 'rom s3 emu cleanroom clean'),
     ('rom.image.layers', t_layers, 'rom s3 emu cleanroom clean'),
     ('rom.image.listing', t_listing, 'rom emu cleanroom clean'),
     ('rom.image.dmt_timings', t_dmt_timings, 'vbe emu cleanroom clean'),

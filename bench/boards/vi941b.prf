@@ -32,4 +32,5 @@ rom.sum=00
 rom.crc=unknown
 rom.id=unknown
 source=764p_029.zip
+build.mclk=59.96
 end=1

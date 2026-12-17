@@ -555,7 +555,9 @@ does not write; a reader skips it); a value no run shows is `unknown`. CR36, CR3
 out, except `cr68` on a board whose strapping pins float and whose DRAM timing the bench image
 fixes (the ECS VI-941B, CR68 bits 3-2 = 00b, POST-18): there the line is the value to build, not
 the strap as read, and makes `make bench-roms` build it with `--hardcode-cr68`. Any other profile
-builds with `make profile-rom PROFILE=<file> [HARDCODE_CR68=1]`.
+builds with `make profile-rom PROFILE=<file> [HARDCODE_CR68=1]`. The keys PROFILER never writes are
+the build's: `build.mclk` (MHz), `build.overclock=1` above 60 MHz, and `build.mclk_skip=allow` for a
+clock from 55 to 57 MHz, which only the ECS VI-940's bench profile has (a project decision, [bios.md](bios.md)).
 
 ### VGALOG
 

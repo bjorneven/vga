@@ -49,7 +49,11 @@ recommended maximum) or else `mclk.khz`, and `build.overclock=1` for a clock abo
 T64-MEM-7). --mclk (and --overclock) given as well replace both. A profile taken with the card's own
 BIOS (bios= not ours) needs build.mclk or --mclk: its mclk.khz is that BIOS's choice, observed, never
 copied into a build (AGENTS.md, the PROFILER exception). --chip or --speed as well as --board is an
-error.
+error. `build.mclk_skip=allow` lets a board build load a clock from 55 to 57 MHz, which every other
+build refuses (MCLK_SKIP): a project decision for the bench (owner, 17 December 2026), so the ECS
+VI-940 runs its own BIOS's 55.48 MHz in our bench tests; the release images never do. POST still
+leaves SR15 bit 7 = 0 there, which the data book asks to be set with SRA bit 7 when linear
+addressing is used (T64-MEM-4).
 
 --hardcode-cr68 makes POST write CR68 bits 3-2 = 00b, the only value POST-18 allows, for a board whose
 strapping pins float (the ECS VI-941B): NASM gets BOARD_CR68_RAS (post_linear in
@@ -65,7 +69,7 @@ Out: a --pad KB file: the image in each 32 KB block, each copy with a valid chec
 the free space of the image: the bytes between the code and the mode data (NASM's section map).
 """
 from __future__ import annotations
-from typing import NoReturn
+from typing import NamedTuple, NoReturn
 
 import argparse
 import os
@@ -181,10 +185,12 @@ def mclk_sra(mhz: float) -> int:
     return 0x80 if mhz < 57.0 else 0x00
 
 
-def mclk_pll(mhz: float, top: float = MCLK_MAX) -> tuple[int, int]:
+def mclk_pll(mhz: float, top: float = MCLK_MAX, skip_ok: bool = False) -> tuple[int, int]:
     """(SR10, SR11) for the MCLK nearest to mhz (POST-23): M 1-127, N 1-31, R 0-3 (PLL-2), the
     VCO 14.31818 x (M + 2) / (N + 2) in 135-270 MHz (PLL-1, POST-21), the output not above top,
-    MCLK_MAX or with --overclock MCLK_OVERCLOCK (POST-22), and not from 55 to 57 MHz (MCLK_SKIP, POST-23); on equal frequencies the smallest N, then the smallest R. SR10 = R x 20h
+    MCLK_MAX or with --overclock MCLK_OVERCLOCK (POST-22), and not from 55 to 57 MHz (MCLK_SKIP, POST-23)
+    unless skip_ok (a bench profile's build.mclk_skip=allow); on equal frequencies the smallest N,
+    then the smallest R. SR10 = R x 20h
     + N, SR11 = M, bits 7 = 0 (POST-21)."""
     best: tuple[tuple[float, int, int], int, int, int] | None = None
     for n in range(1, 32):
@@ -192,7 +198,7 @@ def mclk_pll(mhz: float, top: float = MCLK_MAX) -> tuple[int, int]:
             for m in range(1, 128):
                 vco = FREF * (m + 2) / (n + 2)
                 f = pll_mhz(m, n, r)
-                if not 135.0 <= vco <= 270.0 or f > top or MCLK_SKIP[0] <= f <= MCLK_SKIP[1]:
+                if not 135.0 <= vco <= 270.0 or f > top or (not skip_ok and MCLK_SKIP[0] <= f <= MCLK_SKIP[1]):
                     continue
                 key = (round(abs(f - mhz), 9), n, r)
                 if best is None or key < best[0]:
@@ -303,19 +309,7 @@ def main() -> None:
         die("--pad must be a multiple of %d KB (32, 64, 128, ...)"
             % (IMAGE_SIZE // 1024))
 
-    if args.board:
-        if args.chip or args.speed:
-            die("--board takes the chip from %s: give no --chip or --speed with it" % args.board)
-        args.chip, mclk, overclock, ours = board(args.board)
-        if args.mclk is None:
-            if not ours:
-                die("%s was taken with the card's own BIOS: its mclk.khz is that BIOS's choice,"
-                    " not ours to copy; give the clock (build.mclk= in the file, --mclk, make MCLK=)"
-                    % args.board)
-            if mclk is None:
-                die("%s: no clock: mclk.khz is not a clock in kHz; give it (build.mclk= in the file,"
-                    " --mclk, make MCLK=)" % args.board)
-            args.mclk, args.overclock = mclk, args.overclock or overclock
+    skip_ok = board_args(args) if args.board else False
     args.chip = args.chip or "764"
     if args.mclk is None:
         args.mclk = MCLK_DEFAULT
@@ -328,10 +322,11 @@ def main() -> None:
             % (args.mclk, MCLK_MAX))
     if not MCLK_MIN <= args.mclk <= top:
         die("--mclk must be %g to %g MHz (POST-22)" % (MCLK_MIN, top))
-    if MCLK_SKIP[0] <= args.mclk <= MCLK_SKIP[1]:
+    if MCLK_SKIP[0] <= args.mclk <= MCLK_SKIP[1] and not skip_ok:
         die("--mclk must not be %g to %g MHz (POST-23, decision MCLK-SKIP: the data book asks for"
-            " SR15 bit 7 there, T64-MEM-4)" % MCLK_SKIP)
-    sr10, sr11 = mclk_pll(args.mclk, top)
+            " SR15 bit 7 there, T64-MEM-4; a bench profile may allow it, build.mclk_skip=allow)"
+            % MCLK_SKIP)
+    sr10, sr11 = mclk_pll(args.mclk, top, skip_ok)
     mhz = pll_mhz(sr11, sr10 & 0x1F, sr10 >> 5)
     nasm = os.path.abspath(args.nasm) if os.sep in args.nasm else args.nasm    # NASM runs in td
 
@@ -411,11 +406,37 @@ def main() -> None:
           " mode data" % (free, free / 1024, IMAGE_SIZE // 1024))
 
 
-def board(path: str) -> tuple[str, float | None, bool, bool]:
-    """The chip code, the MCLK in MHz (build.mclk, else mclk.khz; None when unknown), the overclock
-    flag (build.overclock) and whether the clock may be used: build.mclk, the builder's own, always;
-    mclk.khz only from a profile taken with our ROM (bios=ours). PROFILER's key=value lines; unknown
-    keys are skipped."""
+def board_args(args: argparse.Namespace) -> bool:
+    """--board: the chip, and the MCLK and overclock flag unless --mclk is given, from the profile
+    into args; whether the profile allows 55 to 57 MHz (build.mclk_skip=allow)."""
+    if args.chip or args.speed:
+        die("--board takes the chip from %s: give no --chip or --speed with it" % args.board)
+    prof = board(args.board)
+    args.chip = prof.chip
+    if args.mclk is None:
+        if not prof.ours:
+            die("%s was taken with the card's own BIOS: its mclk.khz is that BIOS's choice,"
+                " not ours to copy; give the clock (build.mclk= in the file, --mclk, make MCLK=)"
+                % args.board)
+        if prof.mclk is None:
+            die("%s: no clock: mclk.khz is not a clock in kHz; give it (build.mclk= in the file,"
+                " --mclk, make MCLK=)" % args.board)
+        args.mclk, args.overclock = prof.mclk, args.overclock or prof.overclock
+    return prof.skip_ok
+
+
+class Board(NamedTuple):
+    """A board profile's build inputs (board())."""
+    chip: str               # the chip code of the image: 764, 765
+    mclk: float | None      # MHz: build.mclk, else mclk.khz; None when unknown
+    overclock: bool         # build.overclock=1
+    ours: bool              # the clock may be used: build.mclk always, mclk.khz only with bios=ours
+    skip_ok: bool           # build.mclk_skip=allow: 55 to 57 MHz allowed (the bench, MCLK_SKIP)
+
+
+def board(path: str) -> Board:
+    """The build inputs of the board profile at path (PROFILER's key=value lines; unknown keys are
+    skipped)."""
     values: dict[str, str] = {}
     with open(path) as f:
         for line in f:
@@ -428,14 +449,15 @@ def board(path: str) -> tuple[str, float | None, bool, bool]:
     if chip not in chips.codes():
         die("%s: chip=%s has no image (%s)" % (path, values.get("chip"), ", ".join(chips.codes())))
     overclock = values.get("build.overclock") == "1"
+    skip_ok = values.get("build.mclk_skip") == "allow"
     if "build.mclk" in values:
         try:
-            return chip, float(values["build.mclk"]), overclock, True
+            return Board(chip, float(values["build.mclk"]), overclock, True, skip_ok)
         except ValueError:
             die("%s: build.mclk=%s is not a clock in MHz" % (path, values["build.mclk"]))
     khz = values.get("mclk.khz", "unknown")
     mclk = int(khz) / 1000 if khz.isdigit() else None
-    return chip, mclk, overclock, values.get("bios") == "ours"
+    return Board(chip, mclk, overclock, values.get("bios") == "ours", skip_ok)
 
 
 def pcir(rom: bytearray) -> int:

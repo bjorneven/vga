@@ -31,4 +31,6 @@ rom.sum=00
 rom.crc=unknown
 rom.id=unknown
 source=764p_028.zip
+build.mclk=55.48
+build.mclk_skip=allow
 end=1

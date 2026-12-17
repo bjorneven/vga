@@ -190,7 +190,7 @@ timings the data book gives, so the memory can only get more time. It costs a li
 bandwidth, and only bits 3-2 are written; the other strapped bits stay as the board sets them.
 
 **Example: the STB Powergraph 64** (Trio64V+, 1 MB 1-cycle EDO). Its straps hold, and with 1 MB it
-stays at the default clock, so the profile alone is enough:
+stays at the default clock (`build.mclk=50.11` in its profile), so the profile alone is enough:
 
 ```
 make profile-rom PROFILE=bench/boards/stb.prf
@@ -200,17 +200,20 @@ This builds `build/profile/rom/stb.vbi`, the Trio64V+ image at 50.11 MHz with no
 sign-on shows `1MB 1-cycle EDO at 50.1MHz`.
 
 **Example: the ECS VI-941B** (Trio64, 2 MB fast page). Its CR68 timing bits float (they read Dh, 4h,
-2h or 0h from boot to boot), and it plays video at 1024x768 with 64K colours clean only at 54.89 MHz:
+2h or 0h from boot to boot), and it needs more than 50.11 MHz for video at 1024x768 with 64K colours:
+it streaked at 50.11 MHz and played clean at 54.89 MHz. Its profile holds `build.mclk=59.96`, the
+clock we chose for it (issue #422):
 
 ```
-make profile-rom PROFILE=bench/boards/vi941b.prf MCLK=54.9 HARDCODE_CR68=1
+make profile-rom PROFILE=bench/boards/vi941b.prf HARDCODE_CR68=1
 ```
 
-This builds `build/profile/rom/vi941b.vbi`, the Trio64 image at 54.89 MHz that writes CR68 bits 3-2 =
-00b at every boot; the sign-on shows `at 54.9MHz, RAS 3.5+4.5` whatever the straps say.
+This builds `build/profile/rom/vi941b.vbi`, the Trio64 image at 59.96 MHz that writes CR68 bits 3-2 =
+00b at every boot; the sign-on shows `at 60.0MHz, RAS 3.5+4.5` whatever the straps say. `MCLK=54.9`
+on the same line builds it at 54.89 MHz instead.
 
 Both profiles are in [bench/boards/](bench/boards/), the profiles of our test cards. `make bench-roms`
-builds a ROM for each of them into `build/bench/rom/`.
+builds a ROM for each of them into `build/bench/rom/`, each at the clock in its profile.
 
 ## Try it in an emulator first
 

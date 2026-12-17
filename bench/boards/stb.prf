@@ -31,4 +31,5 @@ rom.sum=00
 rom.crc=5C639E60
 rom.id=reinVGA-0.9.33-cef60e3a
 source=765_036.zip
+build.mclk=50.11
 end=1

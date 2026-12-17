@@ -100,7 +100,21 @@ VI-941B as examples, is [getting-started.md](getting-started.md), "A ROM for you
 Bench boards: `make bench-roms` builds `build/bench/rom/<board>.vbi` from each test card's profile,
 `bench/boards/<board>.prf` (8.3 names; PROFILER's `key=value` format, [tools.md](tools.md)
 "PROFILER"). A bench profile has a `cr68` line only for a board whose strapping pins float and whose
-timing we fix, the ECS VI-941B, and that image is built with `--hardcode-cr68`.
+timing we fix, the ECS VI-941B, and that image is built with `--hardcode-cr68`. Each profile's
+`build.mclk` is the clock its board runs: the owner's choice of 17 December 2026, each board's own
+BIOS clock from issue #422 (decision MCLK-RANGE: any clock of the data book range is ours to choose
+per board). The 775 profiles hold their clocks for when a Trio64V2/DX image exists; `make
+bench-roms` skips them until then.
+
+| Board | Chip, memory | MCLK | Why |
+| --- | --- | --- | --- |
+| ECS VI-940 | 86C764-P, 1 MB fast page | 55.48 MHz, `build.mclk_skip=allow` | its own BIOS's clock. It lies in the 55-57 MHz range every other build refuses (POST-23, decision MCLK-SKIP); allowing it for this bench profile is a project decision (owner, 17 December 2026), for our bench tests only, never in a release image. POST still leaves SR15 bit 7 = 0 there, which the data book asks to be set with SRA bit 7 when linear addressing is used (T64-MEM-4). The 1 MB VI-940 streaked in video playback at 54.89 MHz before (#254, #284, #305) |
+| ECS VI-941B | 86C764-P, 2 MB fast page | 59.96 MHz, CR68 bits 3-2 = 00b | streaked in 117h at 50.11 MHz and played clean at 54.89; its own BIOS runs 59.96 MHz |
+| ExpertColor DSP-3364P | 86C764X, 2 MB fast page | 69.80 MHz, `build.overclock=1` | its own BIOS's clock, the board overclock of T64-MEM-7; `S3_MCLK /T /A 0` passed every step up to 74.84 MHz |
+| STB Powergraph 64 | 86C765, 1 MB 1-cycle EDO | 50.11 MHz | a 1 MB board; streaked at 54.89 MHz (#378) |
+| Hercules Terminator 64 | 86C765, 2 MB 1-cycle EDO | 50.11 MHz | its own BIOS's clock |
+| Gainward GW503A | 86C775, 2 MB 1-cycle EDO | 50.11 MHz | its own BIOS's clock (no image yet) |
+| ST775C rev C | 86C775, 1 MB 1-cycle EDO | 59.96 MHz | its own BIOS's clock (no image yet) |
 
 Memory clock: `make` builds each chip's image at three memory clocks, named by the clock rounded to
 whole MHz (owner, 15 December 2026; [src/rom/build.py](src/rom/build.py) `MCLK_SPEEDS`, `--speed`):
