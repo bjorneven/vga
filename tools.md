@@ -232,6 +232,12 @@ three runs and the MCLK. In mode 101h with the screen off, the engine fills 8192
 #157 plans for the POST to choose the display FIFO M from; the card runs set its speed classes, so
 nothing is judged. An engine that does not finish within about 27 ms gives `engine did not finish`.
 Routine block of `t_efill` in [src/tools/s3tests/s3tests.asm](src/tools/s3tests/s3tests.asm).
+The /V line `D:EFL` gives CR68, the DRAM timing, as found, not as the strapping. They are the same
+only while the BIOS writes none of it. POST-18 (decision CR68-MAY) lets POST write bits 3-2 = 00b on
+a board whose pins float, and 4 of the 17 Trio64 BIOSes the dirty side ran write one fixed value
+whatever the strapping (spec A POST-18's black-box observation). Our ROM writes none of CR68 today
+(#420). CR58 bit 7 and CR6B are BIOS-programmed, not straps (spec A open question 22, decision
+STRAP-OBS): S3TESTS only compares them with their values at the start of the run.
 In the emulator (`tool.s3tests.engine_fill`) both lines read the same: the model has no memory timing.
 
 Display FIFO M (issue #293): groups `764` (on the Trio64) and `765` (on the Trio64V+), one line

@@ -1068,7 +1068,7 @@ plst6a: dw 0x0601, 0x0E00, 0x0000, 0x2463, 0,  99, 0,  36, 1
 ;   column  32 fills 1 pixel wide and 256 lines high, side by side (8192 pixels). The engine
 ;           lines are 4 KB apart (CR50: 1024 pixels of 2 bytes, CR31 bit 1 = 1 makes 1024 read as
 ;           2048; T32/64 CR50, CR31), more than a DRAM page, so every pixel is an entry cycle: 6-9
-;           MCLKs (T32/64 7.4, by the CR68 timing straps).
+;           MCLKs (T32/64 7.4, by the DRAM timing in CR68 as found).
 ;   row     32 fills 256 pixels wide and 1 line high (8192 pixels, the same bytes in runs of 512):
 ;           page mode cycles, 2 MCLKs each (T32/64 7.4), several pixels a cycle on the 32 or 64 bit
 ;           memory bus. It checks the column result (#157 step 2).
@@ -1085,7 +1085,10 @@ plst6a: dw 0x0601, 0x0E00, 0x0000, 0x2463, 0,  99, 0,  36, 1
 ; not finishing within EF_BOUND PIT counts (about 27 ms; the column run should take 1 to 2 ms).
 ; CR31, CR40, CR50 and SR01 are put back, then mode 03h.
 ; /V: D:EFL mclk= col= row= ok= (the PIT counts of the three runs each, decimal; 1 when all finished)
-; and the registers as found (CR31, CR50, SR01) and CR68 (the DRAM timing straps).
+; and the registers as found (CR31, CR50, SR01) and CR68 as found, the DRAM timing. That is the
+; strapping only while the BIOS writes none of it. POST-18 (decision CR68-MAY) lets POST write bits
+; 3-2 = 00b on a board whose pins float. 4 of the 17 Trio64 BIOSes the dirty side ran write one fixed
+; value whatever the strapping (POST-18's black-box observation). So the line names no strap.
 
 EF_CMDS  equ 32                         ; fills a run
 EF_PX    equ EF_CMDS*256                ; pixels a run

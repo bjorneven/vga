@@ -165,11 +165,11 @@ Each answer has an issue of its own (owner, 17 December 2026).
 | Question | Rule | ROM |
 | --- | --- | --- |
 | Q-2026-11-25-4 | spec A open question 16 (MM81EC and MMFF00 after POST with the boards' own BIOSes, cold and warm; decision MM81EC-OBS) | meets POST-49; MMFF00 after a warm boot following the LPB still open (issue #424) |
-| Q-2026-12-12-2 | POST-49, MODE-153, MODE-162, POST-57 (decision VP-FIFO-5): MM81EC written once at POST, never in a mode set | meets it since #372; citations to update (issue #414); question taken out |
-| Q-2026-12-13-1 | ROM-9, ROM-10 (decision ROM-IBM): "IBM" at 1Eh-20h allowed, not required | meets it; citations to update, ROM-14 not amended (issue #415); question taken out |
-| Q-2026-12-13-2 | POST-23 (decision MCLK-50): the default 50 MHz on every chip | meets it since #378; citations to update (issue #416); question taken out |
+| Q-2026-12-12-2 | POST-49, MODE-153, MODE-162, POST-57 (decision VP-FIFO-5): MM81EC written once at POST, never in a mode set | meets it since #372; citations updated (issue #414, PR #429); question taken out |
+| Q-2026-12-13-1 | ROM-9, ROM-10 (decision ROM-IBM): "IBM" at 1Eh-20h allowed, not required | meets it; citations updated, ROM-14 not amended and read as not covering the mark (owner, issue #415, PR #429); question taken out |
+| Q-2026-12-13-2 | POST-23 (decision MCLK-50): the default 50 MHz on every chip | meets it since #378; citations updated (issue #416, PR #429); question taken out |
 | Q-2026-12-13-3 | spec A open question 21 (c): the boards' own BIOSes leave SRD bits 1-0 = 11b or 10b; POST-36e stands | meets POST-36e; (a), (b), (d) still open (issue #417, #387) |
-| Q-2026-12-14-1 | B0D-1, B101B-1, B12.32-1, VBE-25, VBE-34, readings rows 7 and 10 | meets them; the two IDs to rename in our citations (issue #418); question taken out |
+| Q-2026-12-14-1 | B0D-1, B101B-1, B12.32-1, VBE-25, VBE-34, readings rows 7 and 10 | meets them; the two IDs renamed in our citations (issue #418, PR #429); question taken out |
 | Q-2026-12-14-2 | B0B-8, BDA-10, BDA-11, B00-19 (decision B0B-KEEP) | to change: a mode set of 0Dh-13h writes 0040:0065h and 0040:0066h (issue #411; answer issue #419) |
 | Q-2026-12-14-3 | POST-18 (decision CR68-MAY): CR68 bits 3-2 may be written 00b, bits 7-4 and 1-0 and CR37 never; CR58 bit 7 = 0 | meets it; whether to write CR68 bits 3-2 on the VI-941B is the owner's (issue #420); question taken out |
 | Q-2026-12-15-1 | spec A open question 22 (decision STRAP-OBS): the strapped registers after POST per board | meets POST-14 and POST-18; notes for the 86C775 image (issue #421); question taken out |
@@ -601,7 +601,7 @@ size (reads past it float, as POST-15's row asks for), a rom_test of the answer,
 in the tools that the page above TotalMemory is absent or aliased. If the answer is "remove itself",
 first find out on the test machine with a test ROM what its system BIOS does with a VGA ROM of size 0.
 
-### Q-2026-12-13-1: the ROM's identification and compatibility (open, 13 December 2026)
+### Q-2026-12-13-1: the ROM's identification and compatibility (answered, 17 December 2026)
 
 **Background:** does the identification a video ROM carries, such as the mark Ferraro Table 9.23
 gives at C000:001Eh, affect compatibility? ROM-9 and spec A open question 13 left it out, because
@@ -612,3 +612,10 @@ allows these three bytes in ROM-14's first 320.
 
 **Plan while open:** the ROM keeps the mark; the answer is to name the programs and record the mark
 in the rules.
+
+**Answer:** ROM-9 and ROM-10 (export 89e28ec, decision ROM-IBM, 15 December 2026): the image may
+carry "IBM" at 1Eh-20h, allowed, not required, and it is the one exception to ROM-10's "no BIOS
+vendor name". The answer names no program that tests the mark, and ROM-14 was not amended. The
+owner keeps the mark and accepts the answer (17 December 2026): ROM-14 is read as not covering
+"IBM", which makes none of these boards. The ROM, `rom.image.driver_reads` and bios.md cite it
+(issue #415, PR #429).
