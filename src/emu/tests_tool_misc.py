@@ -1,6 +1,6 @@
-"""tests_tool_misc.py - tool.dacdump, tool.nextname, tool.ddcread, tool.runtests_bat, tool.common: the other tools and what all tools share.
+"""tests_tool_misc.py - tool.dacdump, tool.nextname, tool.ddcread, tool.s3_mclk, tool.runtests_bat, tool.common: the other tools and what all tools share.
 
-DACDUMP, NEXTNAME, DDCREAD and RUNTESTS.BAT; tool.common: rules every tool keeps
+DACDUMP, NEXTNAME, DDCREAD, S3_MCLK and RUNTESTS.BAT; tool.common: rules every tool keeps
 (the summary line and exit code, the S3 locks, no CR6F read).
 
 tests.py runs these tests (its header: every group, the options, how CI splits them).
@@ -21,6 +21,12 @@ Tests
       9 and 10 (I/O port) only on the V2, a SKIP line on the V+ and UV+ (CR6F not read,
       #267); CR38/39/53/5C, SR0D/1C, the 3D4h index and MMFF20 left as found. On the
       Trio32 and Trio64: nothing probed, exit 1
+  tool.s3_mclk.run
+      S3_MCLK.COM (issue #413, from the cleanroom export 89e28ec, where it is MCLK.COM): /H; the
+      report gives the clock POST loaded (SR10/SR11 by the PLL formula) and writes nothing; /S 52 loads the highest pair at or
+      below 52 MHz and reads it back (OK, exit 0); /S 70 /Y above the data book maximum, confirmed
+      by /Y; /T /I 73 /Y steps up to the cap with every step PASS on the model, names a recommended
+      maximum and puts the clock found at the start back. SR08, CR38 and CR39 as found after each
   tool.runtests_bat
       RUNTESTS.BAT read as text: every file it writes zipped and nothing else, the header
       names them, every DOS tool runs (RUNTESTS_NOT_RUN apart), VGALOG /M, /D, /U in turn
@@ -199,8 +205,62 @@ def t_ddcread(c: Ctx) -> str:
         ('monitor', True, False, every), ('none', False, False, ()), ('gated', True, True, gated)))
 
 
+def mclk_khz(sr10: int, sr11: int) -> int:
+    """The MCLK in kHz of an SR10/SR11 pair by the tools' integer formula (pll.inc, VALIDATE pllcalc,
+    PLL-1): (14318 x (M + 2) / (N + 2)) >> R."""
+    n, r, m = sr10 & 0x1F, (sr10 >> 5) & 3, sr11 & 0x7F
+    return (14318 * (m + 2) // (n + 2)) >> r
+
+
+def mclk_run(c: Ctx, com: bytes, args: str) -> tuple[str, tuple[int, int], tuple[int, int]]:
+    """S3_MCLK with args on a fresh machine: (its output, SR10/SR11 before, after). Checks the exit
+    code 0 and that SR08, CR38 and CR39 are as found."""
+    m = c.machine()
+    seq, crtc = m.r['seq'], m.r['crtc']
+    locks = (seq.get(8, 0) & 0x0F, crtc.get(0x38, 0), crtc.get(0x39, 0))
+    before = (seq.get(0x10, 0), seq.get(0x11, 0))
+    r = m.run_com(com, args, name='S3_MCLK.COM', max_insn=4_000_000_000)
+    c.save('S3MCLK%d' % len(args), r)
+    out = bytes(r.stdout).decode('latin1')
+    check(r.exit == ('exit', 0), 'S3_MCLK %s: exit %s, output %r' % (args, r.exit, out[-200:]))
+    check((seq.get(8, 0) & 0x0F, crtc.get(0x38, 0), crtc.get(0x39, 0)) == locks,
+          'S3_MCLK %s: the S3 locks not as found' % args)
+    return out, before, (seq.get(0x10, 0), seq.get(0x11, 0))
+
+
+def t_mclk(c: Ctx) -> str:
+    """S3_MCLK.COM: the report, /S and /T on the model (the tests in this module's header)."""
+    com = c.tool('S3_MCLK.COM')
+    h = c.machine().run_com(com, '/H', name='S3_MCLK.COM')
+    check(h.exit == ('exit', 0) and bytes(h.stdout).startswith(b'S3_MCLK '), '/H: %s' % (h.exit,))
+    out, before, after = mclk_run(c, com, '')
+    check(out.startswith('S3_MCLK '), 'first line %r, expected the version line' % out[:40])
+    khz = mclk_khz(*before)
+    check('Memory clock: %d.%03d MHz' % (khz // 1000, khz % 1000) in out,
+          'report: %r, expected the POST clock %d kHz' % (out, khz))
+    check(after == before, 'the report changed SR10/SR11: %s to %s' % (before, after))
+    out, _, after = mclk_run(c, com, '/S 52')
+    mm = re.search(r'set to (\d+)\.(\d{3}) MHz \(requested 52\.000 MHz, SR10=([0-9A-F]{2}) SR11=([0-9A-F]{2}) '
+                   r'read back\): OK', out)
+    check(mm is not None, '/S 52: no OK line in %r' % out[-300:])
+    assert mm is not None
+    got = int(mm.group(1)) * 1000 + int(mm.group(2))
+    check(after == (int(mm.group(3), 16), int(mm.group(4), 16)) and mclk_khz(*after) == got and 51000 < got <= 52000,
+          '/S 52: %d kHz, SR10/SR11 %s' % (got, after))
+    out, _, after = mclk_run(c, com, '/S 70 /Y')
+    check('Confirmed: /Y given' in out and ': OK' in out and 69000 < mclk_khz(*after) <= 70000,
+          '/S 70 /Y: %r, SR10/SR11 %s' % (out[-300:], after))
+    out, before, after = mclk_run(c, com, '/T /I 73 /Y')
+    steps = re.findall(r'^STEP .* (PASS|FAIL)\r?$', out, re.M)
+    check(steps and set(steps) == {'PASS'}, '/T: steps %s' % steps)
+    check('Recommended max ' in out and 'Restored ' in out and after == before,
+          '/T: %r, SR10/SR11 %s after, %s before' % (out[-300:], after, before))
+    return 'report %d kHz, /S 52 %d kHz, /S 70 /Y, /T %d steps' % (khz, got, len(steps))
+
+
 # the DOS tools of TOOLS.ZIP that RUNTESTS.BAT does not run, with why (t_runtests_bat)
-RUNTESTS_NOT_RUN = {'DACDUMP': 'a bench dump of the DAC by hand; VALIDATE and S3TESTS read the DAC themselves',
+RUNTESTS_NOT_RUN = {'S3_MCLK': 'a bench utility that changes the memory clock (/S, /T); its report alone judges nothing',
+                    'DACDUMP': 'a bench dump of the DAC by hand; VALIDATE and S3TESTS read the DAC themselves',
                     'VGAREGSW': 'the Win32 build of VGAREGS, for a DOS box under Windows'}
 
 
@@ -340,6 +400,7 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('tool.dacdump.run', t_dacdump, 'tools card cleanroom clean'),
     ('tool.nextname.run', t_nextname, 'tools s3 card cleanroom clean'),
     ('tool.ddcread.run', t_ddcread, 'vbe s3 tools card cleanroom clean'),
+    ('tool.s3_mclk.run', t_mclk, 's3 tools card cleanroom clean'),
     ('tool.runtests_bat', t_runtests_bat, 'tools card cleanroom clean'),
     ('tool.common.summary', t_tool_summary, 'tools cleanroom clean'),
     ('tool.common.locks_kept', t_tool_locks, 'tools s3 emu cleanroom clean'),

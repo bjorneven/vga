@@ -26,6 +26,7 @@ in `cleanroom/`) and [cleanroom-facts/s3/](cleanroom-facts/s3/) (`chip-rules.md`
   (`RESULTS\764P_004.ZIP`), for RUNTESTS.BAT;
 - `DDCREAD.COM`: reads a DDC2 monitor's EDID through the serial port register MMFF20 (Trio64V+,
   Trio64V2, Trio64UV+), without a BIOS call;
+- `S3_MCLK.COM`: shows, sets (/S) or tests (/T) the memory clock (SR10/SR11), with the memory size and type;
 - `RUNTESTS.BAT`: runs VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and CGASHOW /R under VGALOG,
   with VGAREGS snapshots, then DDCREAD, and packs the logs into a new archive in `RESULTS`, named by NEXTNAME;
 - `ZIP.EXE`: Info-ZIP for DOS, which `RUNTESTS.BAT` packs the results with;
@@ -98,6 +99,15 @@ the BIOS sets, passing only VGALOG, which RUNTESTS loads. Then the log says
 find and remove it (`MEM /C`), the error goes to stderr too, no test runs and the exit code is 2.
 With `/V` a `D:ENV ENVCHK` record gives the result. The emulator checks it with a resident
 INT 10h hook of its own, alone and behind VGALOG (`tool.validate.environment_check`).
+
+The VGA mode lines (`Mode nnh`, pass 1 and pass 2) compare the AH=1Bh state block with VGATEST's
+records, but not at offsets 20h and 21h (0040:0065h and 0040:0066h, the CGA mode and colour select
+copies) in modes 0Dh-13h: a mode set of those modes leaves both bytes as they were (bios-rules B0B-8,
+BDA-10, BDA-11), and VGATEST's colour and mono runs show there what the mode before left. So the mode
+set (`vmset`, [src/tools/validate/vtshared.inc](src/tools/validate/vtshared.inc)) puts 5Ah into both
+bytes first, and in 0Dh-13h the line expects 5Ah there (fail bit 2, the detail `DS+20=1E(5A)`). Our
+ROM writes the bytes in those modes until issue #411 is fixed, so those seven lines fail bit 2 (the
+suite lists them in `EXPECTED_FAIL`). Ported from the cleanroom export 89e28ec (issue #413).
 
 AH=0Eh text in the 256-colour and direct colour modes (issues #74, #77): one line `AH=0Eh text in
 mode xxxx` for each packed mode at 8 bits a pixel and each direct colour mode the BIOS lists and
@@ -409,6 +419,35 @@ the board's DDC wiring. RUNTESTS.BAT runs it once, last, into `DDCREAD.LOG`.
 
 Example: `DDCREAD > DDCREAD.LOG`
 
+### S3_MCLK
+
+Shows, sets or tests the memory clock (MCLK, SR10/SR11). A bench utility, not a BIOS test: it
+measures what the card's memory takes, whatever ROM is on it. Ported from the cleanroom export
+89e28ec (issue #413), where it is MCLK.COM; renamed S3_MCLK, as it programs the S3 chips' MCLK PLL
+(owner, 17 December 2026). With MCLK-RANGE (spec A POST-22, POST-23) any clock in the chip's data
+book range is ours to choose per board, and the boards' own BIOSes run 50.11 to 69.80 MHz (spec A
+open question 4); S3_MCLK tries a board at another clock without a new ROM image, and `/T` shows how
+far its memory goes.
+
+| Option | Meaning |
+| --- | --- |
+| (none) | report only: the chip (by PCI ID), the memory size (VBE 4F00h, else CR36) and type (CR36 bits 3-2), the clock as found and the data book range of the chip and memory type; writes nothing |
+| `/S MHz` | load the highest PLL pair at or below MHz (from [src/tools/common/pll.inc](src/tools/common/pll.inc), 50.11 MHz up to the data book maximum + 25 %), read SR10/SR11 back; above the maximum only after a Y on the question |
+| `/T` | step from 50.11 MHz up to the cap in 0.5 MHz steps, test the whole video memory at each (patterns, inverse, alternating bits, a row ping-pong, and the reads and writes across the step), report the highest clean step and a recommended maximum at least 1 % below it, then put the clock found back; the screen is blank while it runs, Esc stops it |
+| `/P` | with `/T`: steps of about 0.1 MHz |
+| `/I MHz` | with `/T`: start at MHz |
+| `/A 0` or `/A 1` | with `/S` or `/T`: clear or set SRA bit 7 (2-MCLK writes) for the run |
+| `/D ms` | with `/S` or `/T`: wait ms after each PLL load before the memory is touched (default two BIOS ticks) |
+| `/Y` | answer the question with Y, for a batch file |
+| `/H`, `/?` | the help |
+
+The question goes to stderr and reads the BIOS keyboard (INT 16h), so a redirected stdin cannot
+answer it. Exit code 0 for a report, a clock set and read back, or a `/T` run with a step that
+passed; 1 otherwise. The BIOS loads its own clock again at the next boot. RUNTESTS.BAT does not run
+it (it changes the clock, and `/T` is slow on purpose).
+
+Example: `S3_MCLK /T > MCLKT.LOG`, then `S3_MCLK /S 59.96` and the card run at that clock.
+
 ### VGALOG
 
 A resident logger of INT 10h calls: the mode sets (AH=00h) and VBE 4F01h, 4F02h and 4F06h, written
@@ -612,7 +651,7 @@ that wrote it, as the build line of the ROM's sign-on (`Build reinVGA-0.9.19-<sh
 
 ## Tests
 
-The emulator suite (`src/emu/tests.py`, `make check`) runs DACDUMP, DDCREAD, NEXTNAME, VGAREGS, VGAREGSW,
+The emulator suite (`src/emu/tests.py`, `make check`) runs DACDUMP, DDCREAD, S3_MCLK, NEXTNAME, VGAREGS, VGAREGSW,
 VGASHOW, EGASHOW, CGASHOW, VBESHOW, VGALOG, VALIDATE (`validate.*`) and S3TESTS (`s3tests.*`, one
 result per check) against the ROM, with the tools built in `build/` (`--build`).
 DDCREAD and the 4F15h test `bios.vbe.ddc` run on the model's DDC lines (`Machine.attach_ddc` with a

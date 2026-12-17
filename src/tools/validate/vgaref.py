@@ -19,6 +19,9 @@ records at indices 7 and 10. The other modes use .COL. In mode 0Fh DSTATE.MON su
 records change the active display code at 25h from 07h to 08h and the flags at 2Dh from 27h to
 21h. RBIL tables 00039-00041 define the display codes and flags. POST-42 specifies a colour display
 with grey summing disabled. All other state bytes in the emitted records come from VGATEST.
+VALIDATE does not compare state block 20h and 21h of 0Dh-13h with these records (bios-rules B0B-8):
+a mode set of those modes leaves 0040:0065h/0066h as they were, and VGATEST's two runs show what the
+mode before left there (06h in DSTATE.COL, 07h in DSTATE.MON).
 
 Per entry the generator also writes the mode's memory type, frame rate and the bytes of its video memory
 test; these are the published mode geometry (bios-rules MODE-1 to MODE-16: text, CGA, planar, chain-4
