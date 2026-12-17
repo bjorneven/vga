@@ -85,6 +85,41 @@ governs the use of the fonts and is kept whole with them.
 Options: `VENDOR=0x.... DEVICE=0x....` write another card's PCI IDs into the image, and `PAD=32|64|128` sets the file size in KB, with the image in
 every 32 KB block (one, two or four copies; `make clean` after changing `PAD`).
 
+A ROM for one card: `make profile-rom PROFILE=<file> [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1]`
+builds `build/profile/rom/<file>.vbi` from the card's PROFILER profile (`build.py --board`, issue
+#435): the chip from `chip` (764P and 764X take the 764 image, 765 the 765 image), the memory clock
+from `MCLK=`, else the file's `build.mclk=` (MHz, the builder's own choice, a key PROFILER never
+writes), else `mclk.khz`, which a profile taken with the card's own BIOS cannot give (its clock is
+that BIOS's choice, not copied); above 60 MHz `OVERCLOCK=1` or `build.overclock=1`.
+
+CR68 workaround: `build.hardcode_cr68=1` in the profile (or `HARDCODE_CR68=1`), off by default, is the
+workaround for a hardware fault of a few cards, strapping pins left floating so the DRAM timing in
+CR68 bits 3-2 changes from boot to boot (the ECS VI-941B). POST then writes CR68 bits 3-2 = 00b, the
+longer RAS precharge and RAS low time, and nothing else of CR68 or CR37 (POST-18 as changed by
+decision CR68-MAY; `post_linear`). The profile's `cr68` line is the strap as read and never turns it
+on. Without it the image is the chip's image at that clock.
+`--chip` or `--speed` with `--board` is an error. The guide, with the STB Powergraph 64 and the ECS
+VI-941B as examples, is [getting-started.md](getting-started.md), "A ROM for your card".
+
+Bench boards: `make bench-roms` builds `build/bench/rom/<board>.vbi` from each test card's profile,
+`bench/boards/<board>.prf` (8.3 names; PROFILER's `key=value` format, [tools.md](tools.md)
+"PROFILER"). Every profile has the board's `cr36`, `cr37` and `cr68` as read; only the ECS VI-941B's
+has `build.hardcode_cr68=1`, the CR68 workaround. Each profile's
+`build.mclk` is the clock its board runs: the owner's choice of 17 December 2026, each board's own
+BIOS clock from issue #422 (decision MCLK-RANGE: any clock of the data book range is ours to choose
+per board). The 775 profiles hold their clocks for when a Trio64V2/DX image exists; `make
+bench-roms` skips them until then.
+
+| Board | Chip, memory | MCLK | Why |
+| --- | --- | --- | --- |
+| ECS VI-940 | 86C764-P, 1 MB fast page | 55.48 MHz, `build.mclk_skip=allow` | its own BIOS's clock. It lies in the 55-57 MHz range every other build refuses (POST-23, decision MCLK-SKIP); allowing it for this bench profile is a project decision (owner, 17 December 2026), for our bench tests only, never in a release image. POST still leaves SR15 bit 7 = 0 there, which the data book asks to be set with SRA bit 7 when linear addressing is used (T64-MEM-4). The 1 MB VI-940 streaked in video playback at 54.89 MHz before (#254, #284, #305) |
+| ECS VI-941B | 86C764-P, 2 MB fast page | 59.96 MHz, CR68 bits 3-2 = 00b | streaked in 117h at 50.11 MHz and played clean at 54.89; its own BIOS runs 59.96 MHz |
+| ExpertColor DSP-3364P | 86C764X, 2 MB fast page | 69.80 MHz, `build.overclock=1` | its own BIOS's clock, the board overclock of T64-MEM-7; `S3_MCLK /T /A 0` passed every step up to 74.84 MHz |
+| STB Powergraph 64 | 86C765, 1 MB 1-cycle EDO | 50.11 MHz | a 1 MB board; streaked at 54.89 MHz (#378) |
+| Hercules Terminator 64 | 86C765, 2 MB 1-cycle EDO | 50.11 MHz | its own BIOS's clock |
+| Gainward GW503A | 86C775, 2 MB 1-cycle EDO | 50.11 MHz | its own BIOS's clock (no image yet) |
+| ST775C rev C | 86C775, 1 MB 1-cycle EDO | 59.96 MHz | its own BIOS's clock (no image yet) |
+
 Memory clock: `make` builds each chip's image at three memory clocks, named by the clock rounded to
 whole MHz (owner, 15 December 2026; [src/rom/build.py](src/rom/build.py) `MCLK_SPEEDS`, `--speed`):
 _m50 is 50.11 MHz (SR10/SR11 = 41h/28h, `MCLK_DEFAULT`, POST-23's default input of 50 MHz on every chip,
@@ -331,7 +366,7 @@ AX = 004Fh.
 | Memory clock | Loads the build's `MCLK`, after any running graphics engine command has finished |
 | DRAM initialisation | Before the memory test the DRAM gets eight CAS-before-RAS refresh cycles, the cycle every DRAM sheet of the test cards accepts (POST-41, decision A-1). The chip makes them during horizontal blanking, so POST loads mode 03h's timing (three refresh cycles a line, CR3A bit 2 = 0) and waits for three complete blanking periods on 3DAh bit 0, at most 65536 reads a phase. Up to 0.9.24 POST did eight reads 8 KB apart instead, which only the Vitelic sheets accept (#388). Checked by `rom.post.dram_init` |
 | Memory size | Finds 1, 2 or 4 MB, within each chip's data book limits. Memory-mapped I/O is turned off first (CR53 = 00h, 4AE8h = 0000h): a warm boot after the Windows 98 S3 driver finds CR53 = 10h, and with it A0000h-A7FFFh reaches the graphics engine, not video memory, so a 2 MB card was sized as 1 MB (#330). The old bank fields (CR35 bits 3-0, CR51 bits 3-2) are cleared too: while CR6A is 0 the chip takes the page from them, and a bank a program left there before a warm boot made a 2 MB card read as 1 MB and a 4 MB card as 2 MB (#355). When no size holds, also when less than 1 MB does, the 1 MB code stays and the ROM stays installed and reports nothing: the same sign-on, TotalMemory and mode sets as on a 1 MB card, no beep (POST-62, decision A-5c; A-5b). The emulator checks it with a memory that keeps nothing or 512 KB (`rom.post.memsize_none`, #369) |
-| Sign-on | Three lines: the chip maker, the chip and the version; the chip, its revision, the memory size and type, the memory clock and the DRAM timing the board's strapping set (CR68 bits 3-0: RAS precharge and low time in MCLKs, the CAS stretch; POST never writes it, so a board whose straps float, such as the ECS VI-941B, shows it on every boot); the build (version and commit). Held on screen for about 4 s (73 timer periods), so it can be read also on an LCD that needs a second or two to show the picture after power-on (owner, 13 December 2026; 1.92 s before) |
+| Sign-on | Three lines: the chip maker, the chip and the version; the chip, its revision, the memory size and type, the memory clock and the DRAM timing the board's strapping set (CR68 bits 3-0: RAS precharge and low time in MCLKs, the CAS stretch; POST never writes it, so a board whose straps float, such as the ECS VI-941B, shows it on every boot; its bench image, `make bench-roms`, writes bits 3-2 = 00b before the memory clock); the build (version and commit). Held on screen for about 4 s (73 timer periods), so it can be read also on an LCD that needs a second or two to show the picture after power-on (owner, 13 December 2026; 1.92 s before) |
 | Mode 03h | Sets 80x25 text. Every init call, a warm reset too, runs the whole POST |
 | Registers left | The S3 registers locked again; on the Trio64V+ its extra registers set up as well. POST on the Trio64V+ (the 86c765 images) writes the streams FIFO register MM81EC = 00003000h, its power-on value: all 24 slots to the primary stream, threshold 12, so that a warm boot does not keep an allocation a display driver left (POST-49; spec A open question 16). That is one 32-bit write at A000:81ECh through the Trio64-type MMIO window (CR53 = 10h), with CR40 bit 0 = 1, then CR53 = 00h and CR40 bit 0 = 0 (`post_streams`, [src/rom/s3-trio64/post/s3state.inc](src/rom/s3-trio64/post/s3state.inc)); the register is never read (a dword read there stopped both V+ boards). No mode set writes it, as POST-49 and MODE-153 have it since decision VP-FIFO-5 (15 December 2026, the answer to Q-2026-12-12-2; MODE-162 likewise): ROM 0.9.18 wrote it in every mode set, as MODE-153 then asked (#364, decision VP-FIFO-4), and on the STB Powergraph 64 (1 MB) Windows 98 then locked hard at the login, with the write first in the mode set and with it after CR67, CR54 and CR60 alike; with the write at POST only it logged in (test images on the card, 13 December 2026; issue #372). The Hercules and the VI-940 never locked. That is the evidence of VP-FIFO-5; the Trio64V+ BIOSes of the MODE-153 evidence also write it at POST only. None of MM81EC bits 15-18 is set: the power-on value stays (decision MM81EC-OBS). On a chip that is not a Trio64V+ (`ext_chip_match`, the IDs of the image's profile) the image writes nothing there. The other Streams Processor registers (MM8180-MM81FC) and the LPB (MMFF00) are not written, by POST or by a mode set (POST-49, MODE-162): after a power-on they hold the chip's own values, several of them undefined, and after a warm boot what the last program left (on the STB a reset puts back those that have a power-on value, V+ 21, and keeps the others). Issue #314, after the windowed video crop on the STB Powergraph 64 (#313); question Q-2026-12-06-1, answered by MODE-153 and MODE-162. Checked: S3TESTS group `765` (MM81EC 3000h, and no register with a power-on value changed by AH=00h 03h, 12h, 13h or 4F02h 101h, 8111h, 8114h; the undefined ones, which drift by themselves on the STB, on an INFO line, #325; MMFF00 bit 0 = 0, the LPB off, #424) and the emulator test `chip.streams_kept` |
 | BIOS data | Display combination code 0Bh at 0040:008Ah; the inter-application area 0040:00F0h-00FFh left alone |

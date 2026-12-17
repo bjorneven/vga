@@ -1309,3 +1309,48 @@ VBE-131; chip rules VP-DDC-2.
 whether 11b (or 10b) is allowed, or confirmation that POST-36e's 00h holds there as well; if they may
 be set, whether a mode whose dot clock is above 37.5 MHz needs them cleared, and whether DDC through
 MMFF20 outside 4F15h may fail while they are set.
+
+## Q-2026-12-17-2
+
+**Milestone:** later
+
+**Rules:** POST-18 (decision CR68-MAY), T64-MEM-6, MEM-2, VP-MEM-6, POST-23, POST-45
+
+**Question:** May POST write CR68 bits 3-0 with any value the data books define for them, when the
+value is a build input chosen for one board? We build a ROM for a single card from that card's
+profile, and the builder may know the board's DRAM part and the MCLK the ROM loads. POST-18 now allows
+one write only: bits 3-2 = 00b, the longer RAS precharge and RAS low time. We ask for:
+1. bits 3-2 (RAS precharge, RAS low time): each of 00b, 01b, 10b and 11b, also a shorter timing than
+   the strapping gives, if the DRAM's data sheet allows it at that MCLK;
+2. bits 1-0 (CAS/OE low stretch, WE low delay): each of 00b to 11b. T64-MEM-6 forbids writing
+   them while the T32/64 data book places the field in CR68 in one place and in CR6B in another. Is
+   CR68 bits 1-0 the field on the 86C764-P, the 86C764X and the 86C765 (Trio64V+)?
+3. bits 7-4: may POST write them with data book values: bit 7, the memory data bus size, to match the
+   memory size it finds (32 bits with 1 MB, 64 bits with 2 MB or more), and bits 6-4, the monitor
+   information? Or do they stay as strapped?
+
+What has to hold with such a write: CR58 bit 7 = 0 (MEM-2), and on the Trio64V+ MM81EC bits 15-16 = 0
+(VP-MEM-6)? Must the write come before the memory is sized and used at the MCLK POST loads (POST-23)?
+
+**Observed:** Card runs with the clean ROM:
+- ECS VI-941B (86C764-P, 2 MB fast page, TC514256AJ-70): CR68 bits 3-0 read Dh, 4h, 2h or 0h from
+  boot to boot (the strapping pins float); bits 7-4 float too, 8h in most runs, Ah and Fh in others
+  (CR68 = 80h, ADh, F2h). The DRAM sheet's tRP, tRAS and tRC are
+  met at 50.11 MHz with 0h and 2h and are a little short with Dh and 4h (Q-2026-12-14-3).
+- ExpertColor DSP-3364P (86C764X, 2 MB fast page): CR68 bits 3-0 = Dh on every boot, a deliberate
+  strap (bits 6-4 float: 8Dh in most runs, FDh in others); it ran VALIDATE and S3TESTS with no failure at 50.11 and 69.80 MHz with that timing (764x_010,
+  764x_011), and `S3_MCLK /T` passed every step up to 74.84 MHz.
+- STB Powergraph 64 and Hercules Terminator 64 (86C765): CR68 = FFh on every boot.
+- In the emulator, a build that writes CR68 bits 3-2 = 00b by read-modify-write turns a strapped 8Dh
+  into 81h, with no CR37 write and CR58 bit 7 = 0 (POST-18 as it stands).
+
+**Tried:** T32/64 table 5-2 (CR68 bits 1-0, 2, 3, 6-4 and 7 at PD[23:16]), 7.3 and figure 7-4 notes
+1-3 ("All of these settings in CR68 can be made by power-on strapping of PD[23:16] at reset or by
+programming after reset"), the CR68 description, 6.2, 7.1 and table 4-9 (the same fields in CR6B,
+T64-MEM-6), CR58 (MEM-2); V+ table 5-1, 7.3 ("The settings in CR68 can be made by power-on strapping
+of PD[23:16] at reset. All settings can be changed by programming after reset"), CR68, MM81EC bits
+15-16 (VP-MEM-6); spec A POST-18, decision CR68-MAY, POST-23, POST-45.
+
+**Wanted:** POST-18 changed so that POST may write CR68 bits 3-0, and if the data books allow it
+bits 7-4, with any value the data book defines, as a per-board build input, with the conditions that
+hold for such a write; and T64-MEM-6 settled for CR68 bits 1-0 on the 86C764-P, 86C764X and 86C765.

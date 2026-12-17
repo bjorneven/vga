@@ -7,6 +7,11 @@
 #                 one for the Trio64V+ cards, with VBE/DDC, build.py --chip 765; _m50, _m55 and
 #                 _m60 the memory clock, 50.11, 54.89 and 59.96 MHz, build.py --speed)
 #   make vbios VENDOR=0x10B7 DEVICE=0x9055   (the same for another card's IDs)
+#   make bench-roms   (build/bench/rom/<board>.vbi, one for each bench board profile bench/boards/<board>.prf
+#                      with a chip that has an image: build.py --board)
+#   make profile-rom PROFILE=<file> [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1]   (build/profile/rom/<file>.vbi,
+#                      a ROM for one card from its PROFILER profile: its chip, its MCLK or MCLK=;
+#                      HARDCODE_CR68=1, off by default, writes CR68 bits 3-2 = 00b)
 #   make vbios-test   (build the ROMs, then run the emulator tests in src/emu/rom_test.py: 86c764_m55.vbi
 #                      with the Trio64 model, 86c765_m55.vbi with the Trio64V+ model)
 #   make typecheck   (mypy on our Python code, then src/funclen.py: no function over 120 lines;
@@ -203,6 +208,38 @@ build/video/rein/86c%.vbi build/listing/86c%.lst: src/rom/vga/rom.asm $(ROM_INCS
 
 vbios: $(VBIOS) $(NOTICE)
 
+# the bench boards' images: one build/bench/rom/<board>.vbi for each bench/boards/<board>.prf whose
+# chip has an image (764P, 764X: the 764 image; 765), built from its profile by build.py --board: the
+# chip, the MCLK (build.mclk) and, with build.hardcode_cr68=1 (only the ECS VI-941B, whose strapping
+# pins float), the CR68 write: POST writes CR68 bits 3-2 = 00b (POST-18, issue #435). A profile of a
+# chip with no image is skipped.
+BENCH_CHIPS = $(patsubst src/rom/s3-trio64/%.inc,%,$(wildcard src/rom/s3-trio64/[0-9]*.inc))
+BENCH_PRF = $(shell grep -l -E '^chip=($(subst $(eval) ,|,$(strip $(BENCH_CHIPS))))[A-Z]*$$' bench/boards/*.prf)
+BENCH_ROMS = $(patsubst bench/boards/%.prf,build/bench/rom/%.vbi,$(BENCH_PRF))
+
+build/bench/rom:
+	mkdir -p $@
+
+build/bench/rom/%.vbi: bench/boards/%.prf src/rom/vga/rom.asm $(ROM_INCS) $(ROM_GEN) $(FONTS) build/sha.txt | build/bench/rom nasm-check
+	python3 src/rom/build.py --nasm "$(NASMBIN)" --fonts build/fonts -o $@ --board $< --pad $(PAD)
+
+bench-roms: $(BENCH_ROMS)
+
+# a ROM for one card from its PROFILER profile (bios.md, "A ROM for your card"):
+# make profile-rom PROFILE=STB.TXT [MCLK=54.9] [OVERCLOCK=1] [HARDCODE_CR68=1] builds
+# build/profile/rom/<name>.vbi (the file's name, lower case) with the profile's chip and its MCLK, or
+# MCLK= or the file's build.mclk= (one of them needed with a profile taken with the card's own BIOS;
+# OVERCLOCK=1 or build.overclock=1 above 60 MHz);
+# HARDCODE_CR68=1, or build.hardcode_cr68=1 in the profile (off by default), has POST write CR68 bits
+# 3-2 = 00b, for a board whose strapping pins float (build.py --hardcode-cr68; the profile's cr68 line
+# is the strap as read and never turns it on)
+profile-rom: $(ROM_GEN) $(FONTS) build/sha.txt | nasm-check
+	$(if $(PROFILE),,$(error give the profile: make profile-rom PROFILE=<file> [HARDCODE_CR68=1]))
+	python3 src/rom/build.py --nasm "$(NASMBIN)" --fonts build/fonts \
+	  -o build/profile/rom/$(shell basename "$(PROFILE)" | sed 's/\.[^.]*$$//' | tr A-Z a-z).vbi \
+	  --board "$(PROFILE)" --pad $(PAD) $(if $(MCLK),--mclk $(MCLK)) $(if $(filter 1,$(OVERCLOCK)),--overclock) \
+	  $(if $(filter 1,$(HARDCODE_CR68)),--hardcode-cr68)
+
 # the ROM version a.b.c (src/rom/build.py VERSION): c up by one, once in each pull request that
 # changes src/rom; a and b are set by hand
 rom-bump:
@@ -285,4 +322,4 @@ clean:
 
 FORCE:
 
-.PHONY: coverage all tools nasm-check clean FORCE fonts return-export return-export-test typecheck layers rom-bump rom-compare vbios vbios-test check
+.PHONY: bench-roms profile-rom coverage all tools nasm-check clean FORCE fonts return-export return-export-test typecheck layers rom-bump rom-compare vbios vbios-test check

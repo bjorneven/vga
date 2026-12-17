@@ -548,6 +548,17 @@ Exit code 0, 1 when no Trio64-family chip is found or on an unknown option.
 Example: `PROFILER > STB765.TXT`. [CONTRIBUTING.md](CONTRIBUTING.md) is the guide for the users and
 testers who run it.
 
+The test cards' profiles are kept in `bench/boards/<board>.prf` (8.3 names), the input of
+`make bench-roms` ([bios.md](bios.md), "How to build"). Each comes from a PROFILER run or from the
+results archive named by `source=` (a key PROFILER does not write; a reader skips it), with our ROM
+(`bios=ours`) or, on the 775 boards, the card's own (`bios=vendor`); a value no run shows is
+`unknown`. `cr36`, `cr37` and `cr68` are as read. Any profile builds with `make profile-rom
+PROFILE=<file>`. The keys PROFILER never writes are the build's: `build.mclk` (MHz),
+`build.overclock=1` above 60 MHz, `build.mclk_skip=allow` for a clock from 55 to 57 MHz, which only
+the ECS VI-940's bench profile has (a project decision, [bios.md](bios.md)), and
+`build.hardcode_cr68=1`, the workaround for floating DRAM timing straps, which only the ECS VI-941B's
+has ([getting-started.md](getting-started.md), "Work around floating CR68 straps").
+
 ### VGALOG
 
 A resident logger of INT 10h calls: the mode sets (AH=00h) and VBE 4F01h, 4F02h and 4F06h, written
