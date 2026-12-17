@@ -61,7 +61,9 @@
 ;   D:EFL mclk= col= row= ok= cr31= cr50= sr01= cr68=   S3TESTS engine fill speed (#157): the MCLK
 ;                                     (kHz, decimal), the PIT counts of the three column and the three
 ;                                     row runs (decimal), 1 when every run finished, the registers as
-;                                     found and CR68 (the DRAM timing straps)
+;                                     found and CR68 as found (the DRAM timing; the strapping only
+;                                     while the BIOS writes none of it: POST-18 lets POST write bits
+;                                     3-2 = 00b, and some BIOSes write a fixed value, STRAP-OBS)
 ;   D:FIF mode= cr54= cr54w= cr60= phz= h= v= bpp= banks= mclk= rate= b=   S3TESTS's FIFO M lines
 ;                                     (groups 764, 765; issue #293): the mode, CR54, CR54 read again
 ;                                     after writing it with bits 2-0 0 (Trio64 with them set, #311;
