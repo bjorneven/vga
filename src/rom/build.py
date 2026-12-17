@@ -13,8 +13,8 @@ knows a repeated call by the INT 10h vector (vga/rom.asm init).
 64 KB (--pad 64, the default) or 128 KB (--pad 128, four copies) parts are the usual sockets;
 --pad 32 is a 32 KB part, one copy.
 
---mclk MHz is the memory clock POST loads, 50 to 70 MHz (default 50, both images), never 55 to 57 MHz
-(POST-23, MCLK-SKIP): the PLL setting nearest to it is computed here (mclk_pll, POST-23) and passed to
+--mclk MHz is the memory clock POST loads, 50 to 60 MHz (default 50, both images), never 55 to 57 MHz
+(POST-23, MCLK-SKIP); above 60 MHz, up to 70, only with --overclock (POST-22, T64-MEM-7): the PLL setting nearest to it is computed here (mclk_pll, POST-23) and passed to
 NASM as MCLK_SR10/MCLK_SR11 (s3-trio64/post/chip.inc post_mclk). The display FIFO M of the VESA modes depends
 on the MCLK too, so s3-trio64/vbe/vesaregs.inc is written here for that MCLK (vesaparm.generate) into the
 temporary folder NASM runs in: NASM looks for an include in its current folder before the -i ones
@@ -80,8 +80,11 @@ VERSION_FIELD = 24
 # digits of the SHA and its "+"
 ABC_FIELD = VERSION_FIELD - 10
 PAD_KB = 64
-# the MCLK a build may ask for, in MHz: 50 to 70, 70 the project's limit for an optional build
-# without an overclock flag (POST-22; the data book limit is 60 MHz, MEM-1). The default of both
+# the MCLK a build may ask for, in MHz: 50 to 60, the data book's maximum on the Trio32, Trio64 and
+# Trio64V+ with every memory type (MEM-1, POST-22, decision MCLK-RANGE, 16 December 2026). Above it is
+# an overclock: up to 70 MHz (the ExpertColor DSP-3364P's board overclock, T64-MEM-7) only with
+# --overclock, never by default (POST-22). Nothing below 50 MHz is a project choice: POST-23 asks for
+# no particular clock in the data book range (10 to 60 MHz, MCLK-RANGE). The default of both
 # images is 50 MHz, 50.11 MHz by POST-23 (SR10/SR11 = 41h/28h), the default of every image before
 # 2 December 2026. From then the default was 54.9 MHz, 54.89 MHz (41h/2Ch, owner decision MCLK-55,
 # below the 55-57 MHz range in which the data book asks for SR15 bit 7 with SRA bit 7 when linear
@@ -90,10 +93,11 @@ PAD_KB = 64
 # (the secondary stream running dry), with every display FIFO M tried, so the 765 image went back to
 # 50 MHz (issue #378); the 764 image follows for the same reason (the 1 MB Trio64 cards streaked
 # in video playback at 54.89 MHz, issues #254, #284 and #305). Any MCLK of the range stays a build
-# option for either image (make MCLK=). No MCLK from 55 to 57 MHz is ever loaded:
+# option for either image (build.py --mclk). No MCLK from 55 to 57 MHz is ever loaded:
 # an input there is refused and mclk_pll never picks an output there (POST-23, decision MCLK-SKIP)
 MCLK_DEFAULT = 50.0
-MCLK_MIN, MCLK_MAX = 50.0, 70.0
+MCLK_MIN, MCLK_MAX = 50.0, 60.0
+MCLK_OVERCLOCK = 70.0                           # the most with --overclock (T64-MEM-7)
 MCLK_SKIP = (55.0, 57.0)
 # the three MCLKs make builds each image at, by the speed in the image's name (86c764_m50.vbi,
 # 86c764_m55.vbi, 86c764_m60.vbi), "m" and the MHz rounded to the nearest whole number: m50 gives
@@ -160,10 +164,10 @@ def mclk_sra(mhz: float) -> int:
     return 0x80 if mhz < 57.0 else 0x00
 
 
-def mclk_pll(mhz: float) -> tuple[int, int]:
+def mclk_pll(mhz: float, top: float = MCLK_MAX) -> tuple[int, int]:
     """(SR10, SR11) for the MCLK nearest to mhz (POST-23): M 1-127, N 1-31, R 0-3 (PLL-2), the
-    VCO 14.31818 x (M + 2) / (N + 2) in 135-270 MHz (PLL-1, POST-21), the output not above
-    MCLK_MAX (POST-22) and not from 55 to 57 MHz (MCLK_SKIP, POST-23); on equal frequencies the smallest N, then the smallest R. SR10 = R x 20h
+    VCO 14.31818 x (M + 2) / (N + 2) in 135-270 MHz (PLL-1, POST-21), the output not above top,
+    MCLK_MAX or with --overclock MCLK_OVERCLOCK (POST-22), and not from 55 to 57 MHz (MCLK_SKIP, POST-23); on equal frequencies the smallest N, then the smallest R. SR10 = R x 20h
     + N, SR11 = M, bits 7 = 0 (POST-21)."""
     best: tuple[tuple[float, int, int], int, int, int] | None = None
     for n in range(1, 32):
@@ -171,7 +175,7 @@ def mclk_pll(mhz: float) -> tuple[int, int]:
             for m in range(1, 128):
                 vco = FREF * (m + 2) / (n + 2)
                 f = pll_mhz(m, n, r)
-                if not 135.0 <= vco <= 270.0 or f > MCLK_MAX or MCLK_SKIP[0] <= f <= MCLK_SKIP[1]:
+                if not 135.0 <= vco <= 270.0 or f > top or MCLK_SKIP[0] <= f <= MCLK_SKIP[1]:
                     continue
                 key = (round(abs(f - mhz), 9), n, r)
                 if best is None or key < best[0]:
@@ -243,6 +247,9 @@ def make_parser() -> argparse.ArgumentParser:
                     help="the memory clock POST loads, in MHz, %g to %g but not %g to %g"
                          " (default %g); the nearest PLL setting is taken (POST-23), e.g. 60"
                          " gives 59.96" % (MCLK_MIN, MCLK_MAX, MCLK_SKIP[0], MCLK_SKIP[1], MCLK_DEFAULT))
+    ap.add_argument("--overclock", action="store_true",
+                    help="allow --mclk above the data book's %g MHz, up to %g (POST-22, T64-MEM-7)"
+                         % (MCLK_MAX, MCLK_OVERCLOCK))
     ap.add_argument("--speed", choices=sorted(MCLK_SPEEDS),
                     help="the MCLK by the image's name (MCLK_SPEEDS): m50 is 50.11 MHz, m55 is 54.89"
                          " MHz, m60 is 59.96 MHz; overrides --mclk")
@@ -275,12 +282,16 @@ def main() -> None:
 
     if args.speed:
         args.mclk = MCLK_SPEEDS[args.speed]
-    if not MCLK_MIN <= args.mclk <= MCLK_MAX:
-        die("--mclk must be %g to %g MHz (POST-22)" % (MCLK_MIN, MCLK_MAX))
+    top = MCLK_OVERCLOCK if args.overclock else MCLK_MAX
+    if args.mclk > MCLK_MAX and not args.overclock and args.mclk <= MCLK_OVERCLOCK:
+        die("--mclk %g MHz is above the data book's %g MHz, an overclock: give --overclock too"
+            " (POST-22, MCLK-RANGE)" % (args.mclk, MCLK_MAX))
+    if not MCLK_MIN <= args.mclk <= top:
+        die("--mclk must be %g to %g MHz (POST-22)" % (MCLK_MIN, top))
     if MCLK_SKIP[0] <= args.mclk <= MCLK_SKIP[1]:
         die("--mclk must not be %g to %g MHz (POST-23, decision MCLK-SKIP: the data book asks for"
             " SR15 bit 7 there, T64-MEM-4)" % MCLK_SKIP)
-    sr10, sr11 = mclk_pll(args.mclk)
+    sr10, sr11 = mclk_pll(args.mclk, top)
     mhz = pll_mhz(sr11, sr10 & 0x1F, sr10 >> 5)
     nasm = os.path.abspath(args.nasm) if os.sep in args.nasm else args.nasm    # NASM runs in td
 

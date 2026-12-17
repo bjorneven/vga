@@ -225,7 +225,8 @@ def _mclk_build_runs(c: Ctx, nasm: str, fonts: str, build: str, table: tuple[tup
         out = os.path.join(tmp, 'mclk.vbi')
         for mhz, sr10, sr11, shown, sra7, fifo_m in table:
             subprocess.run([sys.executable, build, '--nasm', nasm, '--fonts', fonts, '-o', out,
-                            '--sha', '00000000', '--mclk', str(mhz)], check=True, capture_output=True)
+                            '--sha', '00000000', '--mclk', str(mhz)] + (['--overclock'] if mhz > 60 else []),
+                           check=True, capture_output=True)
             m = Recorder(open(out, 'rb').read())     # records the sign-on's teletype text
             m.post()
             got = (m.r['seq'][0x10], m.r['seq'][0x11])
@@ -251,7 +252,8 @@ def _mclk_build_runs(c: Ctx, nasm: str, fonts: str, build: str, table: tuple[tup
         try:
             for mhz, fifo_m in ((50, FIFO_M_VPLUS), (70, FIFO_M_VPLUS)):
                 subprocess.run([sys.executable, build, '--nasm', nasm, '--fonts', fonts, '-o', out, '--chip', '765',
-                                '--sha', '00000000', '--mclk', str(mhz)], check=True, capture_output=True)
+                                '--sha', '00000000', '--mclk', str(mhz)] + (['--overclock'] if mhz > 60 else []),
+                               check=True, capture_output=True)
                 m = Recorder(open(out, 'rb').read())
                 m.post()
                 m.far_call(b'\xB8\x02\x4F\xBB\x17\x01\xCD\x10\xF4')
@@ -260,17 +262,22 @@ def _mclk_build_runs(c: Ctx, nasm: str, fonts: str, build: str, table: tuple[tup
                       ' MCLKs, MODE-153)' % (mhz, cr54, want, fifo_m))
         finally:
             Machine.chip = saved
-        for mhz, rule in ((49.9, 'POST-22'), (70.1, 'POST-22'), (55, 'POST-23'), (56, 'POST-23'), (57, 'POST-23')):
+        # refused: below 50 MHz, above 60 without --overclock, above 70 with it (POST-22), and 55-57
+        # MHz with and without it (POST-23)
+        for mhz, flag, rule in ((49.9, '', 'POST-22'), (60.5, '', 'POST-22'), (69.8, '', 'POST-22'),
+                                (70.1, '--overclock', 'POST-22'), (55, '', 'POST-23'), (56, '', 'POST-23'),
+                                (56, '--overclock', 'POST-23'), (57, '', 'POST-23')):
             r = subprocess.run([sys.executable, build, '--nasm', nasm, '--fonts', fonts, '-o', out,
-                                '--mclk', str(mhz)], capture_output=True, text=True)
+                                '--mclk', str(mhz)] + ([flag] if flag else []), capture_output=True, text=True)
             check(r.returncode != 0 and rule in r.stderr,
-                  '--mclk %s: not refused (exit %d, %r)' % (mhz, r.returncode, r.stderr))
+                  '--mclk %s %s: not refused (exit %d, %r)' % (mhz, flag, r.returncode, r.stderr))
 
 
 def t_mclk_build(c: Ctx) -> str:
     """build.py --mclk: the PLL setting of each POST-23 example (spec A) is what POST loads into
-    SR10/SR11, and the sign-on shows its clock; requests outside 50-70 MHz are refused (POST-22), and
-    so are 55, 56 and 57 MHz (POST-23, decision MCLK-SKIP).
+    SR10/SR11, and the sign-on shows its clock; requests outside 50-60 MHz are refused, and above 60
+    MHz build only with --overclock, up to 70 (POST-22, decision MCLK-RANGE, T64-MEM-7); 55, 56 and
+    57 MHz are refused with and without it (POST-23, decision MCLK-SKIP).
     SRA bit 7 (2-MCLK CPU writes) after POST (mode 03h) and after mode 12h is 1 below 57 MHz and 0
     from there on (T32/64 SRA; POST-20; s3-trio64/mode/s3regs.inc; issue #186). The display FIFO M after 4F02h
     105h with 2 MB follows the MCLK (MODE-137: floor(128 x MCLK / (9 x 65.15 MHz)) - 1); in the
@@ -292,7 +299,7 @@ def t_mclk_build(c: Ctx) -> str:
         _mclk_build_runs(c, nasm, fonts, build, table)
     finally:
         Machine.vram = saved_mb
-    return '%d clocks as POST-23, out of range and 55-57 MHz refused' % len(table)
+    return '%d clocks as POST-23, out of range, overclock without the flag and 55-57 MHz refused' % len(table)
 
 
 def t_dmt_timings(c: Ctx) -> str:
