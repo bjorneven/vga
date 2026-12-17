@@ -46,16 +46,23 @@ checked against the SHA-256 in its `<file>_SHA256.txt` in the same release:
 | typecheck | | `make typecheck`: mypy and the function length check ([python-conventions.md](python-conventions.md)) | |
 | tools | | `make build/TOOLS.ZIP`, the DOS tools | `tools-<version>-<shortsha>.zip` |
 | rom | | ROM version check, `make vbios` | `rom-<version>-<shortsha>.zip` |
-| emu-suite (vga), (vbe), (tools) | tools, rom | the emulator suite on the two zips above, one job per domain | `emu-suite-<domain>` (output and logs) |
+| emu-suite (vga 1/2), (vga 2/2), (vbe), (tools) | tools, rom | the emulator suite on the two zips above, one job per domain, vga in two parts | `emu-suite-<tag>`: vga-1, vga-2, vbe, tools (output and logs) |
 
 - typecheck, tools and rom run side by side; emu-suite waits for tools and rom. A mypy error or a
   function over 120 lines fails typecheck, and so the build.
-- emu-suite is three jobs side by side, one per domain (`suite.py --domain`, `DOMAINS`): `vga` (POST,
+- emu-suite is four jobs side by side, one per domain (`suite.py --domain`, `DOMAINS`): `vga` (POST,
   the ROM's own tests, the standard modes and BIOS functions, MDA, CGA and EGA), `vbe` (the VESA BIOS
   and what depends on the memory size) and `tools` (the DOS tools themselves and the negative
   controls of their lines). Each test is in one domain, the first that matches its tags, so the
-  three jobs run what one suite run does (`make check` still runs all of it in one), and a red
+  jobs run what one suite run does (`make check` still runs all of it in one), and a red
   job names the area. One failing job does not cancel the others (`fail-fast: false`).
+- `vga` runs as two jobs, `suite.py --part 1/2` and `--part 2/2`: alone it took 10 minutes against
+  the 4 of `vbe` and `tools` (run 50142893419). Its processes are split by their time
+  (`suite.py SECONDS`), each process, slowest first, to the part with the least time so far, so
+  each process runs in one part. The slowest tests have processes of their own so the parts can
+  balance: `rom.post.signon_timing` (also as `765_signon_timing` on the Trio64V+) and
+  `rom.image.cr68_build`. When the parts drift apart, refresh `SECONDS` from the "ended" lines of
+  a CI run.
 - rom does not run `make vbios-test`: the emulator suite has every rom_test.py test as
   `rom.<name>`, on 86c764_m55.vbi with the Trio64 model and on 86c765_m55.vbi with the Trio64V+ model (the
   765_rom group), so emu-suite runs them on the zip rom published.
@@ -137,7 +144,7 @@ In a pull request, the rom job fails if src/rom changed (its Markdown files apar
 - Only a new failure fails the job: a FAIL, an XPASS (a test now passes: remove its entry), or a
   process that ended without its summary.
 - The results go to the job summary (the table of the groups and the summary line, then failures,
-  unexpected passes and skips, then every result) and to the `emu-suite-<domain>` artifact (`emu-suite.txt`, `emu-logs/`), also when the
+  unexpected passes and skips, then every result) and to the `emu-suite-<tag>` artifact (`emu-suite.txt`, `emu-logs/`), also when the
   suite fails.
 
 ## Coverage
