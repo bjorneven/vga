@@ -30,13 +30,9 @@ TM_MODE     equ 0               ; the mode number (FFh: not a mode)
 TM_ENTRY400 equ 1               ; its parameter table entry at 400 scan lines (TAB-15)
 TM_ENTRY350 equ 2               ; its entry at 350 scan lines
 TM_ENTRY200 equ 3               ; its entry at 200 scan lines
-TM_CGA_MODE equ 4               ; 0040:0065h, the CGA mode select copy (BDA-10 for 00h-07h;
-                                ;   0Dh-13h IBM's, VGATEST DSTATE.COL/.MON offset 20h, as
-                                ;   src/tools/validate/vgaref.inc carries it)
-TM_CGA_PAL  equ 5               ; 0040:0066h, the CGA colour select copy (BDA-11, B0B-8; but 07h
-                                ;   and 0Fh take 30h from VGATEST DSTATE.MON offset 21h, where
-                                ;   B0B-8 gives DSTATE.COL's 48h and 75h: those two .COL records
-                                ;   are not state blocks; issue #389, asked as Q-2026-12-14-2)
+TM_CGA_MODE equ 4               ; 0040:0065h, the CGA mode select copy (BDA-10), or 0: the mode
+                                ;   set leaves 0065h and 0066h as they were (0Dh-13h, B0B-8)
+TM_CGA_PAL  equ 5               ; 0040:0066h, the CGA colour select copy (BDA-11, B0B-8)
 TM_FLAGS    equ 6               ; the memory model and the palette, below
 TM_STATE    equ 7               ; colours, pages and scan lines for AH=1Bh (vga/info/info.inc), below
 TM_ROW      equ 8               ; bytes per row
@@ -94,9 +90,8 @@ ST_PAGES8   equ 0x03
 ; (project choice: 400 is the VGA default, MODE-3). A
 ; graphics mode has one entry whatever the scan line choice (MODE-13), so all three columns
 ; name it: 0Fh and 10h use entries 11h and 12h, those of a VGA with more than 64 KB, and 11h
-; uses 1Ah (TAB-15). The CGA copies of the graphics modes are IBM's state block bytes 20h and
-; 21h (VGATEST DSTATE.COL/.MON offsets 20h, 21h; src/tools/validate/vgaref.inc carries them;
-; 07h and 0Fh: TM_CGA_PAL above, issue #389).
+; uses 1Ah (TAB-15). The CGA copies of 00h-07h are those of BDA-10 and BDA-11; 0Dh-13h have
+; none, as their mode set leaves 0040:0065h and 0040:0066h as they were (B0B-8, decision B0B-KEEP).
 section modedata                ; the mode data sits below the fonts (vga/rom.asm)
 std_modes:
         db 0x00, 0x17, 0x13, 0x00, 0x2C, 0x30, 0, ST_COL16 | ST_PAGES8
@@ -108,13 +103,13 @@ std_modes:
         db 0x06, 0x06, 0x06, 0x06, 0x1E, 0x3F, TM_CGA | TM_CGA_DAC, ST_COL2 | ST_200 | ST_PAGES1     ; 640x200
         db 0x07, 0x19, 0x07, 0x19, 0x29, 0x30, TM_MONO, ST_MONO | ST_PAGES8
         times 5 db 0xFF, 0, 0, 0, 0, 0, 0, 0                                            ; 08h-0Ch: none
-        db 0x0D, 0x0D, 0x0D, 0x0D, 0x1E, 0x3F, TM_PLANAR | TM_CGA_DAC, ST_COL16 | ST_200 | ST_PAGES8 ; 320x200
-        db 0x0E, 0x0E, 0x0E, 0x0E, 0x1E, 0x3F, TM_PLANAR | TM_CGA_DAC, ST_COL16 | ST_200 | ST_PAGES4 ; 640x200
-        db 0x0F, 0x11, 0x11, 0x11, 0x29, 0x30, TM_PLANAR | TM_MONO, ST_MONO | ST_350 | ST_PAGES2     ; 640x350
-        db 0x10, 0x12, 0x12, 0x12, 0x1E, 0x3F, TM_PLANAR, ST_COL16 | ST_350 | ST_PAGES2              ; 640x350
-        db 0x11, 0x1A, 0x1A, 0x1A, 0x1E, 0x3F, TM_PLANAR, ST_COL2 | ST_480 | ST_PAGES1               ; 640x480
-        db 0x12, 0x1B, 0x1B, 0x1B, 0x1E, 0x3F, TM_PLANAR, ST_COL16 | ST_480 | ST_PAGES1    ; 640x480
-        db 0x13, 0x1C, 0x1C, 0x1C, 0x1E, 0x3F, TM_256, ST_COL256 | ST_200 | ST_PAGES1      ; 320x200
+        db 0x0D, 0x0D, 0x0D, 0x0D, 0x00, 0x00, TM_PLANAR | TM_CGA_DAC, ST_COL16 | ST_200 | ST_PAGES8 ; 320x200
+        db 0x0E, 0x0E, 0x0E, 0x0E, 0x00, 0x00, TM_PLANAR | TM_CGA_DAC, ST_COL16 | ST_200 | ST_PAGES4 ; 640x200
+        db 0x0F, 0x11, 0x11, 0x11, 0x00, 0x00, TM_PLANAR | TM_MONO, ST_MONO | ST_350 | ST_PAGES2     ; 640x350
+        db 0x10, 0x12, 0x12, 0x12, 0x00, 0x00, TM_PLANAR, ST_COL16 | ST_350 | ST_PAGES2              ; 640x350
+        db 0x11, 0x1A, 0x1A, 0x1A, 0x00, 0x00, TM_PLANAR, ST_COL2 | ST_480 | ST_PAGES1               ; 640x480
+        db 0x12, 0x1B, 0x1B, 0x1B, 0x00, 0x00, TM_PLANAR, ST_COL16 | ST_480 | ST_PAGES1    ; 640x480
+        db 0x13, 0x1C, 0x1C, 0x1C, 0x00, 0x00, TM_256, ST_COL256 | ST_200 | ST_PAGES1      ; 320x200
 %if $ - std_modes != (TM_LAST + 1) * TM_ROW
 %error "std_modes: one row per mode number 00h-13h"
 %endif
@@ -123,8 +118,8 @@ std_modes:
 ; takes a standard mode's: TM_MODE is the ROM's own AH=00h number (40h for 101h, spec C VBE-45,
 ; decision Q0F; 6Ah for 102h, VBE12 4; 4Bh for 103h, S3M-2; the others 41h-56h, VBE12 3 leaves them
 ; to the BIOS; vesaparm.py), the
-; parameter table columns are 0 (VM_PARMS names the entry), the CGA copies those of 13h in a
-; graphics mode and of 03h in a text mode (project choice). Then:
+; parameter table columns are 0 (VM_PARMS names the entry), the CGA copies none in a graphics
+; mode, as in 13h, and those of 03h in a text mode (project choice). Then:
 VM_NUMBER   equ 8               ; word: the VESA mode number (VBE12 4)
 VM_INFO     equ 10              ; word: its ModeInfoBlock bytes 00h-27h (VBE12 6.3)
 VM_PARMS    equ 12              ; word: its parameter table entry (PT_*, vga/defs.inc)
