@@ -127,8 +127,14 @@ assert len(TAGS) == len(TESTS), 'a test name used twice'
 
 # The tests and checks (Ctx.sub) that are expected to fail on the current ROM level, as fnmatch
 # patterns, with what they need: a FAIL they name is XFAIL, a PASS XPASS. An XPASS fails the run
-# like a FAIL, so a fixed failure has its entry removed and cannot come back unseen. None now.
+# like a FAIL, so a fixed failure has its entry removed and cannot come back unseen.
+_B0B8 = ('a mode set of 0Dh-13h leaves 0040:0065h and 0040:0066h as they were (bios-rules B0B-8, BDA-10, BDA-11, decision B0B-KEEP); the ROM writes them (vga/mode/bda.inc), issue #411')
 EXPECTED_FAIL: dict[str, str] = {
+    'validate.*.mode_0[def]h': _B0B8,
+    'validate.*.mode_0[def]h_after_*': _B0B8,
+    'validate.*.mode_1[0-3]h': _B0B8,
+    'validate.*.mode_1[0-3]h_after_*': _B0B8,
+    'tool.validate.dac_retry': 'its mode 13h case expects WARN 04 alone, and the line also fails bit 2: ' + _B0B8,
 }
 
 
@@ -143,9 +149,14 @@ CHIP_EXPECTED_FAIL: dict[str, dict[str, str]] = {
 
 # The fail bits an EXPECTED_FAIL entry of a VALIDATE result line covers: such a line that fails
 # another bit as well ("FAIL 00C4" where 00C0 is covered) stays a FAIL, so one entry for every VESA
-# mode line hides no new failure of any of them. None now: 4F06h and 4F07h (bits 40h, 80h) are in
-# the ROM, and VALIDATE runs its 4F09h check only on a VBE 2.0 BIOS.
-EXPECTED_BITS: dict[str, int] = {}
+# mode line hides no new failure of any of them. 4F06h and 4F07h (bits 40h, 80h) are in the ROM, and
+# VALIDATE runs its 4F09h check only on a VBE 2.0 BIOS. The B0B-8 lines: the state block (fail 2) only.
+EXPECTED_BITS: dict[str, int] = {
+    'validate.*.mode_0[def]h': 0x0002,
+    'validate.*.mode_0[def]h_after_*': 0x0002,
+    'validate.*.mode_1[0-3]h': 0x0002,
+    'validate.*.mode_1[0-3]h_after_*': 0x0002,
+}
 
 
 # The SKIPs a run on our ROM may give, as fnmatch patterns over "<test or check>: <reason>", each with

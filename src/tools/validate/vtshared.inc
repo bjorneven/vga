@@ -305,9 +305,14 @@ pvchk:  cmp word [pvax],0x004F
 
 
 ; Mode set of the current entry [ent], as vga_one makes it: in pass 2 first the VESA mode pvset
-; chose ([pvmode], none when 0), for a 350-line entry AH=12h BL=30h AL=01h, then AH=00h, then the
-; tool's hook (mset_hook: S3TESTS unlocks the S3 registers, VALIDATE does nothing). Also the second
-; try of a DAC check (dac_mode). In: [ent], [pass], [pvmode]. Keeps all registers.
+; chose ([pvmode], none when 0), for a 350-line entry AH=12h BL=30h AL=01h, then BDAMARK into
+; 0040:0065h and 0040:0066h, then AH=00h, then the tool's hook (mset_hook: S3TESTS unlocks the S3
+; registers, VALIDATE does nothing). A mode set of 00h-07h writes both bytes, one of 0Dh-13h leaves
+; them as they were (bios-rules B0B-8, BDA-10, BDA-11), so vga_one finds the marker there in those
+; modes. Also the second try of a DAC check (dac_mode). In: [ent], [pass], [pvmode]. Keeps all
+; registers.
+
+BDAMARK equ 0x5A                        ; the value vmset puts in 0040:0065h and 0040:0066h (B0B-8)
 
 vmset:  pusha
         call pvmset                     ; pass 2: the VESA mode pvset chose, its 4F02h result in [pvax]
@@ -318,7 +323,12 @@ vmset:  pusha
         mov bl,0x30
         int 0x10
         mov si,[ent]
-.s400:  movzx ax,byte [si]
+.s400:  push es
+        push word 0x40
+        pop es
+        mov word [es:0x65],BDAMARK*0x101 ; 0040:0065h, 0066h: the marker (B0B-8)
+        pop es
+        movzx ax,byte [si]
         int 0x10
         call mset_hook
         popa

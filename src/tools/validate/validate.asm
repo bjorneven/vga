@@ -23,7 +23,8 @@
 ;   Phase 1: the 8-bit checksum of C000:0000-7FFF, the VGA mode-set clear, font load, mode 13h/text/
 ;     planar scrolls, AH=09h and the INFO timing lines.
 ;   Phase 2: the IBM reference comparisons of every VGA mode (62 registers + AH=1Bh blocks per mode,
-;     the DAC), the BIOS function tests, every listed VESA mode banked and linear, the VBE 2.0
+;     the DAC; in 0Dh-13h state block offsets 20h/21h against the marker vmset puts in, B0B-8: FAIL 2
+;     on the current ROM, which writes 0040:0065h/0066h there, issue #411), the BIOS function tests, every listed VESA mode banked and linear, the VBE 2.0
 ;     functions, AH=0Eh text in every packed and direct colour mode (issues #74, #77, dtext: all PASS
 ;     on the current ROM, WARN 1 on a BIOS that draws nothing there with D2 = 0) and the other output
 ;     calls there (issue #74, doone: all PASS on the current ROM, SKIP where D2 = 0), the bench
@@ -1109,7 +1110,12 @@ vga_pass:
 ;   1  MISC, FEAT or CRTC register (CR00-18) differs from IBM: the 27 places vgamask marks, the
 ;      registers VGATEST's tables give (detail lines show which); VGATEST gives no sequencer,
 ;      attribute or graphics controller values, so those are not compared (leak review, 21 Nov 2026)
-;   2  AH=1Bh state block differs from IBM (bit 4 of +2Dh ignored), or AH=0Fh mode/columns/page wrong
+;   2  AH=1Bh state block differs from IBM (bit 4 of +2Dh ignored), or AH=0Fh mode/columns/page wrong;
+;      in 0Dh-13h offsets 20h and 21h (0040:0065h, 0040:0066h) must hold the marker BDAMARK that vmset
+;      puts in before the mode set: a mode set of those modes leaves both bytes as they were (B0B-8,
+;      BDA-10, BDA-11, decision B0B-KEEP). Source: VGATEST itself; its colour and mono runs give
+;      different values for the same modes there (1Eh/3Fh, set by 06h, the mode before 0Dh in
+;      DSTATE.COL; 29h/30h, set by 07h, in DSTATE.MON)
 ;   4  (not used since issue #253: an S3 extension still on is S3TESTS's line of the mode)
 ;   8  measured refresh more than 1.5 Hz from the reference (70 Hz, 60 Hz for 11h/12h)
 ;   10 memory test of the mode's video memory failed
@@ -1185,7 +1191,17 @@ vga_one:
         mov bl,4
 .dl:    mov al,[si]
         mov ah,[di]
-        cmp bl,0x2D
+        cmp bl,0x20                     ; 20h/21h (0040:0065h/0066h) in 0Dh-13h: the marker vmset
+        jb .dk                          ; put in before the mode set, kept (B0B-8); VGATEST's
+        cmp bl,0x21                     ; records there are what the mode before them left
+        ja .dk
+        push si
+        mov si,[ent]
+        cmp byte [si],0x0D
+        pop si
+        jb .dk
+        mov ah,BDAMARK
+.dk:    cmp bl,0x2D
         jne .dc
         and ax,0xEFEF                   ; bit 4 cursor emulation flag: reporting detail
 .dc:    cmp al,ah
@@ -1206,9 +1222,9 @@ vga_one:
 .dkn:   WARNB 1                         ; mode 10h and 0Fh: the 8x14 font of the 350-line modes
         jmp .dn                          ; is missing, the 8x16 font gives 21 rows / 16 lines (known)
 .dfl:   push bx
+        mov bh,ah                       ; expected (the marker at 20h/21h in 0Dh-13h)
         mov ah,bl
         mov bl,al
-        mov bh,[di]
         mov al,6
         call mm_add
         pop bx
