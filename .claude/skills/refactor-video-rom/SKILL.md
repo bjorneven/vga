@@ -106,7 +106,8 @@ The rules are in src/rom/CLAUDE.md ("Layers: generic, family, chip"). The move i
   values"). A new hook or value goes into the contract in the same commit, with its registers.
 - `make layers` (src/rom/layers.py, in `make check` and CI) checks the source;
   `rom.image.layers` (src/emu/layercheck.py) checks what runs: no extension register touched by
-  generic code. The suite runs the 765 image on the Trio64 model too (`765_on_764`).
+  generic code. The suite runs the 765 image on the Trio64 model (`765_on_764`) and the 764 image on the
+  Trio64V+ model (`764_on_765`) too.
 - A frame that generic code and the family share has the generic locals first, the family's
   below a `*_CHIP` mark, its size a family value (`VESA_CHIP_LOCALS`, `DDC_CHIP_LOCALS`).
 - What is left for a second family: the VESA modes' AH=00h numbers (S3M-4) are generated into
