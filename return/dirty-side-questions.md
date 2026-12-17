@@ -1354,3 +1354,49 @@ of PD[23:16] at reset. All settings can be changed by programming after reset"),
 **Wanted:** POST-18 changed so that POST may write CR68 bits 3-0, and if the data books allow it
 bits 7-4, with any value the data book defines, as a per-board build input, with the conditions that
 hold for such a write; and T64-MEM-6 settled for CR68 bits 1-0 on the 86C764-P, 86C764X and 86C765.
+
+## Q-2026-12-17-3
+
+**Milestone:** later
+
+**Rules:** T64-MEM-1, T64-MEM-4, T64-MEM-6, T64-MEM-8, MEM-1, MEM-2, POST-18, POST-20, POST-23,
+MODE-135, MODE-137
+
+**Question:** On the ECS VI-941B (86C764-P, 2 MB fast page on the 64-bit memory bus,
+TC514256AJ-70) at an MCLK of 59.96 MHz, what may a program read in the memory and display FIFO
+registers after POST and after INT 10h AX=4F02h BX=0114h (800x600, 16 bits a pixel), and with which
+of them is the picture free of pixel errors under Windows 98 at 800x600 in 16-bit colour? We ask
+for the values the board's own BIOS leaves there, as rule text:
+1. CR54 (display FIFO M) and CR60 (display FIFO N);
+2. CR58 bit 7 (RAS precharge adjust);
+3. CR68 bits 3-0 (RAS precharge, RAS low time, CAS/OE stretch and WE delay) and bit 7 (memory data
+   bus size);
+4. SR0A bit 7 (2-MCLK CPU writes) and SR15 bit 7 (2-MCLK memory writes);
+5. does that BIOS show the same pixel errors (Observed) in that mode, or a clean picture?
+
+**Observed:** Card runs with the clean ROM on the ECS VI-941B, Windows 98 SE with its S3 Trio32/64
+PCI driver at 800x600 in 16-bit colour (High Color):
+- At 59.96 MHz (SR10/SR11 = 42h/41h) with SR0A bit 7 = 0, SR15 bit 7 = 0, CR58 bit 7 = 0, CR60 = FFh,
+  CR68 = 80h (bits 3-2 written 00b by the board build, bits 1-0 = 00b as strapped) and CR54 M = 9 in
+  114h: single pixels of wrong colour in white areas next to black text and icon edges, magenta and
+  cyan (white with red or upper green bits lost; no yellow seen), vertical magenta lines in fixed
+  columns through a dialog, and a dotted trail left on the desktop where a window was dragged. The
+  errors stay in the picture, so they are in video memory, not only in the display read-out.
+- The same build with CR54 M = 7 in 114h (the value for 50.11 MHz), everything else as above: fewer
+  errors, cyan in text labels and icons.
+- At 50.11 MHz (SR10/SR11 = 41h/28h, SR0A bit 7 = 1, M = 7 in 114h), everything else as above: no
+  errors.
+- VALIDATE (EGA 28, VGA 44, VBE 75) and S3TESTS (102) pass with no failure at 59.96 MHz (764p_030).
+- The data sheet of the TC514256AJ-70 gives tPC 40 ns; the Trio64's page mode cycle is 2 MCLKs
+  (T64-MEM-8), 33.4 ns at 59.96 MHz, and no register lengthens it. CR68 bits 3-0 = 0h meet tRP 50,
+  tRAS 70 and tRC 130 ns at 59.96 MHz (3.5 + 4.5 MCLKs).
+
+**Tried:** T32/64 7.3, 7.4, table 5-2 (CR68 at PD[23:16]: bits 1-0 "must be measured for each
+design"), CR54, CR58, CR60, CR68, SRA, SR15; spec A POST-18 (decision CR68-MAY), POST-20, POST-23;
+spec B MODE-135, MODE-137; chip rules T64-MEM-1, T64-MEM-4, T64-MEM-6, T64-MEM-8, MEM-1, MEM-2;
+Q-2026-12-17-2 (whether POST may write CR68 bits 3-0).
+
+**Wanted:** rule text naming the values of CR54, CR60, CR58 bit 7, CR68 bits 7 and 3-0, SR0A bit 7
+and SR15 bit 7 a program reads on this board after POST and after the 114h mode set at 59.96 MHz,
+and whether the picture is clean there; or, if the values do not explain a clean picture, which
+other register a BIOS must set for 2 MB of fast page memory on the 64-bit bus at that clock.
