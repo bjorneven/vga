@@ -88,8 +88,9 @@ _m60 gives the display more bandwidth and the CPU's writes less. A 1 MB card tak
 card that streaks in video playback at 1024x768 with 64K colours takes _m55 (the VI-941B played
 clean only at 54.89 MHz, not at 50.11 or 51.90); _m60 is for memory and boards that take it. Each
 DRAM's data sheet sets the limit: two MCLKs a page mode cycle (T32/64 7.4) against its tPC. make
-check and CI test the _m55 images. `build.py --mclk` builds any clock of 50 to 70 MHz but
-not 55 to 57: it takes the PLL setting nearest to it (spec A POST-23), so `--mclk 60` gives 59.96 MHz
+check and CI test the _m55 images. `build.py --mclk` builds any clock of 50 to 60 MHz but
+not 55 to 57. Above the data book's 60 MHz is an overclock: `--mclk` up to 70 MHz (the ExpertColor
+DSP-3364P's own clock, T64-MEM-7) builds only with `--overclock` (POST-22, decision MCLK-RANGE). It takes the PLL setting nearest to it (spec A POST-23), so `--mclk 60` gives 59.96 MHz
 (42h/41h). 50.11 MHz was the default of every image
 before 2 December 2026. From then the default was 54.9 MHz, 54.89 MHz (41h/2Ch, owner decision
 MCLK-55), up to ROM 0.9.20 in the 765 image and 0.9.22 in the 764 image. The 765 image went back to 50 MHz by the owner's decision of 13 December 2026 (issue
