@@ -23,8 +23,61 @@ To help without flashing anything, profile your card with PROFILER and send us t
 - For a real card: an EEPROM programmer for parallel ROM chips like the card's own, and a spare 64 KB
   (512 Kbit) EEPROM or EPROM, so the card's own chip is kept as it is
   ([docs/flashing.md](docs/flashing.md)).
-- To build from source: NASM 3.02, Python 3.12 or later, `zip` for the tools archive, and network
-  access to GitHub for the first build (the fonts, [bios.md](bios.md)).
+- To build from source: NASM 3.02 ("Get NASM 3.02", below), Python 3.12 or later, `zip` for the tools
+  archive, and network access to GitHub for the first build (the fonts, [bios.md](bios.md)).
+
+## Get NASM 3.02
+
+The ROM and the tools build with NASM 3.02 and no other version: the build checks it and stops with
+`NASM 3.02 needed` otherwise. Most systems' packages have another version. First get the source of
+this project:
+
+```
+git clone https://github.com/reinvga/vga.git
+cd vga
+```
+
+**Windows and macOS:** NASM's own build of 3.02.
+
+1. Download the zip for your system from nasm.us into the `vga` folder:
+   - Windows: [`nasm-3.02-win64.zip`](https://www.nasm.us/pub/nasm/releasebuilds/3.02/win64/nasm-3.02-win64.zip)
+   - macOS: [`nasm-3.02-macosx.zip`](https://www.nasm.us/pub/nasm/releasebuilds/3.02/macosx/nasm-3.02-macosx.zip)
+2. Unzip it there. It unpacks to a folder `nasm-3.02` with the binary in it:
+
+   ```
+   unzip nasm-3.02-win64.zip       (Windows: nasm-3.02/nasm.exe)
+   unzip nasm-3.02-macosx.zip      (macOS:   nasm-3.02/nasm)
+   ```
+
+3. Point the build to that binary with `NASM=` on every `make` command:
+
+   ```
+   make profile-rom PROFILE=MYCARD.TXT NASM=nasm-3.02/nasm.exe     (Windows)
+   make profile-rom PROFILE=MYCARD.TXT NASM=nasm-3.02/nasm         (macOS)
+   ```
+
+   `nasm-3.02/nasm -v` (`nasm-3.02/nasm.exe -v` on Windows) must print `NASM version 3.02`. If macOS
+   refuses to run a downloaded program, `xattr -d com.apple.quarantine nasm-3.02/nasm` allows it.
+
+**Linux on x86-64:** use the NASM 3.02 the project builds with, a prebuilt
+`nasm-3.02-linux-x86_64.tgz`. It is in the [`ci_files` release](https://github.com/reinvga/vga/releases/tag/ci_files) of this
+repository, with its SHA-256 in `nasm-3.02-linux-x86_64_SHA256.txt`.
+
+1. Download the tarball and its checksum into the `vga` folder, and check it:
+
+   ```
+   curl -LO https://github.com/reinvga/vga/releases/download/ci_files/nasm-3.02-linux-x86_64.tgz
+   curl -LO https://github.com/reinvga/vga/releases/download/ci_files/nasm-3.02-linux-x86_64_SHA256.txt
+   sha256sum -c nasm-3.02-linux-x86_64_SHA256.txt
+   ```
+
+   `sha256sum` must print `nasm-3.02-linux-x86_64.tgz: OK`. With the GitHub CLI,
+   `gh release download ci_files -R reinvga/vga -p 'nasm-3.02-linux-x86_64*'` downloads both.
+
+2. Leave the tarball where it is. The first `make` checks its SHA-256 again, unpacks it to
+   `nasm/nasm-3.02/nasm` and uses it from then on; `make clean` keeps both. `NASM=` is then optional:
+   `NASM=nasm/nasm-3.02/nasm` names the same file. To check it, `nasm/nasm-3.02/nasm -v` after the
+   first build prints `NASM version 3.02`.
 
 ## Which ROM image
 
@@ -35,10 +88,129 @@ card that needs the bandwidth, such as for video playback at 1024x768 with 64K c
 MHz) only for a card whose memory takes it (its data sheet; "Memory clock" in [bios.md](bios.md)).
 In an emulator any one does.
 
+If none of them fits your card, build one for it ("A ROM for your card", below).
+
 A Trio64V+ can be strapped on the board (CR6F bit 0) to run as a Trio64. Such a card needs our
 Trio64 image, `86c764_m50.vbi` or `86c764_m55.vbi`. This does not appear to be common. If your card calls itself a Trio64
 at boot but the chip on the board is labeled Trio64V+ (86C765), this may be your card: use the
 Trio64 image. Check this with the card's original BIOS.
+
+## A ROM for your card
+
+`make profile-rom` builds a ROM for one card from its PROFILER profile: the right chip, the memory
+clock you choose and, if your board needs it, a fixed DRAM timing. You need the build tools ("What
+you need", above) and the profile:
+
+1. On the card, run PROFILER and keep its output: `PROFILER > MYCARD.TXT` (CONTRIBUTING.md,
+   "Profile your card with PROFILER"). With our ROM on the card the profile has the memory clock
+   our ROM ran (`bios=ours`); with the card's own BIOS you must give the clock yourself
+   (`build.mclk=` in the file, or `MCLK=`; "Find the highest memory clock", below).
+2. Copy the file to the build machine and run:
+
+   ```
+   make profile-rom PROFILE=MYCARD.TXT [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1]
+   ```
+
+   The ROM is `build/profile/rom/mycard.vbi`. Burn it as any other image
+   ([docs/flashing.md](docs/flashing.md)); the sign-on shows the memory clock and the DRAM timing.
+
+| Option | Meaning |
+| --- | --- |
+| `PROFILE=` | the PROFILER profile (required) |
+| `MCLK=` | the memory clock in MHz, 50 to 60 but not 55 to 57; the nearest clock the chip can make is taken (`MCLK=54.9` gives 54.89 MHz, `MCLK=60` 59.96 MHz). Without it, the profile's `build.mclk=`, else the clock in the profile |
+| `OVERCLOCK=1` | allow a clock above 60 MHz, up to 70: beyond the data book, at your own risk (the same as `build.overclock=1` in the file) |
+| `NASM=` | the NASM 3.02 binary, if it is not `nasm/nasm-3.02/nasm` in the checkout ([bios.md](bios.md), "Requirements") |
+| `HARDCODE_CR68=1` | POST sets the DRAM timing to the longest RAS precharge and RAS low time (CR68 bits 3-2 = 00b). Off by default |
+
+**The memory clock.** A higher clock gives the display more memory bandwidth (fewer streaks in video
+playback at high resolutions), but your memory has to take it: its data sheet and `S3_MCLK /T` on
+the card ([tools.md](tools.md), "S3_MCLK") tell you how far it goes. 50.11 MHz is the safe default.
+
+### Find the highest memory clock
+
+S3_MCLK, in the tools zip, tests the card's whole video memory at one clock after another and tells
+you the highest that passed. It runs with any ROM on the card, ours or the card's own, and changes
+nothing permanent: the next boot loads the ROM's clock again.
+
+1. Boot plain DOS (no Windows, no memory manager that maps the video memory) and run:
+
+   ```
+   S3_MCLK /T /A 0 > MCLKT.LOG
+   ```
+
+   `/T` steps from 50.11 MHz upward in 0.5 MHz steps (`/P` for steps of about 0.1 MHz) and tests the
+   memory at each. `/A 0` tests with the 3-MCLK CPU writes a ROM above 57 MHz sets, so the result
+   holds for the ROM you will build. The screen stays blank while it runs; Esc stops it. If you are
+   going to build with `HARDCODE_CR68=1`, run it on a ROM built that way, since the DRAM timing
+   changes how fast the memory can go.
+2. Read the end of `MCLKT.LOG`. Use the `Recommended max` line, not `Highest`: it is at least 1 %
+   below the highest step that passed, as a margin. Say the run ends with:
+
+   ```
+   Highest 63.011 MHz
+   Recommended max 62.300 MHz
+   ```
+
+   So 62.3 MHz is the clock to build.
+3. Put that clock in your profile. Open `MYCARD.TXT` in a text editor and add two lines before
+   `end=1`:
+
+   ```
+   build.mclk=62.3
+   build.overclock=1
+   ```
+
+   `build.mclk` is the clock in MHz the ROM loads at every boot; leave `mclk.khz` as PROFILER wrote
+   it. `build.overclock=1` is needed because 62.3 MHz is above the data book's 60 MHz; below 60 MHz
+   leave it out. A clock from 55 to 57 MHz is refused (the chip needs settings there that our ROM
+   does not use); take one just below 55 instead. The build goes up to 70 MHz.
+4. Build the ROM again from a clean tree, with your NASM 3.02 ("Get NASM 3.02", above):
+
+   ```
+   make clean
+   make profile-rom PROFILE=MYCARD.TXT NASM=nasm/nasm-3.02/nasm
+   ```
+
+   `make clean` empties `build/` but keeps the NASM tarball and `nasm/`, so the same `NASM=` works
+   after it. On Windows use `NASM=nasm-3.02/nasm.exe`, on macOS `NASM=nasm-3.02/nasm` ("Get NASM
+   3.02", above).
+
+   The build prints the clock it took, the nearest the chip can make:
+   `build.py: MCLK 62.28 MHz (asked 62.3), ...`. The sign-on shows it at every boot (`at 62.3MHz`,
+   to one decimal).
+5. Burn the ROM, boot, and run RUNTESTS.BAT ([tools.md](tools.md), "Your first test run"). If
+   anything fails or the picture shows errors, go back a step or two (for example `build.mclk=61.5`)
+   and build again.
+
+**HARDCODE_CR68.** CR68 bits 3-2 come from strapping pins on the board, read at power-on. On some
+boards those pins float, so the DRAM timing changes from boot to boot. Run PROFILER after several
+real power-offs (CONTRIBUTING.md, "Optional: profile it after several power-ons"): if `cr68` bits 3-2
+differ between the files, set `HARDCODE_CR68=1`. It is safe on any board: 00b is the longer of the
+timings the data book gives, so the memory can only get more time. It costs a little memory
+bandwidth, and only bits 3-2 are written; the other strapped bits stay as the board sets them.
+
+**Example: the STB Powergraph 64** (Trio64V+, 1 MB 1-cycle EDO). Its straps hold, and with 1 MB it
+stays at the default clock, so the profile alone is enough:
+
+```
+make profile-rom PROFILE=bench/boards/stb.prf
+```
+
+This builds `build/profile/rom/stb.vbi`, the Trio64V+ image at 50.11 MHz with no CR68 write; the
+sign-on shows `1MB 1-cycle EDO at 50.1MHz`.
+
+**Example: the ECS VI-941B** (Trio64, 2 MB fast page). Its CR68 timing bits float (they read Dh, 4h,
+2h or 0h from boot to boot), and it plays video at 1024x768 with 64K colours clean only at 54.89 MHz:
+
+```
+make profile-rom PROFILE=bench/boards/vi941b.prf MCLK=54.9 HARDCODE_CR68=1
+```
+
+This builds `build/profile/rom/vi941b.vbi`, the Trio64 image at 54.89 MHz that writes CR68 bits 3-2 =
+00b at every boot; the sign-on shows `at 54.9MHz, RAS 3.5+4.5` whatever the straps say.
+
+Both profiles are in [bench/boards/](bench/boards/), the profiles of our test cards. `make bench-roms`
+builds a ROM for each of them into `build/bench/rom/`.
 
 ## Try it in an emulator first
 

@@ -548,6 +548,15 @@ Exit code 0, 1 when no Trio64-family chip is found or on an unknown option.
 Example: `PROFILER > STB765.TXT`. [CONTRIBUTING.md](CONTRIBUTING.md) is the guide for the users and
 testers who run it.
 
+The test cards' profiles are kept in `bench/boards/<board>.prf` (8.3 names), the input of
+`make bench-roms` ([bios.md](bios.md), "How to build"). Each is a profile taken with our ROM
+(`bios=ours`), from a PROFILER run or from the results archive named by `source=` (a key PROFILER
+does not write; a reader skips it); a value no run shows is `unknown`. CR36, CR37 and CR68 are left
+out, except `cr68` on a board whose strapping pins float and whose DRAM timing the bench image
+fixes (the ECS VI-941B, CR68 bits 3-2 = 00b, POST-18): there the line is the value to build, not
+the strap as read, and makes `make bench-roms` build it with `--hardcode-cr68`. Any other profile
+builds with `make profile-rom PROFILE=<file> [HARDCODE_CR68=1]`.
+
 ### VGALOG
 
 A resident logger of INT 10h calls: the mode sets (AH=00h) and VBE 4F01h, 4F02h and 4F06h, written

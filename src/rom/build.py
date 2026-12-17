@@ -41,9 +41,25 @@ gilfonts.py, and the ROM8X16.BIN font and ALT9X14.BIN/ALT9X16.BIN alternate
 tables it builds)
 are read from the --fonts folder, build/fonts by default.
 
+--board FILE builds a board's image from its profile, PROFILER's key=value output (tools.md
+"PROFILER"; a bench board's bench/boards/<board>.prf, make bench-roms, or any profile, make
+profile-rom PROFILE=FILE): the chip from `chip` (764P and 764X take the 764 image), the MCLK from
+`build.mclk` (MHz, a key PROFILER never writes: the builder's own choice, such as S3_MCLK /T's
+recommended maximum) or else `mclk.khz`, and `build.overclock=1` for a clock above 60 MHz (POST-22,
+T64-MEM-7). --mclk (and --overclock) given as well replace both. A profile taken with the card's own
+BIOS (bios= not ours) needs build.mclk or --mclk: its mclk.khz is that BIOS's choice, observed, never
+copied into a build (AGENTS.md, the PROFILER exception). --chip or --speed as well as --board is an
+error.
+
+--hardcode-cr68 makes POST write CR68 bits 3-2 = 00b, the only value POST-18 allows, for a board whose
+strapping pins float (the ECS VI-941B): NASM gets BOARD_CR68_RAS (post_linear in
+s3-trio64/post/chip.inc; decision CR68-MAY, issue #435). Without it nothing writes CR68; a profile's
+`cr68` line alone never turns it on.
+
 Usage: build.py --nasm PATH -o OUT [--chip 764|765] [--vendor 0x8086] [--device 0x1229]
                 [--pad 64] [--fonts build/fonts] [--mclk 50] [--symbols FILE]
                 [--listing FILE --map FILE]   (for src/emu/codemap.py)
+       build.py --nasm PATH -o OUT --board bench/boards/vi941b.prf --hardcode-cr68
        build.py --bump      (the ROM version a.b.c becomes a.b.c+1, see VERSION)
 Out: a --pad KB file: the image in each 32 KB block, each copy with a valid checksum. It prints
 the free space of the image: the bytes between the code and the mode data (NASM's section map).
@@ -71,7 +87,7 @@ IMAGE_SIZE = 32 * 1024
 # that changes src/rom (build.py --bump, make rom-bump; src/rom/CLAUDE.md). The sign-on shows
 # "Version <VERSION>" and "Build reinVGA-<VERSION>-<short SHA of the last src/rom commit>", both
 # padded (ABC_FIELD, VERSION_FIELD); VALIDATE (VROMID) and VGALOG read the second.
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 # the sign-on's version field, padded with trailing spaces to this many characters, so the banner
 # is as long, and POST makes as many INT 10h calls, whatever the version, the SHA and the "+"
 # (project choice: a NUL would end the string early and change the count again)
@@ -237,14 +253,14 @@ def make_parser() -> argparse.ArgumentParser:
                          " this file and stop; a and b are set by hand")
     ap.add_argument("--fonts", default=os.path.join("build", "fonts"),
                     help="folder of the fonts and alternate tables (gilfonts.py -o)")
-    ap.add_argument("--chip", choices=chips.codes(), default="764",
+    ap.add_argument("--chip", choices=chips.codes(),
                     help="the image, by its profile s3-trio64/<chip>.inc: 764 (the default) or 765,"
                          " which adds VBE/DDC (HAS_DDC)")
     ap.add_argument("--vendor", help="vendor ID to write (hex, e.g. 0x8086)")
     ap.add_argument("--device", help="device ID to write (hex, e.g. 0x1229)")
     ap.add_argument("--sha", help="the commit for the sign-on (default: the last commit that"
                     " changed src/rom, 8 digits, with + when src/rom has changes not committed)")
-    ap.add_argument("--mclk", type=float, default=MCLK_DEFAULT,
+    ap.add_argument("--mclk", type=float,
                     help="the memory clock POST loads, in MHz, %g to %g but not %g to %g"
                          " (default %g); the nearest PLL setting is taken (POST-23), e.g. 60"
                          " gives 59.96" % (MCLK_MIN, MCLK_MAX, MCLK_SKIP[0], MCLK_SKIP[1], MCLK_DEFAULT))
@@ -254,6 +270,12 @@ def make_parser() -> argparse.ArgumentParser:
     ap.add_argument("--speed", choices=sorted(MCLK_SPEEDS),
                     help="the MCLK by the image's name (MCLK_SPEEDS): m50 is 50.11 MHz, m55 is 54.89"
                          " MHz, m60 is 59.96 MHz; overrides --mclk")
+    ap.add_argument("--board", metavar="FILE",
+                    help="build a board's image from its PROFILER profile (bench/boards/<board>.prf): the"
+                         " chip, and the MCLK unless --mclk is given (make bench-roms, make profile-rom)")
+    ap.add_argument("--hardcode-cr68", action="store_true",
+                    help="POST writes CR68 bits 3-2 = 00b, for a board whose strapping pins float"
+                         " (POST-18, decision CR68-MAY)")
     ap.add_argument("--symbols", metavar="FILE",
                     help="also write the code's labels to FILE, one \"offset label\" line each (hex, the"
                          " .text section of NASM's map), for the emulator's layer check")
@@ -281,12 +303,29 @@ def main() -> None:
         die("--pad must be a multiple of %d KB (32, 64, 128, ...)"
             % (IMAGE_SIZE // 1024))
 
+    if args.board:
+        if args.chip or args.speed:
+            die("--board takes the chip from %s: give no --chip or --speed with it" % args.board)
+        args.chip, mclk, overclock, ours = board(args.board)
+        if args.mclk is None:
+            if not ours:
+                die("%s was taken with the card's own BIOS: its mclk.khz is that BIOS's choice,"
+                    " not ours to copy; give the clock (build.mclk= in the file, --mclk, make MCLK=)"
+                    % args.board)
+            if mclk is None:
+                die("%s: no clock: mclk.khz is not a clock in kHz; give it (build.mclk= in the file,"
+                    " --mclk, make MCLK=)" % args.board)
+            args.mclk, args.overclock = mclk, args.overclock or overclock
+    args.chip = args.chip or "764"
+    if args.mclk is None:
+        args.mclk = MCLK_DEFAULT
     if args.speed:
         args.mclk = MCLK_SPEEDS[args.speed]
     top = MCLK_OVERCLOCK if args.overclock else MCLK_MAX
     if args.mclk > MCLK_MAX and not args.overclock and args.mclk <= MCLK_OVERCLOCK:
         die("--mclk %g MHz is above the data book's %g MHz, an overclock: give --overclock too"
-            " (POST-22, MCLK-RANGE)" % (args.mclk, MCLK_MAX))
+            " (make OVERCLOCK=1, or build.overclock=1 in a profile; POST-22, MCLK-RANGE)"
+            % (args.mclk, MCLK_MAX))
     if not MCLK_MIN <= args.mclk <= top:
         die("--mclk must be %g to %g MHz (POST-22)" % (MCLK_MIN, top))
     if MCLK_SKIP[0] <= args.mclk <= MCLK_SKIP[1]:
@@ -320,6 +359,7 @@ def main() -> None:
                            + ["-DMCLK_SR10=0x%02X" % sr10, "-DMCLK_SR11=0x%02X" % sr11]
                            + ["-DMCLK_SRA=0x%02X" % mclk_sra(mhz)]
                            + ['-DPROFILE="%s"' % profile.path]
+                           + (["-DBOARD_CR68_RAS=1"] if args.hardcode_cr68 else [])
                            + ["--before", "[map sections symbols %s]" % mapfile] + [
                             "-i", os.path.abspath(args.fonts) + os.sep,
                             "-i", ROM + os.sep,     # the paths of the includes are from src/rom
@@ -369,6 +409,33 @@ def main() -> None:
           % (mhz, args.mclk, sr10, sr11, mclk_sra(mhz) >> 7))
     print("build.py: free space %d bytes (%.2f KB) of the %d KB image, between the code and the"
           " mode data" % (free, free / 1024, IMAGE_SIZE // 1024))
+
+
+def board(path: str) -> tuple[str, float | None, bool, bool]:
+    """The chip code, the MCLK in MHz (build.mclk, else mclk.khz; None when unknown), the overclock
+    flag (build.overclock) and whether the clock may be used: build.mclk, the builder's own, always;
+    mclk.khz only from a profile taken with our ROM (bios=ours). PROFILER's key=value lines; unknown
+    keys are skipped."""
+    values: dict[str, str] = {}
+    with open(path) as f:
+        for line in f:
+            key, sep, value = line.strip().partition("=")
+            if sep:
+                values[key] = value
+    if values.get("end") != "1":
+        die("%s: no end=1 line, the profile is cut short" % path)
+    chip = re.sub(r"\D.*", "", values.get("chip", ""))      # 764P, 764X: 764
+    if chip not in chips.codes():
+        die("%s: chip=%s has no image (%s)" % (path, values.get("chip"), ", ".join(chips.codes())))
+    overclock = values.get("build.overclock") == "1"
+    if "build.mclk" in values:
+        try:
+            return chip, float(values["build.mclk"]), overclock, True
+        except ValueError:
+            die("%s: build.mclk=%s is not a clock in MHz" % (path, values["build.mclk"]))
+    khz = values.get("mclk.khz", "unknown")
+    mclk = int(khz) / 1000 if khz.isdigit() else None
+    return chip, mclk, overclock, values.get("bios") == "ours"
 
 
 def pcir(rom: bytearray) -> int:
