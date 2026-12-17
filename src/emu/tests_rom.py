@@ -30,8 +30,9 @@ Tests
       56 and 57 MHz (POST-23, MCLK-SKIP).
       Needs NASM and build/fonts (make fonts): without them a SKIP, a FAIL on our ROM
   rom.image.cr68_build
-      build.py --board with and without --hardcode-cr68 (make profile-rom HARDCODE_CR68=1,
-      issue #435), the 764 and the 765 image from a profile: with it POST's only CR68
+      build.py --board without the CR68 write, with --hardcode-cr68 (make profile-rom
+      HARDCODE_CR68=1) and with the profile's build.hardcode_cr68=1 (issue #435), the 764
+      and the 765 image from a profile whose cr68 line is a strap: with it POST's only CR68
       writes clear bits 3-2 and keep bits 7-4 and 1-0 as strapped, for several straps; no
       CR37 write; CR58 bit 7 = 0 (POST-18, decision CR68-MAY). Without it POST writes no
       CR68. Needs NASM and build/fonts (make fonts): without them a SKIP
@@ -319,8 +320,9 @@ def t_cr68_build(c: Ctx) -> str:
     """build.py --hardcode-cr68: POST writes CR68 bits 3-2 = 00b, the longer RAS precharge and RAS
     low time, by read-modify-write, and nothing else of CR68 or CR37; CR58 bit 7 = 0 after POST
     (POST-18 as changed by decision CR68-MAY; post_linear in s3-trio64/post/chip.inc; issue #435).
-    Without the flag POST writes no CR68. Both images, each on its chip's model, built through
-    --board from a profile (PROFILER's key=value lines, make profile-rom)."""
+    The profile's build.hardcode_cr68=1 does the same; its cr68 line (the strap as read) alone does
+    not, and without either POST writes no CR68. Both images, each on its chip's model, built through
+    --board from a profile (PROFILER's key=value lines, make profile-rom, make bench-roms)."""
     nasm = need_nasm()
     fonts = os.path.join(c.build, 'fonts')
     if not os.path.isdir(fonts):
@@ -332,17 +334,19 @@ def t_cr68_build(c: Ctx) -> str:
         with tempfile.TemporaryDirectory() as tmp:
             for chip, model in (('764P', 'trio64'), ('765', 'vplus')):
                 prf = os.path.join(tmp, 'card.prf')
-                with open(prf, 'w') as f:
-                    f.write('profiler=unknown\nformat=1\nbios=ours\nchip=%s\nmclk.khz=50113\nend=1\n' % chip)
                 Machine.chip = model        # vgaemu.CHIPS: trio64 the 86C764, vplus the 86C765
-                for hard in (False, True):
+                for how in ('', '--hardcode-cr68', 'build.hardcode_cr68=1'):
+                    hard = bool(how)
+                    with open(prf, 'w') as f:
+                        f.write('profiler=unknown\nformat=1\nbios=ours\nchip=%s\ncr68=8D\nmclk.khz=50113\n%send=1\n'
+                                % (chip, how + '\n' if how.startswith('build.') else ''))
                     out = os.path.join(tmp, 'card.vbi')
                     subprocess.run([sys.executable, build, '--nasm', nasm, '--fonts', fonts, '-o', out,
-                                    '--sha', '00000000', '--board', prf] + (['--hardcode-cr68'] if hard else []),
+                                    '--sha', '00000000', '--board', prf] + ([how] if how.startswith('--') else []),
                                    check=True, capture_output=True)
                     rom = open(out, 'rb').read()
                     for strap in CR68_STRAPS:
-                        what = '%s image%s, CR68 strapped %02Xh' % (chip, ' with --hardcode-cr68' if hard else '', strap)
+                        what = '%s image%s, CR68 strapped %02Xh' % (chip, ' with ' + how if how else '', strap)
                         m = Recorder(rom)
                         m.r['crtc'][0x68] = strap
                         m.wlog = []
@@ -366,7 +370,8 @@ def t_cr68_build(c: Ctx) -> str:
                         runs += 1
     finally:
         Machine.chip = saved
-    return '%d POSTs: CR68 bits 3-2 written 00b only with --hardcode-cr68, no CR37 write' % runs
+    return ('%d POSTs: CR68 bits 3-2 written 00b only with --hardcode-cr68 or build.hardcode_cr68=1,'
+            ' no CR37 write' % runs)
 
 
 def t_dmt_timings(c: Ctx) -> str:

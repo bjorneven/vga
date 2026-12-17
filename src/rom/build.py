@@ -55,15 +55,15 @@ VI-940 runs its own BIOS's 55.48 MHz in our bench tests; the release images neve
 leaves SR15 bit 7 = 0 there, which the data book asks to be set with SRA bit 7 when linear
 addressing is used (T64-MEM-4).
 
---hardcode-cr68 makes POST write CR68 bits 3-2 = 00b, the only value POST-18 allows, for a board whose
-strapping pins float (the ECS VI-941B): NASM gets BOARD_CR68_RAS (post_linear in
-s3-trio64/post/chip.inc; decision CR68-MAY, issue #435). Without it nothing writes CR68; a profile's
-`cr68` line alone never turns it on.
+--hardcode-cr68, or `build.hardcode_cr68=1` in the --board profile, makes POST write CR68 bits 3-2 =
+00b, the only value POST-18 allows, for a board whose strapping pins float (the ECS VI-941B): NASM
+gets BOARD_CR68_RAS (post_linear in s3-trio64/post/chip.inc; decision CR68-MAY, issue #435). Without
+either nothing writes CR68; a profile's `cr68` line is the strap as read and never turns it on.
 
 Usage: build.py --nasm PATH -o OUT [--chip 764|765] [--vendor 0x8086] [--device 0x1229]
                 [--pad 64] [--fonts build/fonts] [--mclk 50] [--symbols FILE]
                 [--listing FILE --map FILE]   (for src/emu/codemap.py)
-       build.py --nasm PATH -o OUT --board bench/boards/vi941b.prf --hardcode-cr68
+       build.py --nasm PATH -o OUT --board bench/boards/vi941b.prf
        build.py --bump      (the ROM version a.b.c becomes a.b.c+1, see VERSION)
 Out: a --pad KB file: the image in each 32 KB block, each copy with a valid checksum. It prints
 the free space of the image: the bytes between the code and the mode data (NASM's section map).
@@ -281,7 +281,7 @@ def make_parser() -> argparse.ArgumentParser:
                          " chip, and the MCLK unless --mclk is given (make bench-roms, make profile-rom)")
     ap.add_argument("--hardcode-cr68", action="store_true",
                     help="POST writes CR68 bits 3-2 = 00b, for a board whose strapping pins float"
-                         " (POST-18, decision CR68-MAY)")
+                         " (POST-18, decision CR68-MAY); a --board profile's build.hardcode_cr68=1 does too")
     ap.add_argument("--symbols", metavar="FILE",
                     help="also write the code's labels to FILE, one \"offset label\" line each (hex, the"
                          " .text section of NASM's map), for the emulator's layer check")
@@ -407,12 +407,14 @@ def main() -> None:
 
 
 def board_args(args: argparse.Namespace) -> bool:
-    """--board: the chip, and the MCLK and overclock flag unless --mclk is given, from the profile
-    into args; whether the profile allows 55 to 57 MHz (build.mclk_skip=allow)."""
+    """--board: the chip, the CR68 write (build.hardcode_cr68=1, or --hardcode-cr68), and the MCLK and
+    overclock flag unless --mclk is given, from the profile into args; whether the profile allows 55
+    to 57 MHz (build.mclk_skip=allow)."""
     if args.chip or args.speed:
         die("--board takes the chip from %s: give no --chip or --speed with it" % args.board)
     prof = board(args.board)
     args.chip = prof.chip
+    args.hardcode_cr68 = args.hardcode_cr68 or prof.hardcode_cr68
     if args.mclk is None:
         if not prof.ours:
             die("%s was taken with the card's own BIOS: its mclk.khz is that BIOS's choice,"
@@ -432,6 +434,7 @@ class Board(NamedTuple):
     overclock: bool         # build.overclock=1
     ours: bool              # the clock may be used: build.mclk always, mclk.khz only with bios=ours
     skip_ok: bool           # build.mclk_skip=allow: 55 to 57 MHz allowed (the bench, MCLK_SKIP)
+    hardcode_cr68: bool     # build.hardcode_cr68=1: POST writes CR68 bits 3-2 = 00b (POST-18)
 
 
 def board(path: str) -> Board:
@@ -450,14 +453,15 @@ def board(path: str) -> Board:
         die("%s: chip=%s has no image (%s)" % (path, values.get("chip"), ", ".join(chips.codes())))
     overclock = values.get("build.overclock") == "1"
     skip_ok = values.get("build.mclk_skip") == "allow"
+    hard = values.get("build.hardcode_cr68") == "1"
     if "build.mclk" in values:
         try:
-            return Board(chip, float(values["build.mclk"]), overclock, True, skip_ok)
+            return Board(chip, float(values["build.mclk"]), overclock, True, skip_ok, hard)
         except ValueError:
             die("%s: build.mclk=%s is not a clock in MHz" % (path, values["build.mclk"]))
     khz = values.get("mclk.khz", "unknown")
     mclk = int(khz) / 1000 if khz.isdigit() else None
-    return Board(chip, mclk, overclock, values.get("bios") == "ours", skip_ok)
+    return Board(chip, mclk, overclock, values.get("bios") == "ours", skip_ok, hard)
 
 
 def pcir(rom: bytearray) -> int:

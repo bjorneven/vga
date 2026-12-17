@@ -173,7 +173,7 @@ signon_mclk:
 ; 1-0 00b 6.5, 01b 5, 10b 3.5, 11b 0 ns. POST leaves CR58 bit 7 = 0 (POST-13, POST-18), so this is
 ; the timing the memory runs at. POST-18 as changed by decision CR68-MAY (15 December 2026, the
 ; answer to Q-2026-12-14-3) lets POST write bits 3-2 = 00b on a board whose pins float or give too
-; short a timing: a build with --hardcode-cr68 does it (BOARD_CR68_RAS, post_linear; the ECS
+; short a timing: a build with --hardcode-cr68 or build.hardcode_cr68=1 does it (BOARD_CR68_RAS, post_linear; the ECS
 ; VI-941B's bench image), the chip images never do (the strapping stands); on the Trio64V+ also because POST leaves
 ; MM81EC bits 15-16 = 0 (VP-MEM-6). A project choice (owner, 14 December 2026): a board whose
 ; strapping pins float shows it on every boot (the ECS VI-941B).

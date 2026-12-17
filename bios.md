@@ -90,17 +90,21 @@ builds `build/profile/rom/<file>.vbi` from the card's PROFILER profile (`build.p
 #435): the chip from `chip` (764P and 764X take the 764 image, 765 the 765 image), the memory clock
 from `MCLK=`, else the file's `build.mclk=` (MHz, the builder's own choice, a key PROFILER never
 writes), else `mclk.khz`, which a profile taken with the card's own BIOS cannot give (its clock is
-that BIOS's choice, not copied); above 60 MHz `OVERCLOCK=1` or `build.overclock=1`. `HARDCODE_CR68=1`, off by default, has POST write CR68 bits 3-2 = 00b,
-the longer RAS precharge and RAS low time, and nothing else of CR68 or CR37 (POST-18 as changed by
-decision CR68-MAY; `post_linear`), for a board whose strapping pins float; the profile's own `cr68`
-is the strap as read and never turns it on. Without it the image is the chip's image at that clock.
+that BIOS's choice, not copied); above 60 MHz `OVERCLOCK=1` or `build.overclock=1`.
+
+CR68 workaround: `build.hardcode_cr68=1` in the profile (or `HARDCODE_CR68=1`), off by default, is the
+workaround for a hardware fault of a few cards, strapping pins left floating so the DRAM timing in
+CR68 bits 3-2 changes from boot to boot (the ECS VI-941B). POST then writes CR68 bits 3-2 = 00b, the
+longer RAS precharge and RAS low time, and nothing else of CR68 or CR37 (POST-18 as changed by
+decision CR68-MAY; `post_linear`). The profile's `cr68` line is the strap as read and never turns it
+on. Without it the image is the chip's image at that clock.
 `--chip` or `--speed` with `--board` is an error. The guide, with the STB Powergraph 64 and the ECS
 VI-941B as examples, is [getting-started.md](getting-started.md), "A ROM for your card".
 
 Bench boards: `make bench-roms` builds `build/bench/rom/<board>.vbi` from each test card's profile,
 `bench/boards/<board>.prf` (8.3 names; PROFILER's `key=value` format, [tools.md](tools.md)
-"PROFILER"). A bench profile has a `cr68` line only for a board whose strapping pins float and whose
-timing we fix, the ECS VI-941B, and that image is built with `--hardcode-cr68`. Each profile's
+"PROFILER"). Every profile has the board's `cr36`, `cr37` and `cr68` as read; only the ECS VI-941B's
+has `build.hardcode_cr68=1`, the CR68 workaround. Each profile's
 `build.mclk` is the clock its board runs: the owner's choice of 17 December 2026, each board's own
 BIOS clock from issue #422 (decision MCLK-RANGE: any clock of the data book range is ours to choose
 per board). The 775 profiles hold their clocks for when a Trio64V2/DX image exists; `make

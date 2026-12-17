@@ -168,8 +168,8 @@ post_pci:
 ; (POST-11, POST-13; T32/64 CR58, CR59, CR5A). Bit 7 = 0, no shortened RAS precharge, is a must of
 ; POST-18 as changed by decision CR68-MAY (15 December 2026, the answer to Q-2026-12-14-3; MEM-2). With CF = 1 from post_pci (AX did not address
 ; our device) the base is unknown and CR5A stays as found (POST-1).
-; A build with build.py --hardcode-cr68 (BOARD_CR68_RAS; make bench-roms, make profile-rom
-; HARDCODE_CR68=1; issue #435) also
+; A build with build.py --hardcode-cr68 or a profile's build.hardcode_cr68=1 (BOARD_CR68_RAS; make
+; bench-roms, make profile-rom; issue #435) also
 ; writes CR68 bits 3-2 = 00b, the longer RAS precharge and RAS low time, by read-modify-write: bits
 ; 7-4 and 1-0 and CR37 keep the strapping (POST-18 as changed by decision CR68-MAY, for a board
 ; whose strapping pins float, the ECS VI-941B). It comes before post_mclk, so the memory runs the
