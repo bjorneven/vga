@@ -30,15 +30,16 @@ Tests
       cap as its last step, names a recommended maximum and puts the clock found at the start back. SR08, CR38 and CR39 as found after each
   tool.profiler.run
       PROFILER.COM (issue #413): every line key=value, first profiler=, then format=1 and bios=,
-      last end=1, the two questions on stderr; each value against the model (bios=ours,
+      last end=1, the two questions on stderr; each value against the model (bios=ours, date=,
       card_name and dram, chip code, PCI IDs, CR2D-CR30, CR6F on the V2 only, CR36/CR37/CR68,
       the memory, SR10/SR11 and the clock, the ROM's size, sum, CRC-32 and build line); typed answers; the CRTC and sequencer registers and indexes as
-      found. A ROM without our build line: bios=vendor, rom.ours=0, no rom.sum, rom.crc or
+      found; /N: no questions, the card name from the command line. A ROM without our build line: bios=vendor, rom.ours=0, no rom.sum, rom.crc or
       rom.id; no AA55: bios=none, rom.size none. No chip: exit 1, chip=NONE. /H, /X
   tool.runtests_bat
       RUNTESTS.BAT read as text: every file it writes zipped and nothing else, the header
       names them, every DOS tool runs (RUNTESTS_NOT_RUN apart), VGALOG /M, /D, /U in turn,
-      S3_MCLK with no switch (the report, which changes nothing) before the first VGALOG /M
+      S3_MCLK with no switch (the report, which changes nothing) before the first VGALOG /M,
+      PROFILER /N with the label into PROFILE.TXT before it too (issue #431)
   tool.common.summary
       every VALIDATE and S3TESTS run of every test (Machine.on_exit, tool_summary): the exit
       code is 1 exactly when a line FAILs (2 when the environment check failed), the summary
@@ -56,7 +57,7 @@ Tests
 from __future__ import annotations
 import os, re, zlib
 
-from vgaemu import CHIPS, ComResult, DdcMonitor, Machine, chip_ids
+from vgaemu import CHIPS, DOS_DATE, ComResult, DdcMonitor, Machine, chip_ids
 from testkit import Ctx, TOOL_SUMMARY, TestFn, check, ddc_edid, rom_id, tool_summary
 
 
@@ -284,14 +285,14 @@ def chip_code() -> str:
 PROFILE_LINE = re.compile(r'[a-z][a-z0-9._]*=[^=\r\n]*')
 
 
-def profile_run(c: Ctx, m: Machine, name: str, want_exit: int) -> dict[str, str]:
-    """PROFILER on m: checks the exit code, the line format (key=value, CR LF, the first line profiler=,
-    the last end=1, no key twice), the two questions on stderr and not on stdout, and that the CRTC and
+def profile_run(c: Ctx, m: Machine, name: str, want_exit: int, args: str = '') -> dict[str, str]:
+    """PROFILER args on m: checks the exit code, the line format (key=value, CR LF, the first line profiler=,
+    the last end=1, no key twice), the two questions on stderr and not on stdout (none with /N), and that the CRTC and
     sequencer registers and indexes are as found (SR08 bits 3-0: bits 7-4 do not read back on the Trio64
     model); returns the keys and values."""
     crtc, seq = dict(m.r['crtc']), dict(m.r['seq'])
     idx = (m.r.get('ci'), m.r.get('si'))
-    r = m.run_com(c.tool('PROFILER.COM'), '', name='PROFILER.COM')
+    r = m.run_com(c.tool('PROFILER.COM'), args, name='PROFILER.COM')
     c.save(name, r)
     out = bytes(r.stdout).decode('latin1')
     check(r.exit == ('exit', want_exit), '%s: exit %s, expected %d; output %r' % (name, r.exit, want_exit, out[-200:]))
@@ -304,8 +305,11 @@ def profile_run(c: Ctx, m: Machine, name: str, want_exit: int) -> dict[str, str]
     check(keys[:3] == ['profiler', 'format', 'bios'] and lines[-1] == 'end=1',
           '%s: first keys %r, last line %r' % (name, keys[:3], lines[-1]))
     err = bytes(r.stderr).decode('latin1')
-    check(err.startswith('Card name ') and '\r\nDRAM part number ' in err and 'Card name' not in out,
-          '%s: the questions not on stderr alone: stderr %r' % (name, err[:200]))
+    if args.upper().startswith('/N'):
+        check(err == '', '%s: /N asks nothing, stderr %r' % (name, err[:200]))
+    else:
+        check(err.startswith('Card name ') and '\r\nDRAM part number ' in err and 'Card name' not in out,
+              '%s: the questions not on stderr alone: stderr %r' % (name, err[:200]))
     seq8 = seq.get(8, 0) & 0x0F, m.r['seq'].get(8, 0) & 0x0F
     m.r['seq'][8], seq[8] = seq8
     check(m.r['crtc'] == crtc and m.r['seq'] == seq and (m.r.get('ci'), m.r.get('si')) == idx,
@@ -328,7 +332,7 @@ def profile_want(c: Ctx, m: Machine) -> dict[str, str]:
     size = rom[2] * 512
     sr10, sr11 = seq.get(0x10, 0), seq.get(0x11, 0)
     sub = m._pci_cfg(0x2C)
-    return {'format': '1', 'bios': 'ours', 'card_name': 'none', 'dram': 'none', 'chip': chip_code(), 'chip.name': CHIPS[Machine.chip]['name'],
+    return {'format': '1', 'bios': 'ours', 'date': '%04d-%02d-%02d' % DOS_DATE, 'card_name': 'none', 'dram': 'none', 'chip': chip_code(), 'chip.name': CHIPS[Machine.chip]['name'],
             'pci.bdf': '00:09.0', 'pci.id': '5333:%04X' % CHIPS[Machine.chip]['dev'], 'pci.rev': '%02X' % (m._pci_cfg(0x08) & 0xFF),
             'pci.subsys': '%04X:%04X' % (sub & 0xFFFF, sub >> 16),
             'cr2d': '%02X' % ids[0], 'cr2e': '%02X' % ids[1], 'cr2f': '%02X' % ids[2], 'cr30': '%02X' % ids[3],
@@ -348,7 +352,9 @@ def t_profiler(c: Ctx) -> str:
     PCI IDs, CR2D-CR30, CR6F on the Trio64V2 only (#267), CR36, CR37, CR68 as POST left them, bios=ours,
     the memory by POST's size and CR36's codes (T64-MEM-5, VP-MEM-3, V2-MEM-2, UV-MEM-1), SR10/SR11 and the clock by
     the PLL formula, and the video ROM's size, sum, CRC-32 (zlib) and build line (rom_id); nothing
-    changed. Typed answers: leading and trailing blanks dropped, Backspace, '=' refused. A ROM without
+    changed; date= the emulated DOS date (DOS_DATE). Typed answers: leading and trailing blanks dropped,
+    Backspace, '=' refused. /N: no questions, card_name the rest of the command line by the same rules
+    (none when empty, '=' left out, at most 40 characters), dram=none. A ROM without
     our build line stands for a vendor ROM: bios=vendor, rom.ours=0 and no rom.sum, rom.crc or rom.id
     (no vendor ROM content, AGENTS.md, owner 17 December 2026); with no AA55 at C000:0000 bios=none and
     rom.size none. With no chip
@@ -367,6 +373,11 @@ def t_profiler(c: Ctx) -> str:
     q = profile_run(c, c.machine(typed), 'PROFILER-TYPED', 0)
     check((q['card_name'], q['dram']) == ('STB Powergraph 64', 'V53C16258H50'),
           'typed answers: card_name %r dram %r' % (q['card_name'], q['dram']))
+    for args, card in (('/N', 'none'), ('/n   DSP-3364P 2MB=70MHz  ', 'DSP-3364P 2MB70MHz'), ('/N ' + 'x' * 50, 'x' * 40)):
+        q = profile_run(c, c.machine(), 'PROFILER-N', 0, args)
+        check({k: v for k, v in q.items() if k != 'profiler'} == dict(want, card_name=card),
+              '%r: card_name %r dram %r, other values %s' % (args, q['card_name'], q['dram'],
+                                                            {k: v for k, v in q.items() if want.get(k, v) != v}))
     rom = c.rom
     b = rom.find(b'Build reinVGA-')
     m = c.machine()
@@ -392,14 +403,12 @@ def t_profiler(c: Ctx) -> str:
     check(h.exit == ('exit', 0) and bytes(h.stdout).startswith(b'PROFILER '), '/H: %s' % (h.exit,))
     h = c.machine().run_com(com, '/X', name='PROFILER.COM')
     check(h.exit == ('exit', 1), '/X: %s, expected exit 1' % (h.exit,))
-    return 'chip=%s cr36=%s mclk.khz=%s rom.id=%s; typed, not ours, no ROM, no chip, /H, /X' % (
+    return 'chip=%s cr36=%s mclk.khz=%s rom.id=%s; typed, /N, not ours, no ROM, no chip, /H, /X' % (
         p['chip'], p['cr36'], p['mclk.khz'], p['rom.id'])
 
 
 # the DOS tools of TOOLS.ZIP that RUNTESTS.BAT does not run, with why (t_runtests_bat)
 RUNTESTS_NOT_RUN = {'DACDUMP': 'a bench dump of the DAC by hand; VALIDATE and S3TESTS read the DAC themselves',
-                    'PROFILER': 'the board profile a tester attaches to an issue (PROFILER > CARD.TXT); '
-                                'the run records its values in VGAREGS.TXT, S3_MCLK.LOG and the .DBG files',
                     'VGAREGSW': 'the Win32 build of VGAREGS, for a DOS box under Windows'}
 
 
@@ -418,7 +427,8 @@ def t_runtests_bat(c: Ctx) -> str:
     /V, VGAREGS.TXT, VGALOG.BIN, CARD.TXT) and nothing else is, the header names the same files, every DOS tool of the
     Makefile's TOOLS runs (RUNTESTS_NOT_RUN apart), every VGALOG /M is followed by /D and /U, and S3_MCLK
     runs as a report only (no /S or /T: the memory clock stays the one POST loaded for every test after
-    it) before the first VGALOG /M, so its 4F00h call is in no VGALOG file."""
+    it) before the first VGALOG /M, so its 4F00h call is in no VGALOG file; PROFILER runs once, as
+    "PROFILER /N %1 ... > PROFILE.TXT" (no questions, the label as the card name), before it too (#431)."""
     lines = [l.strip() for l in open(RUNTESTS, encoding='latin1') if l.strip()]
     head = ' '.join(l[4:] for l in lines if l.lower().startswith('@rem'))
     body = [l.lstrip('@') for l in lines if not l.lower().startswith('@rem')]
@@ -448,6 +458,11 @@ def t_runtests_bat(c: Ctx) -> str:
     first_log = next(i for i, l in enumerate(body) if l.lower().startswith('vgalog /m'))
     check(all([w.upper() for w in body[i].split()[1:]] == ['>', 'S3_MCLK.LOG'] and i < first_log for i in mclk),
           'S3_MCLK in RUNTESTS.BAT not "S3_MCLK > S3_MCLK.LOG" before the first VGALOG /M: %s' % [body[i] for i in mclk])
+    prof = [i for i, l in enumerate(body) if l.split()[0].upper() == 'PROFILER']
+    check(len(prof) == 1 and re.fullmatch(r'PROFILER /N( %[1-9])+ > PROFILE\.TXT', body[prof[0]], re.I) is not None
+          and prof[0] < first_log,
+          'PROFILER in RUNTESTS.BAT not once as "PROFILER /N %%1 ... > PROFILE.TXT" before the first VGALOG /M: %s'
+          % [body[i] for i in prof])
     return '%d files zipped, %d tools run, %d VGALOG runs' % (len(zipped), len(dos & ran), order.count('M'))
 
 

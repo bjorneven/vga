@@ -112,6 +112,7 @@ Usage (see tests.py and rom_test.py for complete examples)
 from __future__ import annotations
 
 import copy
+import datetime
 import fnmatch
 import os
 import struct
@@ -173,6 +174,7 @@ def chip_ids() -> tuple[int, int, int, int]:
 
 IRET_SEG = 0x0060          # every unused vector points to 0060:0000 = IRET
 DOS_STUB = 0x0520          # INT 21h vector 0050:0020: INT F1h (the emulated DOS), RETF 2 (keeps its flags)
+DOS_DATE = (2026, 12, 17)  # what INT 21h AH=2Ah gives (PROFILER's date=)
 MEM_TOP = 0x9000           # first segment after conventional memory available to programs
 STUB = 0x7C00              # small code stubs (POST far call, INT 10h call) live here
 
@@ -1632,7 +1634,12 @@ class Machine:
             uc.reg_write(UC_X86_REG_AX, ax & 0xFF00)       # no key waiting
         elif ah == 0x33:
             uc.reg_write(UC_X86_REG_DX, dx & 0xFF00)       # Ctrl-Break checking off
-        elif ah in (0x2A, 0x2C):
+        elif ah == 0x2A:                                # date: DOS_DATE, AL = the weekday (0 Sunday)
+            y, mo, d = DOS_DATE
+            uc.reg_write(UC_X86_REG_AX, (ax & 0xFF00) | datetime.date(y, mo, d).isoweekday() % 7)
+            uc.reg_write(UC_X86_REG_CX, y)
+            uc.reg_write(UC_X86_REG_DX, mo << 8 | d)
+        elif ah == 0x2C:                                # time: 00:00:00.00
             uc.reg_write(UC_X86_REG_CX, 0)
             uc.reg_write(UC_X86_REG_DX, 0)
         else:

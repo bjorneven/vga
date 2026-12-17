@@ -93,6 +93,7 @@ Open an [issue](https://github.com/reinvga/vga/issues/new) titled `Board profile
 attach the text files. A photo of the card, with the memory chips' markings readable, helps us check
 the DRAM part. Also say whether the card works normally with its own BIOS (any picture faults, in
 which modes). The profile itself records which ROM ran (`bios=ours` or `bios=vendor`).
+A RUNTESTS.BAT results archive already holds a profile of the run, `PROFILE.TXT`.
 
 ### What PROFILER reads, and what it doesn't
 

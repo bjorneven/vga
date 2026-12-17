@@ -146,11 +146,11 @@ build/S3_MCLK.COM: src/tools/s3_mclk/s3_mclk.asm $(INCS) build/toolsha.txt | bui
 	"$(NASMBIN)" -f bin $(TOOLDEFS) -i$(COMMON)/ -o $@ $<
 
 # PROFILER, the board profile as key=value lines (chip, PCI IDs, CR36/CR37/CR68, memory, MCLK, video
-# ROM; issue #413): PROFILER > CARD.TXT
+# ROM; issue #413): PROFILER > CARD.TXT; RUNTESTS.BAT runs PROFILER /N <label> > PROFILE.TXT (#431)
 build/PROFILER.COM: src/tools/profiler/profiler.asm $(INCS) build/toolsha.txt | build
 	"$(NASMBIN)" -f bin $(TOOLDEFS) -i$(COMMON)/ -o $@ $<
 
-# RUNTESTS.BAT, the test run (the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R
+# RUNTESTS.BAT, the test run (PROFILER /N and the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R
 # and CGASHOW /R under VGALOG, VGAREGS snapshots): copied next to the tools
 build/RUNTESTS.BAT: src/tools/runtests.bat | build
 	cp $< $@

@@ -29,7 +29,7 @@ in `cleanroom/`) and [cleanroom-facts/s3/](cleanroom-facts/s3/) (`chip-rules.md`
 - `S3_MCLK.COM`: shows, sets (/S) or tests (/T) the memory clock (SR10/SR11), with the memory size and type;
 - `PROFILER.COM`: the board profile (card name, DRAM part, chip, PCI IDs, strapping, memory, memory
   clock) as `key=value` lines, for a user or tester to attach to an issue;
-- `RUNTESTS.BAT`: runs the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and
+- `RUNTESTS.BAT`: runs `PROFILER /N` and the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and
   CGASHOW /R under VGALOG, with VGAREGS snapshots, then DDCREAD, and packs the logs into a new archive in `RESULTS`, named by NEXTNAME;
 - `ZIP.EXE`: Info-ZIP for DOS, which `RUNTESTS.BAT` packs the results with;
 - `TOOLS.ZIP`: all of the above in one flat archive, to copy to the DOS machine.
@@ -474,12 +474,14 @@ in a form a program can read later. A user or tester runs it on the card as it i
 card's own (vendor) BIOS, and attaches the file to an issue. From the profiles we decide a board's
 memory values, its memory clock and, for a board whose straps float, the strapped registers; a
 per-board build input is to be read from them (issue #413). It only reads (VBE 4F00h, the PCI BIOS,
-the S3 registers with their locks and indexes put back), prints no PASS/FAIL lines, and is not part
-of RUNTESTS.BAT.
+the S3 registers with their locks and indexes put back) and prints no PASS/FAIL lines.
 
 It first asks two questions on the screen (stderr, answered at the keyboard, so `> file` does not
 catch them): the card's name (maker and model as printed on the card) and the DRAM part number (as
-printed on the memory chips). Enter alone gives `none`.
+printed on the memory chips). Enter alone gives `none`. `/N` asks nothing: the rest of the command
+line is the card name (by the same rules: at most 40 characters, no `=`), and `dram` is `none`.
+RUNTESTS.BAT runs `PROFILER /N <label> > PROFILE.TXT` (issue #431), so every results archive holds
+the profile of the card and the ROM that ran.
 
 What a vendor BIOS left is observed, never copied (owner, 17 December 2026; the open-source rules of
 [cleanroom-facts/common/clean-room.md](cleanroom-facts/common/clean-room.md): facts may be taken, a
@@ -499,6 +501,7 @@ vendor's strings and sets of choices may not):
 | Option | Meaning |
 | --- | --- |
 | (none) | the two questions, then the profile |
+| `/N [name]` | no questions: `card_name` is `name` (`none` without it), `dram` is `none` |
 | `/H`, `/?` | the help |
 
 Format 1: one `key=value` per line, keys in lower case with dots or `_`, register values in hex (two
@@ -512,7 +515,8 @@ number.
 | `profiler` | the tool version |
 | `format` | `1` |
 | `bios` | the video ROM: `ours` (it holds our build line, as `rom.ours=1`), `vendor` (an option ROM without it) or `none` (no `AA55` at C000:0000) |
-| `card_name` | the card's name as typed (at most 40 characters, no `=`) |
+| `date` | the DOS date the profile was taken (INT 21h AH=2Ah), `YYYY-MM-DD` |
+| `card_name` | the card's name as typed or given after `/N` (at most 40 characters, no `=`) |
 | `dram` | the DRAM part number as typed |
 | `chip` | the chip code, as NEXTNAME's (`764X`, `764P`, `764`, `765`, `775`, ...); `NONE` when no Trio64-family chip is found, and then the keys up to `mclk.khz` are left out |
 | `chip.name` | the chip's name (`Trio64V+`) |
@@ -713,8 +717,8 @@ does when the file cannot be written; else exit code 0. It does not make `RESULT
 
 ### RUNTESTS.BAT
 
-The test run for a real card. It runs `S3_MCLK` (the report, before VGALOG is loaded: the chip, the
-memory and the memory clock POST left), then VALIDATE, S3TESTS, `VBESHOW /R`, `VGASHOW /R`, `EGASHOW /R`
+The test run for a real card. It runs `PROFILER /N` with the label into `PROFILE.TXT` and `S3_MCLK`
+(the report: the chip, the memory and the memory clock POST left), both before VGALOG is loaded, then VALIDATE, S3TESTS, `VBESHOW /R`, `VGASHOW /R`, `EGASHOW /R`
 and `CGASHOW /R`, each with `/V /S` and under `VGALOG /M /XL`, then DDCREAD (no BIOS call, so not
 under VGALOG), takes a VGAREGS snapshot before each tool and at the end,
 and packs the logs with `ZIP.EXE` (Info-ZIP for DOS) into a new archive in the `RESULTS` folder,
@@ -734,8 +738,11 @@ The archive holds `VALIDATE.LOG`, `S3TESTS.LOG`, `VBESHOW.LOG`, `VGASHOW.LOG`, `
 `CGASHOW.LOG`, their `.DBG` files, `VGAREGS.TXT`, `VGALOG.BIN`, `VGALOG1.BIN` (VALIDATE),
 `VGALOG2.BIN` (VBESHOW), `VGALOG3.BIN` (VGASHOW), `VGALOG4.BIN` (EGASHOW), `VGALOG5.BIN` (CGASHOW),
 `VGALOG6.BIN` (S3TESTS, which runs right after VALIDATE; the number is the next free one),
-`DDCREAD.LOG`, `S3_MCLK.LOG` and `CARD.TXT`. Which ROM ran is in the `.DBG` files (`D:ENV VROMID=` and the
-`CRC=` of the `D:ENV ... VROM=` record, [src/tools/common/vdebug.inc](src/tools/common/vdebug.inc)).
+`DDCREAD.LOG`, `S3_MCLK.LOG`, `PROFILE.TXT` and `CARD.TXT`. `PROFILE.TXT` identifies the run in one
+file a program can read: the date, the label, the chip, PCI and subsystem IDs, the memory, the memory
+clock and the ROM that ran (`rom.crc`, `rom.id`; issue #431). The `.DBG` files name the ROM too
+(`D:ENV VROMID=` and the `CRC=` of the `D:ENV ... VROM=` record,
+[src/tools/common/vdebug.inc](src/tools/common/vdebug.inc)).
 
 ## Requirements
 
