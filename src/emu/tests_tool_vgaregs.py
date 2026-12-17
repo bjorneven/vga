@@ -203,13 +203,15 @@ def t_vgaregs_streams(c: Ctx) -> str:
     values), the locks and the indexes as found. Without /M, or on a chip without the Streams
     Processor, no MMSRC or MM81xx line and no copy. When nothing answers at the new MMIO (every
     register reads FFFFFFFFh, issue #316): the MMSRC line ends in ', no answer (MM81EC FFFFFFFFh)' and
-    every MM81xx dword prints '--------'."""
+    every MM81xx dword prints '--------'. After the MM81E0 line an MMFF00 line (the LPB mode register,
+    #424), the model's lpb, '--------' with no answer."""
     com = c.tool('VGAREGS.COM')
     m = c.machine()
     vplus = Machine.chip == 'vplus'
     want = {o: 0x1000_0000 * (o >> 2 & 7) + 0x0101_0101 * (o >> 2 & 0x1F) + o for o in range(0x8180, 0x8200, 4)}
     if vplus:
         m.attach_streams(want)
+        m.lpb = 0x1234_5679
     plain = m.run_com(com, 'no streams')
     check(plain.exit == ('exit', 0) and b'\r\nMM' not in plain.files['VGAREGS.TXT'] and b'MM8180' not in bytes(plain.stdout),
           'VGAREGS without /M: exit %s, MM lines or the reading line' % (plain.exit,))
@@ -231,9 +233,10 @@ def t_vgaregs_streams(c: Ctx) -> str:
            for k in range(4)]
     pci = next(i for i, l in enumerate(lines) if l.startswith('PCI00:'))
     src = 'MMSRC: new MMIO %08X by INT 15h AH=87h' % ((int(lines[pci].split()[5], 16) & 0xFFFFFFF0) + 0x01008180)
-    check(lines[pci + 1] == src and lines[pci + 2:pci + 6] == exp and lines[pci + 6] == '',
-          'MMSRC and MM81xx lines after PCI00:\n%s\nexpected\n%s' % ('\n'.join(lines[pci + 1:pci + 7]),
-                                                                    '\n'.join([src] + exp)))
+    exp.append('MMFF00: 12345679')
+    check(lines[pci + 1] == src and lines[pci + 2:pci + 7] == exp and lines[pci + 7] == '',
+          'MMSRC, MM81xx and MMFF00 lines after PCI00:\n%s\nexpected\n%s' % ('\n'.join(lines[pci + 1:pci + 8]),
+                                                                              '\n'.join([src] + exp)))
     check(m.streams == want, 'VGAREGS or its mode set wrote a Streams Processor register (#372)')
     check(m.streams_undef == 0, 'VGAREGS read %d times between the registers of table A-6' % m.streams_undef)
     check(b'reading MM8180-MM81FC' in bytes(r.stdout), 'VGAREGS /M printed no "reading MM8180-MM81FC" line')
@@ -248,11 +251,11 @@ def t_vgaregs_streams(c: Ctx) -> str:
     lines = r.files['VGAREGS.TXT'].decode('latin1').split('\r\n')
     pci = next(i for i, l in enumerate(lines) if l.startswith('PCI00:'))
     exp = [src + ', no answer (MM81EC FFFFFFFFh)'] + ['MM81%02X: ' % (0x80 + 0x20 * k) + ' '.join(['--------'] * 8)
-                                                   for k in range(4)]
-    check(r.exit == ('exit', 0) and lines[pci + 1:pci + 6] == exp,
+                                                   for k in range(4)] + ['MMFF00: --------']
+    check(r.exit == ('exit', 0) and lines[pci + 1:pci + 7] == exp,
           'VGAREGS /M with no answer: exit %s, lines after PCI00:\n%s\nexpected\n%s' % (
-              r.exit, '\n'.join(lines[pci + 1:pci + 6]), '\n'.join(exp)))
-    return 'MMSRC and 4 MM81xx lines as the model holds them, mode 03h after; no answer: no values'
+              r.exit, '\n'.join(lines[pci + 1:pci + 7]), '\n'.join(exp)))
+    return 'MMSRC, 4 MM81xx lines and MMFF00 as the model holds them, mode 03h after; no answer: no values'
 
 
 def t_vgaregs_streams_as_found(c: Ctx) -> str:
@@ -261,7 +264,7 @@ def t_vgaregs_streams_as_found(c: Ctx) -> str:
     mode set and no write of CR53 or CR58. The card is set up as the Windows 98 driver leaves the STB
     Powergraph 64 (VGAREGSW, 11 December 2026): mode 101h, CR53 = 08h (new MMIO), CR58 = 11h. Expected:
     the model's values, an MMSRC line ending in ', as found', the BIOS mode, CR53 and CR58 unchanged, no
-    CR53 or CR58 write. In a windowed DOS box Windows may show virtual registers; with CR2F reading
+    CR53 or CR58 write, and the model's MMFF00 (the LPB on, 00000001h) on the MMFF00 line. In a windowed DOS box Windows may show virtual registers; with CR2F reading
     A8h (bit 6 clear: chipfind does not classify the 8811h) /N still reads. With the new MMIO off
     (CR53 = 00h) the copy fails: ', as found, error xx' and no values. On the chips without the
     Streams Processor no MM line."""
@@ -271,6 +274,7 @@ def t_vgaregs_streams_as_found(c: Ctx) -> str:
     want = {o: 0x2000_0000 + 0x0001_0001 * (o >> 2 & 0x1F) + o for o in range(0x8180, 0x8200, 4)}
     if vplus:
         m.attach_streams(want)
+        m.lpb = 0x0000_0001                     # the LPB on, as a driver with a video overlay may have it
     m.int10(0x4F02, bx=0x0101)
     m.r['crtc'][0x53], m.r['crtc'][0x58] = 0x08, 0x11
 
@@ -292,11 +296,11 @@ def t_vgaregs_streams_as_found(c: Ctx) -> str:
         check(not mm, 'MM lines on the %s: %s' % (Machine.chip, mm[:1]))
         return 'no MM line on the %s' % CHIPS[Machine.chip]['name']
     exp = ['MM81%02X: ' % (0x80 + 0x20 * k) + ' '.join('%08X' % want[o] if o in STREAMS_REGS else '--------'
-           for o in range(0x8180 + 0x20 * k, 0x81A0 + 0x20 * k, 4)) for k in range(4)]
+           for o in range(0x8180 + 0x20 * k, 0x81A0 + 0x20 * k, 4)) for k in range(4)] + ['MMFF00: 00000001']
     src = 'MMSRC: new MMIO %08X by INT 15h AH=87h, as found' % ((m._pci_read(0x10) & 0xFFFFFFF0) + 0x01008180)
     pci = next(i for i, l in enumerate(lines) if l.startswith('PCI00:'))
-    check(lines[pci + 1:pci + 6] == [src] + exp, 'VGAREGS /N lines after PCI00:\n%s\nexpected\n%s' % (
-        '\n'.join(lines[pci + 1:pci + 6]), '\n'.join([src] + exp)))
+    check(lines[pci + 1:pci + 7] == [src] + exp, 'VGAREGS /N lines after PCI00:\n%s\nexpected\n%s' % (
+        '\n'.join(lines[pci + 1:pci + 7]), '\n'.join([src] + exp)))
     check(m.streams == want, 'VGAREGS /N wrote a Streams Processor register')
     old = Machine.cr2f
     try:
@@ -304,7 +308,7 @@ def t_vgaregs_streams_as_found(c: Ctx) -> str:
         lines = run('virtual')
     finally:
         Machine.cr2f = old
-    check('PCI00: n/a' in lines and lines[lines.index('PCI00: n/a') + 1:][:5] == [src] + exp,
+    check('PCI00: n/a' in lines and lines[lines.index('PCI00: n/a') + 1:][:6] == [src] + exp,
           'VGAREGS /N with CR2F A8h: %s' % lines[-8:])
     m.r['crtc'][0x53] = 0x00                    # the new MMIO off: INT 15h AH=87h finds nothing
     mode = m.mem(0x449, 1)
@@ -316,9 +320,9 @@ def t_vgaregs_streams_as_found(c: Ctx) -> str:
     m.wlog = None
     lines = r.files['VGAREGS.TXT'].decode('latin1').split('\r\n')
     pci = next(i for i, l in enumerate(lines) if l.startswith('PCI00:'))
-    check(lines[pci + 1].startswith(src + ', error ') and lines[pci + 2:pci + 6] == [
-          'MM81%02X: ' % (0x80 + 0x20 * k) + ' '.join(['--------'] * 8) for k in range(4)],
-          'VGAREGS /N with MMIO off:\n%s' % '\n'.join(lines[pci + 1:pci + 6]))
+    check(lines[pci + 1].startswith(src + ', error ') and lines[pci + 2:pci + 7] == [
+          'MM81%02X: ' % (0x80 + 0x20 * k) + ' '.join(['--------'] * 8) for k in range(4)] + ['MMFF00: --------'],
+          'VGAREGS /N with MMIO off:\n%s' % '\n'.join(lines[pci + 1:pci + 7]))
     return 'MM81xx as found, no mode set, no CR53/CR58 write; virtual CR2F read too; MMIO off: error'
 
 

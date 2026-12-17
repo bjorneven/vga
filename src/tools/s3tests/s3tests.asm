@@ -70,7 +70,8 @@
 ;                the Streams Processor registers MM8180-MM81FC (issue #314) as found and after the
 ;                mode sets 03h, 12h, 13h, 101h, 8111h and 8114h: MM81EC 3000h and kept, the others
 ;                with a power-on value kept; those without one (undefined, V+ 21) on an INFO line
-;                (issue #325). Expected on the current ROM: PASS and the INFO line (s3_streams)
+;                (issue #325); and with the first read MMFF00: the LPB off (issue #424). Expected
+;                on the current ROM: PASS and the INFO line (s3_streams)
 ;     pass2      the VGA modes set right after a VESA mode: S3 extensions off
 ;   Setup (the initial S3 state, the mode 03h S3 baseline, VRAM zeroed) and cleanup (mode 03h S3
 ;   registers vs the baseline, the S3 extensions off) run in every run. Every line but the INFO
@@ -3554,9 +3555,16 @@ s_tbf   db 'FIFO M 0000',0              ; fifo_one's name
 ; at the new MMIO (MM81EC FFFFFFFFh, streams.inc, issue #316); after an INFO first line the mode
 ; lines are one SKIP line. /V: a D:SPR record per read. Expect PASS for every line on the current
 ; ROM, and the INFO line.
+;   After the first line, from the same read, the LPB mode register MMFF00 (V+ 22; issue #424):
+;   LPB as found, in 101h       warn 01  MMFF00 bit 0 = 1: the LPB on. POST-49 has it off after POST,
+;                               its power-on value, which POST does not write ("Once enabled, the
+;                               LPB is reset either by a system reset or via bit 4", V+ 22); a
+;                               WARN, as a should rule, and whether a warm boot after a driver
+;                               that turned it on resets it is open (spec A open question 16)
+; Printed: MMFF00=actual. After an INFO first line it is a SKIP line too.
 
 s3_streams:
-        PS 13,10,'--- Streams Processor MM8180-MM81FC: the POST values, kept by the mode sets (db018 21) ---',13,10
+        PS 13,10,'--- Streams Processor MM8180-MM81FC, LPB MMFF00: the POST values, kept by the mode sets (db018 21, 22) ---',13,10
         mov byte [tcat],C_S3
         TBK 'Streams as found, in 101h'
         mov word [spmode],0x8101
@@ -3577,6 +3585,7 @@ s3_streams:
         WARNB 1
 .p0:    call spec
         call tend
+        call sp_lpb
         mov word [spi],0
         mov word [spuc],0               ; for the INFO line: no read, no change yet
         mov word [spur],0
@@ -3593,8 +3602,22 @@ s3_streams:
 .u:     jmp sp_undef
 .i0:    call spinfo
         call tend
+        SKIPL C_S3,'LPB as found, in 101h','no first read (the line above)'
         SKIPL C_S3,'Streams after the mode sets','no first read (the line above)'
 .r:     ret
+
+; sp_lpb - the LPB line after the first Streams line (s3_streams): MMFF00 of the same read, WARN 01
+; when bit 0 (the LPB on) is set.
+sp_lpb: mov byte [tcat],C_S3
+        TBK 'LPB as found, in 101h'
+        call tdots
+        test byte [mmslpb],1
+        jz .p
+        WARNB 1
+.p:     PS 'MMFF00='
+        mov eax,[mmslpb]
+        call phex8
+        jmp tend
 
 ; sp_one - the line of mode [spmode]: its name, the mode set and the read (spread), the compare
 ; with spref in the fields with a power-on value (sppow); a change in the others goes to spund.
@@ -3740,7 +3763,7 @@ sp_undef:
 ; and the read takes 4F02h 8101h (s3_streams says why). Out: CF clear, the registers in mmsbuf; or CF
 ; set, AL = 1 (4F02h refused) or 2 (a copy failed, [mmserr], or nothing answered, [mmsnone]). /V:
 ; D:SPR mode= err= v= (the 22 registers of mmstab, in its order; a register not read prints as
-; --------).
+; --------) lpb= (MMFF00, -------- when not read).
 spread: mov bx,[spmode]
         cmp bx,0x100
         jae .v
@@ -3805,7 +3828,7 @@ sphex:  push ax
         inc si
         ret
 
-; /V: D:SPR mode=xxxx err=xx v=<the 22 registers of mmstab> after each read
+; /V: D:SPR mode=xxxx err=xx v=<the 22 registers of mmstab> lpb=<MMFF00> after each read
 splog:  cmp byte [vflag],1
         jne .r
         VS 'D:SPR mode='
@@ -3831,7 +3854,14 @@ splog:  cmp byte [vflag],1
         jmp .l
 .no:    VS '--------'
         jmp .l
-.e:     call vnl
+.e:     VS ' lpb='
+        cmp byte [mmslpbok],0
+        je .nl
+        mov eax,[mmslpb]
+        call vhex8
+        jmp .n
+.nl:    VS '--------'
+.n:     call vnl
 .r:     ret
 
 SP_EC   equ 0x81EC-0x8180               ; MM81EC in mmsbuf, spref and spmask

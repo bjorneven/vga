@@ -175,7 +175,7 @@ S3TESTS [/Q] [/V] [/S] [/G tag[,tag...]] [/O reg] > S3TESTS.LOG
 | `/Q` | skip the 2 MB video memory test |
 | `/S` | silent: no start notice, no monitor warning, no key press to start |
 | `/V` | debug log in `S3TESTS.DBG`: the ROM, the BIOS calls, registers and timing, each result line whole, the VRAM test by data bit and byte lane, CR6A of each planar page, the horizontal pulses of each VESA mode, the PIT counts of each engine fill run, and the DDC wiring probe (below) |
-| `/G tag[,tag...]` | run only these test groups: `post` (chip ID, POST MCLK and memory type, the memory above TotalMemory, MCLK PLL, SR1A, PCI subsystem ID), `core` (engine fill speed, planar scroll in mode 6Ah), `vgamodes` (the S3 extensions off after every VGA and Mode X mode set), `vesamodes` (every VESA mode against the data book rules, the Trio64V2 mode list, mode 6Ah through AH=00h on the Trio64V2, 49h and 4Bh against 101h and 103h on the other chips, a WARN on a BIOS without them; there also 4F02h with BH = 0 and 49h or 4Bh against AH=00h (S3M-4), and 4F02h and 4F01h with 0201h and 0203h against 0101h and 0103h (S3M-7), below), `vesafn` (4F08h 6 bits, the 4F06h pitch and 4F07h start in the CRTC, the S3 registers after 4F04h, the VRAM test, window B in CR6A, DPMS in SR0D, 4F14h, the DCLK VCO), `bench` (the 4F07h start and the planar pages in the S3 registers), `pass2` (the S3 extensions off after a VESA mode), `764` and `765` (the display FIFO M of each VESA mode against the bound of that chip, below; in `765` also the Streams Processor registers after POST and after the mode sets, below; one SKIP line on another chip) |
+| `/G tag[,tag...]` | run only these test groups: `post` (chip ID, POST MCLK and memory type, the memory above TotalMemory, MCLK PLL, SR1A, PCI subsystem ID), `core` (engine fill speed, planar scroll in mode 6Ah), `vgamodes` (the S3 extensions off after every VGA and Mode X mode set), `vesamodes` (every VESA mode against the data book rules, the Trio64V2 mode list, mode 6Ah through AH=00h on the Trio64V2, 49h and 4Bh against 101h and 103h on the other chips, a WARN on a BIOS without them; there also 4F02h with BH = 0 and 49h or 4Bh against AH=00h (S3M-4), and 4F02h and 4F01h with 0201h and 0203h against 0101h and 0103h (S3M-7), below), `vesafn` (4F08h 6 bits, the 4F06h pitch and 4F07h start in the CRTC, the S3 registers after 4F04h, the VRAM test, window B in CR6A, DPMS in SR0D, 4F14h, the DCLK VCO), `bench` (the 4F07h start and the planar pages in the S3 registers), `pass2` (the S3 extensions off after a VESA mode), `764` and `765` (the display FIFO M of each VESA mode against the bound of that chip, below; in `765` also the Streams Processor registers after POST and after the mode sets and the LPB (MMFF00), below; one SKIP line on another chip) |
 | `/O reg` | a bench switch, not a test: a register override after every VESA mode set (4F02h with a mode of 100h or more that returns 004Fh) and every S3 mode set through AH=00h (AL bits 6-0 above 13h), never in the standard modes 00h-13h. `SRxx`, `CRxx`, `GRxx` or `ARxx`, hex; `=` writes the value, `+` sets its bits, `-` clears them (`/O CR31+04`, `/O SR15-80`, `/O CR54=18`; `ARxx` takes `=` only). Up to 8, repeat `/O`; one log line names them. The tests judge the registers with the override in place. S3TESTS hooks INT 10h for the run and puts the vector back at the end |
 | `/H`, `/?` | the help |
 
@@ -297,7 +297,7 @@ A mode line prints `MM81EC=actual(expected)`, and with WARN 02 the first other r
 changed and how many did. INFO when the mode set is refused or a copy fails (INT 15h's status), or
 when nothing answers at the new MMIO (`no answer at the new MMIO (MM81EC FFFFFFFFh)`, issue #316);
 after an INFO first line, one SKIP line for the mode lines. With /V a D:SPR record a read, with all 22
-values. Expected on the current ROM: PASS on every line and the INFO line. Routine block of
+values and MMFF00 (`lpb=`). Expected on the current ROM: PASS on every line and the INFO line. Routine block of
 `s3_streams`. In the
 emulator the registers start as the STB read them after a power-on (`s3tests.765`), and
 `chip.streams_kept` checks the ROM alone: POST writes MM81EC = 00003000h by one 32-bit write through the
@@ -305,6 +305,16 @@ Trio64-type window with CR40 bit 0 = 1 and no other register, and a pattern in t
 MM81EC among them, is still there after each of these mode sets, with nothing written or read through
 the window and CR53 00h after each (#372). `tool.s3tests.streams_drift` changes a register between the reads with no write:
 MM81C0 bit 4 as on the STB (every line PASS, the INFO line 5 of 6) and MM8180 bit 24 (WARN 02).
+
+LPB (issue #424): from the first read, the line `LPB as found, in 101h` prints MMFF00, the LPB mode
+register (data book 22, power-on 00000000h), and WARN 01 when its bit 0 is set: the LPB on after
+POST. POST-49 has the LPB off after POST, its power-on value, which POST does not write; the book
+says that once enabled the LPB is reset by a system reset or by bit 4. Whether a warm boot after a
+driver that turned it on resets it is open (spec A open question 16), so the check is a WARN, a
+should rule. After an INFO first line it is a SKIP line. Expected on the current ROM: PASS after a
+power-on. The bench check for #424: a Windows 98 SE session with a video overlay on the STB, VGAREGS
+`/N` in a windowed DOS box (the `MMFF00:` line shows whether the driver turned the LPB on), then a
+restart and S3TESTS `/G 765`. In the emulator `tool.s3tests.lpb_on` sets bit 0 (WARN 01).
 
 ### VBESHOW
 
@@ -574,7 +584,9 @@ does the same.
 With `/M` on a Trio64V+, VGAREGS also reads the Streams Processor registers (issue #314): the 22
 that the Trio64V+ data book lists between MM8180 and MM81FC (table A-6). It prints them after `PCI00:`
 as an `MMSRC:` line with the address, then four lines `MM8180:`, `MM81A0:`, `MM81C0:` and `MM81E0:` of
-eight dwords, with `--------` for the dwords between the registers, which it does not read. It reads
+eight dwords, with `--------` for the dwords between the registers, which it does not read, and an
+`MMFF00:` line, the LPB mode register (data book 22, bit 0 = 1 the LPB on; issue #424), read the same
+way, `--------` when not read. It reads
 them the way the display driver reaches them, through the new MMIO at BAR0 + 01000000h + offset (data
 book 15.3.2, table 15-2; E5008180h for MM8180 on the STB Powergraph 64). Each register is copied as two
 words by INT 15h AH=87h, which a memory manager such as EMM386 carries out (the code S3TESTS's
@@ -586,7 +598,7 @@ the values are the ones found. A failed copy shows as `, error xx` on the `MMSRC
 status. When every copy works but nothing answers at the address, MM81EC reads FFFFFFFFh. That cannot
 be a register value: its FIFO allocation 11111b is reserved and must not be programmed (data book
 21-13). The `MMSRC:` line then ends in `, no answer (MM81EC FFFFFFFFh)` and every MM81xx dword shows
-`--------`. This happened on the STB after "Restart in MS-DOS mode" from Windows 98 (issue #316).
+`--------`, and so does `MMFF00:`. This happened on the STB after "Restart in MS-DOS mode" from Windows 98 (issue #316).
 S3TESTS gives an INFO line for this case. The values are what POST, a mode set or a driver left
 there; after a power-on several are undefined. They are only meaningful in plain DOS: after boot, after leaving Windows or "Restart in
 MS-DOS mode". VGAREGSW does not print these lines.

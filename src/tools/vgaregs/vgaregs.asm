@@ -61,6 +61,8 @@
 ;               a Trio64V+ or on any PCI 8811h that chipfind could not classify. Whether Windows 98
 ;               carries out INT 15h AH=87h for a DOS box is not known yet; a failed copy shows as
 ;               ", error xx", MMIO that is off as ", no answer"
+;   MMFF00, the LPB mode register (V+ 22), with /M or /N after MM8180-MM81FC by the same kind of copy
+;               (issue #424): bit 0 = 1 the LPB on; "--------" when not read
 ;   The attribute controller is not read: reading AR00-0F needs the palette address source bit
 ;   cleared, which blanks the screen, and it touches the 3C0h flip-flop a driver may be using.
 ;   The 3C4h, 3CEh and 3D4h index registers are put back.
@@ -83,6 +85,7 @@
 ;                                                      answered, every MM81xx then "--------", #316),
 ;                                                      then
 ;   MM8180: 8 dwords, MM81A0, MM81C0, MM81E0 likewise  (VGAREGSW never writes them)
+;   MMFF00: 1 dword                                    the LPB mode register, after them (#424)
 ;   ENGINE: GP_STAT=gggg SUBSYS_STAT=ssss SR09=nn      VGAREGSW /E only (issue #342); " n/a" without a
 ;                                                      Trio64-family card, " closed (CR40 bit 0 = 0),
 ;                                                      not read" with the engine registers closed
@@ -471,6 +474,16 @@ snapshot:
         call crlf
         add bl,0x20                     ; 80h, A0h, C0h, E0h, then 00h ends
         jnz .ml
+        mov si,s_mmlpb                  ; MMFF00, the LPB mode register (#424)
+        call str
+        mov si,s_mmno
+        cmp byte [mmslpbok],0
+        je .lp
+        mov eax,[mmslpb]
+        call hex8
+        jmp .lc
+.lp:    call str
+.lc:    call crlf
 .ne:    call crlf
         ret
 
@@ -511,6 +524,7 @@ streams:
         mov cx,32
         xor al,al
         rep stosb
+        mov [mmslpbok],al
 .t:     cmp byte [mflag],2
         je .p
         mov ax,0x0003                   ; back to text
@@ -595,6 +609,7 @@ s_pci   db 'PCI00:',0
 s_na    db ' n/a',0
 s_mm    db 'MM81',0
 s_mmno  db '--------',0
+s_mmlpb db 'MMFF00: ',0
 s_mmsrc db 'MMSRC: new MMIO ',0
 s_i15   db ' by INT 15h AH=87h',0
 s_i15e  db ', error ',0

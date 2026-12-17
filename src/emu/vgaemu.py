@@ -454,6 +454,7 @@ class Machine:
         self.ddc: DdcLines | None = None                     # the DDC lines, None until attach_ddc()
         self.streams: dict[int, int] | None = None           # MM8180-MM81FC, None until attach_streams()
         self.streams_undef = 0                               # reads between them (STREAMS_REGS)
+        self.lpb = 0                                         # MMFF00, the LPB mode register (attach_streams)
         self.streams_win_writes = 0                          # bytes written through the Trio64-type window
         self.streams_win_log: list[tuple[int, int, int, int, int, int]] = []  # each such write (attach_streams)
         self.streams_win_reads = 0                           # reads there (attach_streams)
@@ -511,8 +512,9 @@ class Machine:
         streams_win_log as (offset, size, value, SR01, CR40, CR53) at the write, so a BIOS that wrote
         them that way shows, and how (MODE-153: one dword at 81ECh, the screen off, CR40 bit 0 = 1; a
         write through 32-bit addressing is not modelled). Called before post(), it sees POST's
-        writes too. Nothing here acts on the picture. Only on a chip with MMFF20 (the V+ family);
-        else ValueError."""
+        writes too. Nothing here acts on the picture. The LPB mode register MMFF00 (V+ 22; #424) is
+        lpb, power-on 0, read through the new MMIO the same way. Only on a chip with MMFF20 (the V+
+        family); else ValueError."""
         if not CHIPS[Machine.chip]['mmff20']:
             raise ValueError('%s has no Streams Processor' % CHIPS[Machine.chip]['name'])
         st = self.streams = {o: 0 for o in range(0x8180, 0x8200, 4)}
@@ -1465,7 +1467,8 @@ class Machine:
     def _streams_move(self, uc: Any) -> bool:
         """INT 15h AH=87h for one case only: a copy out of the Streams Processor registers in the new
         MMIO (V+ 15.3.2, table 15-2: BAR0 + 01008180h-010081FFh, while CR53 bits 4-3 = 01b or 11b) of
-        an attach_streams model, to conventional memory. The GDT at ES:SI as the BIOS call takes it
+        an attach_streams model, or out of its MMFF00 (lpb, BAR0 + 0100FF00h-0100FF03h), to
+        conventional memory. The GDT at ES:SI as the BIOS call takes it
         (source descriptor at +10h, destination at +18h, base bytes 2-4 and 7), CX words. Returns
         False for anything else, which stays "not supported" (no linear frame buffer in the model).
         Reads between the registers of table A-6 count in streams_undef. After the copy streams_on_copy,
@@ -1483,6 +1486,11 @@ class Machine:
             return b[2] | b[3] << 8 | b[4] << 16 | b[7] << 24
         src, dst, n = base(0x10), base(0x18), 2 * self._reg(UC_X86_REG_CX)
         mm = (self._pci_read(0x10) & 0xFFFFFFF0) + 0x01000000
+        if mm + 0xFF00 <= src and src + n <= mm + 0xFF04 and dst + n <= 0xA0000:
+            uc.mem_write(dst, bytes(0xFF if self.streams_mute else self.lpb >> 8 * (a & 3) & 0xFF
+                                    for a in range(src - mm, src - mm + n)))
+            self._ret_cf(uc, 0, ax=self._reg(UC_X86_REG_AX) & 0x00FF)
+            return True
         if not (mm + 0x8180 <= src and src + n <= mm + 0x8200 and dst + n <= 0xA0000):
             return False
         out = bytearray()

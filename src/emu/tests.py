@@ -168,6 +168,7 @@ EXPECTED_SKIP = {
     'chip.streams_kept: no Streams Processor on the * model': 'the Streams Processor is the Trio64V+ family\'s',
     'tool.s3tests.streams_drift: no Streams Processor lines on the * model (group 765)': 'group 765 is the Trio64V+\'s',
     'tool.s3tests.streams_none: no Streams Processor lines on the * model (group 765)': 'group 765 is the Trio64V+\'s',
+    'tool.s3tests.lpb_on: no Streams Processor lines on the * model (group 765)': 'group 765 is the Trio64V+\'s',
     'bios.vbe.ddc: no serial port register MMFF20 on the * model *': 'DDC through MMFF20 is the Trio64V+ family\'s; '
                                                                      'the other DDC lines are not modelled',
     'bios.vbe.ddc_faults: the image has no VBE/DDC (its profile: HAS_DDC = 0)*': 'the DDC paths of an image '

@@ -76,7 +76,7 @@ REST_PARTS = {
 # the display FIFO M of the Trio64V+ (bios.vbe.fifo_m, S3TESTS's group 765, issues #293, #364), and the
 # Streams Processor registers after POST and the mode sets (chip.streams_kept, issues #314, #364), and
 # S3TESTS's lines when one of them changes between reads (tool.s3tests.streams_drift, #325) or nothing
-# answers at the new MMIO (tool.s3tests.streams_none, #316), VGAREGS /M and /N on them (tool.vgaregs.streams,
+# answers at the new MMIO (tool.s3tests.streams_none, #316), the LPB on (tool.s3tests.lpb_on, #424), VGAREGS /M and /N on them (tool.vgaregs.streams,
 # tool.vgaregs.streams_as_found), and the negative controls of group 765 (the
 # Trio64V+ FIFO M, negctl.s3tests.765, and VALIDATE's 4F15h line, negctl.validate.vesafn).
 CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # group: (chip, only, also)
@@ -84,7 +84,7 @@ CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # g
     '765': ('765', ('chip.engine_init', 'bios.vbe.ddc_faults'),
             ('tool.nextname.run', 'model.sr8_lock', 'tool.common.locks_kept', 'tool.common.no_cr6f_read', 'tool.ddcread.run', 'tool.s3_mclk.run', 'tool.profiler.run', 'bios.vbe.ddc', 'tool.s3tests.ddc_probe', 'tool.vgaregs.pci_devices', 'validate.vesamodes', 's3tests.vesamodes',
              'rom.post.signon', 'rom.post.memsize', 'bios.vbe.fifo_m', 's3tests.765', 's3tests.765_1mb', 'chip.streams_kept', 'tool.s3tests.streams_drift',
-             'tool.s3tests.streams_none', 'tool.vgaregs.streams', 'tool.vgaregs.streams_as_found', 'negctl.s3tests.765', 'negctl.validate.vesafn', 's3tests.whole', 'rom.post.memsize_bank')),
+             'tool.s3tests.streams_none', 'tool.s3tests.lpb_on', 'tool.vgaregs.streams', 'tool.vgaregs.streams_as_found', 'negctl.s3tests.765', 'negctl.validate.vesafn', 's3tests.whole', 'rom.post.memsize_bank')),
     # the 86C764X (CR2F 20h, the DSP-3364P) on 86c764_*.vbi: the tests whose result depends on the chip
     # model (issue #331: CI ran no 764X before; the whole suite on it gave the 764p results), and
     # PROFILER's chip code (764X by CR2F)
