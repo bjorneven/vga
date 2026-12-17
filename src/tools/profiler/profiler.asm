@@ -29,6 +29,10 @@
 ;   Card name          the maker and model as printed on the card            -> card_name=
 ;   DRAM part number   as printed on the memory chips                        -> dram=
 ;   At most 40 printable characters each, no '='; Backspace deletes.
+;   /N asks nothing: the card name is the rest of the command line after /N (RUNTESTS.BAT passes its
+;   label), "none" when there is none, and dram=none. The same rules apply to the name taken from
+;   the command line: at most 40 characters, '=' and control characters left out, no leading or
+;   trailing blanks.
 ;
 ; Output format (format=1)
 ;   One "key=value" per line, CR LF, on stdout. Keys are lower case, with dots or '_'; a value runs
@@ -41,7 +45,8 @@
 ;     format=1                this layout
 ;     bios=ours               the video ROM at C000h: ours (it holds our build line, as rom.ours=1),
 ;                             vendor (an option ROM, AA55, without it) or none (no AA55)
-;     card_name=STB Powergraph 64   as typed
+;     date=2026-12-17         the DOS date the profile was taken (INT 21h AH=2Ah), YYYY-MM-DD
+;     card_name=STB Powergraph 64   as typed, or given after /N
 ;     dram=V53C16258H50       as typed
 ;     chip=765                the chip code (chipcode, chip.inc; NEXTNAME's archive code), NONE
 ;                             when no Trio64-family chip is found: then the lines up to mclk.khz
@@ -87,9 +92,11 @@
 ;
 ; Usage
 ;   PROFILER > CARD.TXT   the two questions, then the profile on stdout
+;   PROFILER /N [name] > PROFILE.TXT   no questions: card_name= the rest of the line, dram=none
 ;   PROFILER /H, /?       this help
 ;   Exit code 0 when a chip was found, 1 when none was (no Trio64-family chip) or on an unknown
-;   option. Not part of RUNTESTS.BAT.
+;   option. RUNTESTS.BAT runs "PROFILER /N <label> > PROFILE.TXT" first, so every results archive
+;   holds the profile of the card and ROM that ran (issue #431).
 ;
 ; Emulator test: t_profiler in src/emu/tests_tool_misc.py.
 ;
@@ -123,6 +130,10 @@ start:  cld
         je help
         cmp al,'?'
         je help
+        cmp al,'n'
+        jne bad
+        mov [tail],si                   ; /N: the card name is the rest of the line
+        jmp run
 bad:    mov byte [code],1               ; an unknown option: the help, exit 1
 help:   mov dx,s_use
         mov ah,9
@@ -149,13 +160,21 @@ run:    mov di,obuf
         mov si,t_ours
 .bios:  call cpy
         call nl
+        call dateline
         KEY 'card_name'
-        mov si,s_askcard
+        mov si,[tail]
+        test si,si
+        jz .ask
+        call tailline                   ; /N: the rest of the command line, no questions
+        KEY 'dram'
+        call none
+        jmp .chip
+.ask:   mov si,s_askcard
         call askline
         KEY 'dram'
         mov si,s_askdram
         call askline
-        call chipfind                   ; CF=1: [chip] = CHIP_NONE
+.chip:        call chipfind                   ; CF=1: [chip] = CHIP_NONE
         setc [code]
         KEY 'chip'
         call chipcode
@@ -471,10 +490,69 @@ romlines:
 .x:     pop ds
         ret
 
+; dateline: "date=YYYY-MM-DD" and CR LF, the DOS date (INT 21h AH=2Ah). Changes AX, BX, CX, DX.
+dateline:
+        KEY 'date'
+        mov ah,0x2A                     ; CX = year, DH = month, DL = day
+        int 0x21
+        mov ax,cx
+        mov bl,100
+        div bl                          ; AL = century, AH = year in it
+        mov bl,ah
+        call dd2
+        mov al,bl
+        call dd2
+        mov al,'-'
+        stosb
+        mov al,dh
+        call dd2
+        mov al,'-'
+        stosb
+        mov al,dl
+        call dd2
+        jmp nl
+; dd2: AL (0-99) as two decimal digits. Changes AX.
+dd2:    aam                             ; AH = tens, AL = ones
+        add ax,'00'
+        xchg al,ah
+        stosw
+        ret
+
+; tailline: the command line from SI to its CR -> [DI] by the rules of a typed answer (takec), then
+; CR LF; "none" when nothing is left. Changes AX, BX, DX, SI.
+tailline:
+        mov bx,di                       ; the start of the value
+.l:     lodsb
+        cmp al,13
+        je askline.t
+        call takec
+        jmp .l
+
+; takec: AL -> [DI] when a value may hold it: 20h-7Eh but '=', no leading blank (BX = the value's
+; start), at most ASKMAX characters. CF = 1 when it was taken. Changes DX.
+takec:  cmp al,' '
+        jb .no
+        ja .c
+        cmp di,bx                       ; no leading blank
+        je .no
+.c:     cmp al,0x7E
+        ja .no
+        cmp al,'='
+        je .no
+        mov dx,di
+        sub dx,bx
+        cmp dx,ASKMAX
+        jae .no
+        stosb
+        stc
+        ret
+.no:    clc
+        ret
+
 ; askline: the question at SI (ASCIZ) on stderr, then a line typed at the keyboard (INT 16h, so a
 ; redirected stdin cannot answer it) -> [DI], echoed on stderr, and CR LF; "none" when the line is
-; empty. Printable characters only (20h-7Eh) but '=', at most ASKMAX, no leading or trailing blanks;
-; Backspace deletes, Enter ends. Changes AX, BX, CX, DX, SI.
+; empty. Printable characters only (20h-7Eh) but '=', at most ASKMAX, no leading or trailing blanks
+; (takec); Backspace deletes, Enter ends. Changes AX, BX, CX, DX, SI.
 ASKMAX  equ 40
 askline:
         call errz
@@ -485,20 +563,8 @@ askline:
         je .e
         cmp al,8
         je .bs
-        cmp al,' '
-        jb .k
-        ja .c
-        cmp di,bx                       ; no leading blank
-        je .k
-.c:     cmp al,0x7E
-        ja .k
-        cmp al,'='
-        je .k
-        mov dx,di
-        sub dx,bx
-        cmp dx,ASKMAX
-        jae .k
-        stosb
+        call takec
+        jnc .k
         mov [echo],al
         mov si,echo
         call errz
@@ -733,10 +799,12 @@ s_ver   db VERSION,0
 s_use   db 'PROFILER ',VERSION,' - the board profile as key=value lines',13,10
         db '  PROFILER > CARD.TXT   asks for the card name and DRAM part number, then writes them',13,10
         db '                        with the chip, PCI IDs, CR36/CR37/CR68, memory and MCLK',13,10
+        db '  PROFILER /N [name] > PROFILE.TXT   no questions: the card name as given, no DRAM part',13,10
         db '  PROFILER /H           this help',13,10
         db 'Reads only. Exit 0, 1 when no Trio64-family chip is found.',13,10,'$'
 
 code    db 0                            ; the exit code
+tail    dw 0                            ; /N: the card name in the command line, 0 without /N
 memkb   dd 0
 crport  dw 0
 cridx   db 0
