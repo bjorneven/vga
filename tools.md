@@ -557,7 +557,7 @@ PROFILE=<file>`. The keys PROFILER never writes are the build's: `build.mclk` (M
 `build.overclock=1` above 60 MHz, `build.mclk_skip=allow` for a clock from 55 to 57 MHz, which only
 the ECS VI-940's bench profile has (a project decision, [bios.md](bios.md)), and
 `build.hardcode_cr68=1`, the workaround for floating DRAM timing straps, which only the ECS VI-941B's
-has ([getting-started.md](getting-started.md), "Work around floating CR68 straps").
+has ([getting-started.md](getting-started.md), "Workaround for a rare hardware issue").
 
 ### VGALOG
 
