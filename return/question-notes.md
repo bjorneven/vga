@@ -170,19 +170,19 @@ Each answer has an issue of its own (owner, 17 December 2026).
 | Q-2026-12-13-2 | POST-23 (decision MCLK-50): the default 50 MHz on every chip | meets it since #378; citations updated (issue #416, PR #429); question taken out |
 | Q-2026-12-13-3 | spec A open question 21 (c): the boards' own BIOSes leave SRD bits 1-0 = 11b or 10b; POST-36e stands | meets POST-36e; (a), (b), (d) still open (issue #417, #387) |
 | Q-2026-12-14-1 | B0D-1, B101B-1, B12.32-1, VBE-25, VBE-34, readings rows 7 and 10 | meets them; the two IDs renamed in our citations (issue #418, PR #429); question taken out |
-| Q-2026-12-14-2 | B0B-8, BDA-10, BDA-11, B00-19 (decision B0B-KEEP) | to change: a mode set of 0Dh-13h writes 0040:0065h and 0040:0066h (issue #411; answer issue #419) |
+| Q-2026-12-14-2 | B0B-8, BDA-10, BDA-11, B00-19 (decision B0B-KEEP) | meets it since #411 (PR #427): a mode set of 0Dh-13h leaves 0040:0065h and 0040:0066h; question taken out |
 | Q-2026-12-14-3 | POST-18 (decision CR68-MAY): CR68 bits 3-2 may be written 00b, bits 7-4 and 1-0 and CR37 never; CR58 bit 7 = 0 | meets it; whether to write CR68 bits 3-2 on the VI-941B is the owner's (issue #420); question taken out |
 | Q-2026-12-15-1 | spec A open question 22 (decision STRAP-OBS): the strapped registers after POST per board | meets POST-14 and POST-18; notes for the 86C775 image (issue #421); question taken out |
-| Q-2026-12-15-2 | spec A open question 4 (MCLK-OBS), POST-22, POST-23, POST-45, POST-56, T64-MEM-7 (MCLK-RANGE), open question 16 (MM81EC-OBS) | to change: the build takes up to 70 MHz without an overclock flag (issue #412; answer issue #422) |
+| Q-2026-12-15-2 | spec A open question 4 (MCLK-OBS), POST-22, POST-23, POST-45, POST-56, T64-MEM-7 (MCLK-RANGE), open question 16 (MM81EC-OBS) | meets it since #412 (PR #428): `--mclk` above 60 MHz builds only with `--overclock`; each board's image is the owner's (issue #422); question taken out |
 | Q-2026-12-15-3 | the VIDSPEED 4.0 logs of the seven boards with their own BIOSes (results/456-M1-STOCK) | a baseline; our ROM's runs to make and compare (issue #423); question taken out |
 
-The findings row the ROM does not meet yet:
-- B0B-8 (with BDA-10, BDA-11 and B00-19): both images write 1Eh/3Fh (29h/30h in 0Fh) in 0Dh-13h (issue #411).
+The findings row the ROM did not meet, B0B-8 (with BDA-10, BDA-11 and B00-19: both images wrote
+1Eh/3Fh, 29h/30h in 0Fh, in 0Dh-13h), is fixed by #411 (PR #427).
 
 Besides the findings, the new POST-22 and POST-23 text (decision MCLK-RANGE) asks for an overclock flag
-above the chip's 60 MHz, which the build does not have (issue #412). The export also changes the tools:
-VALIDATE checks B0B-8 with a marker in 0040:0065h/0066h, and a new tool, MCLK.COM, shows, sets and
-tests the memory clock; both are to be ported (issue #413).
+above the chip's 60 MHz, which the build now has (`--overclock`, #412, PR #428). The export also changes
+the tools: VALIDATE checks B0B-8 with a marker in 0040:0065h/0066h, and a new tool, MCLK.COM, shows,
+sets and tests the memory clock; both are ported, the tool as S3_MCLK.COM (issue #413, PR #426).
 
 ### 1. The full vgaref.inc, with the sequencer, attribute and graphics values (open, 22 November 2026)
 
