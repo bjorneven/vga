@@ -1,5 +1,5 @@
 # Summary: CI.md.
-# Four jobs (emu-suite runs as three, one per domain). typecheck runs make typecheck: mypy on our
+# Four jobs (emu-suite runs as four: one per domain, vga in two parts). typecheck runs make typecheck: mypy on our
 # Python code (every signature typed, pyproject.toml [tool.mypy]) and src/funclen.py (no function
 # over 120 lines),
 # python-conventions.md; an error fails the build. tools builds the DOS tools
@@ -12,7 +12,7 @@
 # licence asks. rom does not test them: emu-suite runs every rom_test.py test (make vbios-test) on
 # the _m55 images, as tests.py rom.<name>, so a run here would repeat it. Both zips are uploaded
 # as they are (not zipped again). emu-suite then runs the emulator suite, src/emu/tests.py, on
-# those two artifacts (of the ROMs, the _m55 images only: owner, 15 December 2026), one job per domain (vga, vbe, tools), through src/emu/suite.py (each VALIDATE and S3TESTS test group in a process of its own,
+# those two artifacts (of the ROMs, the _m55 images only: owner, 15 December 2026), one job per domain (vga, vbe, tools; vga in two parts), through src/emu/suite.py (each VALIDATE and S3TESTS test group in a process of its own,
 # the Trio64-only tests in the 764 group, and on the Trio64V+ model with 86c765_m55.vbi the tests that
 # depend on the chip model (the 765 group) and the tests of its own build (765_rom, 765_tools));
 # only a new failure fails it.
@@ -182,7 +182,7 @@ jobs:
   # cores (suite.py's default), the slowest first, each with its
   # own output and logs (emu-logs/<name>.txt, emu-logs/<name>/); it then prints the outputs and one
   # summary line that adds them up, and fails when any process found a FAIL or an XPASS or ended
-  # without its summary. The results go to the job summary and the emu-suite-<domain> artifact. The suite
+  # without its summary. The results go to the job summary and the emu-suite-<tag> artifact (vga-1, vga-2, vbe, tools). The suite
   # runs once: every test with 86c764_m55.vbi on the Trio64 model (--chip 764p), the tests whose result
   # depends on the chip once more with 86c765_m55.vbi on the Trio64V+ model, in the 765 group
   # (suite.py --rom765), the tests of the ROM's code (POST, INT 10h, VBE, the modes; VALIDATE and
@@ -195,14 +195,21 @@ jobs:
   # One job per domain (suite.py --domain, DOMAINS): vga (POST, the ROM's own tests, the standard
   # modes and BIOS functions, MDA/CGA/EGA), vbe (the VESA BIOS and the memory sizes) and tools (the
   # DOS tools themselves and the negative controls of their lines), side by side; each test is in
-  # one domain, so the three jobs together run what one suite run does, and a red job names the area.
+  # one domain, so the jobs together run what one suite run does, and a red job names the area. vga
+  # took twice as long as the others (10 minutes against 4, run 50142893419), so it runs as two jobs,
+  # suite.py --part 1/2 and 2/2: its processes split by their time (suite.py SECONDS), each process
+  # in one of them.
   emu-suite:
-    name: emu-suite (${{ matrix.domain }})
+    name: emu-suite (${{ matrix.domain }}${{ matrix.part && format(' {0}', matrix.part) || '' }})
     needs: [tools, rom]
     strategy:
       fail-fast: false
       matrix:
-        domain: [vga, vbe, tools]
+        include:
+          - {domain: vga, part: 1/2, tag: vga-1}
+          - {domain: vga, part: 2/2, tag: vga-2}
+          - {domain: vbe, tag: vbe}
+          - {domain: tools, tag: tools}
     runs-on:
       group: Default
       labels: [bigger]
@@ -246,7 +253,7 @@ jobs:
       - name: Run the emulator suite
         run: |
           set -o pipefail
-          python3 src/emu/suite.py --out emu-logs --domain ${{ matrix.domain }} --rom765 build/rom/86c765_m55.vbi -- --nasm nasm/nasm-3.02/nasm --rom build/rom/86c764_m55.vbi \
+          python3 src/emu/suite.py --out emu-logs --domain ${{ matrix.domain }} ${{ matrix.part && format('--part {0}', matrix.part) || '' }} --rom765 build/rom/86c765_m55.vbi -- --nasm nasm/nasm-3.02/nasm --rom build/rom/86c764_m55.vbi \
             --chip 764p --build build 2>&1 | tee emu-suite.txt
 
       # the result lines of every process (suite.py prints their outputs one after the other): a
@@ -256,7 +263,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## Emulator suite (src/emu/tests.py), domain ${{ matrix.domain }}"
+            echo "## Emulator suite (src/emu/tests.py), domain ${{ matrix.domain }} ${{ matrix.part }}"
             echo
             echo '```'
             sed -n '/^group  /,$p' emu-suite.txt
@@ -278,7 +285,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: emu-suite-${{ matrix.domain }}
+          name: emu-suite-${{ matrix.tag }}
           path: |
             emu-suite.txt
             emu-logs/

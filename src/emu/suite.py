@@ -2,10 +2,13 @@
 """suite.py - the emulator suite as CI runs it: the tests split over several emulator processes, run
 side by side, then one result from all of them.
 
-    python3 src/emu/suite.py --out emu-logs [--at-once N] [--rom765 IMAGE] [--domain vga|vbe|tools] -- <tests.py arguments>
+    python3 src/emu/suite.py --out emu-logs [--at-once N] [--rom765 IMAGE] [--domain vga|vbe|tools] [--part K/N] -- <tests.py arguments>
 
 --domain runs the tests of one domain alone (DOMAINS below; CI runs one job per domain), each process
-with only its tests of that domain; without it every test runs.
+with only its tests of that domain; without it every test runs. --part K/N runs part K of N of the
+processes, split by their time (SECONDS): each process, slowest first, goes to the part with the
+least time so far, so the N parts together run every process once (CI runs the vga domain as two
+jobs, --part 1/2 and 2/2, each about as long as the vbe and tools jobs).
 
 The tests.py arguments (--rom, --chip, --build, --nasm, ...) go to every process. The processes:
 each VALIDATE and S3TESTS group (tests.py validate.<tag> and s3tests.<tag>, /G <tag>) as "tests.py
@@ -49,6 +52,8 @@ SUMMARY = re.compile(r'^(\d+) passed, (\d+) failed, (\d+) expected failures, (\d
 REST_PARTS = {
     'tool.validate.dac_retry': ('tool.validate.dac_retry',),            # whole VALIDATE runs, one a process
     'tool.validate.pass2_faults': ('tool.validate.pass2_faults',),
+    'rom.post.signon_timing': ('rom.post.signon_timing',),             # the sign-on's hold at each MCLK
+    'rom.image.cr68_build': ('rom.image.cr68_build',),                 # its own ROMs, 30 POSTs
     'validate_runs': ('tool.common.summary', 'tool.validate.group_option', 'tool.validate.debug_log'),  # the other VALIDATE runs
     's3tests_runs': ('tool.s3tests.chip_id', 'tool.s3tests.debug_log', 'tool.s3tests.window_b_faults', 'tool.s3tests.quick'),  # and S3TESTS runs
     'ref.vgatest': ('ref.vgatest',),                                   # IBM's VGATEST
@@ -97,6 +102,8 @@ CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # g
     # 765_rom: the emulator tests of the ROM alone, rom.*, bios.* and app.* (a name ending in a dot
     # takes every test it starts); 765_tools: the VALIDATE and S3TESTS groups of the standard modes and BIOS functions,
     # the same code reached through the DOS tools. A test an earlier group on the chip has runs once.
+    # rom.post.signon_timing, the slowest of them (156 s on CI), in a group of its own before 765_rom
+    '765_signon_timing': ('765', (), ('rom.post.signon_timing',)),
     '765_rom': ('765', (),
                 ('rom.', 'bios.', 'app.', 'model.engine', 'model.a0000_window')),
     '765_tools': ('765', (),
@@ -119,7 +126,7 @@ CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # g
                     'bios.vbe.functions', 'bios.vbe.fifo_m', 's3tests.post', 'validate.vesafn')),
 }
 # the groups that run 86c765_*.vbi (--rom765) whatever chip model they are on
-ROM765_GROUPS = ('765', '765_rom', '765_tools', '765_on_764', '765_1mb', '765_4mb')
+ROM765_GROUPS = ('765', '765_signon_timing', '765_rom', '765_tools', '765_on_764', '765_1mb', '765_4mb')
 # The tests whose result depends on the video memory size, run once more at 1 MB (tests.py --vram 1),
 # and at 4 MB (the groups at the end),
 # on each image, besides their run at the size the suite is given (issue #331: the whole suite at 1 MB
@@ -147,16 +154,22 @@ VRAM_GROUPS: dict[str, tuple[str, int, tuple[str, ...]]] = {     # group: (chip,
 # its own, so does rom.image.listing (both chips), and rom.image.dmt_timings checks the tables of the
 # generator, none runs the image's code
 CHIP_SKIP = ('rom.post.signon_chips', 'rom.image.mclk_build', 'rom.image.cr68_build', 'rom.image.listing', 'rom.image.dmt_timings')
-# Seconds each process took (the suite on two cores, taskset -c 0,1, 3 at a time, as on CI's 2-core
-# runner, with fastuc.py), only to start the slowest first; a process not listed counts as the slowest
-# (not measured yet). Refresh from the "ended" lines of a CI run when they shift.
-SECONDS = {'ref.vgatest': 120, '765': 20, '765_rom': 70, '765_tools': 25, '765_on_764': 5, '764_on_765': 30, '764': 35, 'tool.validate.pass2_faults': 57,
-           'validate_runs': 47, 'tool.validate.dac_retry': 40, 'rest': 40,
-           'tool.vgalog.program_trace': 32, 'vbe_rom': 27, 'tool.vbeshow.run': 26,
-           'validate.pass2': 17, 'validate.vgamodes': 9, 'validate.core': 9, 'validate.vesamodes': 5,
-           'validate.vesamodes_1mb': 4, 'validate.biosfn': 3, 'validate.vesafn': 3, 'validate.vesafn_1mb': 2,
-           'validate.post': 1, 'validate.bench': 1, 'validate.bench_1mb': 1}
-SECONDS.update({'validate.whole': 140, '764x': 40, '764_4mb': 40, '765_4mb': 30, 'negctl_vgamodes': 40, 'negctl_biosfn': 46, 'negctl_runs': 60, '764_1mb': 16, '765_1mb': 23, 's3tests_runs': 40, 's3tests.vesamodes': 8, 's3tests.vesafn': 8, 's3tests.pass2': 6})
+# Seconds each process took, to start the slowest first and for --part: the processes of the vga
+# domain as CI's vga job ran them (4 at a time on its 4-core runner, run 50142893419; rest and 765_rom
+# less the tests since in processes of their own), the others on two cores (taskset -c 0,1, 3 at a
+# time, as on CI's former 2-core runner, with fastuc.py); a process not listed counts as the slowest
+# (not measured yet). The vbe and tools jobs have processes of the same name with other tests, so
+# these times are the vga domain's. Refresh from the "ended" lines of a CI run when they shift.
+SECONDS = {'ref.vgatest': 158, '765': 96, '765_rom': 257, '765_signon_timing': 156, '765_tools': 57, '765_on_764': 13, '764_on_765': 63,
+           '764': 13, 'tool.validate.pass2_faults': 57, 'validate_runs': 47, 'tool.validate.dac_retry': 46, 'rest': 212,
+           'rom.post.signon_timing': 115, 'rom.image.cr68_build': 146,
+           'tool.vgalog.program_trace': 32, 'vbe_rom': 97, 'tool.vbeshow.run': 26,
+           'validate.pass2': 17, 'validate.vgamodes': 33, 'validate.core': 23, 'validate.vesamodes': 5,
+           'validate.vesamodes_1mb': 4, 'validate.biosfn': 12, 'validate.vesafn': 3, 'validate.vesafn_1mb': 2,
+           'validate.post': 10, 'validate.bench': 1, 'validate.bench_1mb': 1}
+SECONDS.update({'validate.whole': 140, '764x': 89, '764_4mb': 32, '765_4mb': 49, 'negctl_vgamodes': 40, 'negctl_biosfn': 46, 'negctl_runs': 60,
+                '764_1mb': 17, '765_1mb': 37, 's3tests_runs': 14, 's3tests.vesamodes': 8, 's3tests.vesafn': 8, 's3tests.pass2': 6,
+                's3tests.post': 10, 's3tests.core': 17, 's3tests.vgamodes': 10})
 KEYS = ('passed', 'failed', 'expected failures', 'unexpected passes', 'skipped')
 
 
@@ -199,6 +212,19 @@ def in_domain(jobs: list[tuple[str, list[str]]], tags: dict[str, list[str]], dom
         keep = [t for t in extra[i + 1].split(',') if domain_of(t, tags.get(t, [])) == domain]
         if keep:
             out.append((name, extra[:i + 1] + [','.join(keep)] + extra[i + 2:]))
+    return out
+
+
+def part_of(jobs: list[tuple[str, list[str]]], k: int, n: int) -> list[tuple[str, list[str]]]:
+    """--part k/n: the jobs (sorted slowest first) of part k of n, each job to the part with the least
+    time (SECONDS) so far, the first such part on a tie; an unmeasured job counts as SECONDS' slowest."""
+    worst = max(SECONDS.values())
+    load, out = [0.0] * n, []
+    for job in jobs:
+        p = load.index(min(load))
+        load[p] += SECONDS.get(job[0], worst)
+        if p == k - 1:
+            out.append(job)
     return out
 
 
@@ -268,6 +294,7 @@ def main() -> None:
                     help='processes run at a time (default: the number of cores, here %d)' % cores())
     ap.add_argument('--rom765', help='the ROM image of the 765 group (86c765_*.vbi; default: the --rom of tests.py)')
     ap.add_argument('--domain', choices=DOMAINS, help='run only the tests of this domain (DOMAINS; default: all)')
+    ap.add_argument('--part', metavar='K/N', help='run part K of N of the processes, split by their time (SECONDS)')
     ap.add_argument('--coverage', metavar='DIR',
                     help='each process records the ROM bytes its tests execute (tests.py --coverage, only the machines '
                          'running its image) to DIR/<process>.cov; then the files of each image are merged into '
@@ -306,8 +333,13 @@ def main() -> None:
     else:
         jobs.append(('rest', ['--skip', ','.join(named)]))
     jobs.sort(key=lambda j: -SECONDS.get(j[0], 1e9))
-    print('suite: %s%d processes, %d at a time, slowest first: %s; outputs in %s'
-          % ('domain %s, ' % a.domain if a.domain else '', len(jobs), a.at_once, ' '.join(n for n, _ in jobs), a.out),
+    if a.part:
+        k, n = (int(v) for v in a.part.split('/'))
+        if not 1 <= k <= n:
+            ap.error('--part K/N needs 1 <= K <= N')
+        jobs = part_of(jobs, k, n)
+    print('suite: %s%s%d processes, %d at a time, slowest first: %s; outputs in %s'
+          % ('domain %s, ' % a.domain if a.domain else '', 'part %s, ' % a.part if a.part else '', len(jobs), a.at_once, ' '.join(n for n, _ in jobs), a.out),
           flush=True)
     if a.coverage:
         os.makedirs(a.coverage, exist_ok=True)
