@@ -19,8 +19,11 @@
 ;     only for a board known to leave its straps floating;
 ;   - SR10/SR11 is the clock that BIOS chose: one observation per board, next to the DRAM part's data
 ;     sheet and S3_MCLK /T;
-;   - nothing of a vendor ROM's content is printed: no text and no CRC (rom.crc and rom.id only for
-;     our ROM, rom.ours=1).
+;   - nothing of a vendor ROM's content is printed: no text, no CRC and no byte sum (rom.sum, rom.crc
+;     and rom.id only for our ROM, rom.ours=1);
+;   - bios= says on the third line which ROM ran: the exception for PROFILER in AGENTS.md covers a
+;     profile with bios=vendor alone, and a board's build input is made only from one with bios=ours
+;     (issue #435).
 ;
 ; Questions (on stderr, answered at the keyboard through INT 16h; Enter alone gives "none")
 ;   Card name          the maker and model as printed on the card            -> card_name=
@@ -36,6 +39,8 @@
 ;   misread a key gets a new format number.
 ;     profiler=<VERSION>      the tool version (version.inc)
 ;     format=1                this layout
+;     bios=ours               the video ROM at C000h: ours (it holds our build line, as rom.ours=1),
+;                             vendor (an option ROM, AA55, without it) or none (no AA55)
 ;     card_name=STB Powergraph 64   as typed
 ;     dram=V53C16258H50       as typed
 ;     chip=765                the chip code (chipcode, chip.inc; NEXTNAME's archive code), NONE
@@ -56,8 +61,12 @@
 ;                             our ROM keeps it (issue #436)
 ;     cr37=                   CR37 as found: the strapping unless the BIOS wrote it (our POST never
 ;                             does)
+;     cr37.boot=none          CR37 as read at power-on: "none" until our ROM keeps it (#436)
 ;     cr68=                   CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the
-;                             DRAM timing (POST-18: our POST writes no part of it)
+;                             DRAM timing (POST-18: our POST writes no part of it; a board build
+;                             may write bits 3-2, issue #435)
+;     cr68.boot=none          CR68 as read at power-on, before any such write: "none" until our ROM
+;                             keeps it (#436)
 ;     mem.kb=2048             video memory by VBE 4F00h (TotalMemory x 64 KB), "none" when 4F00h
 ;                             fails
 ;     mem.cr36.kb=2048        the size code in CR36 bits 7-5 (T64-MEM-5; UV-MEM-1 on the Trio64UV+),
@@ -70,10 +79,9 @@
 ;     mclk.khz=50113          (14318 x (M + 2) / (N + 2)) >> R, the tools' integer formula (PLL-1,
 ;                             VALIDATE pllcalc, S3_MCLK)
 ;     rom.sig=AA55            the word at C000:0000 (AA55 is an option ROM, PCI 2.3 6.3.1)
-;     rom.size=32768          bytes, from its header (byte 2 x 512); with rom.sum "none" when
-;                             rom.sig is not AA55
-;     rom.sum=00              the byte sum over that size (00 for a valid ROM)
+;     rom.size=32768          bytes, from its header (byte 2 x 512); "none" when rom.sig is not AA55
 ;     rom.ours=1              1 when the ROM holds our build line (romidtx, romid.inc), else 0
+;     rom.sum=00              our ROM only: the byte sum over that size (00 for a valid ROM)
 ;     rom.crc=1A2B3C4D        our ROM only: the CRC-32 over its size, as zip (romcrc; VALIDATE /V's
 ;                             D:ENV CRC=)
 ;     rom.id=reinVGA-0.9.26-1a2b3c4d   our ROM only: its build line (VALIDATE /V's D:ENV VROMID=)
@@ -131,6 +139,17 @@ run:    mov di,obuf
         KEY 'format'
         mov al,'1'
         stosb
+        call nl
+        KEY 'bios'
+        call romkind
+        mov si,t_none                   ; no AA55
+        cmp byte [romsig],0
+        je .bios
+        mov si,t_vendor
+        cmp byte [ours],0
+        je .bios
+        mov si,t_ours
+.bios:  call cpy
         call nl
         KEY 'card_name'
         mov si,s_askcard
@@ -239,7 +258,8 @@ pcidw:  push di
 .r:     pop di
         ret
 
-; cr2d-cr30, cr6f, cr36, cr36.boot, cr37, cr68 (the registers open, s3open).
+; cr2d-cr30, cr6f, cr36, cr36.boot, cr37, cr37.boot, cr68, cr68.boot (the registers open, s3open).
+; The .boot values are "none" until our ROM keeps the registers as read at power-on (#436).
 reglines:
         KEY 'cr2d'
         mov al,[chipcr2d]
@@ -271,10 +291,14 @@ reglines:
         mov al,0x37
         call rdcr
         call hexnl
+        KEY 'cr37.boot'
+        call none
         KEY 'cr68'
         mov al,0x68
         call rdcr
-        jmp hexnl
+        call hexnl
+        KEY 'cr68.boot'
+        jmp none
 
 ; vbemem: [memkb] = the video memory by VBE 4F00h (TotalMemory, 64 KB blocks, in KB), 0 when the
 ; call fails. Changes EAX, BX, CX, DX, SI.
@@ -377,7 +401,25 @@ mclklines:
         shr eax,cl
         jmp decnl
 
-; rom.sig, rom.size, rom.sum, rom.crc, rom.id, rom.ours, from the video ROM at C000h.
+; romkind: [romsig] = 1 when C000:0000 holds AA55, [ours] = 1 when that ROM holds our build line
+; (romidtx). Keeps DI; changes AX, BX, CX, DX, SI.
+romkind:
+        push ds
+        push di
+        mov ax,0xC000
+        mov ds,ax
+        xor bx,bx
+        cmp word [0],0xAA55
+        jne .r
+        inc bh
+        call romidtx                    ; BL = 1 for our build line
+.r:     pop di
+        pop ds
+        mov [romsig],bh
+        mov [ours],bl
+        ret
+
+; rom.sig, rom.size, rom.ours, rom.sum, rom.crc, rom.id, from the video ROM at C000h.
 romlines:
         push ds
         mov ax,0xC000
@@ -386,24 +428,31 @@ romlines:
         mov ax,[0]
         call hex4
         call nl
+        KEY 'rom.size'
         cmp word [0],0xAA55
         je .rom
-        mov si,k_noroms                 ; rom.size= and rom.sum=, each "none"
-.k:     cmp byte [cs:si],0
-        je .no
-        call putkz
         call none
-        jmp .k
-.no:    pop ds
+        pop ds
         KEY 'rom.ours'
         mov al,'0'
         stosb
         jmp nl
-.rom:   KEY 'rom.size'
-        movzx eax,byte [2]
+.rom:   movzx eax,byte [2]
         shl eax,9
         call decnl
+        push di
+        call romidtx                    ; SI, CX = the text, BL = 1 for our build line
+        pop di
+        KEY 'rom.ours'
+        mov al,'0'
+        add al,bl
+        stosb
+        call nl
+        test bl,bl                      ; not ours: no sum, CRC or text of a vendor ROM (AGENTS.md,
+        jz .x                           ;   owner 17 December 2026)
         KEY 'rom.sum'
+        push si
+        push cx
         movzx ecx,byte [2]
         shl ecx,9
         xor si,si
@@ -413,17 +462,9 @@ romlines:
         inc si
         dec ecx
         jnz .s
-.se:    call hexnl
-        push di
-        call romidtx                    ; SI, CX = the text, BL = 1 for our build line
-        pop di
-        KEY 'rom.ours'
-        mov al,'0'
-        add al,bl
-        stosb
-        call nl
-        test bl,bl                      ; not ours: no CRC and no text of a vendor ROM (owner,
-        jz .x                           ;   17 December 2026)
+.se:    pop cx
+        pop si
+        call hexnl
         KEY 'rom.crc'
         call romcrc
         push eax
@@ -689,12 +730,13 @@ t_edo2  db 'edo2',0
 t_fpm   db 'fpm',0
 t_sgram db 'sgram',0
 t_none  db 'none',0
+t_ours  db 'ours',0
+t_vendor db 'vendor',0
 t_crlf  db 13,10,0
 s_bs    db 8,' ',8,0
 s_askcard db 'Card name (maker and model, as printed on the card; Enter for none): ',0
 s_askdram db 'DRAM part number (printed on the memory chips; Enter for none): ',0
 echo    db 0,0
-k_noroms db 'rom.size=',0,'rom.sum=',0,0
 
 s_ver   db VERSION,0
 s_use   db 'PROFILER ',VERSION,' - the board profile as key=value lines',13,10
@@ -710,6 +752,8 @@ cridx   db 0
 cr38    db 0
 cr39    db 0
 cr36    db 0
+romsig  db 0
+ours    db 0
 sridx   db 0
 sr08    db 0
 

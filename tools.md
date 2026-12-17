@@ -491,7 +491,10 @@ vendor's strings and sets of choices may not):
   board known to leave its straps floating;
 - SR10/SR11 is the memory clock that BIOS chose: one observation per board, weighed with the DRAM
   part's data sheet and `S3_MCLK /T`;
-- nothing of a vendor ROM's content is printed: `rom.crc` and `rom.id` only for our ROM.
+- nothing of a vendor ROM's content is printed: `rom.sum`, `rom.crc` and `rom.id` only for our ROM;
+- `bios=` on the third line says which ROM ran. The exception for PROFILER in
+  [AGENTS.md](AGENTS.md) covers a profile with `bios=vendor` alone; a board's build input (issue #435)
+  is made only from a profile with `bios=ours`.
 
 | Option | Meaning |
 | --- | --- |
@@ -508,6 +511,7 @@ number.
 | --- | --- |
 | `profiler` | the tool version |
 | `format` | `1` |
+| `bios` | the video ROM: `ours` (it holds our build line, as `rom.ours=1`), `vendor` (an option ROM without it) or `none` (no `AA55` at C000:0000) |
 | `card_name` | the card's name as typed (at most 40 characters, no `=`) |
 | `dram` | the DRAM part number as typed |
 | `chip` | the chip code, as NEXTNAME's (`764X`, `764P`, `764`, `765`, `775`, ...); `NONE` when no Trio64-family chip is found, and then the keys up to `mclk.khz` are left out |
@@ -521,7 +525,9 @@ number.
 | `cr36` | CR36 as found: bits 7-5 the memory size the BIOS wrote, bits 4-0 the strapping |
 | `cr36.boot` | CR36 as read at power-on, before POST wrote bits 7-5: `none` until our ROM keeps it (issue #436) |
 | `cr37` | CR37 as found: the strapping unless the BIOS wrote it (our POST never does) |
-| `cr68` | CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the DRAM timing (our POST writes none of it) |
+| `cr37.boot` | CR37 as read at power-on: `none` until our ROM keeps it (issue #436) |
+| `cr68` | CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the DRAM timing (our POST writes none of it; a board build may write bits 3-2, issue #435) |
+| `cr68.boot` | CR68 as read at power-on, before any such write: `none` until our ROM keeps it (issue #436) |
 | `mem.kb` | video memory by VBE 4F00h, in KB; `none` when 4F00h fails |
 | `mem.cr36.kb` | the size code in CR36 bits 7-5, in KB; `reserved` for a reserved code |
 | `mem.type` | CR36 bits 3-2 by chip: `fpm` (fast page), `edo` (Trio32/64), `edo1` (1-cycle EDO), `edo2` (2-cycle EDO), `sgram`, `reserved` |
@@ -529,8 +535,9 @@ number.
 | `mclk.n`, `mclk.r`, `mclk.m` | its N, R and M, decimal |
 | `mclk.khz` | the memory clock, (14318 x (M + 2) / (N + 2)) >> R, as S3_MCLK and VALIDATE compute it |
 | `rom.sig` | the word at C000:0000 (`AA55` for an option ROM) |
-| `rom.size`, `rom.sum` | the ROM's size from its header (bytes) and its byte sum; `none` without `AA55` |
+| `rom.size` | the ROM's size from its header (bytes); `none` without `AA55` |
 | `rom.ours` | `1` when the ROM holds our build line, else `0` |
+| `rom.sum` | our ROM only: its byte sum (`00` for a valid ROM) |
 | `rom.crc` | our ROM only: its CRC-32 (as zip; VALIDATE `/V`'s `CRC=`) |
 | `rom.id` | our ROM only: its build line (`reinVGA-0.9.26-1a2b3c4d`; VALIDATE `/V`'s `D:ENV VROMID=`) |
 | `end` | `1` |
