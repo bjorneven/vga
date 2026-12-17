@@ -73,7 +73,7 @@ REST_PARTS = {
 # The tests whose result depends on the chip model, in a group (a process) of their own that runs
 # them with --chip <chip> (CI's 764p and 765 runs of the whole suite differed in these alone, run
 # 46251253971): 'only' runs on that model alone, so the other processes leave it out; 'also' runs
-# on the --chip model as well. 764: the Trio64-only tests, the SR8 readback of bits 7-4 (T64-REG-1)
+# on the --chip model as well. 764: the Trio64-only tests, the SR8 readback of bits 7-4 (T64-REG-1, #455)
 # the MCLK board policy and the reserved CR54 bits of S3TESTS's group 764 (#311), which SKIP on another chip. 765: chip.engine_init (its first engine
 # commands are a Trio64V+ family rule, it SKIPs on a Trio64) and bios.vbe.ddc_faults (86c765_*.vbi's DDC paths) alone; also the code each tool reports
 # (NEXTNAME), the SR8 lock, the S3 locks a viewer leaves (tool.common.locks_kept) and the CR6F reads of the tools (tool.common.no_cr6f_read), the extra PCI devices (VGAREGS), the Trio64V+ CR66 rules of S3TESTS's
