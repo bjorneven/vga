@@ -62,9 +62,10 @@ What can cause it: at power-on the S3 chip reads a few settings from pins on the
 ties each pin high or low with a resistor. On some boards some of these pins are left unconnected,
 so they read differently on each power-on. The one that matters is the memory timing (register
 CR68): if it comes up shorter than the memory needs, the memory gives errors. This is a fault of the
-board, but not an unusual one: two of our seven test boards have it, the ECS VI-941B and the
-ExpertColor DSP-3364P, and 4 of the 17 Trio64 BIOSes we know of write a fixed memory timing at
-start-up whatever the pins say. Our ROM leaves the timing as the pins set it, so a board with
+board, but not an unusual one. Three of our seven test boards have floating pins, and on one of
+them, the ECS VI-941B, it is the memory timing that moves; on the other two (the ExpertColor
+DSP-3364P and the ECS VI-940) only pins a PCI card does not use move. And 4 of the 17 Trio64 BIOSes
+we know of write a fixed memory timing at start-up whatever the pins say. Our ROM leaves the timing as the pins set it, so a board with
 floating pins needs a build of its own. A profile records these pins, and several profiles from
 separate power-ons show whether they move.
 
