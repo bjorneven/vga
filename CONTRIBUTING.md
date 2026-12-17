@@ -45,13 +45,47 @@ of each board, and can later build a ROM image tailored to it.
    - **Card name**: the maker and model, as printed on the card or its box (`STB Powergraph 64`).
    - **DRAM part number**: the code printed on the video memory chips, the small chips around the S3
      chip (`V53C16258H50`). If the chips have different codes, type the one most of them carry.
-4. If you can, power the PC off and on and run it again two more times, into new files
-   (`STB765B.TXT`, `STB765C.TXT`). On some boards the strapping pins are left floating and read
-   differently from one power-on to the next. Only a cold start (power off, then on) shows this; a
-   reset or Ctrl+Alt+Del does not.
+4. If your card misbehaves in a way that comes and goes from one power-on to the next, also do
+   "Optional: profile it after several power-ons" below.
 
 PROFILER finishes in a second. It exits with code 1 and writes `chip=NONE` when it finds no
 Trio64-family chip.
+
+### Optional: profile it after several power-ons
+
+You need this only if your card has a fault that changes from one power-on to the next: the picture
+is fine one day and shows sparkles, streaks or wrong colours the next, or the PC hangs on some starts
+and not on others, with nothing changed in between.
+
+What can cause it: at power-on the S3 chip reads a few settings from pins on the board, the
+"strapping pins": among them the memory timing, the bus type and the monitor type. The board maker
+ties each pin high or low with a resistor. On a few boards some of these pins are left unconnected,
+so they read differently on each power-on, and with them the memory timing can change. This is a
+fault of the board, and it is rare: most cards read the same values every time. We have seen it on
+two boards, the ECS VI-941B and the ExpertColor DSP-3364P. A profile records these pins, and
+several profiles from separate power-ons show whether they move.
+
+1. Power the PC off, wait a few seconds, and power it on again. A reset or Ctrl+Alt+Del is not
+   enough: the pins are read only when the power comes on.
+2. Run PROFILER into a new file each time: `PROFILER > STB765B.TXT`, then `STB765C.TXT`, and so on.
+   You can press Enter at both questions; the first file already has the answers.
+3. Repeat until you have five files, the first one included, and attach them all to the same issue.
+
+### Optional: how fast your card's memory goes (with our ROM)
+
+If you run our ROM on your card (the second way to test, above), `S3_MCLK /T` measures how fast the
+card's video memory can run. It helps us choose the memory clock for your board:
+
+```
+S3_MCLK /T > MCLKT.LOG
+```
+
+It asks once whether to go on: press Y. The screen stays blank while it runs, which can take a
+while; Esc stops it. It raises the memory clock step by step, tests the memory at each step, and
+puts the clock back when it ends. At a high step the PC may hang: then power it off and on. Nothing
+is stored on the card; the next power-on loads the normal clock. Attach `MCLKT.LOG` with your
+results. Run it with our ROM only, not with the card's own BIOS: [AGENTS.md](AGENTS.md) allows only
+PROFILER's profile from a card's own BIOS.
 
 ### Send it to us
 
