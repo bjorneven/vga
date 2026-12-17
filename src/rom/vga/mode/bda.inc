@@ -7,6 +7,7 @@
 ; Routines: mode_bda.
 
 ; mode_bda: the BIOS data of the mode (B00-17 to B00-19, BDA-1 to BDA-13, 0040:0087h bit 1 of BDA-14).
+; 0040:0065h and 0040:0066h only in 00h-07h and the VESA text modes (B0B-8).
 ; In: ES:SI = the entry, DS = 0040h. Clobbers: EAX, BH, DX, DI.
 ; The entry's bytes 00h-04h go to 004Ah, 0084h, 0085h and 004Ch (TAB-13).
 mode_bda:
@@ -28,10 +29,12 @@ mode_bda:
         mov [BDA_CRTC_PORT], dx ; 3D4h, or 3B4h in mode 07h (BDA-9, MODE-14)
         call current_mode_row
         mov al, [cs:di+TM_CGA_MODE]
+        or al, al                       ; 0: 0Dh-13h and the VESA graphics modes leave 0065h
+        jz .cga                         ;   and 0066h as they were (B0B-8, B00-19, B0B-KEEP)
         mov [BDA_CGA_MODE], al                  ; BDA-10
         mov al, [cs:di+TM_CGA_PAL]
-        mov [BDA_CGA_PALETTE], al               ; BDA-11, B0B-8; 07h, 0Fh: issue #389 (modes.inc)
-        mov al, [es:si+PT_LAST_ROW]
+        mov [BDA_CGA_PALETTE], al               ; BDA-11, B0B-8
+.cga:   mov al, [es:si+PT_LAST_ROW]
         mov [BDA_LAST_ROW], al
         movzx ax, byte [es:si+PT_CHAR_HEIGHT]
         mov [BDA_CHAR_HEIGHT], ax

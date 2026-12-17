@@ -615,7 +615,7 @@ def write_out(s: vgaparm.Sources, ms: list[Mode], mclk: float, fifo_m_mclk: bool
         cr = ['db 0x%02X, 0x%02X, 0x%02X     ; %s' % r for r in m.cr_rows()] + ['db 0xFF']
         sr = ['db 0x%02X, 0x%02X, 0x%02X     ; %s' % r for r in m.sr_rows()] + ['db 0xFF']
         names = [label('info', info), label('parms', parms), label('cr', cr), label('sr', sr)]
-        cga = (0x29, 0x30) if m.text else (0x1E, 0x3F)
+        cga = (0x29, 0x30) if m.text else (0, 0)       # a graphics mode leaves them, as 13h (B0B-8)
         out.append('        db 0x%02X, 0, 0, 0, 0x%02X, 0x%02X, %s, %s' % (m.ah00, cga[0], cga[1], m.flags(), m.state()))
         out.append('        dw 0x%04X, ' % m.number + ', '.join(names[:2]))
         out.append('        dd %d' % (0 if m.text else m.image))

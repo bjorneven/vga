@@ -234,6 +234,36 @@ def read_vgamask() -> list[int]:
     return [int(x) for x in t[k:].split('\n')[1].split(';')[0].strip()[3:].split(',')]
 
 
+# 0040:0065h and 0040:0066h after AH=00h (BDA-10, BDA-11, B0B-8): 00h-07h write them, 0Dh-13h leave them
+CGA_COPIES = {0x00: (0x2C, 0x30), 0x01: (0x28, 0x30), 0x02: (0x2D, 0x30), 0x03: (0x29, 0x30),
+              0x04: (0x2A, 0x30), 0x05: (0x2E, 0x30), 0x06: (0x1E, 0x3F), 0x07: (0x29, 0x30)}
+
+
+def t_int10_cga_copies(c: RomCtx) -> None:
+    """With 5Ah put in 0040:0065h and 0040:0066h, AH=00h with 00h-07h writes BDA-10's and BDA-11's
+    values, and with 0Dh-13h leaves both 5Ah (B0B-8, decision B0B-KEEP); AH=1Bh offsets 20h and 21h
+    return the two bytes (B0B-9). 4F02h: a graphics mode leaves them as 13h does, a text mode
+    writes 03h's (project choice, vga/mode/modes.inc)."""
+    m, _ = c.hooked()
+    sets = [(mode, bytes([0xB8, mode, 0x00, 0xCD, 0x10])) for mode in [*range(8), *range(0x0D, 0x14)]]
+    # mov ax,4F02h ; mov bx,nnnh ; int 10h
+    sets += [(n, bytes([0xB8, 0x02, 0x4F, 0xBB, n & 0xFF, n >> 8, 0xCD, 0x10])) for n in (0x101, 0x109)]
+    want = {**CGA_COPIES, 0x109: CGA_COPIES[0x03]}
+    try:
+        for mode, code in sets:
+            m.mu.mem_write(0x465, b'\x5A\x5A')
+            # ... ; mov ax,0800h ; mov es,ax ; xor di,di ; mov ax,1B00h ; xor bx,bx ; int 10h ; hlt
+            m.far_call(code + bytes([0xB8, 0x00, 0x08, 0x8E, 0xC0, 0x31, 0xFF, 0xB8, 0x00, 0x1B, 0x31, 0xDB,
+                                     0xCD, 0x10, 0xF4]))
+            exp = want.get(mode, (0x5A, 0x5A))
+            got = tuple(m.mem(0x465, 2))
+            check(got == exp, 'mode %02Xh: 0040:0065h/0066h %02Xh/%02Xh, expected %02Xh/%02Xh' % (mode, *got, *exp))
+            sb = tuple(m.mem(0x8020, 2))
+            check(sb == exp, 'mode %02Xh: AH=1Bh offsets 20h/21h %02Xh/%02Xh, expected %02Xh/%02Xh' % (mode, *sb, *exp))
+    finally:
+        m.far_call(b'\xB8\x03\x00\xCD\x10\xF4')
+
+
 def t_vga_registers(c: Ctx) -> str:
     """Every mode of vgaref.inc: the registers VGATEST establishes (vgamask: MISC, FEAT, CR00-18) and
     the AH=1Bh state block equal the IBM reference after the mode set. One check per mode for the
@@ -863,6 +893,7 @@ def _mode_test(mode: int) -> TestFn:
 TESTS: list[tuple[str, TestFn, str]] = [
     *[('bios.mode.%02Xh' % mode, _mode_test(mode), 'mda cga ega vga emu cleanroom clean') for mode in MODES],
     ('bios.mode.text_350_400', RomTest(t_int10_modes), 'rom emu cleanroom clean'),
+    ('bios.mode.cga_copies', RomTest(t_int10_cga_copies), 'rom emu cleanroom clean'),
     ('bios.mode.keep_memory', RomTest(t_int10_modeset), 'rom emu cleanroom clean'),
     ('bios.mode.ibm_registers', t_vga_registers, 'mda cga ega vga emu cleanroom clean'),
     ('bios.mode.register_rules', t_mode_rules, 'vga emu cleanroom clean'),

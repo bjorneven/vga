@@ -21,7 +21,7 @@ Tests
       AH=09h/0Ah in 06h and 11h: BL bits 6-0 do not count, the foreground 1 or 0Fh (B09-12)
   bios.gfx.mode_12h
       AX=0012h (640x480, 16 colours): AH=0Fh, the BIOS data (80x30,
-      8x16 cells, page length A000h, 0065h = 1Eh, 0066h = 3Fh, cursor
+      8x16 cells, page length A000h, 0065h and 0066h left as they were (5Ah put in, B0B-8), cursor
       shape 0), MISC E3h, the four planes cleared, INT 43h at the ROM
       8x16 font; AH=09h draws the glyph in colour BL (CX cells,
       background 0, the cursor kept), BL bit 7 XORs it away again;
@@ -33,7 +33,7 @@ Tests
       indexes come back as the caller left them
   bios.gfx.mode_13h
       AX=0013h (320x200, 256 colours): AH=0Fh, the BIOS data (40x25,
-      8x8 cells, page length 2000h, 0065h = 1Eh, 0066h = 3Fh, cursor
+      8x8 cells, page length 2000h, 0065h and 0066h left as they were (5Ah put in, B0B-8), cursor
       shape 0), MISC 63h, SR04 0Eh (chain 4), video memory cleared,
       INT 43h at the ROM 8x8 font, all 256 DAC entries = Ferraro
       Table 8.14 (read from the cleared extract, not from the ROM);
@@ -252,6 +252,7 @@ def t_int10_mono_colour(c: Ctx) -> None:
 def mode12(m: Recorder) -> None:
     """The checks of t_int10_mode12 (its entry in the module docstring)."""
     m.planes = [b'\x55' * 0x10000] * 4           # not 0: the mode set must clear the planes
+    m.mu.mem_write(0x465, b'\x5A\x5A')         # the mode set leaves 0065h and 0066h (B0B-8)
     m.far_call(b'\xB8\x12\x00\xCD\x10\xB4\x0F\xCD\x10\xF4')   # mov ax,0012h ; int 10h ; mov ah,0Fh ; int 10h
     ax = m.mu.reg_read(UC_X86_REG_AX)
     if ax == 0x0F12:
@@ -264,7 +265,7 @@ def mode12(m: Recorder) -> None:
 
     got = (bda(0x4A, 2), bda(0x84), bda(0x85, 2), bda(0x4C, 2), bda(0x65), bda(0x66), bda(0x60, 2),
            bda(0x10) & 0x30, m.r['misc'])
-    want = (80, 29, 16, 0xA000, 0x1E, 0x3F, 0, 0x20, 0xE3)
+    want = (80, 29, 16, 0xA000, 0x5A, 0x5A, 0, 0x20, 0xE3)
     check(got == want, 'columns, last row, height, page length, 0065h, 0066h, cursor shape, '
           'equipment, MISC: %s, expected %s' % (['%X' % v for v in got], ['%X' % v for v in want]))
     check(all(m.planes[p][i] == 0 for p in range(4) for i in range(0, 0x10000, 0x101)),
@@ -354,7 +355,7 @@ def mode12(m: Recorder) -> None:
 
 def t_int10_mode12(c: RomCtx) -> None:
     """AX=0012h (640x480, 16 colours): AH=0Fh, the BIOS data (80x30, 8x16 cells, page length A000h,
-    0065h = 1Eh, 0066h = 3Fh, cursor shape 0), MISC E3h, the four planes cleared, INT 43h at the
+    0065h and 0066h left as they were (5Ah put in, B0B-8), cursor shape 0), MISC E3h, the four planes cleared, INT 43h at the
     ROM 8x16 font; AH=09h draws the glyph in colour BL (CX cells, background 0, the cursor kept),
     BL bit 7 XORs it away again; AH=0Eh draws and moves the cursor, a line feed on the last row
     scrolls the screen up; AH=06h fills a window with colour BH (FFh in its planes, 00h in the
@@ -391,6 +392,7 @@ def mode13(m: Recorder) -> None:
     font8 = struct.pack('<HH', m.mu.reg_read(UC_X86_REG_EBP) & 0xFFFF, m.mu.reg_read(UC_X86_REG_ES))
     m.planes = [b'\x55' * 0x10000] * 4           # not 0: the mode set must clear video memory
     m.dac[0x20] = [1, 2, 3]
+    m.mu.mem_write(0x465, b'\x5A\x5A')         # the mode set leaves 0065h and 0066h (B0B-8)
     m.far_call(b'\xB8\x13\x00\xCD\x10\xB4\x0F\xCD\x10\xF4')   # mov ax,0013h ; int 10h ; mov ah,0Fh ; int 10h
     ax = m.mu.reg_read(UC_X86_REG_AX)
     if ax == 0x0F13:
@@ -403,7 +405,7 @@ def mode13(m: Recorder) -> None:
 
     got = (bda(0x4A, 2), bda(0x84), bda(0x85, 2), bda(0x4C, 2), bda(0x65), bda(0x66), bda(0x60, 2),
            bda(0x10) & 0x30, m.r['misc'], m.r['seq'].get(4, 0))
-    want = (40, 24, 8, 0x2000, 0x1E, 0x3F, 0, 0x20, 0x63, 0x0E)
+    want = (40, 24, 8, 0x2000, 0x5A, 0x5A, 0, 0x20, 0x63, 0x0E)
     check(got == want, 'columns, last row, height, page length, 0065h, 0066h, cursor shape, '
           'equipment, MISC, SR04: %s, expected %s' % (['%X' % v for v in got], ['%X' % v for v in want]))
     check(all(m.planes[p][i] == 0 for p in range(4) for i in range(0, 16000, 7)),
@@ -470,7 +472,7 @@ def mode13(m: Recorder) -> None:
 
 def t_int10_mode13(c: RomCtx) -> None:
     """AX=0013h (320x200, 256 colours): AH=0Fh, the BIOS data (40x25, 8x8 cells, page length 2000h,
-    0065h = 1Eh, 0066h = 3Fh, cursor shape 0), MISC 63h, SR04 0Eh (chain 4), video memory
+    0065h and 0066h left as they were (5Ah put in, B0B-8), cursor shape 0), MISC 63h, SR04 0Eh (chain 4), video memory
     cleared, INT 43h at the ROM 8x8 font, all 256 DAC entries = Ferraro Table 8.14 (read from the
     cleared extract, not from the ROM); grey summing makes entry 20h grey, palette loading off
     keeps the DAC; AH=09h draws in the 8-bit colour BL (no XOR), AH=0Eh draws and scrolls on the
