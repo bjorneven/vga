@@ -27,6 +27,8 @@ in `cleanroom/`) and [cleanroom-facts/s3/](cleanroom-facts/s3/) (`chip-rules.md`
 - `DDCREAD.COM`: reads a DDC2 monitor's EDID through the serial port register MMFF20 (Trio64V+,
   Trio64V2, Trio64UV+), without a BIOS call;
 - `S3_MCLK.COM`: shows, sets (/S) or tests (/T) the memory clock (SR10/SR11), with the memory size and type;
+- `PROFILER.COM`: the board profile (chip, PCI IDs, strapping, memory, memory clock, video ROM) as
+  `key=value` lines, for a tester to attach to an issue;
 - `RUNTESTS.BAT`: runs the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and
   CGASHOW /R under VGALOG, with VGAREGS snapshots, then DDCREAD, and packs the logs into a new archive in `RESULTS`, named by NEXTNAME;
 - `ZIP.EXE`: Info-ZIP for DOS, which `RUNTESTS.BAT` packs the results with;
@@ -455,6 +457,57 @@ at; never `/S` or `/T` (they change the clock, and `/T` is slow on purpose).
 
 Example: `S3_MCLK /T > MCLKT.LOG`, then `S3_MCLK /S 59.96` and the card run at that clock.
 
+### PROFILER
+
+Writes the board profile to stdout as `key=value` lines: what the card is and how POST left it, in a
+form a program can read later. A tester runs it with our ROM on the card and attaches the file to an
+issue; a per-board build input is to be read from it (issue #413). It only reads (VBE 4F00h, the PCI
+BIOS, the S3 registers with their locks and indexes put back), prints no PASS/FAIL lines, and is not
+part of RUNTESTS.BAT.
+
+| Option | Meaning |
+| --- | --- |
+| (none) | the profile |
+| `/H`, `/?` | the help |
+
+Format 1: one `key=value` per line, keys in lower case with dots, register values in hex (two digits
+per byte, no suffix), counts and clocks in decimal, `none` where a value is not available. The first
+line is `profiler=<version>`, the second `format=1`, the last `end=1` (a file without it was cut
+short). A reader skips keys it does not know; a change an old reader would misread gets a new format
+number.
+
+| Key | Value |
+| --- | --- |
+| `profiler` | the tool version |
+| `format` | `1` |
+| `chip` | the chip code, as NEXTNAME's (`764X`, `764P`, `764`, `765`, `775`, ...); `NONE` when no Trio64-family chip is found, and then the keys up to `mclk.khz` are left out |
+| `chip.name` | the chip's name (`Trio64V+`) |
+| `pci.bdf` | bus:device.function of the card, hex (`00:09.0`) |
+| `pci.id` | vendor:device (`5333:8811`) |
+| `pci.rev` | revision ID |
+| `pci.subsys` | subsystem vendor:subsystem ID, configuration register 2Ch (`0000:0000` before the Trio64V2) |
+| `cr2d`, `cr2e`, `cr2f`, `cr30` | the chip ID registers |
+| `cr6f` | CR6F on the Trio64V2; `none` on the others (a read upsets the Trio64V+, issue #267) |
+| `cr36` | CR36 as found: bits 7-5 the memory size POST wrote, bits 4-0 the strapping |
+| `cr36.boot` | CR36 as read at power-on, before POST wrote bits 7-5: `none` until the ROM keeps it (issue #436) |
+| `cr37` | CR37 as found: the strapping (our POST never writes it) |
+| `cr68` | CR68 as found: the strapping; bits 3-0 the DRAM timing (POST writes none of it) |
+| `mem.kb` | video memory by VBE 4F00h, in KB; `none` when 4F00h fails |
+| `mem.cr36.kb` | the size code in CR36 bits 7-5, in KB; `reserved` for a reserved code |
+| `mem.type` | CR36 bits 3-2 by chip: `fpm` (fast page), `edo` (Trio32/64), `edo1` (1-cycle EDO), `edo2` (2-cycle EDO), `sgram`, `reserved` |
+| `sr10`, `sr11` | the MCLK PLL as POST loaded it |
+| `mclk.n`, `mclk.r`, `mclk.m` | its N, R and M, decimal |
+| `mclk.khz` | the memory clock, (14318 x (M + 2) / (N + 2)) >> R, as S3_MCLK and VALIDATE compute it |
+| `rom.sig` | the word at C000:0000 (`AA55` for an option ROM) |
+| `rom.size`, `rom.sum`, `rom.crc` | the ROM's size from its header (bytes), its byte sum and its CRC-32 (as zip; VALIDATE `/V`'s `CRC=`); `none` without `AA55` |
+| `rom.id` | our ROM's build line (`reinVGA-0.9.26-1a2b3c4d`), else the ROM's first run of 12 printable characters (VALIDATE `/V`'s `D:ENV VROMID=`) |
+| `rom.ours` | `1` when `rom.id` is our build line: only such a profile counts (never one made with the board's own BIOS) |
+| `end` | `1` |
+
+Exit code 0, 1 when no Trio64-family chip is found or on an unknown option.
+
+Example: `PROFILER > STB765.TXT`
+
 ### VGALOG
 
 A resident logger of INT 10h calls: the mode sets (AH=00h) and VBE 4F01h, 4F02h and 4F06h, written
@@ -659,7 +712,7 @@ that wrote it, as the build line of the ROM's sign-on (`Build reinVGA-0.9.19-<sh
 
 ## Tests
 
-The emulator suite (`src/emu/tests.py`, `make check`) runs DACDUMP, DDCREAD, S3_MCLK, NEXTNAME, VGAREGS, VGAREGSW,
+The emulator suite (`src/emu/tests.py`, `make check`) runs DACDUMP, DDCREAD, S3_MCLK, PROFILER, NEXTNAME, VGAREGS, VGAREGSW,
 VGASHOW, EGASHOW, CGASHOW, VBESHOW, VGALOG, VALIDATE (`validate.*`) and S3TESTS (`s3tests.*`, one
 result per check) against the ROM, with the tools built in `build/` (`--build`).
 DDCREAD and the 4F15h test `bios.vbe.ddc` run on the model's DDC lines (`Machine.attach_ddc` with a

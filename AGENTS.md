@@ -42,7 +42,7 @@ in a cleanroom export, as MODE-153's "both boards read CR54 = 30h with their own
   | 86C765, Trio64V+ | STB Powergraph 64 (CR2F 41h, PCI rev 40h), 1 MB from run 765_011 on (CR36 = D2h; 2 MB, CR36 = 92h, in the runs before): it stays at 1 MB, the project's only 1 MB Trio64V+, to test that case on the card. Hercules Terminator 64 (CR2F 54h), 2 MB. With their own BIOSes (dirty-side observation, spec A open question 22, decision STRAP-OBS): CR37 does not track the straps on either board, and CR6F reads 1Eh (bit 0 clear, LPB mode) |
   | 86C775, Trio64V2/DX (and the 86C785 GX) | Gainward GW503A (board ICUVGA-GW503A, 2 MB EDO 40 ns, PCI 5333:8901) and ST775C rev C (1 MB EDO). With their own BIOSes (dirty-side observation, spec A open question 22): CR6F reads 1Eh on both; CR37 bit 2 is clear on the GW503A (PCI 2Ch-2Fh read the subsystem IDs from CR81-CR84) and set on the ST775C (the IDs from the ROM), both giving 5333h:8901h (POST-53) |
 
-- Layout: `src/tools/` holds the DOS tools (VBESHOW, VGASHOW, EGASHOW, CGASHOW, VALIDATE, S3TESTS, VGALOG, VGAREGS, VGAREGSW, DACDUMP, NEXTNAME, DDCREAD, S3_MCLK) and shared includes (`src/tools/common/`); 
+- Layout: `src/tools/` holds the DOS tools (VBESHOW, VGASHOW, EGASHOW, CGASHOW, VALIDATE, S3TESTS, VGALOG, VGAREGS, VGAREGSW, DACDUMP, NEXTNAME, DDCREAD, S3_MCLK, PROFILER) and shared includes (`src/tools/common/`); 
   `src/rom/` holds the video bios (the PCI option rom)
   `src/emu/` holds the emulator 
 - Test machine: plain DOS on a 386 or later. Monitors: an Eizo EIZO FlexScan S2134 LCD (native 1600x1200) and a Dell

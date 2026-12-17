@@ -9,15 +9,7 @@
 ;   has another name than this program, as DOS runs NEXTNAME.COM before a NEXTNAME.BAT).
 ;   An old ZIPNAME.BAT is deleted first, so a failed NEXTNAME leaves none behind.
 ;
-; Chip codes (the S3 part numbers, README; at most four characters, so that the name fits DOS's 8.3):
-;   764X   Trio64 with CR2F 20h, the 86C764X (ExpertColor DSP-3364P; card runs of 25 November 2026)
-;   764P   Trio64 with CR2F 02h, the 86C764-P (both 764-P cards; the same card runs)
-;   764    another Trio64
-;   765    Trio64V+          775   Trio64V2/DX        785   Trio64V2/GX (CR6F bit 0, data book)
-;   755    Trio64V2/DX on PCI device 8900h (86C755 in The PCI ID Repository), whatever CR6F holds
-;   732    Trio32            767   Trio64UV+          3D, 3D2X   Trio3D, Trio3D/2X (PCI 8904h, 8A13h)
-;   NONE   no chip that chipfind classifies (no S3 card, or an 8811h or 8813h it does not name)
-;   CR2F 20h and 02h are card observations, as in S3TESTS's mclkbrd and the emulator's CHIP_CR2F.
+; Chip codes: chipcode in chip.inc (764X, 764P, 764, 765, 775, 785, 755, 732, 767, 3D, 3D2X, NONE).
 ;
 ; Usage
 ;   NEXTNAME          the tool version, the chip, then the name; writes ZIPNAME.BAT
@@ -73,7 +65,7 @@ run:    mov si,s_title
         mov dx,dta
         int 0x21
         call chipfind                   ; CF=1: [chip] = CHIP_NONE, the code is NONE
-        call pickcode
+        call chipcode
         mov [codep],si
         mov si,s_chip                   ; "chip: <name> (CR2F xxh), code <code>"
         call puts
@@ -203,35 +195,6 @@ quit:   push ax
         mov ah,0x4C
         int 0x21
 
-; pickcode: [chip], [chipcr2f], [chipcr6f], [chipdev] -> SI = the chip code (ASCIZ). Keeps the other
-; registers.
-pickcode:
-        push bx
-        movzx bx,byte [chip]
-        add bx,bx
-        mov si,[codes+bx]
-        cmp byte [chip],CHIP_T64
-        jne .v2
-        cmp byte [chipcr2f],0x20        ; the 86C764X (card observation)
-        jne .p
-        mov si,c_764x
-        jmp .e
-.p:     cmp byte [chipcr2f],0x02        ; the 86C764-P (card observation)
-        jne .e
-        mov si,c_764p
-        jmp .e
-.v2:    cmp byte [chip],CHIP_T64V2      ; CR6F bit 0: the GX (data book)
-        jne .e
-        cmp word [chipdev],0x8900       ; the 86C755 (The PCI ID Repository)
-        jne .gx
-        mov si,c_755
-        jmp .e
-.gx:    test byte [chipcr6f],1
-        jz .e
-        mov si,c_785
-.e:     pop bx
-        ret
-
 ; numof: the find result in the DTA -> AX = its number and CF=0 when the name is exactly
 ; <code>_nnn.ZIP ([namelen] long, three digits); CF=1 otherwise. The name may carry a path (only
 ; the part after the last backslash counts). Changes BX, CX, DX, SI.
@@ -303,20 +266,6 @@ phex:   push ax
         ret
 
 %include "chip.inc"
-
-codes   dw c_none, c_732, c_764, c_765, c_775, c_767, c_3d, c_3d2x      ; by CHIP_*
-c_none  db 'NONE',0
-c_732   db '732',0
-c_764   db '764',0
-c_764x  db '764X',0
-c_764p  db '764P',0
-c_765   db '765',0
-c_755   db '755',0
-c_775   db '775',0
-c_785   db '785',0
-c_767   db '767',0
-c_3d    db '3D',0
-c_3d2x  db '3D2X',0
 
 s_title db 'NEXTNAME ',VERSION,13,10,0
 s_chip  db 'chip: ',0
