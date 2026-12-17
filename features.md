@@ -152,5 +152,5 @@ every chip in "Chips", and names the chip it finds. Details and options: [tools.
 | DDCREAD | Reads a DDC2 monitor's EDID through the serial port register MMFF20 of a Trio64V+, V2 or UV+, without a BIOS call |
 | S3_MCLK | Shows, sets or tests the memory clock (SR10/SR11): the report, `/S` to load a clock, `/T` to find how far the card's memory goes |
 | NEXTNAME | Names the next results archive by the chip on the card (`764P`, `764X`, `765`, ...) and a run number |
-| RUNTESTS.BAT | The full card run: VALIDATE, S3TESTS and every viewer under VGALOG, then DDCREAD, with VGAREGS snapshots, packed into a numbered archive in `RESULTS` |
+| RUNTESTS.BAT | The full card run: the S3_MCLK report, then VALIDATE, S3TESTS and every viewer under VGALOG, then DDCREAD, with VGAREGS snapshots, packed into a numbered archive in `RESULTS` |
 

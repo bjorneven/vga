@@ -97,6 +97,7 @@
 ;   when at least one step passed and the sweep was not stopped, 1 otherwise (a later step that
 ;   fails is the result, not a failed run). A key other than Y at the question is exit 1.
 ;   Not part of RUNALL: /S and /T change the memory clock and the memory test is slow on purpose.
+;   RUNTESTS.BAT runs the report alone (no switch), first, into S3_MCLK.LOG: the clock the card ran at.
 ;
 ; Each /T step, before the test: a line ending in "testing", flushed, so a hang names that clock.
 ; The memory test writes a pattern across the whole aperture and reads it back (address XOR

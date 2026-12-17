@@ -2,7 +2,7 @@
 @rem S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and CGASHOW /R, each with /V /S, under VGALOG /M
 @rem /XL, with a VGAREGS snapshot before each tool and at the end. Files left in the current folder:
 @rem VALIDATE.LOG, S3TESTS.LOG, VBESHOW.LOG, VGASHOW.LOG, EGASHOW.LOG, CGASHOW.LOG, the .DBG files,
-@rem DDCREAD.LOG, VGAREGS.TXT, VGALOG1.BIN (VALIDATE), VGALOG2.BIN (VBESHOW), VGALOG3.BIN (VGASHOW), VGALOG4.BIN
+@rem DDCREAD.LOG, S3_MCLK.LOG, VGAREGS.TXT, VGALOG1.BIN (VALIDATE), VGALOG2.BIN (VBESHOW), VGALOG3.BIN (VGASHOW), VGALOG4.BIN
 @rem (EGASHOW), VGALOG5.BIN (CGASHOW), VGALOG6.BIN (S3TESTS) and VGALOG.BIN (after the tests). The
 @rem numbers 1-3 match the project's full run (RUNALL.BAT on the dirty side), which writes
 @rem VGALOG0.BIN for a tool that does not cross; EGASHOW and CGASHOW came later (25 November 2026)
@@ -11,6 +11,10 @@
 @rem DDCREAD (issue #282) runs last, outside VGALOG (it makes no BIOS call), into DDCREAD.LOG: the
 @rem EDID a DDC2 monitor gives through MMFF20 on the Trio64V+ and V2; on a Trio64 it exits 1 and
 @rem the run goes on.
+@rem S3_MCLK runs first, report only (no switch: it changes nothing), into S3_MCLK.LOG: the chip,
+@rem the memory size and type and the memory clock (SR10/SR11) as POST left it, so each run's
+@rem archive says which MCLK the card ran at. It runs before VGALOG is loaded, so its VBE 4F00h
+@rem call is not in VGALOG1.BIN; when it finds no chip it exits 1 and the run goes on.
 @rem At the end they are packed with ZIP.EXE (Info-ZIP) into a new archive in RESULTS, one file to
 @rem copy back, named by NEXTNAME.COM before the tests: the chip code read from the card and one
 @rem more than the highest number already there for it (RESULTS\764P_001.ZIP, then 764P_002.ZIP),
@@ -37,6 +41,7 @@
 :nolabel
 @echo no label > card.txt
 :labelled
+S3_MCLK > S3_MCLK.LOG
 vgalog /M /XL
 @if exist vgaregs.txt del vgaregs.txt
 vgaregs before tests
@@ -90,7 +95,7 @@ vgalog /U
 zip -q %ZIPNAME% validate.log s3tests.log vbeshow.log vgashow.log egashow.log cgashow.log
 zip -q %ZIPNAME% validate.dbg s3tests.dbg vbeshow.dbg vgashow.dbg egashow.dbg cgashow.dbg
 zip -q %ZIPNAME% vgaregs.txt vgalog.bin vgalog1.bin vgalog2.bin vgalog3.bin vgalog4.bin vgalog5.bin
-zip -q %ZIPNAME% vgalog6.bin ddcread.log
+zip -q %ZIPNAME% vgalog6.bin ddcread.log s3_mclk.log
 zip -q %ZIPNAME% card.txt
 @echo RUNTESTS: the results are in %ZIPNAME%
 @echo 
