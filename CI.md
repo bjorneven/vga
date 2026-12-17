@@ -93,9 +93,13 @@ In a pull request, the rom job fails if src/rom changed (its Markdown files apar
   last 13 KB, are at the same addresses), but the 765 profile's code early in POST moves nearly every
   routine after it, so the code of the 765 image is a build of its own and is tested as one. A
   third group, `765_on_764`, runs the 765 image on the Trio64 model, where it may boot (the same PCI
-  IDs): the tests take what the image does from its profile (`testkit.rom_has`, tests.py
-  `--rom-chip`, else the image's name) and the hardware from the model, so there 4F15h answers "no
-  DDC" and no streams register is written. The
+  IDs), only as far as DOS: POST returns and the sign-on (that no streams register is written there
+  is checked by `chip.streams_kept` in the `765` group). The
+  group `764_on_765` runs the 764 image on the Trio64V+ model, the likelier mix-up: POST, the
+  sign-on, a warm boot, the VBE functions, the FIFO M and the VALIDATE and S3TESTS groups `post` and
+  `vesafn` (not DDC, the MM81EC write or 4 MB, which the Trio64 image lacks). The tests take what the
+  image does from its profile (`testkit.rom_has`, tests.py `--rom-chip`, else the image's name) and
+  the hardware from the model. The
   tests of the tools themselves and the long runs (VGATEST, VBESHOW, the whole VALIDATE runs) stay
   on `86c764_m55.vbi` alone. On the two-core runner the two groups add about 35 s.
 - The tests whose result depends on the video memory size (`VRAM_GROUPS` in suite.py: the VBE

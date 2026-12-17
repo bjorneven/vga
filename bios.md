@@ -32,7 +32,13 @@ clean-room distribution: its contents and the emulator setup.
   time with no chip test and no CR6F read: 3C3h = 01h after the unlock (`HAS_3C3_WAKE`, POST-46),
   4 MB tried with EDO memory too (`HAS_4MB_EDO`, POST-48), CR36 bits 3-2 = 00b shown as "1-cycle
   EDO" (`HAS_EDO1`, POST-47) and the streams FIFO MM81EC written at POST (`HAS_STREAMS`, POST-49);
-  its mode sets write CR54 = 30h, the display FIFO M in MCLKs (`HAS_FIFO_M_MCLK`, MODE-153). Each is a 64 KB file: the 32 KB ROM image (assembled
+  its mode sets write CR54 = 30h, the display FIFO M in MCLKs (`HAS_FIFO_M_MCLK`, MODE-153).
+  The two chips share PCI ID 5333:8811, so either image boots on the other chip; the emulator suite
+  runs both mix-ups (`764_on_765`, `765_on_764`, [CI.md](CI.md)). A 764 image on a Trio64V+ card,
+  the likelier one, lacks those rows: no DDC, no MM81EC write (the power-on value stays), the
+  Trio64's FIFO M, no memory type in the sign-on (00b is reserved on the Trio64), and a 4 MB card
+  is sized as 2 MB, since the image tries 4 MB on fast page memory only. Accepted (owner, 17 December
+  2026; #450): flash the 765 image on a Trio64V+. Each is a 64 KB file: the 32 KB ROM image (assembled
   from [src/rom/vga/rom.asm](src/rom/vga/rom.asm) and the `.inc` files it includes, one topic each
   (the file map, the provenance statement and the citation legend are in its header), by
   [src/rom/build.py](src/rom/build.py), checksum patched) twice, at 0000h and 8000h (ROM-4 in

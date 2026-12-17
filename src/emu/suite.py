@@ -102,14 +102,21 @@ CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # g
     '765_tools': ('765', (),
                   ('validate.post', 'validate.core', 'validate.vgamodes', 'validate.biosfn', 'validate.vesafn',
                    's3tests.post', 's3tests.core', 's3tests.vgamodes', 's3tests.vesafn')),
-    # 86c765_*.vbi on the Trio64 model (86C764-P): the image's own rows on a chip of its family that
-    # shares its PCI IDs (POST-43), which its profile's capabilities do not ask about (the 3C3h write,
-    # 4 MB of EDO, the FIFO M) or check with ext_chip_match first (4F15h answers "no DDC", VBE-84;
-    # no streams register written). The tests take the image from its profile (testkit.rom_has).
-    '765_on_764': ('764p', (),
-                   ('rom.post.wake_and_return', 'rom.post.signon', 'rom.post.memsize', 'rom.post.trio64vplus',
-                    'rom.post.warm_boot_state', 'bios.vbe.functions', 'bios.vbe.fifo_m', 'bios.vbe.ddc',
-                    'bios.vbe.ddc_faults', 'chip.streams_kept', 's3tests.post', 'validate.vesafn')),
+    # 86c765_*.vbi on the Trio64 model (86C764-P), a chip of its family that shares its PCI IDs
+    # (POST-43): only that it reaches DOS, so that RUNTESTS can run on a card flashed with the wrong
+    # image (owner, 17 December 2026): POST returns and the sign-on. That POST opens no streams window
+    # there (ext_chip_match) is checked by chip.streams_kept in the 765 group, on a Trio64 model of its
+    # own. The tests take the image from its profile (testkit.rom_has).
+    '765_on_764': ('764p', (), ('rom.post.wake_and_return', 'rom.post.signon')),
+    # 86c764_*.vbi on the Trio64V+ model, the likelier mix-up in practice (owner, 17 December 2026):
+    # POST, the sign-on, the compatible mode, a warm boot, the VBE functions, the display FIFO M and
+    # the post and vesafn groups of S3TESTS and VALIDATE. Left out, as the Trio64 image lacks the
+    # capability: 4F15h DDC (bios.vbe.ddc), the MM81EC write at POST (chip.streams_kept) and 4 MB on
+    # the Trio64V+'s 1-cycle EDO, whose CR36 bits 3-2 = 00b the image reads as reserved (T64-MEM-5),
+    # so it never tries 4 MB there (rom.post.memsize).
+    '764_on_765': ('765', (),
+                   ('rom.post.wake_and_return', 'rom.post.signon', 'rom.post.trio64vplus', 'rom.post.warm_boot_state',
+                    'bios.vbe.functions', 'bios.vbe.fifo_m', 's3tests.post', 'validate.vesafn')),
 }
 # the groups that run 86c765_*.vbi (--rom765) whatever chip model they are on
 ROM765_GROUPS = ('765', '765_rom', '765_tools', '765_on_764', '765_1mb', '765_4mb')
@@ -143,7 +150,7 @@ CHIP_SKIP = ('rom.post.signon_chips', 'rom.image.mclk_build', 'rom.image.listing
 # Seconds each process took (the suite on two cores, taskset -c 0,1, 3 at a time, as on CI's 2-core
 # runner, with fastuc.py), only to start the slowest first; a process not listed counts as the slowest
 # (not measured yet). Refresh from the "ended" lines of a CI run when they shift.
-SECONDS = {'ref.vgatest': 120, '765': 20, '765_rom': 70, '765_tools': 25, '765_on_764': 40, '764': 35, 'tool.validate.pass2_faults': 57,
+SECONDS = {'ref.vgatest': 120, '765': 20, '765_rom': 70, '765_tools': 25, '765_on_764': 5, '764_on_765': 30, '764': 35, 'tool.validate.pass2_faults': 57,
            'validate_runs': 47, 'tool.validate.dac_retry': 40, 'rest': 40,
            'tool.vgalog.program_trace': 32, 'vbe_rom': 27, 'tool.vbeshow.run': 26,
            'validate.pass2': 17, 'validate.vgamodes': 9, 'validate.core': 9, 'validate.vesamodes': 5,
