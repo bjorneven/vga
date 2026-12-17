@@ -527,7 +527,8 @@ number.
 
 Exit code 0, 1 when no Trio64-family chip is found or on an unknown option.
 
-Example: `PROFILER > STB765.TXT`
+Example: `PROFILER > STB765.TXT`. [CONTRIBUTING.md](CONTRIBUTING.md) is the guide for the users and
+testers who run it.
 
 ### VGALOG
 
