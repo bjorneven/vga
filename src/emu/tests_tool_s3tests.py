@@ -66,7 +66,10 @@ Tests
   tool.s3tests.streams_none
       S3TESTS group 765 on the Trio64V+ model when nothing answers at the new MMIO (#316):
       every register FFFFFFFFh gives the INFO line "no answer at the new MMIO (MM81EC
-      FFFFFFFFh)" and one SKIP line for the mode lines
+      FFFFFFFFh)" and one SKIP line for the mode lines and the LPB line
+  tool.s3tests.lpb_on
+      S3TESTS group 765 on the Trio64V+ model with MMFF00 bit 0 = 1 (the LPB on, #424): the
+      line "LPB as found, in 101h" WARN 01 with MMFF00=00000001, every Streams line PASS
 """
 from __future__ import annotations
 import os, re, struct, tempfile
@@ -660,7 +663,29 @@ def t_s3tests_streams_none(c: Ctx) -> str:
     check(len(sp) == 1 and re.match(r'Streams as found, in 101h +no answer at the new MMIO \(MM81EC FFFFFFFFh\)  INFO$',
                                     sp[0]) is not None, 'the Streams lines with no answer: %s' % sp)
     check(re.search(r'Streams after the mode sets +SKIP: no first read', out) is not None, 'no SKIP line for the mode lines')
-    return 'INFO no answer, the mode lines one SKIP line'
+    check(re.search(r'LPB as found, in 101h +SKIP: no first read', out) is not None, 'no SKIP line for the LPB line')
+    return 'INFO no answer, the mode lines and the LPB line one SKIP line each'
+
+
+def t_s3tests_lpb_on(c: Ctx) -> str:
+    """S3TESTS group 765 with the LPB on after POST (issue #424): MMFF00 = 00000001h in the model, as a
+    driver could leave it if a warm boot does not reset it (spec A open question 16). The LPB line WARN 01
+    with MMFF00=00000001 (POST-49: the LPB off after POST), the Streams lines all PASS."""
+    if Machine.chip != 'vplus':
+        raise Skip('no Streams Processor lines on the %s model (group 765)' % CHIPS[Machine.chip]['name'])
+    m = c.machine()
+    m.attach_streams(STREAMS_STB_POWER_ON)
+    m.lpb = 0x0000_0001
+    r = m.run_com(c.tool('S3TESTS.COM'), '/S /G 765', max_insn=6_000_000_000)
+    c.save('S3TESTS-LPB', r)
+    check(r.exit is not None and r.exit[0] == 'exit', 'S3TESTS did not end: %s' % (r.exit,))
+    tl = [l for _, l in tagged(r.stdout.decode('latin1'), 'S3TESTS')]
+    lpb = [l for l in tl if l.startswith('LPB ')]
+    check(len(lpb) == 1 and re.match(r'LPB as found, in 101h +MMFF00=00000001  WARN 01$', lpb[0]) is not None,
+          'the LPB line with MMFF00 bit 0 = 1: %s' % lpb)
+    bad = [l for l in tl if l.startswith('Streams ') and l.endswith(('WARN 01', 'WARN 02', 'FAIL 01'))]
+    check(not bad, 'Streams lines not PASS: %s' % bad[:3])
+    return 'LPB WARN 01, MMFF00=00000001'
 
 
 # the tests of this module: name, test, categories (tests.py TAGS)
@@ -677,4 +702,5 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('tool.s3tests.quick', t_s3tests_q, 's3 vbe tools card cleanroom clean'),
     ('tool.s3tests.streams_drift', t_s3tests_streams_drift, 's3 tools card cleanroom clean'),
     ('tool.s3tests.streams_none', t_s3tests_streams_none, 's3 tools card cleanroom clean'),
+    ('tool.s3tests.lpb_on', t_s3tests_lpb_on, 's3 tools card cleanroom clean'),
 ]

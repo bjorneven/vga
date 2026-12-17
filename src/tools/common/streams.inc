@@ -1,5 +1,6 @@
-; streams.inc - the Trio64V+ Streams Processor registers MM8180-MM81FC, read through the new MMIO by
-; INT 15h AH=87h (issue #314): VGAREGS /M and S3TESTS group 765.
+; streams.inc - the Trio64V+ Streams Processor registers MM8180-MM81FC and the LPB mode register
+; MMFF00, read through the new MMIO by INT 15h AH=87h (issues #314, #424): VGAREGS /M and S3TESTS
+; group 765.
 ;
 ; The data book lists 22 of the 32 dwords from MM8180 to MM81FC (V+ table A-6, section 21); the
 ; other 10 are not registers and are not read. The new MMIO puts them at BAR0 + 01000000h + offset
@@ -17,7 +18,9 @@
 
 ; mmsread - on a Trio64V+ in a mode with the enhanced functions on, with the S3 registers unlocked:
 ; the registers of mmstab into mmsbuf (one dword per offset from 8180h, 32 in all), [mmshave] = 1 for
-; each one read. For the copies CR53 bits 4-3 = 01b (new MMIO) and CR58 bit 4 = 1 (linear
+; each one read; after them MMFF00 (V+ 22, the LPB mode register, power-on 00000000h; bit 0 = 1 the
+; LPB on) into [mmslpb], [mmslpbok] = 1 when read (#424: whether the LPB a driver turned on is still
+; on after a warm boot). For the copies CR53 bits 4-3 = 01b (new MMIO) and CR58 bit 4 = 1 (linear
 ; addressing), the chip's PCI power-on state (POST-50 (a), (b)); then both as found. With [mmskeep]
 ; = 1 neither is read or written: the registers are read as a display driver left them (VGAREGS /N
 ; in a Windows DOS box, issue #313), with whatever MMIO it has on. Out: [mmsbase]
@@ -36,6 +39,7 @@ mmsread:
 .z:     mov [di],al
         inc di
         loop .z
+        mov [mmslpbok],al
         mov byte [mmserr],0
         mov byte [mmsnone],0
         mov bx,[chipbx]                 ; BAR0, PCI configuration 10h
@@ -72,7 +76,7 @@ mmsread:
 .rd:    mov si,mmstab
 .r:     lodsw
         or ax,ax
-        jz .d
+        jz .lpb
         mov bx,ax
         xor edx,edx                     ; destination: its dword in mmsbuf, physical
         mov dx,ds
@@ -94,6 +98,17 @@ mmsread:
         shr bx,2
         mov byte [mmshave+bx],1
         jmp .r
+.lpb:   xor edx,edx                     ; MMFF00 into mmslpb
+        mov dx,ds
+        shl edx,4
+        add edx,mmslpb
+        mov eax,0xFF00
+        add eax,[mmsbase]
+        mov cx,2
+        call mmsxfer
+        jc .e
+        mov byte [mmslpbok],1
+        jmp .d
 .e:     or ah,ah                        ; the status; FFh when the call gave none
         jnz .es
         mov ah,0xFF
@@ -165,5 +180,7 @@ mmscr58  db 0
 align 4
 mmsbase  dd 0
 mmsbuf   times 32 dd 0
+mmslpb   dd 0                           ; MMFF00
+mmslpbok db 0
 mmshave  times 32 db 0
 mmsgdt   times 48 db 0

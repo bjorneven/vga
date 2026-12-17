@@ -342,7 +342,8 @@ def chip_group_checks(c: Ctx, out: str, tl: list[tuple[str, str]], group: str, s
     check: the bound takes the slowest entry cycle), and one SKIP line for the planar and text modes; on another chip the group's SKIP
     line and nothing else. Group 765 on its chip also: the 7 Streams Processor lines (issue #314), read
     from STREAMS_STB_POWER_ON, all PASS on our ROM, MM81EC = 00003000h on the first, and after them
-    the INFO line of the registers without a power-on value (#325): none changed in the 6 reads."""
+    the INFO line of the registers without a power-on value (#325): none changed in the 6 reads; and
+    the LPB line (#424), MMFF00=00000000, PASS on our ROM."""
     chip, skip = CHIP_GROUPS[group]
     fifo = [l for cat, l in tl if l.startswith('FIFO M ')]
     if Machine.chip != chip:
@@ -356,6 +357,10 @@ def chip_group_checks(c: Ctx, out: str, tl: list[tuple[str, str]], group: str, s
               and re.match(STREAMS_UNDEF_RE % (0, 6), sp[7]) is not None,
               'S3TESTS /G 765: the Streams Processor lines: %s' % sp)
         sp = sp[:7]
+        lpb = [l for cat, l in tl if l.startswith('LPB ')]
+        check(len(lpb) == 1 and re.match(r'LPB as found, in 101h +MMFF00=00000000  ', lpb[0]) is not None,
+              'S3TESTS /G 765: the LPB line: %s' % lpb)
+        sp += lpb
     if b'Build reinVGA-' in c.rom:      # our ROM: the build line of its sign-on
         bad = [l for l in sp if not l.endswith('  PASS')]
         check(not bad, 'S3TESTS /G %s: Streams Processor lines not PASS on our ROM: %s' % (group, bad[:3]))
@@ -372,6 +377,7 @@ NEG_ELSEWHERE: list[tuple[str, str, str]] = [
     ('s3tests', r'VBE window B', 'tool.s3tests.window_b_faults'),
     ('s3tests', r'4F02 00(49|4B)h|AH=00 (49|4B)h|4F02 020[13]h', 'tool.s3tests.s3_mode_numbers'),
     ('s3tests', r'Streams ', 'tool.s3tests.streams_drift'),
+    ('s3tests', r'LPB as found', 'tool.s3tests.lpb_on'),
 ]
 
 
