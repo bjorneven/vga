@@ -11,6 +11,9 @@ The path from first look to a tested card. [README.md](README.md) says what the 
 5. Run RUNTESTS.BAT on your DOS machine and read the logs ("Your first test run" in
    [tools.md](tools.md)).
 
+To help without flashing anything, profile your card with PROFILER and send us the file
+([CONTRIBUTING.md](CONTRIBUTING.md)).
+
 ## What you need
 
 - One of the supported cards ([features.md](features.md), "Chips"; the test cards are the ECS VI-940 and VI-941B, the

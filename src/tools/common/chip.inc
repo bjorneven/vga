@@ -1,5 +1,6 @@
 ; chip.inc - which Trio64-family chip the card has, and that chip's limits (S3TESTS, VGAREGS,
-; NEXTNAME). Include it once, in the code part of a tool; it needs no other include.
+; NEXTNAME, DDCREAD, S3_MCLK, PROFILER). Include it once, in the code part of a tool; it needs no
+; other include.
 ;
 ; chipfind   finds the card through the PCI BIOS (INT 1Ah AX=B102h, vendor 5333h; the device IDs are
 ;            hardware facts of The PCI ID Repository, pci-ids.ucw.cz): 8901h Trio64V2/DX/GX, 8A13h
@@ -31,6 +32,21 @@
 ;            Keeps every register except flags.
 ; chipname   DX -> the '$' string with the chip's market name ([chip]). On CHIP_T64V2, CR6F bit 0
 ;            selects Trio64V2/DX vs Trio64V2/GX.
+; chipcode   SI -> the chip's code (ASCIZ, at most four characters, so that NEXTNAME's archive names
+;            fit DOS's 8.3; NEXTNAME and PROFILER print it), from [chip], [chipcr2f], [chipcr6f] and
+;            [chipdev]: the S3 part numbers, with
+;              764X   Trio64 with CR2F 20h, the 86C764X (ExpertColor DSP-3364P; card runs of 25 November
+;                     2026)
+;              764P   Trio64 with CR2F 02h, the 86C764-P (both 764-P cards; the same card runs)
+;              764    another Trio64
+;              765    Trio64V+          775   Trio64V2/DX        785   Trio64V2/GX (CR6F bit 0, data book)
+;              755    Trio64V2/DX on PCI device 8900h (86C755 in The PCI ID Repository), whatever CR6F
+;                     holds
+;              732    Trio32            767   Trio64UV+          3D, 3D2X   Trio3D, Trio3D/2X (PCI 8904h,
+;                     8A13h)
+;              NONE   no chip that chipfind classifies (no S3 card, or an 8811h or 8813h it does not name)
+;            CR2F 20h and 02h are card observations, as in S3TESTS's mclkbrd and the emulator's
+;            CHIP_CR2F. Keeps every other register.
 ; The S3 part numbers and the variant names of the CR2F code are not in the clean tools
 ; (cleanroom-facts/common/cleanroom/allowlist.md).
 ;
@@ -221,6 +237,32 @@ chipname:
 .e:     pop bx
         ret
 
+chipcode:
+        push bx
+        movzx bx,byte [chip]
+        add bx,bx
+        mov si,[chipcodes+bx]
+        cmp byte [chip],CHIP_T64
+        jne .v2
+        cmp byte [chipcr2f],0x20        ; the 86C764X (card observation)
+        jne .p
+        mov si,c_764x
+        jmp .e
+.p:     cmp byte [chipcr2f],0x02        ; the 86C764-P (card observation)
+        jne .e
+        mov si,c_764p
+        jmp .e
+.v2:    cmp byte [chip],CHIP_T64V2      ; CR6F bit 0: the GX (data book)
+        jne .e
+        cmp word [chipdev],0x8900       ; the 86C755 (The PCI ID Repository)
+        jne .gx
+        mov si,c_755
+        jmp .e
+.gx:    test byte [chipcr6f],1
+        jz .e
+        mov si,c_785
+.e:     pop bx
+        ret
 
 chipdevs    dw 0x8901, 0x8900, 0x8A13, 0x8904, 0x8811, 0x8813, 0x8814, 0x8905, 0x8906, 0x8907, 0x8908, \
                0x8909, 0x890A, 0x890B, 0x890C, 0x890D, 0x890E, 0x890F, 0
@@ -235,6 +277,19 @@ s_chipt64v2gx db 'Trio64V2/GX$'           ; CR6F bit 0 set
 s_chipt64uvp db 'Trio64UV+$'
 s_chipt3d   db 'Trio3D$'                  ; PCI 8904h
 s_chipt3d2x db 'Trio3D/2X$'               ; PCI 8A13h
+chipcodes   dw c_none, c_732, c_764, c_765, c_775, c_767, c_3d, c_3d2x      ; by CHIP_*
+c_none  db 'NONE',0
+c_732   db '732',0
+c_764   db '764',0
+c_764x  db '764X',0
+c_764p  db '764P',0
+c_765   db '765',0
+c_755   db '755',0
+c_775   db '775',0
+c_785   db '785',0
+c_767   db '767',0
+c_3d    db '3D',0
+c_3d2x  db '3D2X',0
 
 ; vcomin, vcomax, dsingle, ddouble, dpack24, d32 (dd, kHz), r3bit (db), vcodsmin, mvcomax, dstream,
 ; mclkmax (dd, kHz): one row per chip, CHIP_T32 first. Trio3D / Trio3D/2X: no row in the chip rules;

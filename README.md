@@ -4,6 +4,9 @@
 >
 > Try the ROM in 86Box, get the ROM and the tools, flash a card and run the tests:
 > **[getting-started.md](getting-started.md)**.
+>
+> Have an S3 Trio64-family card? Profile it with PROFILER, no flashing needed:
+> **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 # What this project does
 

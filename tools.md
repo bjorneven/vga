@@ -27,6 +27,8 @@ in `cleanroom/`) and [cleanroom-facts/s3/](cleanroom-facts/s3/) (`chip-rules.md`
 - `DDCREAD.COM`: reads a DDC2 monitor's EDID through the serial port register MMFF20 (Trio64V+,
   Trio64V2, Trio64UV+), without a BIOS call;
 - `S3_MCLK.COM`: shows, sets (/S) or tests (/T) the memory clock (SR10/SR11), with the memory size and type;
+- `PROFILER.COM`: the board profile (card name, DRAM part, chip, PCI IDs, strapping, memory, memory
+  clock) as `key=value` lines, for a user or tester to attach to an issue;
 - `RUNTESTS.BAT`: runs the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and
   CGASHOW /R under VGALOG, with VGAREGS snapshots, then DDCREAD, and packs the logs into a new archive in `RESULTS`, named by NEXTNAME;
 - `ZIP.EXE`: Info-ZIP for DOS, which `RUNTESTS.BAT` packs the results with;
@@ -455,6 +457,79 @@ at; never `/S` or `/T` (they change the clock, and `/T` is slow on purpose).
 
 Example: `S3_MCLK /T > MCLKT.LOG`, then `S3_MCLK /S 59.96` and the card run at that clock.
 
+### PROFILER
+
+Writes the board profile to stdout as `key=value` lines: what the card is and how its BIOS left it,
+in a form a program can read later. A user or tester runs it on the card as it is, usually with the
+card's own (vendor) BIOS, and attaches the file to an issue. From the profiles we decide a board's
+memory values, its memory clock and, for a board whose straps float, the strapped registers; a
+per-board build input is to be read from them (issue #413). It only reads (VBE 4F00h, the PCI BIOS,
+the S3 registers with their locks and indexes put back), prints no PASS/FAIL lines, and is not part
+of RUNTESTS.BAT.
+
+It first asks two questions on the screen (stderr, answered at the keyboard, so `> file` does not
+catch them): the card's name (maker and model as printed on the card) and the DRAM part number (as
+printed on the memory chips). Enter alone gives `none`.
+
+What a vendor BIOS left is observed, never copied (owner, 17 December 2026; the open-source rules of
+[cleanroom-facts/common/clean-room.md](cleanroom-facts/common/clean-room.md): facts may be taken, a
+vendor's strings and sets of choices may not):
+
+- the PCI IDs, the chip ID registers and the memory type and size are facts of the board;
+- CR36 bits 4-0, CR37 and CR68 are read whatever ROM ran, but a vendor BIOS may write them (the
+  Trio64V+ boards' own BIOSes do not leave CR37 at the straps, STRAP-OBS), so they are used only for a
+  board known to leave its straps floating;
+- SR10/SR11 is the memory clock that BIOS chose: one observation per board, weighed with the DRAM
+  part's data sheet and `S3_MCLK /T`;
+- nothing of a vendor ROM's content is printed: `rom.crc` and `rom.id` only for our ROM.
+
+| Option | Meaning |
+| --- | --- |
+| (none) | the two questions, then the profile |
+| `/H`, `/?` | the help |
+
+Format 1: one `key=value` per line, keys in lower case with dots or `_`, register values in hex (two
+digits per byte, no suffix), counts and clocks in decimal, `none` where a value is not available. The
+first line is `profiler=<version>`, the second `format=1`, the last `end=1` (a file without it was cut
+short). A reader skips keys it does not know; a change an old reader would misread gets a new format
+number.
+
+| Key | Value |
+| --- | --- |
+| `profiler` | the tool version |
+| `format` | `1` |
+| `card_name` | the card's name as typed (at most 40 characters, no `=`) |
+| `dram` | the DRAM part number as typed |
+| `chip` | the chip code, as NEXTNAME's (`764X`, `764P`, `764`, `765`, `775`, ...); `NONE` when no Trio64-family chip is found, and then the keys up to `mclk.khz` are left out |
+| `chip.name` | the chip's name (`Trio64V+`) |
+| `pci.bdf` | bus:device.function of the card, hex (`00:09.0`) |
+| `pci.id` | vendor:device (`5333:8811`) |
+| `pci.rev` | revision ID |
+| `pci.subsys` | subsystem vendor:subsystem ID, configuration register 2Ch (`0000:0000` before the Trio64V2) |
+| `cr2d`, `cr2e`, `cr2f`, `cr30` | the chip ID registers |
+| `cr6f` | CR6F on the Trio64V2; `none` on the others (a read upsets the Trio64V+, issue #267) |
+| `cr36` | CR36 as found: bits 7-5 the memory size the BIOS wrote, bits 4-0 the strapping |
+| `cr36.boot` | CR36 as read at power-on, before POST wrote bits 7-5: `none` until our ROM keeps it (issue #436) |
+| `cr37` | CR37 as found: the strapping unless the BIOS wrote it (our POST never does) |
+| `cr68` | CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the DRAM timing (our POST writes none of it) |
+| `mem.kb` | video memory by VBE 4F00h, in KB; `none` when 4F00h fails |
+| `mem.cr36.kb` | the size code in CR36 bits 7-5, in KB; `reserved` for a reserved code |
+| `mem.type` | CR36 bits 3-2 by chip: `fpm` (fast page), `edo` (Trio32/64), `edo1` (1-cycle EDO), `edo2` (2-cycle EDO), `sgram`, `reserved` |
+| `sr10`, `sr11` | the MCLK PLL as the BIOS loaded it |
+| `mclk.n`, `mclk.r`, `mclk.m` | its N, R and M, decimal |
+| `mclk.khz` | the memory clock, (14318 x (M + 2) / (N + 2)) >> R, as S3_MCLK and VALIDATE compute it |
+| `rom.sig` | the word at C000:0000 (`AA55` for an option ROM) |
+| `rom.size`, `rom.sum` | the ROM's size from its header (bytes) and its byte sum; `none` without `AA55` |
+| `rom.ours` | `1` when the ROM holds our build line, else `0` |
+| `rom.crc` | our ROM only: its CRC-32 (as zip; VALIDATE `/V`'s `CRC=`) |
+| `rom.id` | our ROM only: its build line (`reinVGA-0.9.26-1a2b3c4d`; VALIDATE `/V`'s `D:ENV VROMID=`) |
+| `end` | `1` |
+
+Exit code 0, 1 when no Trio64-family chip is found or on an unknown option.
+
+Example: `PROFILER > STB765.TXT`. [CONTRIBUTING.md](CONTRIBUTING.md) is the guide for the users and
+testers who run it.
+
 ### VGALOG
 
 A resident logger of INT 10h calls: the mode sets (AH=00h) and VBE 4F01h, 4F02h and 4F06h, written
@@ -659,7 +734,7 @@ that wrote it, as the build line of the ROM's sign-on (`Build reinVGA-0.9.19-<sh
 
 ## Tests
 
-The emulator suite (`src/emu/tests.py`, `make check`) runs DACDUMP, DDCREAD, S3_MCLK, NEXTNAME, VGAREGS, VGAREGSW,
+The emulator suite (`src/emu/tests.py`, `make check`) runs DACDUMP, DDCREAD, S3_MCLK, PROFILER, NEXTNAME, VGAREGS, VGAREGSW,
 VGASHOW, EGASHOW, CGASHOW, VBESHOW, VGALOG, VALIDATE (`validate.*`) and S3TESTS (`s3tests.*`, one
 result per check) against the ROM, with the tools built in `build/` (`--build`).
 DDCREAD and the 4F15h test `bios.vbe.ddc` run on the model's DDC lines (`Machine.attach_ddc` with a

@@ -615,7 +615,7 @@ venv:   pushad
         mov al,bl
         call vhex2
         VS ' CRC='
-        call vcrc
+        call romcrc
         call vhex8
         call vnl
         call vromid
@@ -690,103 +690,24 @@ venv:   pushad
         popad
         ret
 
-; CRC-32 (IEEE 802.3, reflected, as zip and Python's zlib.crc32) of the video ROM, DS = C000h, over
-; the size in its header: EAX = the CRC. Compare it with the CRC of a ROM image to know which ran.
-vcrc:   push ecx
-        push edx
-        push si
-        movzx ecx,byte [2]
-        shl ecx,9
-        xor si,si
-        mov eax,0xFFFFFFFF
-        jecxz .d
-.b:     xor al,[si]
-        inc si
-        mov dl,8
-.k:     shr eax,1
-        jnc .n
-        xor eax,0xEDB88320
-.n:     dec dl
-        jnz .k
-        dec ecx
-        jnz .b
-.d:     not eax
-        pop si
-        pop edx
-        pop ecx
-        ret
-
-; D:ENV VROMID=: in our own ROM the build line of its sign-on, "Build reinVGA-<a.b.c>-<SHA>", from
-; "reinVGA-" to the first blank or CR (at most 64 characters); in any other ROM the first run of 12
-; or more printable characters (20h-7Eh) in the video ROM, DS = C000h, at most 64 of them, trailing
-; spaces dropped. A sign-on or copyright string names the ROM. Raw text for the reader of the log,
-; like the VROM block: no tool checks it, and no wording or place is expected (spec A ROM-8: the
-; identification is the ROM's own choice).
-vromid: movzx cx,byte [2]
-        shl cx,9
-        dec cx                          ; the last byte (FFFFh for a 64 KB ROM)
-        mov bx,cx
-        sub bx,13                       ; the last place "Build reinVGA-" (14 bytes) fits
-        xor si,si
-.b:     cmp dword [si],'Buil'
-        jne .bn
-        cmp dword [si+4],'d re'
-        jne .bn
-        cmp dword [si+8],'inVG'
-        jne .bn
-        cmp word [si+12],'A-'
-        je .bf
-.bn:    inc si
-        cmp si,bx
-        jbe .b
-        xor si,si
-.s:     xor bx,bx                       ; length of the run at SI
-        xor di,di                       ; the same without its trailing spaces
-.l:     mov dx,si
-        add dx,bx
-        jc .e
-        cmp dx,cx
-        ja .e                           ; the run ends with the ROM
-        mov al,[si+bx]
-        cmp al,0x20
-        jb .e
-        cmp al,0x7E
-        ja .e
-        inc bx
-        cmp al,' '
-        je .sp
-        mov di,bx
-.sp:    cmp bx,64
-        jb .l
-.e:     cmp di,12
-        jae .f
-        add si,bx                       ; past the run and the byte that ended it
-        add si,1
-        jc .no
-        cmp si,cx
-        ja .no
-        jmp .s
-.f:     VS 'D:ENV VROMID='
+; D:ENV VROMID=: the ROM's identification text (romidtx, romid.inc): in our own ROM the build line of
+; its sign-on, "reinVGA-<a.b.c>-<SHA>"; in any other ROM its first run of 12 or more printable
+; characters; "none" when there is no such run. DS = C000h.
+vromid: call romidtx
+        VS 'D:ENV VROMID='
+        test cx,cx
+        jz .no
 .p:     lodsb
         call vput
-        dec di
+        dec cx
         jnz .p
         call vnl
         ret
-.no:    VS 'D:ENV VROMID=none'
+.no:    VS 'none'
         call vnl
         ret
-.bf:    add si,6                        ; past "Build ": reinVGA-<a.b.c>-<SHA>
-        VS 'D:ENV VROMID='
-        mov cx,64
-.bc:    lodsb
-        cmp al,' '
-        jbe .be                         ; ends at the padding blank or the CR
-        call vput
-        dec cx
-        jnz .bc
-.be:    call vnl
-        ret
+
+%include "romid.inc"                    ; romcrc, romidtx
 
 ; ---------------------------------------------------------------- register dump
 ; vregs: the D:REG records. The S3 registers are unlocked for the reads (SR08 = 06h, CR38 = 48h,
