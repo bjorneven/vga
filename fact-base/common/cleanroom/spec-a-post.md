@@ -6,7 +6,7 @@ the conventions every INT 10h call keeps, and the PCI option ROM image. The chip
 the S3 Trio64 family it is in
 [docs-s3/cleanroom/spec-a-post.md](../../s3/cleanroom/spec-a-post.md).
 
-Split on 12 December 2026 into the general rules (`cleanroom-facts/common/`) and the S3 ones (`cleanroom-facts/s3/`). Every
+Split on 12 December 2026 into the general rules (`fact-base/common/`) and the S3 ones (`fact-base/s3/`). Every
 rule keeps its ID and its wording, and every open question its number; a number missing here is
 in the other file.
 
@@ -15,8 +15,8 @@ in the other file.
 - **IDs.** `POST-n` the start-up, `CONV-n` the conventions other software relies on, `ROM-n` the option
   ROM image. An ID is never reused for another rule.
 - **Sources.** T32/64: S3 Trio32/Trio64 Integrated Graphics Accelerators, March 1995, cited by section
-  or register (for example "T32/64 11.2.1", "T32/64 CR36"). Rule IDs of [`cleanroom-facts/s3/chip-rules.md`](../../s3/chip-rules.md)
-  (`PLL-1`, `T64-MEM-3`, ...) and [`cleanroom-facts/common/bios-rules.md`](../bios-rules.md) (`BDA-14`, `B00-9`, ...) stand for the source
+  or register (for example "T32/64 11.2.1", "T32/64 CR36"). Rule IDs of [`fact-base/s3/chip-rules.md`](../../s3/chip-rules.md)
+  (`PLL-1`, `T64-MEM-3`, ...) and [`fact-base/common/bios-rules.md`](../bios-rules.md) (`BDA-14`, `B00-9`, ...) stand for the source
   those files give. PCI 2.3: PCI Local Bus Specification revision 2.3, section 6.3 (expansion ROMs:
   the ROM header, the PCI data structure, the initialisation entry and the device address in AX,
   shadowing); [`standards/pci/pci23.pdf`](../../../standards/pci/pci23.pdf) and extract
@@ -57,13 +57,13 @@ in the other file.
 
 | ID | Rule | Source | Strength | Checked by |
 | --- | --- | --- | --- | --- |
-| POST-34 | POST ends in mode 03h, set as by INT 10h AH=00h AL=03h with the clear (B00 rules of [`cleanroom-facts/common/bios-rules.md`](../bios-rules.md)), after the S3 registers hold the values of POST-36. Mode 03h is the power-on default mode on a colour display: the IBM BIOS reference, Figure 2-4 notes item 5, page 2-13: "The power-on default mode with a color display attached is 3" (extract [`primary-extracts/ibm-bios-power-on-mode-and-mono-state.md`](primary-extracts/ibm-bios-power-on-mode-and-mono-state.md)) | bios-rules B00-1 to B00-22, BDA-2; IBM power-on mode (the extract) | must | emu t_post (POST returns, INT 10h vector at C000h); VALIDATE 'Mode 03h' (run after POST) |
+| POST-34 | POST ends in mode 03h, set as by INT 10h AH=00h AL=03h with the clear (B00 rules of [`fact-base/common/bios-rules.md`](../bios-rules.md)), after the S3 registers hold the values of POST-36. Mode 03h is the power-on default mode on a colour display: the IBM BIOS reference, Figure 2-4 notes item 5, page 2-13: "The power-on default mode with a color display attached is 3" (extract [`primary-extracts/ibm-bios-power-on-mode-and-mono-state.md`](primary-extracts/ibm-bios-power-on-mode-and-mono-state.md)) | bios-rules B00-1 to B00-22, BDA-2; IBM power-on mode (the extract) | must | emu t_post (POST returns, INT 10h vector at C000h); VALIDATE 'Mode 03h' (run after POST) |
 
 ### BIOS data area, vectors and the sign-on at POST
 
 | ID | Rule | Source | Strength | Checked by |
 | --- | --- | --- | --- | --- |
-| POST-37 | POST sets up the VGA fields of the BIOS data area and the video vectors as [`cleanroom-facts/common/bios-rules.md`](../bios-rules.md) describes: 0040:0087h-008Ah (BDA-14, BDA-15, BDA-16, BDA-18), 0040:00A8h (BDA-19), INT 10h, INT 1Fh, INT 43h (TAB-28) and INT 42h/INT 6Dh (TAB-30), then the mode 03h of POST-34 sets the per-mode fields (B00-19) | BDA-14 to BDA-19, TAB-28, TAB-30, B00-19 | must | emu t_post (INT 10h vector at C000h); not checked: the whole 0040:0049h-00ABh after POST against the IBM state block of mode 03h |
+| POST-37 | POST sets up the VGA fields of the BIOS data area and the video vectors as [`fact-base/common/bios-rules.md`](../bios-rules.md) describes: 0040:0087h-008Ah (BDA-14, BDA-15, BDA-16, BDA-18), 0040:00A8h (BDA-19), INT 10h, INT 1Fh, INT 43h (TAB-28) and INT 42h/INT 6Dh (TAB-30), then the mode 03h of POST-34 sets the per-mode fields (B00-19) | BDA-14 to BDA-19, TAB-28, TAB-30, B00-19 | must | emu t_post (INT 10h vector at C000h); not checked: the whole 0040:0049h-00ABh after POST against the IBM state block of mode 03h |
 | POST-38 | POST writes no S3-specific field into the BIOS data area or into memory outside the VGA fields of BDA-20: no public source defines one for an S3 BIOS, and the memory size is reported as POST-19 says | BDA-20; VGADOC S3.TXT (no BIOS data area field) | must | not checked: an emulator comparison of 0040:0000h-00FFh before and after POST, outside the BDA-20 fields |
 
 ## Conventions other software relies on

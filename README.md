@@ -28,7 +28,7 @@ reused for other chips. Only the chip setup, the memory clock and the VESA modes
 the S3 Trio64. A possible future feature is support for other chip families, such as the Cirrus
 Logic CL-GD543x.
 
-The specification the ROM is written from ([cleanroom-facts/](cleanroom-facts/): the general rules in `common/`, those of the S3 chips in `s3/`) has 597
+The specification the ROM is written from ([fact-base/](fact-base/): the general rules in `common/`, those of the S3 chips in `s3/`) has 597
 rules, each naming its public source. 427 of them (about 70 %) describe a general video BIOS: 344
 for the CGA, EGA and VGA functions and tables, 61 for VESA VBE 1.2 and 22 for the PCI option ROM
 and its calling conventions. The other 170 (about 30 %) are specific to the S3 chips: the chip

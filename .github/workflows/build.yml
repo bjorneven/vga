@@ -23,9 +23,9 @@
 name: build
 
 # A change to Markdown files alone runs nothing: no NASM build, no emulator suite. The patterns
-# apply in order, the last match wins: every file, then not *.md, then cleanroom-facts/ again, whose
+# apply in order, the last match wins: every file, then not *.md, then fact-base/ again, whose
 # Markdown extracts are inputs (src/rom/vgaparm.py builds the ROM's tables from the Ferraro tables
-# in cleanroom-facts/common/cleanroom/primary-extracts/, and src/emu/rom_test.py and tests.py check
+# in fact-base/common/cleanroom/primary-extracts/, and src/emu/rom_test.py and tests.py check
 # against them). workflow_dispatch has no filter.
 #
 # A push to main runs nothing either: the pull request's run already built and tested the merge
@@ -36,7 +36,7 @@ on:
     paths:
       - '**'
       - '!**.md'
-      - 'cleanroom-facts/**'
+      - 'fact-base/**'
   workflow_dispatch:
 
 concurrency:

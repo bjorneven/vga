@@ -2,7 +2,7 @@
 
 What the clean side may rely on, in order of authority, for a Trio64 ROM and milestones 1-4
 on the DSP-3364P. Recorded 6 November 2026. The process is in
-[`cleanroom-facts/common/clean-room.md`](../clean-room.md). Copies kept in this repository are catalogued in
+[`fact-base/common/clean-room.md`](../clean-room.md). Copies kept in this repository are catalogued in
 [`docs.md`](../../../docs.md) "Third-party reference texts" and [`datasheets/`](../../../datasheets).
 
 A source counts only for its own subject. When two sources disagree, the one that owns the
@@ -19,7 +19,7 @@ Cite these first.
 | Order | Source | Authority for |
 | --- | --- | --- |
 | 1 | S3 Trio32/Trio64 data book, March 1995, in [`datasheets/`](../../../datasheets/) | The chip: wake-up, unlock, PCI configuration, memory, clocks, registers |
-| 1a | S3 Trio64V+ data book, DB018-A, July 1995, and the Trio64V2/DX & GX preliminary book, both in [`datasheets/`](../../../datasheets/) | The Trio64V+ and Trio64V2 registers and limits. The V2 book's section 4 is titled "Register Changes from the Trio64V+": it lists only what differs, and a register it does not list keeps its Trio64V+ book description (the Inheritance convention of [`cleanroom-facts/s3/chip-rules.md`](../../s3/chip-rules.md)) |
+| 1a | S3 Trio64V+ data book, DB018-A, July 1995, and the Trio64V2/DX & GX preliminary book, both in [`datasheets/`](../../../datasheets/) | The Trio64V+ and Trio64V2 registers and limits. The V2 book's section 4 is titled "Register Changes from the Trio64V+": it lists only what differs, and a register it does not list keeps its Trio64V+ book description (the Inheritance convention of [`fact-base/s3/chip-rules.md`](../../s3/chip-rules.md)) |
 | 2 | PCI Local Bus Specification 2.3, section 6.3, [`standards/pci/pci23.pdf`](../../../standards/pci/pci23.pdf). Extract: [`primary-extracts/pci-2.3-section-6.3.md`](primary-extracts/pci-2.3-section-6.3.md) | The option ROM image: header, PCIR, initialisation entry, AX = bus/device/function, checksum |
 | 2a | The PCI ID database `pci.ids`, version 2026.11.09, [github.com/pciutils/pciids](https://github.com/pciutils/pciids/blob/master/pci.ids), not kept in this repository (SHA-256 `78ad8a9c006924ea1ec7932e481eaa4c85ceb7fd59b8722c8a08e2f24fadf90e`; GPL 2+ or 3-clause BSD per the file header; public source for the clean side, owner decision) | The PCI vendor:device IDs and names (vendor 5333 "S3 Graphics Ltd.": 8811, 8812, 8814, 8901, 8904, 8A13). Hardware facts, cited as PCI-IDS. Not a source for silicon revisions (CR2F) or boards |
 | 3 | The DRAM data sheet of the parts on the card. V53C16256H for the DSP-3364P is in [`datasheets/`](../../../datasheets/) | Power-up and refresh, and how high the memory clock may go on that card. The chip book still sets the chip's own maximum |
@@ -54,7 +54,7 @@ Useful, and not a specification.
 
 | Order | Source | What it is good for |
 | --- | --- | --- |
-| 14 | X11 DPMS client, 1996 (`dpms.h`, `dpmsconst.h`, `dpmsproto.h`, `DPMS.c`). What it states: [`cleanroom-facts/common/clean-room.md`](../clean-room.md) "The X11 project" | Level names only: version 1.2, On 0, Standby 1, Suspend 2, Off 3, and the timeout order. Off is 04h in 4F10h. No sync-line behaviour |
+| 14 | X11 DPMS client, 1996 (`dpms.h`, `dpmsconst.h`, `dpmsproto.h`, `DPMS.c`). What it states: [`fact-base/common/clean-room.md`](../clean-room.md) "The X11 project" | Level names only: version 1.2, On 0, Standby 1, Suspend 2, Off 3, and the timeout order. Off is 04h in 4F10h. No sync-line behaviour |
 | 15 | DPMS explanations, not the 1993 standard. The charter.net page ("PC Monitor DPMS specification explanation", archived 22 June 2018 at the Wayback Machine; copy in [`standards/vesa/DPMS monitor specification.html`](<../../../standards/vesa/DPMS monitor specification.html>), in the main checkout), and the link collection at [VESA Display Power Management Signaling](https://grokipedia.com/page/VESA_Display_Power_Management_Signaling) | The sync map: On both active, Standby horizontal inactive and vertical pulsed, Suspend horizontal pulsed and vertical inactive, Off both inactive. The collection cites the X.Org DPMS extension for that table. It is a finding aid, not a text to implement from |
 | 16 | Toby Opferman, "How To Use Super VGA (VESA 1.x Non-Linear)" | How a program calls 4F02h and 4F05h. An application note, below VBE 1.2 |
 | 17 | Michael Abrash, Graphics Programming Black Book (1997; the author published it freely, Dr. Dobb's hosts the chapters: [web.archive.org/web/20250308094138/https://www.drdobbs.com/parallel/graphics-programming-black-book/184404919](https://web.archive.org/web/20250308094138/https://www.drdobbs.com/parallel/graphics-programming-black-book/184404919)) | How the VGA hardware behaves, from the programmer who programs it directly: latches, write modes, chain-four and unchained memory, the CRTC behind Mode X and 360x480, the split screen, the DAC. IBM's VGA only: no BIOS functions, nothing SVGA or S3. It sits under the data book and IBM's technical reference, and it says nothing a BIOS implementer needs beyond the hardware facts |

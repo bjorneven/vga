@@ -5,14 +5,14 @@ of milestones 1-4, the index registers and the return to a standard VGA mode. Ho
 family programs a mode (the CRTC extensions, the clocks, the colour modes and the display FIFO) is
 in [docs-s3/cleanroom/spec-b-modeset.md](../../s3/cleanroom/spec-b-modeset.md).
 
-Split on 12 December 2026 into the general rules (`cleanroom-facts/common/`) and the S3 ones (`cleanroom-facts/s3/`). Every
+Split on 12 December 2026 into the general rules (`fact-base/common/`) and the S3 ones (`fact-base/s3/`). Every
 rule keeps its ID and its wording, and every open question its number; a number missing here is
 in the other file.
 
 ## Conventions
 
-- **Format** as [`cleanroom-facts/common/bios-rules.md`](../bios-rules.md): | ID | Rule | Source | Strength | Checked by |.
-- **IDs.** `MODE-` followed by a number from 101 on. [`cleanroom-facts/common/bios-rules.md`](../bios-rules.md) already uses MODE-1 to
+- **Format** as [`fact-base/common/bios-rules.md`](../bios-rules.md): | ID | Rule | Source | Strength | Checked by |.
+- **IDs.** `MODE-` followed by a number from 101 on. [`fact-base/common/bios-rules.md`](../bios-rules.md) already uses MODE-1 to
   MODE-13 for the standard mode definitions, and an ID is never reused, so this part starts at
   MODE-101. `MQ-n` are the open questions of this part.
 - **Strength.** *must*: the data book says must, never or gives a hard limit, or a standard (DMT, IBM)
@@ -20,13 +20,13 @@ in the other file.
   this specification makes among valid ones; a WARN at most. *derived*: a formula of ours resting on
   the data book's description (the display FIFO M); a card run is the final check. *note*: information.
 - **Sources.** T32/64 = S3 Trio32/Trio64 data book, March 1995 (section, table or register); rule IDs
-  of [`cleanroom-facts/s3/chip-rules.md`](../../s3/chip-rules.md) (PLL-1, CLK-1, T64-MEM-1, ...); DMT = VESA Display Monitor Timing standard
+  of [`fact-base/s3/chip-rules.md`](../../s3/chip-rules.md) (PLL-1, CLK-1, T64-MEM-1, ...); DMT = VESA Display Monitor Timing standard
   1.0 rev. 10 (the published timings below are industry figures), extracts
   [`primary-extracts/dmt-640x480-60hz.md`](primary-extracts/dmt-640x480-60hz.md),
   [`dmt-800x600-60hz.md`](primary-extracts/dmt-800x600-60hz.md),
   [`dmt-1024x768-60hz.md`](primary-extracts/dmt-1024x768-60hz.md) and
   [`dmt-1280x1024-60hz.md`](primary-extracts/dmt-1280x1024-60hz.md); IBM = the IBM VGA register values as
-  [`cleanroom-facts/common/bios-rules.md`](../bios-rules.md) cites them (VGATEST); VGADOC = [`standards/thoegersen/`](../../../standards/thoegersen/) (S3.TXT, VGAREGS.TXT);
+  [`fact-base/common/bios-rules.md`](../bios-rules.md) cites them (VGATEST); VGADOC = [`standards/thoegersen/`](../../../standards/thoegersen/) (S3.TXT, VGAREGS.TXT);
   VBE 1.2 = the VESA BIOS Extension 1.2.
 - **Checked by.** VALIDATE lines run in the emulator and on the card: 'VBE VESA nnnn' (one line per
   mode; fail bits 10 refresh outside 56-90 Hz, 100 CRTC geometry vs 4F01, 200 data book colour mode and
@@ -75,7 +75,7 @@ The timing (DMT figures):
 
 | ID | Rule | Source | Strength | Checked by |
 | --- | --- | --- | --- | --- |
-| MODE-144 | A mode set of 00h-13h (AH=00h, or 4F02 with a VGA mode number) after any packed mode produces exactly the registers, BIOS data and memory of the same mode set from a clean state (B00-22): the standard registers get IBM's values (B00-7) and every S3 register that a packed mode changes is reset to its VGA state (MODE-145 to MODE-149) | [`cleanroom-facts/common/bios-rules.md`](../bios-rules.md) B00-7, B00-22; AGENTS.md (standard modes unchanged) | must | VALIDATE 'Mode nnh after xxxx' (pass 2, every line as in pass 1); VALIDATE 'Mode 03 after all tests vs baseline'; make 764-ref-compare |
+| MODE-144 | A mode set of 00h-13h (AH=00h, or 4F02 with a VGA mode number) after any packed mode produces exactly the registers, BIOS data and memory of the same mode set from a clean state (B00-22): the standard registers get IBM's values (B00-7) and every S3 register that a packed mode changes is reset to its VGA state (MODE-145 to MODE-149) | [`fact-base/common/bios-rules.md`](../bios-rules.md) B00-7, B00-22; AGENTS.md (standard modes unchanged) | must | VALIDATE 'Mode nnh after xxxx' (pass 2, every line as in pass 1); VALIDATE 'Mode 03 after all tests vs baseline'; make 764-ref-compare |
 
 ## Later milestones (outside milestones 1-4)
 
@@ -89,4 +89,4 @@ The timing (DMT figures):
 
 | ID | Rule | Source | Strength | Checked by |
 | --- | --- | --- | --- | --- |
-| MODE-104 (all modes) | Each offered mode has one timing, the one in the mode table: the DMT 60 Hz timing of its resolution (640x480, 800x600 with line total 1056, 1024x768, 1280x1024), and for 100h the IBM VGA 400-line timing at 70 Hz (25.175 MHz, 800 x 449), as the project's hard rule keeps 70 Hz for 640x400. No other refresh rate is selectable in the first version | DMT (extracts [`dmt-640x480-60hz.md`](primary-extracts/dmt-640x480-60hz.md), [`dmt-800x600-60hz.md`](primary-extracts/dmt-800x600-60hz.md), [`dmt-1024x768-60hz.md`](primary-extracts/dmt-1024x768-60hz.md), [`dmt-1280x1024-60hz.md`](primary-extracts/dmt-1280x1024-60hz.md): pixel clock, totals, porches, sync widths and polarities of the timing table); IBM ([`cleanroom-facts/common/bios-rules.md`](../bios-rules.md) MODE-11: 70 Hz at 400 lines); AGENTS.md hard rules (VESA timings, 70 Hz for 640x400) | must | VALIDATE 'VBE VESA nnnn' WARN 40 (default rate not DMT) and fail 10; S3ROM 'VBE Mode nnnn' (measured refresh within 1.5 Hz, line total 800/1056/1344/1688) |
+| MODE-104 (all modes) | Each offered mode has one timing, the one in the mode table: the DMT 60 Hz timing of its resolution (640x480, 800x600 with line total 1056, 1024x768, 1280x1024), and for 100h the IBM VGA 400-line timing at 70 Hz (25.175 MHz, 800 x 449), as the project's hard rule keeps 70 Hz for 640x400. No other refresh rate is selectable in the first version | DMT (extracts [`dmt-640x480-60hz.md`](primary-extracts/dmt-640x480-60hz.md), [`dmt-800x600-60hz.md`](primary-extracts/dmt-800x600-60hz.md), [`dmt-1024x768-60hz.md`](primary-extracts/dmt-1024x768-60hz.md), [`dmt-1280x1024-60hz.md`](primary-extracts/dmt-1280x1024-60hz.md): pixel clock, totals, porches, sync widths and polarities of the timing table); IBM ([`fact-base/common/bios-rules.md`](../bios-rules.md) MODE-11: 70 Hz at 400 lines); AGENTS.md hard rules (VESA timings, 70 Hz for 640x400) | must | VALIDATE 'VBE VESA nnnn' WARN 40 (default rate not DMT) and fail 10; S3ROM 'VBE Mode nnnn' (measured refresh within 1.5 Hz, line total 800/1056/1344/1688) |

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The mechanical part of a cleanroom import (SKILL.md in this folder): bring the docs/ and docs-s3/
-of a new cleanroom export into cleanroom-facts/common and cleanroom-facts/s3, take its datasheets
+of a new cleanroom export into fact-base/common and fact-base/s3, take its datasheets
 under their new names and its MANIFEST.txt as it is, check the links and list what else changed.
 
 Usage, at the top of the import worktree:
@@ -8,11 +8,11 @@ Usage, at the top of the import worktree:
         [--base HEAD~1] [--new HEAD] [--dry-run]
 
 The export keeps the general rules in docs/ and those of the S3 Trio64 family in docs-s3/ (split on
-12 December 2026). Here docs/<x> is cleanroom-facts/common/<x> and docs-s3/<x> is
-cleanroom-facts/s3/<x>. For each file of those two trees the export changed between --base and --new,
+12 December 2026). Here docs/<x> is fact-base/common/<x> and docs-s3/<x> is
+fact-base/s3/<x>. For each file of those two trees the export changed between --base and --new,
 both export versions are first turned into our layout (convert: every relative link resolved to the
 file it names and written again from our copy's place; display paths `docs/x` and `docs-s3/x` of files
-the export holds become `cleanroom-facts/common/x` and `cleanroom-facts/s3/x`), then merged into our
+the export holds become `fact-base/common/x` and `fact-base/s3/x`), then merged into our
 file with `git merge-file`, so our own edits stay and the export's new text gets our links. A file the
 export added is written converted. A file the export moved from docs/ to docs-s3/ (moved()) is merged
 from its old place. Conflicts are left in the file with ours/base/theirs markers and listed at the end.
@@ -26,8 +26,8 @@ import subprocess
 import sys
 import tempfile
 
-COMMON = 'cleanroom-facts/common'
-S3 = 'cleanroom-facts/s3'
+COMMON = 'fact-base/common'
+S3 = 'fact-base/s3'
 TREES = (('docs/', COMMON + '/'), ('docs-s3/', S3 + '/'))
 # export paths that are not <tree>/<x> -> <ours>/<x>; None: report only, never merge
 SPECIAL: dict[str, str | None] = {
@@ -245,10 +245,10 @@ def old_name_refs(renamed: list[tuple[str, str]]) -> None:
 
 
 def broken_links() -> list[str]:
-    """Relative links in cleanroom-facts/ and return/ whose target exists neither here nor in the
+    """Relative links in fact-base/ and return/ whose target exists neither here nor in the
     main checkout (standards/ files that git does not track)."""
     bad = []
-    for top in ('cleanroom-facts', 'return'):
+    for top in ('fact-base', 'return'):
         for root, _, files in os.walk(top):
             for name in files:
                 if not name.endswith('.md'):

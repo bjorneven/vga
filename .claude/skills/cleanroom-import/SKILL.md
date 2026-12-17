@@ -1,6 +1,6 @@
 ---
 name: cleanroom-import
-description: Use when a new cleanroom export has arrived from the dirty side (a new commit in ../cleanroom-export) and is to be processed - "process the new cleanroom-export", "import the export". Merges its docs/ into cleanroom-facts/common and its docs-s3/ into cleanroom-facts/s3, takes its datasheets under their new names, records its answers to our return questions in return/, and files GitHub issues for every findings.md row and new rule the ROM fails, for the work the answers leave, and for tool changes worth porting.
+description: Use when a new cleanroom export has arrived from the dirty side (a new commit in ../cleanroom-export) and is to be processed - "process the new cleanroom-export", "import the export". Merges its docs/ into fact-base/common and its docs-s3/ into fact-base/s3, takes its datasheets under their new names, records its answers to our return questions in return/, and files GitHub issues for every findings.md row and new rule the ROM fails, for the work the answers leave, and for tool changes worth porting.
 ---
 
 # Importing a cleanroom export
@@ -12,7 +12,7 @@ changes no ROM behaviour, tool or emulator code: fixes come later, one issue at 
 
 What is new is the diff between the export's last commit and the commit of the previous import:
 normally `HEAD~1..HEAD` in `../cleanroom-export` (check `git log` there; the previous import's
-commit message names the export commit it took, `cleanroom-facts: the cleanroom export of <date>
+commit message names the export commit it took, `fact-base: the cleanroom export of <date>
 (<sha>)`).
 
 ## Rules that hold throughout
@@ -63,15 +63,15 @@ At the top of the worktree:
 The script ([import_export.py](import_export.py)) does the mechanical part:
 - **Mapping.** Since 12 December 2026 the export keeps the general rules in `docs/` and those of
   the S3 Trio64 family in `docs-s3/`, and so do we (owner, 17 December 2026): `docs/x` goes to
-  `cleanroom-facts/common/x`, `docs-s3/x` to `cleanroom-facts/s3/x`, and `docs/poc-rom.md` to
-  `cleanroom-facts/s3/86c764-rom.md` (the PoC ROM of the 86C764 card: S3, though the export keeps it
+  `fact-base/common/x`, `docs-s3/x` to `fact-base/s3/x`, and `docs/poc-rom.md` to
+  `fact-base/s3/86c764-rom.md` (the PoC ROM of the 86C764 card: S3, though the export keeps it
   in `docs/`; owner, 17 December 2026). `docs/cleanroom/clean-room-process.md` is reported only:
   our `cleanroom-process.md` has its own text. Each spec (A, B, C, E) is split in two files of the
   same name, one in each tree; a rule ID and an open question number live in one of them.
 - **Merge.** Both export versions are first converted to our layout: every relative link is
   resolved to the file it names and written again from our copy's place, and a display path
-  `` `docs/x` `` or `` `docs-s3/x` `` of a file the export holds becomes `` `cleanroom-facts/common/x` ``
-  or `` `cleanroom-facts/s3/x` ``. Then `git merge-file` merges them into our file, which keeps
+  `` `docs/x` `` or `` `docs-s3/x` `` of a file the export holds becomes `` `fact-base/common/x` ``
+  or `` `fact-base/s3/x` ``. Then `git merge-file` merges them into our file, which keeps
   our own edits (rows we added, "Checked by" cells, GitHub links). Files the export added are
   written converted; a file it moved from `docs/` to `docs-s3/` is merged from its old place.
   A rule the export moves from one half of a spec to the other shows as a conflict when we had
@@ -83,7 +83,7 @@ The script ([import_export.py](import_export.py)) does the mechanical part:
   the owner's decision (`IGNORED_DATASHEET` in the script).
 - **Manifest.** `MANIFEST.txt` is replaced by the export's, byte for byte.
 - **Report.** The lines that still name a renamed datasheet, the export's `src/` and `standards/`
-  changes, links in cleanroom-facts/ and return/ that do not resolve, and conflicts.
+  changes, links in fact-base/ and return/ that do not resolve, and conflicts.
 
 Resolve every conflict by hand. Usually it is a line both sides changed, and the result is the
 export's text in our link form. Fix every reference the script lists. A reference in `src/rom` (the
@@ -135,7 +135,7 @@ issues of earlier imports (#278 to #282, #364 to #369):
 - **One issue per finding or group of related rules the ROM fails.** Group rows with one cause or
   one fix. Sections:
   - **What is wrong.** The rule IDs, their strength and decision, linked to the spec on main
-    (`../blob/main/cleanroom-facts/common/...` or `.../s3/...`, the half that has the rule); the
+    (`../blob/main/fact-base/common/...` or `.../s3/...`, the half that has the rule); the
     values findings.md gives.
   - **Cause.** The source file and routine; the PR or issue that made it so.
   - **Effect of the fix.**
@@ -156,7 +156,7 @@ issues of earlier imports (#278 to #282, #364 to #369):
 
 ## 7. Commit, check and the pull request
 
-One commit, `cleanroom-facts: the cleanroom export of <date> (<sha>)`, with a body naming the merge
+One commit, `fact-base: the cleanroom export of <date> (<sha>)`, with a body naming the merge
 base, the new files, the datasheets, the return/ changes and the issue numbers.
 
 Then run `make` and `make typecheck` (mypy from `/tmp/mypyvenv` if needed). With a ROM change (a
@@ -165,7 +165,7 @@ string and the checksum may differ. Push the branch and open the PR against main
 
 The PR body:
 - what was imported and from which dirty-side commit;
-- the cleanroom-facts changes and the new rules;
+- the fact-base changes and the new rules;
 - the return/ changes;
 - the issues, one line each;
 - the checks run.

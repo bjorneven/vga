@@ -7,7 +7,7 @@ then [bios.md](bios.md) (the VBIOS) and [tools.md](tools.md) (the tools and thei
 We are doing a cleanroom implementation. You are on the cleanroom side. 
 You receive cleanroom-exports from the dirty side. 
 You can pass on questions and your rom to the dirty-side for their (filtered) feedback.
-The MANIFEST.txt and the crossing allowlist ([cleanroom-facts/common/cleanroom/allowlist.md](cleanroom-facts/common/cleanroom/allowlist.md))
+The MANIFEST.txt and the crossing allowlist ([fact-base/common/cleanroom/allowlist.md](fact-base/common/cleanroom/allowlist.md))
 are made by the dirty side. You don't modify them, and a pull request never asks for a new file to be
 added there: the dirty side decides what crosses.
 You are restricted in what information you can use in your code and documents.
@@ -32,7 +32,7 @@ in a cleanroom export, as MODE-153's "both boards read CR54 = 30h with their own
 The one exception is PROFILER (owner, 17 December 2026; issue #413): a user or tester may run it on a
 card with its own BIOS and send us the profile, so we can decide the board's memory values, memory
 clock and, where its straps float, the strapped registers. What that BIOS left is observed, never
-copied (the open-source rules of [clean-room.md](cleanroom-facts/common/clean-room.md): facts may be
+copied (the open-source rules of [clean-room.md](fact-base/common/clean-room.md): facts may be
 taken, a vendor's strings and sets of choices may not):
 - the PCI IDs, the chip ID registers and the memory type and size are facts of the board;
 - CR36 bits 4-0, CR37 and CR68 are used only for a board known to leave its straps floating (a vendor
@@ -105,7 +105,7 @@ New results from running tests on physical graphics cards are in /srv/dosshare/r
   code or in [bios.md](bios.md) or [tools.md](tools.md), with the source.
 - Generated documents and README text: no long dashes, no emoji, no accented letters such as e-acute.
 - In Markdown files, a reference to another Markdown file is a relative link
-  (`[cleanroom-facts/s3/86c764-rom.md](cleanroom-facts/s3/86c764-rom.md)`, from cleanroom-facts/s3/ `[86c764-rom.md](86c764-rom.md)`), and so is a reference to a
+  (`[fact-base/s3/86c764-rom.md](fact-base/s3/86c764-rom.md)`, from fact-base/s3/ `[86c764-rom.md](86c764-rom.md)`), and so is a reference to a
   directory or source file in the repository (`[src/rom](src/rom/)`). Plain text is
   kept only in code blocks, headings and for reference ROM images.
 

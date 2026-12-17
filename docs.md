@@ -15,7 +15,7 @@ public reference texts, and the clean-room facts the BIOS and tools are written 
 ├── cleanroom.md                 the clean-room distribution's description of this repository
 ├── cleanroom-process.md         how the clean side, the dirty side and the leak reviewer work
 ├── reinvga-banner.svg           the banner at the top of this file
-├── cleanroom-facts/             the clean-room facts, split as the export splits them (12 December 2026)
+├── fact-base/             the clean-room facts, split as the export splits them (12 December 2026)
 │   ├── common/                  the general rules (the export's docs/)
 │   │   ├── bios-rules.md        the BIOS rules (BDA-1, ...)
 │   │   ├── clean-room.md        the clean-room process
@@ -60,7 +60,7 @@ public reference texts, and the clean-room facts the BIOS and tools are written 
 ## Where to start
 
 Read the catalogue below first, then
-[`cleanroom-facts/common/cleanroom/readings.md`](cleanroom-facts/common/cleanroom/readings.md): the order
+[`fact-base/common/cleanroom/readings.md`](fact-base/common/cleanroom/readings.md): the order
 in which the clean room reads these sources, and the books that are not stored here. Standards and
 data books come first, then the interrupt list and VGADOC.
 
@@ -106,9 +106,9 @@ distributed as modified lists. Programs contributed by others in the distributio
 authors' rights.
 
 Of use here: `MEMORY.LST` (the BIOS data area, tables M0024-M0027, cited by
-[`cleanroom-facts/common/bios-rules.md`](cleanroom-facts/common/bios-rules.md) BDA-1, BDA-14 to BDA-17),
+[`fact-base/common/bios-rules.md`](fact-base/common/bios-rules.md) BDA-1, BDA-14 to BDA-17),
 `INTERRUP.A` (INT 10h, including AH=12h BL=30h-35h), `GLOSSARY.LST`, `BIBLIO.LST`. The reading
-order is [`cleanroom-facts/common/cleanroom/readings.md`](cleanroom-facts/common/cleanroom/readings.md)
+order is [`fact-base/common/cleanroom/readings.md`](fact-base/common/cleanroom/readings.md)
 row 9; the list outranks VGADOC and is outranked only by the standards and data books.
 
 ### PCI ID database (external, not stored here)
@@ -124,8 +124,8 @@ IDs and names of the Trio64 family and its relatives, under vendor `5333` "S3 Gr
 `8811` 86c764/765 [Trio32/64/64V+], `8812` 86cM65 [Aurora64V+], `8814` 86c767 [Trio 64UV+], `8901`
 86c775/86c785 [Trio 64V2/DX or /GX], `8904` 86c365, 86c366 [Trio 3D], `8a13` 86c360 [Trio 3D/1X],
 86c362, 86c368 [Trio 3D/2X]. These are cited as PCI-IDS by
-[`cleanroom-facts/s3/chip-rules.md`](cleanroom-facts/s3/chip-rules.md) (AV-ID-1, T3D-ID-1,
+[`fact-base/s3/chip-rules.md`](fact-base/s3/chip-rules.md) (AV-ID-1, T3D-ID-1,
 T3D2X-ID-1 and the ID rows). The vendor:device IDs are hardware facts, not vendor-BIOS or
 vendor-driver material, so the database is a public source for the clean side (owner decision,
 10 November 2026); reading order
-[`cleanroom-facts/common/cleanroom/readings.md`](cleanroom-facts/common/cleanroom/readings.md).
+[`fact-base/common/cleanroom/readings.md`](fact-base/common/cleanroom/readings.md).

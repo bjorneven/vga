@@ -3,7 +3,7 @@
 
 The ROM fonts are the VGA built-in fonts of Gil's EGA/VGA screen font
 collection, FNTCOL16.ZIP version 1.6, from its public origin, the x2ftp
-mirror (docs: cleanroom-facts/common/cleanroom/allowlist.md, "Public sources
+mirror (docs: fact-base/common/cleanroom/allowlist.md, "Public sources
 cleared to cross", owner decision 18 November 2026). This script downloads
 the copy of the archive in this repository's ci_files release (or reads a
 copy given with --zip, or the origin's with --url), checks the files

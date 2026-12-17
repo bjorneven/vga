@@ -91,8 +91,8 @@ a written brief:
 - **Forbidden reading.** The brief barred the writers from Phoenix's BIOS source material and the
   third-party disassembly. Identification facts taken from S3's driver files stay on the dirty side.
 - **Primary extracts.** The pages of public sources that rules rest on are extracted into
-  `primary-extracts/` ([general](cleanroom-facts/common/cleanroom/primary-extracts/), [S3](cleanroom-facts/s3/cleanroom/primary-extracts/)), so that a citation can be checked without the whole document.
-- **Milestone contracts.** Milestone 1 uses the host POST text contract from public sources. The dirty side recorded caller activity for milestones 2-4 on a card on 2 and 20 November. The reviewed contract gives the calls, counting limits and acceptance criteria. The run files stay on the dirty side. For milestones 6 to 10 the clean side records the calls itself, in 86Box with the clean ROM (owner decision 86BOX-CONTRACT, 24 November 2026; [clean-room.md](cleanroom-facts/common/clean-room.md) "Group B").
+  `primary-extracts/` ([general](fact-base/common/cleanroom/primary-extracts/), [S3](fact-base/s3/cleanroom/primary-extracts/)), so that a citation can be checked without the whole document.
+- **Milestone contracts.** Milestone 1 uses the host POST text contract from public sources. The dirty side recorded caller activity for milestones 2-4 on a card on 2 and 20 November. The reviewed contract gives the calls, counting limits and acceptance criteria. The run files stay on the dirty side. For milestones 6 to 10 the clean side records the calls itself, in 86Box with the clean ROM (owner decision 86BOX-CONTRACT, 24 November 2026; [clean-room.md](fact-base/common/clean-room.md) "Group B").
 - **Scope.** What has crossed covers milestones 1 to 4: the card posts with legible text; MS-DOS 6.22
   with EDIT, DIR, MORE and the CTMOUSE mouse driver; Superscape 3D Bench 1.0c; Chris's 3D Benchmark,
   which uses VESA mode 101h. Milestone 5 (the monitor sense) is dropped (24 November 2026). The
@@ -100,7 +100,7 @@ a written brief:
   (DDC through VBE 4F15h, judged on the Trio64V2/DX, with the same ROM running on the Trio64,
   Trio64V+ and Trio64V2/DX), milestone 8 (DOS games under MS-DOS 6.22), milestone 9 (Windows 98 SE
   in safe mode) and milestone 10 (Windows 98 SE at 800x600 in 256 colours with its S3 driver) have
-  pass conditions in [clean-room.md](cleanroom-facts/common/clean-room.md) "Scope"; their rules are still to be written.
+  pass conditions in [clean-room.md](fact-base/common/clean-room.md) "Scope"; their rules are still to be written.
 
 ## Open-source BIOSes and emulators
 
@@ -202,7 +202,7 @@ Later reviews are not recorded here, but are available in git history for the cl
 
 `make cleanroom-export DIR` assembles the crossing material into a directory, mechanically, from a
 control file on the dirty side, which holds the clearance table and the pinned files and never
-crosses. The crossing [`allowlist.md`](cleanroom-facts/common/cleanroom/allowlist.md) is a reviewed, dated snapshot of the decisions,
+crosses. The crossing [`allowlist.md`](fact-base/common/cleanroom/allowlist.md) is a reviewed, dated snapshot of the decisions,
 pinned like the other process documents. The dirty side's continuous integration runs the export on
 every change to the control file, the tools, the emulator or the export script.
 
@@ -262,7 +262,7 @@ Dates before 2026-11-22 on commits may be wrong.
 
 May:
 
-- read the public sources in the order of [`readings.md`](cleanroom-facts/common/cleanroom/readings.md): the data books, PCI 2.3,
+- read the public sources in the order of [`readings.md`](fact-base/common/cleanroom/readings.md): the data books, PCI 2.3,
   the PCI ID database, the DRAM data sheet, VBE 1.2 and 2.0, VESA DMT, the IBM reference and
   VGATEST first, then Ralf Brown's list, Ferraro and VGADOC;
 - read the Group B hardware models for chip behaviour;

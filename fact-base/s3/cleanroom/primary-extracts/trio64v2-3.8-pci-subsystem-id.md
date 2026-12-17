@@ -4,7 +4,7 @@ Source: S3 Trio64V2/DX & GX Graphics/Video Accelerators, preliminary, April 1997
 [`datasheets/s3/pdf/trio64v2-dx-gx.pdf`](../../../../datasheets/s3/pdf/trio64v2-dx-gx.pdf):
 section 3.8 "PCI Subsystem ID" (pages 3-6 and 3-7), the CR37 bit 2 entry of section 4.1 (page
 4-1), the registers CR81-CR84 of section 4.2 (pages 4-8 and 4-9) and the PCI Configuration Space
-Subsystem ID register (page 4-15). Used for [`cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) V2-PCI-1,
+Subsystem ID register (page 4-15). Used for [`fact-base/s3/chip-rules.md`](../../chip-rules.md) V2-PCI-1,
 part A POST-53 and ROM-13 (milestone 7), with
 [`pci-2.3-section-6.2.4-subsystem-ids.md`](../../../common/cleanroom/primary-extracts/pci-2.3-section-6.2.4-subsystem-ids.md).
 
@@ -58,7 +58,7 @@ accesses in the PCI configuration space, unlock the CR registers, program the su
 information in the registers described above, then turn off the Trio64V2."
 
 Note: step 4 names "CR81-CR83"; the table above it and the four bytes C0040-C0043 give CR81-CR84
-([`cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) "Datasheet errors and gaps").
+([`fact-base/s3/chip-rules.md`](../../chip-rules.md) "Datasheet errors and gaps").
 
 ## 4.1 Registers changed: CR37 bit 2 (page 4-1)
 

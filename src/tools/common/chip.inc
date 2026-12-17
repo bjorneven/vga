@@ -17,7 +17,7 @@
 ;            An 8811h whose CR2F has bit 7 set and bit 6 clear, an 8813h with CR2F bit 7 or 6 set, or
 ;            either with bits 7-6 clear and a CR2E other than 10h and 11h, is not classified: no
 ;            public source names it, so chipfind reports no chip and no chip limit is judged on it.
-;            cleanroom-facts/s3/chip-rules.md T64-ID-1, VP-ID-1; cleanroom-facts/s3/cleanroom/spec-a-post.md
+;            fact-base/s3/chip-rules.md T64-ID-1, VP-ID-1; fact-base/s3/cleanroom/spec-a-post.md
 ;            POST-44.
 ;            On a find it also runs chipidregs.
 ;            Out: CF=1 when none of them is found ([chip] = CHIP_NONE); else CF=0 and [chip] = CHIP_*,
@@ -48,9 +48,9 @@
 ;            CR2F 20h and 02h are card observations, as in S3TESTS's mclkbrd and the emulator's
 ;            CHIP_CR2F. Keeps every other register.
 ; The S3 part numbers and the variant names of the CR2F code are not in the clean tools
-; (cleanroom-facts/common/cleanroom/allowlist.md).
+; (fact-base/common/cleanroom/allowlist.md).
 ;
-; Limits per chip (kHz), rule IDs from cleanroom-facts/s3/chip-rules.md:
+; Limits per chip (kHz), rule IDs from fact-base/s3/chip-rules.md:
 ;   [vcomin]   DCLK PLL VCO minimum below which a VCO in the datasheet range is a WARN: 135 MHz on every
 ;              chip (datasheet section 9.1, PLL-1, worded "should": "Programmed PLL M and PLL N values
 ;              should be consistent with the following constraints: 1. 135 MHz < (M+2)fREF/(N+2) < 270 MHz").
@@ -74,7 +74,7 @@
 ;              not here. The Trio3D and Trio3D/2X have no row in the chip rules: their MCLK is not
 ;              assessed (FFFFFFFFh)
 ; The Trio64UV+ book lists only its changes from the Trio64V+: its PLL and colour mode limits are the
-; Trio64V+ ones (cleanroom-facts/s3/chip-rules.md, inheritance).
+; Trio64V+ ones (fact-base/s3/chip-rules.md, inheritance).
 
 CHIP_NONE   equ 0
 CHIP_T32    equ 1

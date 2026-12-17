@@ -369,7 +369,7 @@ def t_int10_mode12(c: RomCtx) -> None:
         m.far_call(b'\xB8\x03\x00\xCD\x10\xF4')   # back to mode 03h for the tests that follow
 
 
-FERRARO_8_14 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../cleanroom-facts/common/cleanroom/'
+FERRARO_8_14 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../fact-base/common/cleanroom/'
                             'primary-extracts/ferraro-table-8-14-color-register-defaults.md')
 
 

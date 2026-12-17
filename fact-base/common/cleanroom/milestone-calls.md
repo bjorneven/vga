@@ -1,7 +1,7 @@
 # The INT 10h calls of the milestone programs (card record of 2 November 2026)
 
 What the host BIOS and the programs of milestones 2-4 ask of the video BIOS
-([`cleanroom-facts/common/clean-room.md`](../clean-room.md) "Decisions", #145); milestones 2-4 were recorded on a card with VGALOG
+([`fact-base/common/clean-room.md`](../clean-room.md) "Decisions", #145); milestones 2-4 were recorded on a card with VGALOG
 in memory mode on 2 November 2026, and recorded again, with milestone 2 widened to the programs of
 M2-SCOPE, on 20 November 2026 (M2-REC). "The contract" lists the calls as the programs make them: inputs only, and
 what the standards say they must return. It crosses to the clean side after the leak review. The

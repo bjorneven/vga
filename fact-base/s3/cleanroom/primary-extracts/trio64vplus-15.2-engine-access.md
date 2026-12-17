@@ -4,8 +4,8 @@ Source: S3 Trio64V+ Integrated Graphics/Video Accelerator, DB018-A, July 1995,
 [`datasheets/s3/pdf/DB018-A_Trio64V+_Integrated_Graphics_Video_Accelerator_Jul95.pdf`](../../../../datasheets/s3/pdf/DB018-A_Trio64V+_Integrated_Graphics_Video_Accelerator_Jul95.pdf)
 (section 15.2). The Trio64V2 and Trio64UV+ books describe only their differences from the
 Trio64V+, so this section applies to them too. Used for
-[`cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) ENG-2, ENG-4 and
-[`cleanroom-facts/s3/cleanroom/spec-b-modeset.md`](../spec-b-modeset.md) MODE-151.
+[`fact-base/s3/chip-rules.md`](../../chip-rules.md) ENG-2, ENG-4 and
+[`fact-base/s3/cleanroom/spec-b-modeset.md`](../spec-b-modeset.md) MODE-151.
 
 ASCII transcription (the scan's OCR errors lightly corrected). Prefer the PDF on any
 conflict.

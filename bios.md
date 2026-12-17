@@ -36,7 +36,7 @@ clean-room distribution: its contents and the emulator setup.
   from [src/rom/vga/rom.asm](src/rom/vga/rom.asm) and the `.inc` files it includes, one topic each
   (the file map, the provenance statement and the citation legend are in its header), by
   [src/rom/build.py](src/rom/build.py), checksum patched) twice, at 0000h and 8000h (ROM-4 in
-  [spec-a-post.md](cleanroom-facts/s3/cleanroom/spec-a-post.md)). The chip decodes a 64 KB ROM range and a
+  [spec-a-post.md](fact-base/s3/cleanroom/spec-a-post.md)). The chip decodes a 64 KB ROM range and a
   board may map either half of the part, so one file
   serves every board. A system BIOS that scans the ROM window for 55h AAh may find the second copy and call
   its init as well. That's not common behaviour, but it is also supported; the init knows such a repeated call by the INT 10h vector (`init` in
@@ -56,7 +56,7 @@ origin is the x2ftp mirror
 ([fntcol16.zip](http://ftp.lanet.lv/ftp/mirror/x2ftp/msdos/programming/misc/fntcol16.zip)). It checks
 `VGA-ROM.F08`, `VGA-ROM.F14`, `VGA-ROM.F16` and `COPYLEFT.TXT` against the SHA-256 hashes in the
 allowlist entry
-([allowlist.md](cleanroom-facts/common/cleanroom/allowlist.md), "Public sources cleared to cross") and writes them to `build/fonts/` (`src/rom/gilfonts.py`).
+([allowlist.md](fact-base/common/cleanroom/allowlist.md), "Public sources cleared to cross") and writes them to `build/fonts/` (`src/rom/gilfonts.py`).
 `FONTZIP=path/to/fntcol16.zip` uses a local copy instead of the download, either one, as the files
 are checked by their hashes, not by the archive's.
 
@@ -212,7 +212,7 @@ Choices the specification settled, or left to the project, through the questions
 
 - The 16-bit modes count the horizontal registers in units of 4 pixels (8 bytes), the rule of
   VALIDATE's refresh prediction, which matched the card for 110h-117h: MODE-109 (all modes) in
-  [spec-b-modeset.md](cleanroom-facts/s3/cleanroom/spec-b-modeset.md).
+  [spec-b-modeset.md](fact-base/s3/cleanroom/spec-b-modeset.md).
 - CR5D bits 3 and 5 stay 0, so a horizontal blank is at most 64 and a sync at most 32 character
   clocks (MODE-113, all modes): 113h and 114h get a sync of 32, 116h and 117h a blank of 64 and a
   sync of 32 (issue #90).

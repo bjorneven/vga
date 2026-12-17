@@ -9,13 +9,13 @@
 ;   On the Trio64V2 MMFF20 drives the chip's own SPCLK and SPD pins (V2-DDC-1); on the Trio64V+ it
 ;   works in LPB mode (VP-DDC-1), and the board decides whether the pins reach the connector.
 ;   Sources (all public):
-;   - MMFF20 (cleanroom-facts/s3/cleanroom/primary-extracts/trio64vplus-serial-port-and-mmio-window.md, the Trio64V+
+;   - MMFF20 (fact-base/s3/cleanroom/primary-extracts/trio64vplus-serial-port-and-mmio-window.md, the Trio64V+
 ;     data book 12.6, 15.3.1, CR53, CR6F, MMFF20): bit 0 SCW (0 drives SPCLK low, 1 releases it), bit 1
 ;     SDW (the same for SPD), bit 2 SCR and bit 3 SDR (the pins as read), bit 4 SPE (enables bits 1-0);
 ;     reachable at A0000h + FF20h through the Trio64-type MMIO window (CR53 bits 4-3 = 10b, bit 5 = 0),
 ;     and at the I/O port E8h (CR6F bit 1 = 0) or E2h (bit 1 = 1) when CR6F bit 2 = 0 (strapped from
 ;     PD26-PD25).
-;   - The transfer (cleanroom-facts/common/cleanroom/primary-extracts/i2c-bus-standard-mode.md, the I2C-bus
+;   - The transfer (fact-base/common/cleanroom/primary-extracts/i2c-bus-standard-mode.md, the I2C-bus
 ;     specification; spec C VBE-103, the DDC2B read of the EDID): START, A0h, word offset 00h, repeated
 ;     START, A1h, 128 bytes (ACK after each but the last, which gets a NACK), STOP. Each half bit takes
 ;     at least 20 reads of port 61h (about 20 us, slower than the 100 kHz of Standard mode), and the

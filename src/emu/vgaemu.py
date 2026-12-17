@@ -146,7 +146,7 @@ PCI_ADDR = 0x0048                   # the card: bus 0 (AH), device 9 function 0 
 # Trio64UV+ (CR2E 14h, revision "xxH": 00h here; CR30 unchanged from the Trio64V+, E1h). mmff20: the
 # chip has the serial port register MMFF20 for the DDC lines (Trio64V+ data book 12.6 and MMFF20,
 # inherited by the Trio64V2; the Trio64UV+ data book's SPCLK and SPD pins; the Trio32/Trio64 data book
-# has neither: cleanroom-facts/s3/chip-rules.md VP-DDC-1, V2-DDC-1, UV-DDC-1, T64-DDC-1).
+# has neither: fact-base/s3/chip-rules.md VP-DDC-1, V2-DDC-1, UV-DDC-1, T64-DDC-1).
 # The keys name the chips by their S3 part numbers (CHIP_CODES below), as the tests use them
 # (Machine.chip, rom.post.trio64vplus, the 764 and 765 groups):
 CHIPS: dict[str, dict[str, Any]] = {
@@ -257,7 +257,7 @@ _BYTES = [bytes((v,)) for v in range(256)]                                      
 class DdcMonitor:
     """A DDC2B monitor on the two DDC lines: an I2C slave at the address pair A0h/A1h that holds a
     128-byte EDID (DDC2B and its EDID read: spec C VBE-103; the bus conditions: the I2C-bus
-    specification, cleanroom-facts/common/cleanroom/primary-extracts/i2c-bus-standard-mode.md). A write
+    specification, fact-base/common/cleanroom/primary-extracts/i2c-bus-standard-mode.md). A write
     sets the word offset; a read, after a repeated START, sends the bytes from that offset on, the
     master's ACK asks for the next byte and its NACK ends the transfer. No clock stretching here
     (scl_out stays 1; a subclass may hold SCL LOW, on_read is called at each read of the lines). step()
@@ -470,9 +470,9 @@ class Machine:
         ValueError. monitor: a DdcMonitor on the lines, or None for no monitor. gate: a board that
         connects the chip's SPCLK/SPD pins to the connector only while CR5C bits 1-0 = 11b (a test
         fixture, project design choice: the data books leave the board's wiring of the General Output
-        Port bits to the board, cleanroom-facts/s3/cleanroom/primary-extracts/trio-general-io-ports-ddc.md);
+        Port bits to the board, fact-base/s3/cleanroom/primary-extracts/trio-general-io-ports-ddc.md);
         else the pins are always connected.
-        MMFF20 (cleanroom-facts/s3/cleanroom/primary-extracts/trio64vplus-serial-port-and-mmio-window.md):
+        MMFF20 (fact-base/s3/cleanroom/primary-extracts/trio64vplus-serial-port-and-mmio-window.md):
         bit 0 SCW and bit 1 SDW drive the clock and data pins low when 0 and release them when 1, but
         only with bit 4 SPE = 1 (with SPE = 0 both are released); bit 2 SCR and bit 3 SDR read the pins;
         a released pin with nothing driving it reads 1 (the pull-up of a DDC line). The byte at FF21h

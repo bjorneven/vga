@@ -10,7 +10,7 @@
 ;   Informational, like DACDUMP and NEXTNAME: no PASS/FAIL lines. It only reads: the S3 locks, the
 ;   CRTC and sequencer indexes are put back as found, and the only BIOS calls are VBE 4F00h (no mode
 ;   set), the PCI BIOS reads and the keyboard.
-;   What a vendor BIOS left is observed, never copied (cleanroom-facts/common/clean-room.md, open-
+;   What a vendor BIOS left is observed, never copied (fact-base/common/clean-room.md, open-
 ;   source rules: facts may be taken, a vendor's strings and sets of choices may not; owner, 17
 ;   December 2026):
 ;   - the PCI IDs, CR2D-CR30, the memory type (CR36 bits 3-2) and size are facts of the board;
