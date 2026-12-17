@@ -1,14 +1,14 @@
 # Getting started
 
-The path from first look to a tested card. [README.md](README.md) says what the project is.
+The path from first look to an upgrade card. [README.md](README.md) says what the project is.
 
-1. Read [features.md](features.md) to see what the ROM and the tools do.
-2. Try the ROM in 86Box, with no risk to a card ("Try it in an emulator first", below).
+1. (Optional) Read [features.md](features.md) to see what the ROM and the tools do.
+2. (Optional) Try the ROM in 86Box ("Try it in an emulator first", below).
 3. Get the ROM and the tools: download the prebuilt zips from
-   [Releases](https://github.com/reinvga/vga/releases) (`rom-<version>.zip` and
+   [Releases](https://github.com/reinvga/vga/releases) (`rom-<version>_m<memory MHz>.zip` and
    `tools-<version>.zip`), or build them with `make` ([bios.md](bios.md), [tools.md](tools.md)).
 4. Burn the ROM to an EEPROM and put it on your card ([docs/flashing.md](docs/flashing.md)).
-5. Run RUNTESTS.BAT on your DOS machine and read the logs ("Your first test run" in
+5. Run RUNTESTS.BAT "card name" on your DOS machine to test the rom ("Your first test run" in
    [tools.md](tools.md)).
 
 To help without flashing anything, profile your card with PROFILER and send us the file
@@ -16,14 +16,12 @@ To help without flashing anything, profile your card with PROFILER and send us t
 
 ## What you need
 
-- One of the supported cards ([features.md](features.md), "Chips"; the test cards are the ECS VI-940 and VI-941B, the
-  ExpertColor DSP-3364P, the STB Powergraph 64 and the Hercules Terminator 64), or just 86Box.
-- For the tools on a real card: a DOS machine with a 386 or later, and a floppy, USB stick or CF
-  card to carry the tools zip to it.
+- One of the supported chips ([features.md](features.md)
+- For the tools on a real card: a DOS machine with a 386 or later
 - For a real card: an EEPROM programmer for parallel ROM chips like the card's own, and a spare 64 KB
   (512 Kbit) EEPROM or EPROM, so the card's own chip is kept as it is
   ([docs/flashing.md](docs/flashing.md)).
-- To build from source: NASM 3.02 ("Get NASM 3.02", below), Python 3.12 or later, `zip` for the tools
+- To build from source: NASM 3.02 ("Get NASM 3.02", below), Python 3.14 or later, `zip` for the tools
   archive, and network access to GitHub for the first build (the fonts, [bios.md](bios.md)).
 
 ## Get NASM 3.02
@@ -78,6 +76,9 @@ repository, with its SHA-256 in `nasm-3.02-linux-x86_64_SHA256.txt`.
    `nasm/nasm-3.02/nasm` and uses it from then on; `make clean` keeps both. `NASM=` is then optional:
    `NASM=nasm/nasm-3.02/nasm` names the same file. To check it, `nasm/nasm-3.02/nasm -v` after the
    first build prints `NASM version 3.02`.
+||||||| parent of 2b6c842 (update guide)
+- To build from source: NASM 3.02, Python 3.14 or later, `zip` for the tools archive, and network
+  access to GitHub for the first build (the fonts, [bios.md](bios.md)). Those files can also be downloaded up-front and transferred.
 
 ## Which ROM image
 
@@ -88,8 +89,13 @@ card that needs the bandwidth, such as for video playback at 1024x768 with 64K c
 MHz) only for a card whose memory takes it (its data sheet; "Memory clock" in [bios.md](bios.md)).
 In an emulator any one does.
 
-If none of them fits your card, build one for it ("A ROM for your card", below).
+The PROFILER tells you what memory clock your card uses. It's safe to round down, e.g. 56.3 to 55. 
+See instructions in ([CONTRIBUTING.md](CONTRIBUTING.md)). 
+If none of the premade rom builds fit your card, build one for it ("A ROM for your card", below).
+Building the rom yourself means you can choose the best memory clock setting for your card.
 
+
+### Strapped as Trio64
 A Trio64V+ can be strapped on the board (CR6F bit 0) to run as a Trio64. Such a card needs our
 Trio64 image, `86c764_m50.vbi` or `86c764_m55.vbi`. This does not appear to be common. If your card calls itself a Trio64
 at boot but the chip on the board is labeled Trio64V+ (86C765), this may be your card: use the
@@ -241,6 +247,8 @@ Both profiles are in [bench/boards/](bench/boards/), the profiles of our test ca
 builds a ROM for each of them into `build/bench/rom/`, each at the clock in its profile.
 
 ## Try it in an emulator first
+||||||| parent of 2b6c842 (update guide)
+## Try it in an emulator 
 
 86Box runs the ROM with no risk to a card. A released 86Box
 ([86Box documentation](https://86box.readthedocs.io/)) is enough: nothing has to be built. Our ROM
