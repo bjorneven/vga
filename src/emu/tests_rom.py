@@ -338,7 +338,7 @@ def t_cr68_build(c: Ctx) -> str:
                 for how in ('', '--hardcode-cr68', 'build.hardcode_cr68=1'):
                     hard = bool(how)
                     with open(prf, 'w') as f:
-                        f.write('profiler=unknown\nformat=1\nbios=ours\nchip=%s\ncr68=8D\nmclk.khz=50113\n%send=1\n'
+                        f.write('profiler=unknown\nformat=2\nbios=ours\nchip=%s\ncr68=8D\nmclk.khz=50113\n%send=1\n'
                                 % (chip, how + '\n' if how.startswith('build.') else ''))
                     out = os.path.join(tmp, 'card.vbi')
                     subprocess.run([sys.executable, build, '--nasm', nasm, '--fonts', fonts, '-o', out,

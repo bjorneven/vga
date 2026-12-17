@@ -29,12 +29,12 @@ Tests
       gaps over 0.5 MHz (71039 to 71590 to 72186 kHz, #437) to the highest pair at or below the
       cap as its last step, names a recommended maximum and puts the clock found at the start back. SR08, CR38 and CR39 as found after each
   tool.profiler.run
-      PROFILER.COM (issue #413): every line key=value, first profiler=, then format=1 and bios=,
-      last end=1, the two questions on stderr; each value against the model (bios=ours, date=,
-      card_name and dram, chip code, PCI IDs, CR2D-CR30, CR6F on the V2 only, CR36/CR37/CR68,
-      the memory, SR10/SR11 and the clock, the ROM's size, sum, CRC-32 and build line); typed answers; the CRTC and sequencer registers and indexes as
-      found; /N: no questions, the card name from the command line. A ROM without our build line: bios=vendor, rom.ours=0, no rom.sum, rom.crc or
-      rom.id; no AA55: bios=none, rom.size none. No chip: exit 1, chip=NONE. /H, /X
+      PROFILER.COM (issue #413): every line key=value, first profiler=, then format=2 and bios=,
+      last end=1, the two questions on stderr; exactly the format 2 keys, each value against the
+      model (bios=ours, date=, card_name and dram, chip code, CR68, the memory, the clock,
+      rom.ours); typed answers; the CRTC and sequencer registers and indexes as found; /N: no
+      questions, the card name from the command line. A ROM without our build line: bios=vendor,
+      rom.ours=0; no AA55: bios=none, rom.ours=0. No chip: exit 1, chip=NONE. /H, /X
   tool.runtests_bat
       RUNTESTS.BAT read as text: every file it writes zipped and nothing else, the header
       names them, every DOS tool runs (RUNTESTS_NOT_RUN apart), VGALOG /M, /D, /U in turn,
@@ -55,10 +55,10 @@ Tests
       read it, and chipfind (NEXTNAME) on the Trio64V2 only
 """
 from __future__ import annotations
-import os, re, zlib
+import os, re
 
 from vgaemu import CHIPS, DOS_DATE, ComResult, DdcMonitor, Machine, chip_ids
-from testkit import Ctx, TOOL_SUMMARY, TestFn, check, ddc_edid, rom_id, tool_summary
+from testkit import Ctx, TOOL_SUMMARY, TestFn, check, ddc_edid, tool_summary
 
 
 def t_dacdump(c: Ctx) -> str:
@@ -322,43 +322,29 @@ def profile_run(c: Ctx, m: Machine, name: str, want_exit: int, args: str = '') -
 def profile_want(c: Ctx, m: Machine) -> dict[str, str]:
     """What PROFILER should print on m, from the model and the ROM image (t_profiler), but profiler=."""
     crtc, seq = m.r['crtc'], m.r['seq']
-    ids = chip_ids()
     cr36 = crtc.get(0x36, 0)
-    sizes = ((0, 0, 0, 0, 2048, 1536, 1024, 512) if Machine.chip == 'uvplus' else
-             (4096, 0, 0, 0, 2048, 0, 1024, 512))
     types = {'trio64': ('reserved', 'reserved', 'edo', 'fpm'), 'trio32': ('reserved', 'reserved', 'edo', 'fpm'),
              'vplus': ('edo1', 'reserved', 'edo2', 'fpm')}.get(Machine.chip, ('edo1', 'sgram', 'edo2', 'fpm'))
-    rom = c.rom
-    size = rom[2] * 512
     sr10, sr11 = seq.get(0x10, 0), seq.get(0x11, 0)
-    sub = m._pci_cfg(0x2C)
-    return {'format': '1', 'bios': 'ours', 'date': '%04d-%02d-%02d' % DOS_DATE, 'card_name': 'unknown', 'dram': 'unknown', 'chip': chip_code(), 'chip.name': CHIPS[Machine.chip]['name'],
-            'pci.bdf': '00:09.0', 'pci.id': '5333:%04X' % CHIPS[Machine.chip]['dev'], 'pci.rev': '%02X' % (m._pci_cfg(0x08) & 0xFF),
-            'pci.subsys': '%04X:%04X' % (sub & 0xFFFF, sub >> 16),
-            'cr2d': '%02X' % ids[0], 'cr2e': '%02X' % ids[1], 'cr2f': '%02X' % ids[2], 'cr30': '%02X' % ids[3],
-            'cr6f': '%02X' % crtc.get(0x6F, 0) if Machine.chip == 'v2' else 'none',
-            'cr36': '%02X' % cr36, 'cr37': '%02X' % crtc.get(0x37, 0),
-            'cr68': '%02X' % crtc.get(0x68, 0), 'mem.kb': str(m.vlim >> 10),
-            'mem.cr36.kb': str(sizes[cr36 >> 5] or 'reserved'), 'mem.type': types[(cr36 >> 2) & 3],
-            'sr10': '%02X' % sr10, 'sr11': '%02X' % sr11, 'mclk.n': str(sr10 & 0x1F), 'mclk.r': str((sr10 >> 5) & 3),
-            'mclk.m': str(sr11 & 0x7F), 'mclk.khz': str(mclk_khz(sr10, sr11)),
-            'rom.sig': 'AA55', 'rom.size': str(size), 'rom.sum': '%02X' % (sum(rom[:size]) & 0xFF),
-            'rom.ours': '1', 'rom.crc': '%08X' % zlib.crc32(rom[:size]), 'rom.id': rom_id(rom), 'end': '1'}
+    return {'format': '2', 'bios': 'ours', 'date': '%04d-%02d-%02d' % DOS_DATE, 'card_name': 'unknown', 'dram': 'unknown',
+            'chip': chip_code(), 'cr68': '%02X' % crtc.get(0x68, 0), 'mem.kb': str(m.vlim >> 10),
+            'mem.type': types[(cr36 >> 2) & 3], 'mclk.khz': str(mclk_khz(sr10, sr11)), 'rom.ours': '1', 'end': '1'}
 
 
 def t_profiler(c: Ctx) -> str:
     """PROFILER.COM (issue #413): every line key=value (profile_run), each value against the model
-    (profile_want): card_name and dram unknown when Enter alone answers, the chip code (as NEXTNAME's), the
-    PCI IDs, CR2D-CR30, CR6F on the Trio64V2 only (#267), CR36, CR37, CR68 as POST left them, bios=ours,
-    the memory by POST's size and CR36's codes (T64-MEM-5, VP-MEM-3, V2-MEM-2, UV-MEM-1), SR10/SR11 and the clock by
-    the PLL formula, and the video ROM's size, sum, CRC-32 (zlib) and build line (rom_id); nothing
-    changed; date= the emulated DOS date (DOS_DATE). Typed answers: leading and trailing blanks dropped,
+    (profile_want), exactly the keys of format 2 (owner, 17 December 2026: only what a build or a board
+    decision uses): card_name and dram unknown when Enter alone answers, the chip code (as NEXTNAME's),
+    CR68 as POST left it, bios=ours, the memory by POST's size and CR36's type codes (T64-MEM-5,
+    VP-MEM-3, V2-MEM-2), the clock by the PLL formula from SR10/SR11, rom.ours=1; nothing changed;
+    date= the emulated DOS date (DOS_DATE). Typed answers: leading and trailing blanks dropped,
     Backspace, '=' refused. /N: no questions, card_name the rest of the command line by the same rules
     (unknown when empty, '=' left out, at most 40 characters), dram=unknown. A ROM without
-    our build line stands for a vendor ROM: bios=vendor, rom.ours=0 and no rom.sum, rom.crc or rom.id
+    our build line stands for a vendor ROM: bios=vendor, rom.ours=0 and no other rom. key
     (no vendor ROM content, AGENTS.md, owner 17 December 2026); with no AA55 at C000:0000 bios=none and
-    rom.size none. With no chip
-    found (a PCI device ID chipfind does not search) exit 1 and chip=NONE, the ROM lines still there.
+    rom.ours=0. With no chip
+    found (a PCI device ID chipfind does not search) exit 1 and chip=NONE, no CR68, memory or clock
+    lines, rom.ours still there.
     /H exits 0, an unknown option 1."""
     com = c.tool('PROFILER.COM')
     m = c.machine()
@@ -383,28 +369,27 @@ def t_profiler(c: Ctx) -> str:
     m = c.machine()
     m.mu.mem_write(0xC0000 + b, b'Built')
     q = profile_run(c, m, 'PROFILER-NOTOURS', 0)
-    check(q['bios'] == 'vendor' and {k: v for k, v in q.items() if k.startswith('rom.')}
-          == {'rom.sig': 'AA55', 'rom.size': want['rom.size'], 'rom.ours': '0'},
+    check(q['bios'] == 'vendor' and {k: v for k, v in q.items() if k.startswith('rom.')} == {'rom.ours': '0'},
           'ROM without our build line: %s' % {k: v for k, v in q.items() if k == 'bios' or k.startswith('rom.')})
     m = c.machine()
     m.mu.mem_write(0xC0000, b'\x00\x00')
     q = profile_run(c, m, 'PROFILER-NOROM', 0)
-    check(q['bios'] == 'none' and {k: v for k, v in q.items() if k.startswith('rom.')}
-          == {'rom.sig': '0000', 'rom.size': 'none', 'rom.ours': '0'}, 'no AA55 at C000:0000: %s' % q)
+    check(q['bios'] == 'none' and {k: v for k, v in q.items() if k.startswith('rom.')} == {'rom.ours': '0'},
+          'no AA55 at C000:0000: %s' % q)
     dev = CHIPS[Machine.chip]['dev']
     CHIPS[Machine.chip]['dev'] = 0x1234
     try:
         n = profile_run(c, c.machine(), 'PROFILER-NONE', 1)
     finally:
         CHIPS[Machine.chip]['dev'] = dev
-    check(n['chip'] == 'NONE' and 'cr36' not in n and 'mclk.khz' not in n and n['rom.crc'] == want['rom.crc'],
+    check(n['chip'] == 'NONE' and not {'cr68', 'mem.kb', 'mem.type', 'mclk.khz'} & set(n) and n['rom.ours'] == '1',
           'no chip: %s' % n)
     h = c.machine().run_com(com, '/H', name='PROFILER.COM')
     check(h.exit == ('exit', 0) and bytes(h.stdout).startswith(b'PROFILER '), '/H: %s' % (h.exit,))
     h = c.machine().run_com(com, '/X', name='PROFILER.COM')
     check(h.exit == ('exit', 1), '/X: %s, expected exit 1' % (h.exit,))
-    return 'chip=%s cr36=%s mclk.khz=%s rom.id=%s; typed, /N, not ours, no ROM, no chip, /H, /X' % (
-        p['chip'], p['cr36'], p['mclk.khz'], p['rom.id'])
+    return 'chip=%s cr68=%s mclk.khz=%s; typed, /N, not ours, no ROM, no chip, /H, /X' % (
+        p['chip'], p['cr68'], p['mclk.khz'])
 
 
 # the DOS tools of TOOLS.ZIP that RUNTESTS.BAT does not run, with why (t_runtests_bat)

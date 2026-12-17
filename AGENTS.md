@@ -31,16 +31,20 @@ in a cleanroom export, as MODE-153's "both boards read CR54 = 30h with their own
 
 The one exception is PROFILER (owner, 17 December 2026; issue #413): a user or tester may run it on a
 card with its own BIOS and send us the profile, so we can decide the board's memory values, memory
-clock and, where its straps float, the strapped registers. What that BIOS left is observed, never
+clock and, where its DRAM timing straps float, CR68. What that BIOS left is observed, never
 copied (the open-source rules of [clean-room.md](fact-base/common/clean-room.md): facts may be
 taken, a vendor's strings and sets of choices may not):
-- the PCI IDs, the chip ID registers and the memory type and size are facts of the board;
-- CR36 bits 4-0, CR37 and CR68 are used only for a board known to leave its straps floating (a vendor
-  BIOS may write them);
-- the memory clock (SR10/SR11) is one observation per board, weighed with the DRAM part's data sheet
-  and S3_MCLK /T, never a vendor's table of clocks;
-- no vendor ROM content: PROFILER prints no text, CRC or byte sum of a ROM that is not ours, and its
-  `bios=` line says whether the profile was made with our ROM or the card's own.
+- the profile holds only what a build or a board decision uses (format 2, owner 17 December 2026):
+  the chip, the memory type and size, CR68 and the memory clock in kHz;
+- CR68 is used only for a board known to leave its straps floating (a vendor BIOS may write it);
+- the memory clock is one observation per board, weighed with the DRAM part's data sheet and
+  S3_MCLK /T, never a vendor's table of clocks or its PLL values;
+- no vendor ROM content: PROFILER prints no text, CRC or byte sum of any ROM, only whether it is
+  ours (`rom.ours`), and its `bios=` line says whether the profile was made with our ROM or the
+  card's own;
+- no other register: any other value the vendor BIOS leaves (CR36, CR37, SR10/SR11 as such, the
+  FIFO or memory timing registers) is asked of the dirty side through a return question, never
+  added to PROFILER.
 
 The exception covers PROFILER's profile alone. Every other tool's output, and anything else read with
 the vendor ROM in the card, stays dirty-side material as above.
