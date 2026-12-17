@@ -20,7 +20,7 @@ Available from the [cleanroom-export repo](https://github.com/reinvga/cleanroom-
   - VGAREGS (`src/tools/vgaregs/vgaregs.asm`): register snapshot (SR, CR, GR, PCI) appended to VGAREGS.TXT;
   - VGAREGSW (`src/tools/vgaregs/vgaregsw.asm`): the same snapshot from the Windows 9x desktop (a Win32 console .EXE);
   - NEXTNAME (`src/tools/nextname/`): the name of the next results archive, for RUNTESTS.BAT;
-  - PROFILER (`src/tools/profiler/profiler.asm`): the board profile (chip, strapping, memory, memory clock, video ROM) as key=value lines;
+  - PROFILER (`src/tools/profiler/profiler.asm`): the board profile (card name, DRAM part, chip, strapping, memory, memory clock) as key=value lines;
   - RUNTESTS.BAT (`src/tools/runtests.bat`): the test run for a card: VALIDATE, S3TESTS and the viewers under VGALOG, with VGAREGS snapshots, packed into a numbered archive in `RESULTS`;
   - the shared includes in `src/tools/common/`.
 - The emulator tests (`src/emu/`): the ROM runs its POST and INT 10h calls under unicorn with a

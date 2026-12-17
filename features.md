@@ -151,7 +151,7 @@ every chip in "Chips", and names the chip it finds. Details and options: [tools.
 | VGAREGSW | The same snapshot from a Windows 9x console, and a watch of register changes over time |
 | DDCREAD | Reads a DDC2 monitor's EDID through the serial port register MMFF20 of a Trio64V+, V2 or UV+, without a BIOS call |
 | S3_MCLK | Shows, sets or tests the memory clock (SR10/SR11): the report, `/S` to load a clock, `/T` to find how far the card's memory goes |
-| PROFILER | Prints the board profile as `key=value` lines for a program to read: chip, PCI IDs, CR36/CR37/CR68, memory, memory clock and the video ROM's identity |
+| PROFILER | Prints the board profile as `key=value` lines for a program to read: the card name and DRAM part as typed, chip, PCI IDs, CR36/CR37/CR68, memory and memory clock, from a card with any BIOS |
 | NEXTNAME | Names the next results archive by the chip on the card (`764P`, `764X`, `765`, ...) and a run number |
 | RUNTESTS.BAT | The full card run: the S3_MCLK report, then VALIDATE, S3TESTS and every viewer under VGALOG, then DDCREAD, with VGAREGS snapshots, packed into a numbered archive in `RESULTS` |
 

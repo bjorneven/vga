@@ -1,24 +1,43 @@
-; PROFILER.COM - the board profile: the chip, its strapping, memory, memory clock and video ROM, as
-; key=value lines for a program to read (DOS, 386+)
+; PROFILER.COM - the board profile: the card's name and DRAM part as the tester types them, the chip,
+; its strapping, memory and memory clock, as key=value lines for a program to read (DOS, 386+)
 ;
 ; Purpose
-;   A community tester runs "PROFILER > CARDNAME.TXT" and attaches the file to an issue; a later
-;   per-board build input (a boards/<name> profile next to the chip profiles) is read from it
-;   (issue #413, discussion of 17 December 2026). Informational, like DACDUMP and NEXTNAME: no
-;   PASS/FAIL lines. It only reads: the S3 locks, the CRTC and sequencer indexes are put back as
-;   found, and the only BIOS calls are VBE 4F00h (no mode set) and the PCI BIOS reads. A profile
-;   counts only from a run with our ROM on the card (rom.ours=1; the clean-room rule of AGENTS.md:
-;   never a profile with the board's own BIOS).
+;   A user or community tester runs "PROFILER > CARDNAME.TXT" on the card as it is, usually with its
+;   own (vendor) video BIOS, and attaches the file to an issue. The profile is what we decide a
+;   board's memory size and type, memory clock and, for a board whose straps float, the strapped
+;   registers from (issue #413, discussion and owner decisions of 17 December 2026); a per-board
+;   build input (a boards/<name> profile next to the chip profiles) is to be read from it.
+;   Informational, like DACDUMP and NEXTNAME: no PASS/FAIL lines. It only reads: the S3 locks, the
+;   CRTC and sequencer indexes are put back as found, and the only BIOS calls are VBE 4F00h (no mode
+;   set), the PCI BIOS reads and the keyboard.
+;   What a vendor BIOS left is observed, never copied (cleanroom-facts/common/clean-room.md, open-
+;   source rules: facts may be taken, a vendor's strings and sets of choices may not; owner, 17
+;   December 2026):
+;   - the PCI IDs, CR2D-CR30, the memory type (CR36 bits 3-2) and size are facts of the board;
+;   - CR36 bits 4-0, CR37 and CR68 are read whatever ROM ran, but a vendor BIOS may write them (the
+;     Trio64V+ boards' own BIOSes do not leave CR37 at the straps, STRAP-OBS): their values are used
+;     only for a board known to leave its straps floating;
+;   - SR10/SR11 is the clock that BIOS chose: one observation per board, next to the DRAM part's data
+;     sheet and S3_MCLK /T;
+;   - nothing of a vendor ROM's content is printed: no text and no CRC (rom.crc and rom.id only for
+;     our ROM, rom.ours=1).
+;
+; Questions (on stderr, answered at the keyboard through INT 16h; Enter alone gives "none")
+;   Card name          the maker and model as printed on the card            -> card_name=
+;   DRAM part number   as printed on the memory chips                        -> dram=
+;   At most 40 printable characters each, no '='; Backspace deletes.
 ;
 ; Output format (format=1)
-;   One "key=value" per line, CR LF, on stdout. Keys are lower case, with dots; a value runs to the
-;   end of the line and has no '='. Register values are hex, two digits per byte, upper case, no
-;   suffix ("D2"); counts and clocks are decimal (kHz, KB, bytes); "none" when the value is not
+;   One "key=value" per line, CR LF, on stdout. Keys are lower case, with dots or '_'; a value runs
+;   to the end of the line and has no '='. Register values are hex, two digits per byte, upper case,
+;   no suffix ("D2"); counts and clocks are decimal (kHz, KB, bytes); "none" when the value is not
 ;   available. The first line names the tool and its version, the last is "end=1": a file without
 ;   it was cut short. A reader skips keys it does not know; a change that would make an old reader
 ;   misread a key gets a new format number.
 ;     profiler=<VERSION>      the tool version (version.inc)
 ;     format=1                this layout
+;     card_name=STB Powergraph 64   as typed
+;     dram=V53C16258H50       as typed
 ;     chip=765                the chip code (chipcode, chip.inc; NEXTNAME's archive code), NONE
 ;                             when no Trio64-family chip is found: then the lines up to mclk.khz
 ;                             are left out
@@ -31,13 +50,14 @@
 ;     cr2d= cr2e= cr2f= cr30= the chip ID registers (chipidregs)
 ;     cr6f=                   CR6F on the Trio64V2 (DX/GX strap, bit 0); "none" on the others: on
 ;                             the Trio64V+ a read sets CR38 = CR39 = 10h until the next POST (#267)
-;     cr36=                   CR36 as found: bits 7-5 the memory size POST wrote (T64-MEM-5:
+;     cr36=                   CR36 as found: bits 7-5 the memory size the BIOS wrote (T64-MEM-5:
 ;                             written after reset), bits 4-0 the strapping
 ;     cr36.boot=none          CR36 as read at power-on, before POST wrote bits 7-5: "none" until
-;                             the ROM keeps it (issue #436)
-;     cr37=                   CR37 as found: the strapping (our POST never writes it)
-;     cr68=                   CR68 as found: the strapping; bits 3-0 the DRAM timing (POST-18: POST
-;                             writes no part of it)
+;                             our ROM keeps it (issue #436)
+;     cr37=                   CR37 as found: the strapping unless the BIOS wrote it (our POST never
+;                             does)
+;     cr68=                   CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the
+;                             DRAM timing (POST-18: our POST writes no part of it)
 ;     mem.kb=2048             video memory by VBE 4F00h (TotalMemory x 64 KB), "none" when 4F00h
 ;                             fails
 ;     mem.cr36.kb=2048        the size code in CR36 bits 7-5 (T64-MEM-5; UV-MEM-1 on the Trio64UV+),
@@ -45,23 +65,22 @@
 ;     mem.type=edo2           CR36 bits 3-2 by chip: fpm (fast page), edo (Trio32/64), edo1 (1-cycle
 ;                             EDO), edo2 (2-cycle EDO), sgram (Trio64V2/GX), reserved (T64-MEM-5,
 ;                             VP-MEM-3, V2-MEM-2)
-;     sr10= sr11=             the MCLK PLL as found (what POST loaded)
+;     sr10= sr11=             the MCLK PLL as found (what the BIOS loaded)
 ;     mclk.n= mclk.r= mclk.m= its N (SR10 bits 4-0), R (bits 6-5) and M (SR11 bits 6-0), decimal
 ;     mclk.khz=50113          (14318 x (M + 2) / (N + 2)) >> R, the tools' integer formula (PLL-1,
 ;                             VALIDATE pllcalc, S3_MCLK)
 ;     rom.sig=AA55            the word at C000:0000 (AA55 is an option ROM, PCI 2.3 6.3.1)
-;     rom.size=32768          bytes, from its header (byte 2 x 512); with rom.sum, rom.crc, rom.id
-;                             "none" when rom.sig is not AA55
+;     rom.size=32768          bytes, from its header (byte 2 x 512); with rom.sum "none" when
+;                             rom.sig is not AA55
 ;     rom.sum=00              the byte sum over that size (00 for a valid ROM)
-;     rom.crc=1A2B3C4D        the CRC-32 over that size, as zip (romcrc, romid.inc; VALIDATE /V's
+;     rom.ours=1              1 when the ROM holds our build line (romidtx, romid.inc), else 0
+;     rom.crc=1A2B3C4D        our ROM only: the CRC-32 over its size, as zip (romcrc; VALIDATE /V's
 ;                             D:ENV CRC=)
-;     rom.id=reinVGA-0.9.26-1a2b3c4d   the build line of our ROM, else the ROM's first run of 12
-;                             printable characters (romidtx; VALIDATE /V's D:ENV VROMID=)
-;     rom.ours=1              1 when rom.id is our ROM's build line
+;     rom.id=reinVGA-0.9.26-1a2b3c4d   our ROM only: its build line (VALIDATE /V's D:ENV VROMID=)
 ;     end=1
 ;
 ; Usage
-;   PROFILER > CARD.TXT   the profile, on stdout
+;   PROFILER > CARD.TXT   the two questions, then the profile on stdout
 ;   PROFILER /H, /?       this help
 ;   Exit code 0 when a chip was found, 1 when none was (no Trio64-family chip) or on an unknown
 ;   option. Not part of RUNTESTS.BAT.
@@ -113,6 +132,12 @@ run:    mov di,obuf
         mov al,'1'
         stosb
         call nl
+        KEY 'card_name'
+        mov si,s_askcard
+        call askline
+        KEY 'dram'
+        mov si,s_askdram
+        call askline
         call chipfind                   ; CF=1: [chip] = CHIP_NONE
         setc [code]
         KEY 'chip'
@@ -363,7 +388,7 @@ romlines:
         call nl
         cmp word [0],0xAA55
         je .rom
-        mov si,k_noroms                 ; rom.size= to rom.id=, each "none"
+        mov si,k_noroms                 ; rom.size= and rom.sum=, each "none"
 .k:     cmp byte [cs:si],0
         je .no
         call putkz
@@ -389,6 +414,16 @@ romlines:
         dec ecx
         jnz .s
 .se:    call hexnl
+        push di
+        call romidtx                    ; SI, CX = the text, BL = 1 for our build line
+        pop di
+        KEY 'rom.ours'
+        mov al,'0'
+        add al,bl
+        stosb
+        call nl
+        test bl,bl                      ; not ours: no CRC and no text of a vendor ROM (owner,
+        jz .x                           ;   17 December 2026)
         KEY 'rom.crc'
         call romcrc
         push eax
@@ -398,22 +433,75 @@ romlines:
         call hex4
         call nl
         KEY 'rom.id'
-        push di
-        call romidtx                    ; SI, CX = the text, BL = 1 for our build line
-        pop di
-        test cx,cx
-        jnz .id
+        rep movsb
         pop ds
-        call none
-        jmp .ours
-.id:    rep movsb
-        pop ds
-        call nl
-.ours:  KEY 'rom.ours'
-        mov al,'0'
-        add al,bl
-        stosb
         jmp nl
+.x:     pop ds
+        ret
+
+; askline: the question at SI (ASCIZ) on stderr, then a line typed at the keyboard (INT 16h, so a
+; redirected stdin cannot answer it) -> [DI], echoed on stderr, and CR LF; "none" when the line is
+; empty. Printable characters only (20h-7Eh) but '=', at most ASKMAX, no leading or trailing blanks;
+; Backspace deletes, Enter ends. Changes AX, BX, CX, DX, SI.
+ASKMAX  equ 40
+askline:
+        call errz
+        mov bx,di                       ; the start of the value
+.k:     xor ah,ah
+        int 0x16
+        cmp al,13
+        je .e
+        cmp al,8
+        je .bs
+        cmp al,' '
+        jb .k
+        ja .c
+        cmp di,bx                       ; no leading blank
+        je .k
+.c:     cmp al,0x7E
+        ja .k
+        cmp al,'='
+        je .k
+        mov dx,di
+        sub dx,bx
+        cmp dx,ASKMAX
+        jae .k
+        stosb
+        mov [echo],al
+        mov si,echo
+        call errz
+        jmp .k
+.bs:    cmp di,bx
+        je .k
+        dec di
+        mov si,s_bs
+        call errz
+        jmp .k
+.e:     mov si,t_crlf
+        call errz
+.t:     cmp di,bx                       ; no trailing blanks
+        je .no
+        cmp byte [di-1],' '
+        jne .ok
+        dec di
+        jmp .t
+.ok:    jmp nl
+.no:    jmp none
+
+; errz: the ASCIZ text at SI to stderr. Keeps every register.
+errz:   pusha
+        mov dx,si
+.l:     lodsb
+        or al,al
+        jnz .l
+        mov cx,si
+        sub cx,dx
+        dec cx
+        mov bx,2
+        mov ah,0x40
+        int 0x21
+        popa
+        ret
 
 ; ---------------------------------------------------------------------------
 ; the S3 registers
@@ -601,11 +689,17 @@ t_edo2  db 'edo2',0
 t_fpm   db 'fpm',0
 t_sgram db 'sgram',0
 t_none  db 'none',0
-k_noroms db 'rom.size=',0,'rom.sum=',0,'rom.crc=',0,'rom.id=',0,0
+t_crlf  db 13,10,0
+s_bs    db 8,' ',8,0
+s_askcard db 'Card name (maker and model, as printed on the card; Enter for none): ',0
+s_askdram db 'DRAM part number (printed on the memory chips; Enter for none): ',0
+echo    db 0,0
+k_noroms db 'rom.size=',0,'rom.sum=',0,0
 
 s_ver   db VERSION,0
 s_use   db 'PROFILER ',VERSION,' - the board profile as key=value lines',13,10
-        db '  PROFILER > CARD.TXT   the chip, PCI IDs, CR36/CR37/CR68, memory, MCLK and video ROM',13,10
+        db '  PROFILER > CARD.TXT   asks for the card name and DRAM part number, then writes them',13,10
+        db '                        with the chip, PCI IDs, CR36/CR37/CR68, memory and MCLK',13,10
         db '  PROFILER /H           this help',13,10
         db 'Reads only. Exit 0, 1 when no Trio64-family chip is found.',13,10,'$'
 
