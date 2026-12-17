@@ -478,8 +478,8 @@ the S3 registers with their locks and indexes put back) and prints no PASS/FAIL 
 
 It first asks two questions on the screen (stderr, answered at the keyboard, so `> file` does not
 catch them): the card's name (maker and model as printed on the card) and the DRAM part number (as
-printed on the memory chips). Enter alone gives `none`. `/N` asks nothing: the rest of the command
-line is the card name (by the same rules: at most 40 characters, no `=`), and `dram` is `none`.
+printed on the memory chips). Enter alone gives `unknown`. `/N` asks nothing: the rest of the command
+line is the card name (by the same rules: at most 40 characters, no `=`), and `dram` is `unknown`.
 RUNTESTS.BAT runs `PROFILER /N <label> > PROFILE.TXT` (issue #431), so every results archive holds
 the profile of the card and the ROM that ran.
 
@@ -501,7 +501,7 @@ vendor's strings and sets of choices may not):
 | Option | Meaning |
 | --- | --- |
 | (none) | the two questions, then the profile |
-| `/N [name]` | no questions: `card_name` is `name` (`none` without it), `dram` is `none` |
+| `/N [name]` | no questions: `card_name` is `name` (`unknown` without it), `dram` is `unknown` |
 | `/H`, `/?` | the help |
 
 Format 1: one `key=value` per line, keys in lower case with dots or `_`, register values in hex (two
@@ -516,8 +516,8 @@ number.
 | `format` | `1` |
 | `bios` | the video ROM: `ours` (it holds our build line, as `rom.ours=1`), `vendor` (an option ROM without it) or `none` (no `AA55` at C000:0000) |
 | `date` | the DOS date the profile was taken (INT 21h AH=2Ah), `YYYY-MM-DD` |
-| `card_name` | the card's name as typed or given after `/N` (at most 40 characters, no `=`) |
-| `dram` | the DRAM part number as typed |
+| `card_name` | the card's name as typed or given after `/N` (at most 40 characters, no `=`); `unknown` when none was given |
+| `dram` | the DRAM part number as typed; `unknown` when none was given (Enter alone, or `/N`) |
 | `chip` | the chip code, as NEXTNAME's (`764X`, `764P`, `764`, `765`, `775`, ...); `NONE` when no Trio64-family chip is found, and then the keys up to `mclk.khz` are left out |
 | `chip.name` | the chip's name (`Trio64V+`) |
 | `pci.bdf` | bus:device.function of the card, hex (`00:09.0`) |
