@@ -15,7 +15,7 @@
 ;     reachable at A0000h + FF20h through the Trio64-type MMIO window (CR53 bits 4-3 = 10b, bit 5 = 0),
 ;     and at the I/O port E8h (CR6F bit 1 = 0) or E2h (bit 1 = 1) when CR6F bit 2 = 0 (strapped from
 ;     PD26-PD25).
-;   - The transfer (cleanroom-facts/s3/cleanroom/primary-extracts/i2c-bus-standard-mode.md, the I2C-bus
+;   - The transfer (cleanroom-facts/common/cleanroom/primary-extracts/i2c-bus-standard-mode.md, the I2C-bus
 ;     specification; spec C VBE-103, the DDC2B read of the EDID): START, A0h, word offset 00h, repeated
 ;     START, A1h, 128 bytes (ACK after each but the last, which gets a NACK), STOP. Each half bit takes
 ;     at least 20 reads of port 61h (about 20 us, slower than the 100 kHz of Standard mode), and the

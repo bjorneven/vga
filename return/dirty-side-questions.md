@@ -2,7 +2,7 @@
 
 Questions from the clean side that only the dirty side can answer, through the wall. The return
 export carries this file as `questions/QUESTIONS.md`, in the format its specification requires
-(RX-19 to RX-21 in [return-export.md](../cleanroom-facts/s3/cleanroom/return-export.md)): one
+(RX-19 to RX-21 in [return-export.md](../cleanroom-facts/common/cleanroom/return-export.md)): one
 section per question, headed `## Q-<date>-<n>`, with the fields Milestone, Rules, Question,
 Observed, Tried and Wanted. A question asks for behaviour a program can see, never for how a vendor
 BIOS does something inside, and carries no clean ROM source, pseudo-code or design notes. An answer
@@ -13,7 +13,7 @@ of this file once the ROM meets its rule.
 
 ## Q-2026-11-22-1
 
-**Status:** answered (cleanroom export b88fe46, 24 November 2026) by MODE-17 to MODE-27 in [bios-rules.md, "Sequencer, graphics and attribute controller values of the standard modes"](../cleanroom-facts/s3/bios-rules.md#sequencer-graphics-and-attribute-controller-values-of-the-standard-modes), and MODE-12 (AR10 = 08h at 350 and 200 lines) in [bios-rules.md](../cleanroom-facts/s3/bios-rules.md). The older 19-mode `vgaref.inc` does not cross and is not needed.
+**Status:** answered (cleanroom export b88fe46, 24 November 2026) by MODE-17 to MODE-27 in [bios-rules.md, "Sequencer, graphics and attribute controller values of the standard modes"](../cleanroom-facts/common/bios-rules.md#sequencer-graphics-and-attribute-controller-values-of-the-standard-modes), and MODE-12 (AR10 = 08h at 350 and 200 lines) in [bios-rules.md](../cleanroom-facts/common/bios-rules.md). The older 19-mode `vgaref.inc` does not cross and is not needed.
 
 **Milestone:** later
 
@@ -45,7 +45,7 @@ and 400 lines, or the name of a cleared source that gives them.
 
 ## Q-2026-11-22-2
 
-**Status:** answered (export b88fe46) by MODE-21 (GR05 = 00h in 0Dh and 10h), MODE-23 (GR07 = 01h in 11h, and 0Fh in 0Dh and 10h) and MODE-27 (AR13 = 08h in 07h) in [bios-rules.md](../cleanroom-facts/s3/bios-rules.md#sequencer-graphics-and-attribute-controller-values-of-the-standard-modes); the Ferraro Table 9.6 errata are "Sources disagree" 13 of that part. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags GR07 in 0Dh, 10h and 11h.
+**Status:** answered (export b88fe46) by MODE-21 (GR05 = 00h in 0Dh and 10h), MODE-23 (GR07 = 01h in 11h, and 0Fh in 0Dh and 10h) and MODE-27 (AR13 = 08h in 07h) in [bios-rules.md](../cleanroom-facts/common/bios-rules.md#sequencer-graphics-and-attribute-controller-values-of-the-standard-modes); the Ferraro Table 9.6 errata are "Sources disagree" 13 of that part. [findings.md](../cleanroom-facts/common/cleanroom/findings.md) flags GR07 in 0Dh, 10h and 11h.
 
 **Milestone:** later
 
@@ -67,7 +67,7 @@ attribute table. The IBM BIOS Interface Technical Reference and VGADOC: no value
 
 ## Q-2026-11-22-3
 
-**Status:** closed, cannot be answered (export b88fe46): open question 22 in [bios-rules.md](../cleanroom-facts/s3/bios-rules.md) (the dirty side cannot observe the EPoX POST; a system BIOS that loads its logo glyphs with AH=11h gets the AH=11h rules).
+**Status:** closed, cannot be answered (export b88fe46): open question 22 in [bios-rules.md](../cleanroom-facts/common/bios-rules.md) (the dirty side cannot observe the EPoX POST; a system BIOS that loads its logo glyphs with AH=11h gets the AH=11h rules).
 
 **Milestone:** later
 
@@ -93,7 +93,7 @@ with their inputs and order, and what a program must see after each.
 
 ## Q-2026-11-22-4
 
-**Status:** answered (export b88fe46) by TAB-31 (entries 00h-03h: Table 9.6's 200-line columns with its errata, CR0E = CR0F = 00h), TAB-32 (08h-0Ch) and TAB-33 (0Fh, 10h; 64 zero bytes are valid) in [bios-rules.md, "Video parameter table and save pointer table"](../cleanroom-facts/s3/bios-rules.md#video-parameter-table-and-save-pointer-table), and MODE-28 (CR0E = CR0F = 00h after every mode set) in the section above it. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags CR0F in entries 00h-03h.
+**Status:** answered (export b88fe46) by TAB-31 (entries 00h-03h: Table 9.6's 200-line columns with its errata, CR0E = CR0F = 00h), TAB-32 (08h-0Ch) and TAB-33 (0Fh, 10h; 64 zero bytes are valid) in [bios-rules.md, "Video parameter table and save pointer table"](../cleanroom-facts/common/bios-rules.md#video-parameter-table-and-save-pointer-table), and MODE-28 (CR0E = CR0F = 00h after every mode set) in the section above it. [findings.md](../cleanroom-facts/common/cleanroom/findings.md) flags CR0F in entries 00h-03h.
 
 **Milestone:** later
 
@@ -122,7 +122,7 @@ what a program reads after a 200-line mode set of 00h-03h.
 
 ## Q-2026-11-23-1
 
-**Status:** answered (export b88fe46) by B09-12 (and B0A-2, B09-6 as amended) in [bios-rules.md](../cleanroom-facts/s3/bios-rules.md): in 06h and 11h BL bits 6-0 do not change the drawing, the character always appears (pixel value 0Fh in 11h), bit 7 XORs. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags the ROM.
+**Status:** answered (export b88fe46) by B09-12 (and B0A-2, B09-6 as amended) in [bios-rules.md](../cleanroom-facts/common/bios-rules.md): in 06h and 11h BL bits 6-0 do not change the drawing, the character always appears (pixel value 0Fh in 11h), bit 7 XORs. [findings.md](../cleanroom-facts/common/cleanroom/findings.md) flags the ROM.
 
 **Milestone:** later
 
@@ -158,7 +158,7 @@ and VGATEST's expectation there is not a requirement.
 
 ## Q-2026-11-23-2
 
-**Status:** answered (export b88fe46) by B0B-13 in [bios-rules.md](../cleanroom-facts/s3/bios-rules.md): mode 05h acts exactly as 04h; CT770R's labels describe the CGA, not a VGA BIOS. The ROM meets it.
+**Status:** answered (export b88fe46) by B0B-13 in [bios-rules.md](../cleanroom-facts/common/bios-rules.md): mode 05h acts exactly as 04h; CT770R's labels describe the CGA, not a VGA BIOS. The ROM meets it.
 
 **Milestone:** later
 
@@ -214,7 +214,7 @@ MODE-112's intent.
 
 ## Q-2026-11-23-4
 
-**Status:** answered (export b88fe46) by B01-7 in [bios-rules.md](../cleanroom-facts/s3/bios-rules.md) (open question 2 of AH=01h marked answered): CH bits 6-5 = 01b gives CR0Ah/CR0Bh = 1Eh/00h with emulation on and off; 10b and 11b are written as given, unscaled. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags the ROM.
+**Status:** answered (export b88fe46) by B01-7 in [bios-rules.md](../cleanroom-facts/common/bios-rules.md) (open question 2 of AH=01h marked answered): CH bits 6-5 = 01b gives CR0Ah/CR0Bh = 1Eh/00h with emulation on and off; 10b and 11b are written as given, unscaled. [findings.md](../cleanroom-facts/common/cleanroom/findings.md) flags the ROM.
 
 **Milestone:** later
 
@@ -244,7 +244,7 @@ VGATEST's expectation there is not a requirement.
 
 ## Q-2026-11-23-5
 
-**Status:** answered (export b88fe46) in [bios-rules.md](../cleanroom-facts/s3/bios-rules.md): (a) B1C-2, B1C-3 (MISC at offset 09h is valid, the restore puts MISC back); (b) B1C-4; (c) B1C00-2 (no fixed BX); (d) B1C-1 (CX bits 3-15 may be ignored, CX = 0 saves nothing); (e) B1C-5 (saved mode and write address; the read address stays open question 29). The ROM's choices meet them.
+**Status:** answered (export b88fe46) in [bios-rules.md](../cleanroom-facts/common/bios-rules.md): (a) B1C-2, B1C-3 (MISC at offset 09h is valid, the restore puts MISC back); (b) B1C-4; (c) B1C00-2 (no fixed BX); (d) B1C-1 (CX bits 3-15 may be ignored, CX = 0 saves nothing); (e) B1C-5 (saved mode and write address; the read address stays open question 29). The ROM's choices meet them.
 
 **Milestone:** later
 
@@ -285,7 +285,7 @@ rules' intent. The rules leave these cases open (open questions 24-29 of AH=1Ch)
 
 ## Q-2026-11-23-6
 
-**Status:** answered (export b88fe46) by B12.35-4 in [bios-rules.md](../cleanroom-facts/s3/bios-rules.md) (open question 17 marked answered): AL = 01h and 80h are no-ops, 46E8h bit 3 switches the video, restoring the saved state with AL = 03h is a valid choice. The ROM's choices meet it.
+**Status:** answered (export b88fe46) by B12.35-4 in [bios-rules.md](../cleanroom-facts/common/bios-rules.md) (open question 17 marked answered): AL = 01h and 80h are no-ops, 46E8h bit 3 switches the video, restoring the saved state with AL = 03h is a valid choice. The ROM's choices meet it.
 
 **Milestone:** later
 
@@ -341,7 +341,7 @@ statement that VALIDATE's prediction states it.
 
 ## Q-2026-11-24-2
 
-**Status:** answered (export b88fe46) by MODE-113 (all modes) in [spec-b-modeset.md, "Later milestones"](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md#later-milestones-not-reviewed-for-milestones-1-4-does-not-cross): CR5D bits 3 and 5 stay 0, the sync is DMT's width or 32 character clocks, the blank at most 64. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags 113h, 114h (sync 31 for 32) and 116h, 117h (sync 31, blank 63).
+**Status:** answered (export b88fe46) by MODE-113 (all modes) in [spec-b-modeset.md, "Later milestones"](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md#later-milestones-not-reviewed-for-milestones-1-4-does-not-cross): CR5D bits 3 and 5 stay 0, the sync is DMT's width or 32 character clocks, the blank at most 64. [findings.md](../cleanroom-facts/common/cleanroom/findings.md) flags 113h, 114h (sync 31 for 32) and 116h, 117h (sync 31, blank 63).
 
 **Milestone:** later
 
@@ -497,7 +497,7 @@ part); MEM-1 (60 MHz on the Trio32/64); T64-MEM-7 (70 MHz on the DSP-3364P as a 
 
 ## Q-2026-11-25-3
 
-**Status:** answered (export 7851ace, 28 November 2026) by POST-6, POST-43 and POST-44 in [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md) (decision VP-A3): one ROM for the Trio64 and the Trio64V+; a V+ is CR30 = E1h, CR2E = 11h and CR2F bit 6 = 1, then CR6F bit 0 picks LPB or Trio64-compatible mode; the sign-on names it. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags the sign-on (POST-44, POST-39).
+**Status:** answered (export 7851ace, 28 November 2026) by POST-6, POST-43 and POST-44 in [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md) (decision VP-A3): one ROM for the Trio64 and the Trio64V+; a V+ is CR30 = E1h, CR2E = 11h and CR2F bit 6 = 1, then CR6F bit 0 picks LPB or Trio64-compatible mode; the sign-on names it. [findings.md](../cleanroom-facts/common/cleanroom/findings.md) flags the sign-on (POST-44, POST-39).
 
 **Milestone:** later
 
@@ -525,7 +525,7 @@ or a list of revisions), with what a program must do with a revision the rule do
 
 ## Q-2026-11-25-4
 
-**Status:** answered in part (export 7851ace, 28 November 2026) by POST-45 to POST-50 in [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md) ("The Trio64V+ (86C765): milestone 7") and VP-SYS-1, VP-CLK-1, VP-CLK-2, VP-MEM-1, VP-MEM-3 to VP-MEM-5, VP-MEM-7, REG-2, ENG-1 in [chip-rules.md](../cleanroom-facts/s3/chip-rules.md). Since the cleanroom export 5bf2ef3 (12 December 2026): open question 15 (the black picture after POST on the LPB-strapped board) is answered by the owner with no dirty-side answer: a regression in this ROM, to be found by bisecting the clean ROM builds on the Hercules Terminator 64, a series of cold boots per build, best with that board as the only VGA card. Open question 16 is answered in part: MM81EC reads 00003000h after a warm boot as after a power-on (POST-49 holds); still open are MMFF00 after a warm boot and what MM81EC and MMFF00 read after POST with the boards' own BIOSes. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags POST-46 (3C3h) and POST-47 (1-cycle EDO in the sign-on).
+**Status:** answered in part (export 7851ace, 28 November 2026) by POST-45 to POST-50 in [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md) ("The Trio64V+ (86C765): milestone 7") and VP-SYS-1, VP-CLK-1, VP-CLK-2, VP-MEM-1, VP-MEM-3 to VP-MEM-5, VP-MEM-7, REG-2, ENG-1 in [chip-rules.md](../cleanroom-facts/s3/chip-rules.md). Since the cleanroom export 5bf2ef3 (12 December 2026): open question 15 (the black picture after POST on the LPB-strapped board) is answered by the owner with no dirty-side answer: a regression in this ROM, to be found by bisecting the clean ROM builds on the Hercules Terminator 64, a series of cold boots per build, best with that board as the only VGA card. Open question 16 is answered in part: MM81EC reads 00003000h after a warm boot as after a power-on (POST-49 holds); still open are MMFF00 after a warm boot and what MM81EC and MMFF00 read after POST with the boards' own BIOSes. Since the cleanroom export 89e28ec (17 December 2026) open question 16 records what MM81EC and MMFF00 read after POST with the boards' own BIOSes, the same after a cold and a warm boot (Hercules Terminator 64 0000B000h and 00000000h, STB Powergraph 64 0FF1B000h and 00000000h; decision MM81EC-OBS: the project ROM keeps the power-on MM81EC); still open is MMFF00 after a warm boot that followed a driver session with the LPB on. findings.md no longer flags POST-46 or POST-47.
 
 **Milestone:** later
 
@@ -597,7 +597,7 @@ V+ form of T64-MEM-1, T64-MEM-2 and T64-CLK-2.
 
 ## Q-2026-11-25-6
 
-**Status:** answered (export 7851ace, 28 November 2026) by open question 16 of [spec-c-vbe.md](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md) (owner decision): VBE-31 unchanged, D2 = 0 in the 256-colour VESA modes, and no standard output function has to draw there.
+**Status:** answered (export 7851ace, 28 November 2026) by open question 16 of [spec-c-vbe.md](../cleanroom-facts/common/cleanroom/spec-c-vbe.md) (owner decision): VBE-31 unchanged, D2 = 0 in the 256-colour VESA modes, and no standard output function has to draw there.
 
 **Milestone:** later
 
@@ -779,7 +779,7 @@ the installed memory, the MCLK and the DRAM timing straps.
 
 ## Q-2026-11-27-1
 
-**Status:** answered (export 7851ace, 28 November 2026) by MODE-152 in [spec-b-modeset.md](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md) (owner decision DRV-1): besides MODE-143 and MODE-145 to MODE-149 the mode set writes CR45 bits 0 and 4 = 0 and CR53 = 00h; the registers it lists may keep the driver's values. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) records that the ROM meets it (bench run #391). MQ-17 (the garbled shutdown picture) stays an open observation.
+**Status:** answered (export 7851ace, 28 November 2026) by MODE-152 in [spec-b-modeset.md](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md) (owner decision DRV-1): besides MODE-143 and MODE-145 to MODE-149 the mode set writes CR45 bits 0 and 4 = 0 and CR53 = 00h; the registers it lists may keep the driver's values. [findings.md](../cleanroom-facts/common/cleanroom/findings.md) records that the ROM meets it (bench run #391). MQ-17 (the garbled shutdown picture) stays an open observation.
 
 **Milestone:** later
 
@@ -826,7 +826,7 @@ the complete list, with the registers MODE-144 adds after a driver.
 
 ## Q-2026-11-27-2
 
-**Status:** answered (export 7851ace, 28 November 2026) by MODE-102 (all modes) in [spec-b-modeset.md](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md) and VBE-10 in [spec-c-vbe.md](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md) (owner decision M10F-1): 10Fh is not offered on the Trio64 (not listed, 4F01h and 4F02h return 014Fh); 10Dh and 10Eh may be offered. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags the ROM (M10F-1).
+**Status:** answered (export 7851ace, 28 November 2026) by MODE-102 (all modes) in [spec-b-modeset.md](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md) and VBE-10 in [spec-c-vbe.md](../cleanroom-facts/common/cleanroom/spec-c-vbe.md) (owner decision M10F-1): 10Fh is not offered on the Trio64 (not listed, 4F01h and 4F02h return 014Fh); 10Dh and 10Eh may be offered. [findings.md](../cleanroom-facts/common/cleanroom/findings.md) flags the ROM (M10F-1).
 
 **Milestone:** later
 
@@ -872,7 +872,7 @@ particular, the CR3B a mode needs when CR00 - 5 falls on or before the blank sta
 
 ## Q-2026-11-27-3
 
-**Status:** answered (export 7851ace, 28 November 2026) by VBE-32 and VBE-50 in [spec-c-vbe.md](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md) (owner decision WINB-1): one window A, no window B, 4F05h with BL = 01h refused. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) records that the ROM meets it.
+**Status:** answered (export 7851ace, 28 November 2026) by VBE-32 and VBE-50 in [spec-c-vbe.md](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md) (owner decision WINB-1): one window A, no window B, 4F05h with BL = 01h refused. [findings.md](../cleanroom-facts/common/cleanroom/findings.md) records that the ROM meets it.
 
 **Milestone:** later
 
@@ -905,7 +905,7 @@ or the statement that VBE-32 and VBE-50 already describe what a program sees the
 
 ## Q-2026-11-28-1
 
-**Status:** answered (export 7851ace, 28 November 2026) by TAB-22, BDA-18 and B1A01-1 in [bios-rules.md](../cleanroom-facts/s3/bios-rules.md) (decision DCC-IBM), with the primary extract [ibm-bios-dcc-table.md](../cleanroom-facts/s3/cleanroom/primary-extracts/ibm-bios-dcc-table.md): the 16 entries of IBM's Figure 3-21 in their order, 0040:008Ah = 0Bh after POST, a pair absent from the table returns AL = 1Ah and records nothing. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags the ROM.
+**Status:** answered (export 7851ace, 28 November 2026) by TAB-22, BDA-18 and B1A01-1 in [bios-rules.md](../cleanroom-facts/common/bios-rules.md) (decision DCC-IBM), with the primary extract [ibm-bios-dcc-table.md](../cleanroom-facts/common/cleanroom/primary-extracts/ibm-bios-dcc-table.md): the 16 entries of IBM's Figure 3-21 in their order, 0040:008Ah = 0Bh after POST, a pair absent from the table returns AL = 1Ah and records nothing. [findings.md](../cleanroom-facts/common/cleanroom/findings.md) flags the ROM.
 
 **Milestone:** later
 
@@ -938,7 +938,7 @@ number of the pair 08h 00h.
 
 ## Q-2026-11-28-2
 
-**Status:** answered (export 7851ace, 28 November 2026) by VBE-84 and VBE-3 in [spec-c-vbe.md](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md) (owner decision DDC-NONE): on a board without reachable DDC lines BL = 00h returns AX = 004Fh, BX = 0000h; BL = 01h and 02h-FFh return 014Fh, and nothing changes. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags the ROM.
+**Status:** answered (export 7851ace, 28 November 2026) by VBE-84 and VBE-3 in [spec-c-vbe.md](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md) (owner decision DDC-NONE): on a board without reachable DDC lines BL = 00h returns AX = 004Fh, BX = 0000h; BL = 01h and 02h-FFh return 014Fh, and nothing changes. [findings.md](../cleanroom-facts/common/cleanroom/findings.md) flags the ROM.
 
 **Milestone:** later
 
@@ -977,7 +977,7 @@ AX = 014Fh"); and whether interrupts may be enabled during the read (VBE-4).
 
 ## Q-2026-11-28-4
 
-**Status:** answered (cleanroom export 94d83ea, 4 December 2026) by VBE-100 to VBE-106 and VBE-110 to VBE-115 in [spec-c-vbe.md, "INT 10h AX=4F15h: VBE/DDC (milestone 7)"](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md#int-10h-ax4f15h-vbeddc-milestone-7), with open question 21 of that part, VP-DDC-1 to VP-DDC-3 and VP-GOP-1 in [chip-rules.md](../cleanroom-facts/s3/chip-rules.md#monitor-communication-ddc) and the primary extracts [trio64vplus-serial-port-and-mmio-window.md](../cleanroom-facts/s3/cleanroom/primary-extracts/trio64vplus-serial-port-and-mmio-window.md) and [i2c-bus-standard-mode.md](../cleanroom-facts/s3/cleanroom/primary-extracts/i2c-bus-standard-mode.md): on a Trio64V+ in LPB mode the BIOS tries DDC2 through MMFF20, opening and closing the MMIO window within a single access and leaving CR53, CR58, CR59/CR5A, CR6F and MMFF20 as found (VBE-111 to VBE-113). Both boards gave a 128-byte EDID from the Dell 2001FP; the STB wires pins 205 and 206 straight to the connector, the Hercules through a board switch (VBE-114). Still open: the BL = 00h layout and the CX/DX of BL = 01h beyond 0000h (open questions 22 and 23, the VBE/DDC standard has no extract yet). The ROM does not meet these rows yet (it answers as VBE-84).
+**Status:** answered (cleanroom export 94d83ea, 4 December 2026) by VBE-100 to VBE-106 and VBE-110 to VBE-115 in [spec-c-vbe.md, "INT 10h AX=4F15h: VBE/DDC (milestone 7)"](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md#int-10h-ax4f15h-vbeddc-milestone-7), with open question 21 of that part, VP-DDC-1 to VP-DDC-3 and VP-GOP-1 in [chip-rules.md](../cleanroom-facts/s3/chip-rules.md#monitor-communication-ddc) and the primary extracts [trio64vplus-serial-port-and-mmio-window.md](../cleanroom-facts/s3/cleanroom/primary-extracts/trio64vplus-serial-port-and-mmio-window.md) and [i2c-bus-standard-mode.md](../cleanroom-facts/common/cleanroom/primary-extracts/i2c-bus-standard-mode.md): on a Trio64V+ in LPB mode the BIOS tries DDC2 through MMFF20, opening and closing the MMIO window within a single access and leaving CR53, CR58, CR59/CR5A, CR6F and MMFF20 as found (VBE-111 to VBE-113). Both boards gave a 128-byte EDID from the Dell 2001FP; the STB wires pins 205 and 206 straight to the connector, the Hercules through a board switch (VBE-114). Still open: the BL = 00h layout and the CX/DX of BL = 01h beyond 0000h (open questions 22 and 23, the VBE/DDC standard has no extract yet). The ROM does not meet these rows yet (it answers as VBE-84).
 
 **Milestone:** later
 
@@ -1023,7 +1023,7 @@ statement that VBE-84's answers hold on it.
 
 ## Q-2026-11-29-1
 
-**Status:** answered (cleanroom export 5bf2ef3, 12 December 2026) by part E, [spec-e-vbe2.md](../cleanroom-facts/s3/cleanroom/spec-e-vbe2.md) (V2E-1 to V2E-81, with "Rows of parts A, B and C that read differently with part E"), and the primary extracts [vbe-2.0-lfb-palette-pm-interface.md](../cleanroom-facts/s3/cleanroom/primary-extracts/vbe-2.0-lfb-palette-pm-interface.md) and [trio-linear-addressing-window.md](../cleanroom-facts/s3/cleanroom/primary-extracts/trio-linear-addressing-window.md). V2E-80 is the smallest set for VbeVersion 0200h; part C stays the contract until the ROM reports 0200h, and the owner schedules the milestone. Open in part E: its open questions 1 to 9 (owner decisions and card observations). The ROM is still a VBE 1.2 BIOS.
+**Status:** answered (cleanroom export 5bf2ef3, 12 December 2026) by part E, [spec-e-vbe2.md](../cleanroom-facts/common/cleanroom/spec-e-vbe2.md) (V2E-1 to V2E-81, with "Rows of parts A, B and C that read differently with part E"), and the primary extracts [vbe-2.0-lfb-palette-pm-interface.md](../cleanroom-facts/common/cleanroom/primary-extracts/vbe-2.0-lfb-palette-pm-interface.md) and [trio-linear-addressing-window.md](../cleanroom-facts/s3/cleanroom/primary-extracts/trio-linear-addressing-window.md). V2E-80 is the smallest set for VbeVersion 0200h; part C stays the contract until the ROM reports 0200h, and the owner schedules the milestone. Open in part E: its open questions 1 to 9 (owner decisions and card observations). The ROM is still a VBE 1.2 BIOS.
 
 **Milestone:** later
 
@@ -1136,7 +1136,7 @@ ROM must give.
 
 ## Q-2026-12-01-4
 
-**Status:** answered (cleanroom export 94d83ea, 4 December 2026) by open question 17 of [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md#open-questions) and POST-23 (owner decisions MCLK-55 and MCLK-SKIP), with T64-MEM-4 in [chip-rules.md](../cleanroom-facts/s3/chip-rules.md#memory): SRA bit 7 is allowed at 57 MHz and above and setting it there is a project design choice (POST-20); most stock BIOSes that load 57 MHz or more leave it 1, none sets SR15 bit 7. The default build loads 54.89 MHz (input 54.9 MHz) and the build refuses an input from 55 to 57 MHz, so the 55-57 MHz clause never arises. [findings.md](../cleanroom-facts/s3/cleanroom/findings.md) flags the ROM (POST-23: the default build loads 55.04 MHz).
+**Status:** answered (cleanroom export 94d83ea, 4 December 2026) by open question 17 of [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md#open-questions) and POST-23 (owner decisions MCLK-55 and MCLK-SKIP), with T64-MEM-4 in [chip-rules.md](../cleanroom-facts/s3/chip-rules.md#memory): SRA bit 7 is allowed at 57 MHz and above and setting it there is a project design choice (POST-20); most stock BIOSes that load 57 MHz or more leave it 1, none sets SR15 bit 7. The default build loads 54.89 MHz (input 54.9 MHz) and the build refuses an input from 55 to 57 MHz, so the 55-57 MHz clause never arises. [findings.md](../cleanroom-facts/common/cleanroom/findings.md) flags the ROM (POST-23: the default build loads 55.04 MHz).
 
 **Milestone:** later
 
@@ -1214,40 +1214,6 @@ hold; Q-2026-11-29-2, which asks for the behaviour and points here for the rows.
 CLK-1 with the Trio64V2/DX in its chip column or V2-CLK-1 in its place; or, for any row that may not
 cross, the reason.
 
-## Q-2026-12-12-2
-
-**Milestone:** later
-
-**Rules:** MODE-153, POST-49, MODE-162, POST-61
-
-**Question:** MODE-153 (decision VP-FIFO-4) has every mode set on a Trio64V+ in LPB mode write MM81EC
-= 00003000h by one 32-bit write through the Trio64-type window. On one of the two project boards that
-write, made by a mode set under Windows 98 SE with its S3 Trio32/64 display driver, locks the machine
-(below). May a ROM write MM81EC at POST only, and leave it as found in every mode set? POST-49 says POST
-writes neither MMFF00 nor MM81EC: may POST make this one write, so that a warm boot does not keep an
-allocation a display driver left (open question 16)?
-
-**Observed:** STB Powergraph 64 (Trio64V+, PCI revision 40h, 1 MB 1-cycle EDO), Windows 98 SE with its
-S3 Trio32/64 display driver, 12 and 13 December 2026, test images of the clean ROM that differ in this
-write only:
-- the write in every mode set, first thing in the mode set: the machine stops at the Windows login,
-  keyboard dead (Caps Lock does not toggle);
-- the write in every mode set, after CR67 bits 3-2 = 00b, CR54 and CR60 are written and the graphics
-  engine reports idle: the machine stops about one second after the login, the same way;
-- the write at POST only, never in a mode set: Windows logs in and works;
-- no write at all: Windows logs in and works.
-
-Removing the stale display adapters from the Windows device list did not change it. In plain DOS every
-form passes VALIDATE and S3TESTS (bench run 765_024) and no mode set stops the machine. The Hercules
-Terminator 64 (Trio64V+, revision 54h, 2 MB) runs Windows with the write in every mode set, with no stop.
-
-**Tried:** MODE-153 and its source (four Trio64V+ BIOSes write MM81EC at POST through that window; the
-BIOSes observed write no streams register in a mode set), MODE-162, POST-49, POST-61; V+ section 21
-(MM81EC) and 15.3.1 (the window: 32-bit writes only).
-
-**Wanted:** MODE-153 changed to a write at POST (and POST-49 to allow it), or a rule for a mode set that
-the display driver of milestone 10 survives on both project boards.
-
 ## Q-2026-12-12-3
 
 **Status:** withdrawn by the owner, 13 December 2026: from ROM 0.9.23 the default memory clock is 50.11 MHz on every chip (Q-2026-12-13-2) and the clean side follows MODE-137 as it stands, the bound in every mode with every memory size, 111h and 114h with 1 MB included.
@@ -1281,69 +1247,9 @@ with 1 MB.
 **Wanted:** MODE-137 amended to allow these two values with 1 MB, or a rule for what a ROM does when
 a card streaks at the bound.
 
-## Q-2026-12-13-1
-
-**Milestone:** later
-
-**Rules:** ROM-9, ROM-8, ROM-10, ROM-14, POST-39
-
-**Question:** (Spec A open question 13.) Does the identification a video ROM carries affect compatibility? Which programs that
-run with Trio64 and Trio64V+ cards (DOS programs and games, display drivers, Windows, system BIOSes)
-read identification bytes or text from the video ROM, which bytes or text do they look for and at
-which offsets, and what does each do differently when it finds them or not? In particular:
-(1) Ferraro 9 (Table 9.23, "IBM Logo") puts the characters "IBM" at C000:001Eh and says that several
-software products test them to decide that an EGA or a compatible is present: which programs do, and
-does any of them behave differently with the mark there? (2) Does any program look for other
-identification text (a copyright notice, the word "VGA" or "compatible", a date) at a fixed place
-in the ROM? (3) ROM-10 and ROM-14 keep names out of the image and its first 320 bytes: can they
-record Ferraro's mark as allowed?
-
-**Observed:** From 0.9.19 the clean ROM carries "IBM" at 1Eh-20h, as Ferraro Table 9.23 places it,
-as a project choice; to make room, its PCI data structure moved from 20h to 24h (the pointer at 18h
-says 0024h). Apart from those three bytes and the PCI data structure, its first 320 bytes hold no
-text. Its POST prints its own identification.
-
-**Tried:** Ferraro 9 (the EGA identification text and Table 9.23); spec A ROM-8, ROM-9 and open
-question 13 (answered 14 November 2026: no milestone 1-4 client found that needs the mark); PCI 2.3
-6.3.1.1 and 6.3.1.2 (the ROM header and the PCI data structure).
-
-**Wanted:** a rule: which identification bytes or text the ROM should carry, where, and for which
-programs, with "IBM" at C000:001Eh recorded in ROM-9, ROM-10 and ROM-14.
-
-## Q-2026-12-13-2
-
-**Milestone:** later
-
-**Rules:** POST-23, POST-22, CONV-12, MODE-153, MODE-137
-
-**Question:** POST-23 gives the default build 54.9 MHz (54.89 MHz) for every chip. On a Trio64V+ with
-1 MB, windowed video under Windows 98 SE shows thin black lines at that memory clock and none at 50 MHz
-(below). May the default for a Trio64V+, and for a Trio64, be 50 MHz (50.11 MHz, SR10/SR11 = 41h/28h),
-or 50 MHz with 1 MB only? Which memory clock does a program read after POST on a Trio64V+ board with its own BIOS, with 1 MB
-and with 2 MB?
-
-**Observed:** STB Powergraph 64 (Trio64V+, PCI revision 40h, 1 MB 1-cycle EDO), stock Windows 98 SE
-with its S3 Trio32/64 display driver, a windowed movie at 1024x768 in 256 colours, 13 December 2026,
-the clean ROM:
-- at 54.89 MHz (41h/2Ch): thin black lines that move up and down inside the video window, with every
-  display FIFO M tried (CR54 = 08h, 20h, 30h, 64h, FCh: M = 1, 4, 6, 44, 63 MCLKs);
-- at 50.11 MHz (41h/28h), CR54 = 30h (MODE-153): no lines.
-At 54.89 MHz, 640x480x8, 800x600x8 and 800x600x16 played clean, and so did full-screen playback. During
-windowed playback the display driver turns the Streams Processor on (CR67 = 0Ch) and sets MM81EC =
-0000A10Ch itself; SR10/SR11 stay as POST left them (CONV-12). The 2 MB boards (Hercules Terminator 64,
-a 2 MB Trio64 card) play clean at 54.89 MHz. The clean ROM now defaults to 50 MHz on the Trio64V+, and
-from 0.9.23 on the Trio64 too: at 54.89 MHz a 1 MB Trio64 (ECS VI-940, 86C764-P) streaked in windowed
-video playback under Windows 98 SE in 640x480 and 800x600 in 64K colours at MODE-137's display FIFO
-bound (Q-2026-12-12-3).
-
-**Tried:** POST-21 to POST-23, CONV-12, MODE-153 and its source, VP-MEM-5 (V+ 7.5: "The N and M
-parameter settings will normally have little effect"), the V+ data book's MCLK limit (60 MHz) and the
-memory timing registers (CR58 bit 7, CR68, MM81EC bits 15-16).
-
-**Wanted:** POST-23 with a default memory clock for the Trio64V+ and the Trio64 (by memory size if
-needed), and the memory clock the boards' own BIOSes load, as a black-box observation.
-
 ## Q-2026-12-13-3
+
+**Status:** answered in part (cleanroom export 89e28ec, 17 December 2026) by open question 21 of [spec-a-post.md (S3)](../cleanroom-facts/s3/cleanroom/spec-a-post.md#open-questions), a black-box observation: seven Trio64V+ BIOSes leave SRD bits 1-0 the same after POST and after every mode set tried, below and above 37.5 MHz dot clock, 11b in five of them (the STB Powergraph 64's own among them) and 10b in two (the Hercules Terminator 64's own among them); the STB board shows its picture on the VGA connector with its own BIOS. POST-36e (SRD = 00h after POST) stands; the ROM meets it. Still open: (a) the connector wiring and pull-ups on each board, (b) whether that programming alone carries the mode's signal, (d) the 32-bit PD bus restriction on 2 MB.
 
 **Milestone:** later
 
@@ -1391,40 +1297,9 @@ bits 1-0 a board's own BIOS leaves after POST and after a mode set, in modes at 
 37.5 MHz dot clock; (d) confirmation that on 2 MB in LPB mode the connector needs no CR68 bit 7 = 0
 and changes no register a program reads.
 
-## Q-2026-12-14-1
-
-**Milestone:** later
-
-**Rules:** B0D-1, B101B-1, B12.32-1, VBE-25, VBE-34
-
-**Question:** The rule files say different things in the places below (issue #391, found in the
-clean-room pass of #307). Which reading is correct in each?
-(1) bios-rules.md spells two rule IDs `B0Dh-1` (line 494) and `B101Bh-1` (line 797), while their
-siblings are `B0D-2`, `B0D-3`, `B101B-2` and `B101B-3`: are the IDs `B0D-1` and `B101B-1`?
-(2) B12.32-1 cites "Ferraro 11.13.5, 3.x (3C3h, 46E8h)": is the section for 3C3h Ferraro 3.1.1 and
-Figure 3.1 "Wake-up Registers"?
-(3) Spec C cites "VBE20 4.2" for the VbeInfoBlock (VBE-25) and "VBE20 4.3" for the ModeInfoBlock (VBE-34
-and the ModeInfoBlock heading), while spec E (V2E-10 to V2E-16) cites VBE20 4.3 for the VbeInfoBlock:
-are the sections 4.3 (Function 00h) and 4.4 (Function 01h)?
-(4) readings.md row 7 names VESA DMT 1.0 Rev. 10 as the source and calls DMT 1.13 "a check only", while
-the owner permits DMT 1.13 as a clean source (standards/vesa/VESA-DMT-1.13.pdf): is DMT 1.13 a
-source?
-(5) readings.md row 10 calls the owner's full text of Ferraro (3rd edition) a "dirty-side copy", while
-the owner considers the book a clean source (13 December 2026), kept untracked and not distributed: is
-the copy clean?
-
-**Observed:** The clean ROM cites the IDs as spelt (`B0Dh-1`, `B101Bh-1`), Ferraro 3.1.1 and Figure 3.1
-for 3C3h, VBE20 4.3 for the VbeInfoBlock and 4.4 for the ModeInfoBlock, and DMT 1.13 for its timing
-legend.
-
-**Tried:** vbe20.pdf (4.2 is "Protected Mode Considerations", 4.3 Function 00h, 4.4 Function 01h);
-Ferraro 3rd edition, 3.1.1, Figure 3.1 and 11.13.5; standards/vesa/VESA-DMT-1.13.pdf; bios-rules.md,
-spec-c-vbe.md, spec-e-vbe2.md and readings.md as exported.
-
-**Wanted:** for each of (1) to (5), the correct text as corrected rule text in a cleanroom export
-(the rule ID, the section number, the readings row), or a yes or no.
-
 ## Q-2026-12-14-2
+
+**Status:** answered (cleanroom export 89e28ec, 17 December 2026) by B0B-8, BDA-10, BDA-11 and B00-19 in [bios-rules.md](../cleanroom-facts/common/bios-rules.md) (decision B0B-KEEP): 0040:0066h is 30h after 00h-05h and 07h, 3Fh after 06h, and a mode set of 0Dh-13h (0Fh included) leaves 0040:0065h and 0040:0066h as they were; the DSTATE.COL records for 07h and 0Fh are not state blocks and their 48h and 75h are withdrawn. [findings.md](../cleanroom-facts/common/cleanroom/findings.md) flags the ROM (0Dh-13h write the two bytes).
 
 **Milestone:** later
 
@@ -1454,105 +1329,9 @@ the state block layout); Ferraro Table 9.15 (30h for 0Dh-12h).
 dirty side finds), and a note that the DSTATE.COL records for 07h and 0Fh are not state blocks; or,
 if 48h and 75h stand, the source they come from.
 
-## Q-2026-12-14-3
-
-**Milestone:** later
-
-**Rules:** POST-18, POST-13, MEM-2, T64-MEM-6, CONV-10, MODE-137
-
-**Question:** POST-18 says CR68 is never written, so the board's DRAM timing is what the strapping
-pins PD16-PD19 latch at reset (CR68 bits 1-0 CAS/OE stretch, bit 2 RAS low time, bit 3 RAS
-precharge). After POST on a Trio64 (86C764) card with its own BIOS, what must a program read in
-CR68 bits 3-0, and in CR58 bit 7 (MEM-2): always the strapped value, or a value POST writes? If
-POST writes them, what values does it write, and on what do they depend: the MCLK, the memory size
-or type in CR36, the strapped value itself? We ask because on one of our boards those strapping
-pins float.
-
-**Observed:** On the ECS VI-941B (86C764-P, 2 MB fast page, Toshiba TC514256AJ-70), CR68 bits 3-0
-read after our POST change from boot to boot. CR68 is never written: clean ROM 0.9.25, POST-18,
-MODE-150. The values were Dh, 4h and 0h in the runs of Q-2026-11-26-2 (November 2026), and 0h in 7
-of the 8 runs from 764p_006 to 764p_026 (ROM 0.9.7 to 0.9.25), 2h in the other (764p_017).
-CR36 bit 4, CR37 bits 0, 4 and 7-5 and CR68 bits 6-4 float too. The bus, memory type and size bits
-(CR36 = 8Eh, CR37 bits 1 and 3, CR68 bit 7) read the same in every run.
-
-The data sheet of the DRAM (TC514256AJ-70) gives these minimums: tRP 50 ns, tRAS 70 ns, tRC 130 ns
-and tPC 40 ns. At our MCLK of 50.11 MHz (19.96 ns), with the CR68 description's MCLK counts:
-
-| CR68 bits 3-0 | RAS precharge | RAS low | RAS cycle | Against the data sheet |
-| --- | --- | --- | --- | --- |
-| 0h | 3.5 MCLKs, 69.8 ns | 4.5 MCLKs, 89.8 ns | 159.7 ns | within it |
-| 2h | 3.5 MCLKs, 69.8 ns | 4.5 MCLKs, 89.8 ns | 159.7 ns | within it, less CAS/OE stretch |
-| 4h | 3.5 MCLKs, 69.8 ns | 3.5 MCLKs, 69.8 ns | 139.7 ns | RAS low 0.2 ns short |
-| Dh | 2.5 MCLKs, 49.9 ns | 3.5 MCLKs, 69.8 ns | 119.8 ns | tRP 0.1 ns and tRAS 0.2 ns short, tRC 10.2 ns short |
-
-So in some boots the board runs its DRAM faster than its data sheet allows. With the timing at 0h,
-Windows 98 SE at 1024x768 with 64K colours (117h, display FIFO M = 4 by MODE-137) shows streaks when
-a window playing video is moved (ROM 0.9.25, 14 December 2026). The other modes tried play clean.
-
-**Tried:** the Trio32/Trio64 data book: table 5-2 (PD[23:0] strapping), the CR68, CR58 and CR39
-descriptions, and section 7.4 ("one page mode cycle requires 2 MCLKs");
-T64-MEM-6 (the CR68 and CR6B conflict); the TC514256AP/AJ/AZ data sheet (AC characteristics).
-
-**Wanted:** a rule for CR68 bits 3-0 and CR58 bit 7 after POST: keep the strapping (POST-18 stands),
-or the values POST writes and what they depend on. If the rule allows POST to write CR68, it should
-also say whether T64-MEM-6 is settled for CR68 bits 1-0.
-
-## Q-2026-12-15-1
-
-**Milestone:** later
-
-**Rules:** POST-7, POST-13 to POST-15, POST-18, POST-47, POST-49, POST-53, POST-54, MODE-150,
-VP-SYS-1, VP-MEM-3, T64-MEM-5, T64-MEM-6, V2-MEM-2
-
-**Question:** For each of the project's test boards with its own BIOS, what must a program read
-after POST in the registers that come from the power-on strapping, and which of those values did
-POST write rather than leave as the pins latched them? The registers: CR36 (all bits), CR37 (all
-bits), CR68 (all bits), CR58 bit 7, CR6B (T64-MEM-6), and on the Trio64V+ and Trio64V2/DX CR6F
-bits 2-0 and CR81-CR84 with CR37 bit 2 (POST-53). The memory clock (SR10, SR11) too, since the
-strapped DRAM timing only means something at a given MCLK. Where POST writes a value, on what does
-it depend (the chip, the revision in CR2F, the strapped value itself, the memory type or size, the
-MCLK)? Where a board's pins float (below), does its own BIOS read the same value after every boot,
-and which? This widens Q-2026-12-14-3, which stays open for the CR68 rule itself, to every
-strapped register and every board. We ask for all of the values the dirty side has, so the clean
-ROM can leave each board in the state a program sees with the board's own BIOS.
-
-The boards:
-- ExpertColor DSP-3364P (86C764X, Trio64 PnP, 2 MB fast page, CR2F = 20h)
-- ECS VI-940 (86C764-P, 1 MB fast page, early revision; two boards taken as one)
-- ECS VI-941B (86C764-P, 2 MB fast page, late revision, Toshiba TC514256AJ-70; CR2F = 02h on
-  both ECS boards)
-- STB Powergraph 64 (86C765, CR2F = 41h, PCI revision 40h; 1 MB now, 2 MB before run 765_011)
-- Hercules Terminator 64 (86C765, CR2F = 54h, 2 MB)
-- Gainward GW503A (86C775, board ICUVGA-GW503A, 2 MB EDO 40 ns, PCI 5333:8901)
-- ST775C revision C (86C775, 1 MB EDO)
-
-**Observed:** With the clean ROM, which writes none of CR37, CR68 and CR36 bits 4-0 (POST-14,
-POST-18, MODE-150), these registers read as follows after POST:
-- DSP-3364P: CR36 CR37 CR68 = 8Eh 0Eh 8Dh in most boots, 9Eh 7Fh FDh, 8Eh 0Fh 8Dh or 9Eh 3Fh 8Dh in
-  others. Only the VL-Bus bits (CR36 bit 4, CR37 bits 0 and 4) and the monitor ID bits (CR37 bits
-  6-5, CR68 bits 6-4) change; CR68 bits 3-0 stay Dh. CR69 bits 6-5 and CR6A bit 6 follow the CR68
-  monitor ID bits (E0h C0h with FDh, 80h 80h with 8Dh).
-- VI-940: CR36 CR37 = CEh 0Bh, CEh 0Ah, DEh 2Bh, DEh 7Bh, DEh 3Bh or DEh FBh; CR68 = 00h in every
-  boot.
-- VI-941B: CR36 = 8Eh with bit 4 floating; CR37 floating; CR68 bits 3-0 = Dh, 4h, 2h or 0h,
-  bits 6-4 floating, bit 7 steady (Q-2026-12-14-3 has the runs).
-- STB Powergraph 64: CR36 = D2h (1 MB), 92h with 2 MB; CR6F bit 0 = 0 (LPB mode).
-- Hercules Terminator 64: CR36 bits 3-2 = 00b (2 MB, 1-cycle EDO); CR6F bit 0 = 0 (LPB mode).
-- GW503A and ST775C: CR36 bits 3-2 = 00b (1-cycle EDO) on both (V2-MEM-2).
-Where a value is not listed, we have not recorded it with the clean ROM.
-
-**Tried:** the Trio32/Trio64 data book, table 5-2 (PD[23:0] strapping) and the CR36, CR37, CR58,
-CR68 and CR6B descriptions; the Trio64V+ data book, table 5-1 and the CR36, CR37, CR68 and CR6F
-descriptions; the Trio64V2/DX data book, 3.8 and 4.1 (CR36, CR37, CR68, CR81-CR84). They give
-what each pin selects, not what a board straps or what its BIOS writes over the straps.
-
-**Wanted:** a table for each board, as black-box observations in a cleanroom export (like POST-47's
-"both project Trio64V+ boards strap 00b"): register, bits, the value after POST with the board's
-own BIOS, and whether that value is the strapping's or written by POST. Where POST writes, a rule
-saying what the value depends on, so it holds for a board strapped another way. Where pins float,
-whether the board's own BIOS reads the same value after every boot.
-
 ## Q-2026-12-15-2
+
+**Status:** answered (cleanroom export 89e28ec, 17 December 2026) by open questions 4 and 16 of [spec-a-post.md (S3)](../cleanroom-facts/s3/cleanroom/spec-a-post.md#open-questions) (decisions MCLK-OBS and MM81EC-OBS: the memory clock and MM81EC each board's own BIOS leaves, one fixed value per BIOS and memory type) and POST-22, POST-23, POST-45, POST-56 and T64-MEM-7 (decision MCLK-RANGE: any MCLK in the data book range of the chip and memory type, outside 55 to 57 MHz, the default 50 MHz; a build input above the range only with an explicit overclock flag). The ROM's default and images meet it; its build does not yet ask for the overclock flag above 60 MHz.
 
 **Milestone:** later
 
@@ -1597,45 +1376,3 @@ Where it does, a POST-23 rule saying what the memory clock (and MM81EC) depends 
 board strapped or fitted another way; where it does not, POST-23 with a default by chip and memory
 size (and type) that the boards above play clean with.
 
-## Q-2026-12-15-3
-
-**Milestone:** later
-
-**Rules:** POST-20, POST-23, MODE-137, MODE-146
-
-**Question:** How fast can a program write and read video memory on each project test board with the
-board's own BIOS, in each mode VIDSPEED tests? We ask for VIDSPEED's figures from each board, run as
-below, as a baseline for the clean ROM's speed on the same boards: the clean side does not measure a
-board with its own BIOS.
-
-The benchmark: VIDSPEED 4.0 by John Bridges ("Video memory performance test, Version 4.0 - Oct 06
-1992"; VIDSPEED.EXE, SHA-256 3372a4b8a849b77cb3f6326b19f74ba267ce1e2596b615334ecb895c4cdb41b8), run
-as `VIDSPEED * + > <board>.SPD` from plain DOS after a cold boot, with no memory manager, no display
-or mouse driver and no resident program loaded, and no key touched while it runs (its documentation
-says the keyboard handler skews the figures). `*` measures normal RAM for comparison, `+` every
-video mode it finds valid. Each mode gives bytes per millisecond for 8-, 16- and 32-bit writes and
-reads, and the horizontal and vertical rates it measured.
-
-The boards:
-- ExpertColor DSP-3364P (86C764X, 2 MB fast page)
-- ECS VI-940 (86C764-P, 1 MB fast page)
-- ECS VI-941B (86C764-P, 2 MB fast page)
-- STB Powergraph 64 (86C765, 1 MB 1-cycle EDO)
-- Hercules Terminator 64 (86C765, 2 MB 1-cycle EDO)
-- Gainward GW503A (86C775, 2 MB EDO)
-- ST775C revision C (86C775, 1 MB EDO)
-
-**Observed:** The clean ROM's figures with the same command on the project test machine (AMD K6-2,
-CPUID 058Ch, plain DOS) are in the clean side's own runs; none of them can be compared with the
-boards' own BIOSes. The figures depend on the memory clock (POST-23), SRA bit 7 (2-MCLK CPU writes,
-POST-20), CR31 bit 2 (16-bit CPU access, MODE-146) and, in the packed and direct colour modes, the
-display FIFO M (MODE-137) and the mode's timing, so a board's own BIOS may differ in any of these.
-
-**Tried:** the Trio32/Trio64 data book, 7.4 and 7.5 (memory cycles; no CPU throughput figure); the
-Trio64V+ and Trio64V2/DX data books (the same); VIDSPEED's documentation (how to read its output, no
-figures for these chips).
-
-**Wanted:** as black-box observations in a cleanroom export, for each board: VIDSPEED's whole output
-as above, with the machine it ran on (CPU, its clock, the chipset and the PCI clock), the memory clock
-the board's own BIOS left (SR10, SR11) and its PCI revision. Best on the project test machine (AMD
-K6-2) so the clean ROM's figures compare directly; if another machine, also its normal RAM line.

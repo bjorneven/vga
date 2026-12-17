@@ -7,7 +7,7 @@ then [bios.md](bios.md) (the VBIOS) and [tools.md](tools.md) (the tools and thei
 We are doing a cleanroom implementation. You are on the cleanroom side. 
 You receive cleanroom-exports from the dirty side. 
 You can pass on questions and your rom to the dirty-side for their (filtered) feedback.
-The MANIFEST.txt and the crossing allowlist ([cleanroom-facts/s3/cleanroom/allowlist.md](cleanroom-facts/s3/cleanroom/allowlist.md))
+The MANIFEST.txt and the crossing allowlist ([cleanroom-facts/common/cleanroom/allowlist.md](cleanroom-facts/common/cleanroom/allowlist.md))
 are made by the dirty side. You don't modify them, and a pull request never asks for a new file to be
 added there: the dirty side decides what crosses.
 You are restricted in what information you can use in your code and documents.
@@ -89,7 +89,7 @@ New results from running tests on physical graphics cards are in /srv/dosshare/r
   code or in [bios.md](bios.md) or [tools.md](tools.md), with the source.
 - Generated documents and README text: no long dashes, no emoji, no accented letters such as e-acute.
 - In Markdown files, a reference to another Markdown file is a relative link
-  (`[docs/764-rom.md](docs/764-rom.md)`, from docs/ `[764-rom.md](764-rom.md)`), and so is a reference to a
+  (`[cleanroom-facts/s3/86c764-rom.md](cleanroom-facts/s3/86c764-rom.md)`, from cleanroom-facts/s3/ `[86c764-rom.md](86c764-rom.md)`), and so is a reference to a
   directory or source file in the repository (`[src/rom](src/rom/)`). Plain text is
   kept only in code blocks, headings and for reference ROM images.
 

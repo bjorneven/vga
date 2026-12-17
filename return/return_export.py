@@ -5,7 +5,7 @@
     python3 return/return_export.py --dir <folder> --romdir <folder> [--cardlogs <folder>]
                                     [--questions <file>] [--allow-modified] [--nasm PATH] ...
 
-Implements the specification in cleanroom-facts/s3/cleanroom/return-export.md (requirements RX-1 to
+Implements the specification in cleanroom-facts/common/cleanroom/return-export.md (requirements RX-1 to
 RX-21; the IDs below are its). The export carries outputs and questions only: the ROM images, their
 build record, the emulator test output, the card logs and the questions file. It never carries
 the ROM's source.

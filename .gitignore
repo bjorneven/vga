@@ -6,6 +6,6 @@ src/emu/logs/
 /nasm/
 poetry.lock
 src/emu/__pycache__/
-results/
+/results/
 nasm-3*
 /books/

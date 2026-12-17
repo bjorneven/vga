@@ -12,7 +12,7 @@
 ; a measured refresh within 2 % (at least 1 Hz) of the rate the CRTC and clock registers predict, a
 ; factor 2 either way a WARN (a doubled or halved scan), a measured 4F14h rate within 1.5 Hz. This
 ; tool IS allowed for the clean-room implementation team
-; (cleanroom-facts/s3/cleanroom/allowlist.md). It runs on any ROM - a stock BIOS, a clean ROM or ours -
+; (cleanroom-facts/common/cleanroom/allowlist.md). It runs on any ROM - a stock BIOS, a clean ROM or ours -
 ; on every chip of the family (chipfind, src/tools/common/chip.inc); on a chip it does not classify no
 ; chip limit is judged.
 ;

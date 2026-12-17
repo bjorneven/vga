@@ -14,8 +14,8 @@ through chips.py, as build.py does: the Trio64V+ counts M in MCLKs and has one M
 the file in the tree is the 86c764_m50.vbi one. vesamodes.inc depends on neither.
 
 Every VBE 1.2 mode (VBE12 4, standards/vesa/vbe12.txt) this ROM lists, with its registers derived
-here by the formulas of spec B (cleanroom-facts/s3/cleanroom/spec-b-modeset.md, MODE-104 to
-MODE-136) from one timing each, and nothing else:
+here by the formulas of spec B (cleanroom-facts/common/cleanroom/spec-b-modeset.md and
+cleanroom-facts/s3/cleanroom/spec-b-modeset.md, MODE-104 to MODE-136) from one timing each, and nothing else:
 
 - DMT: VESA Display Monitor Timing 1.0 rev. 13 (standards/vesa/VESA-DMT-1.13.pdf, the owner's copy;
   public copy https://glenwing.github.io/docs/VESA-DMT-1.13.pdf): 640x480, 800x600, 1024x768 and

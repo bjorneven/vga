@@ -13,7 +13,7 @@
 ; hold it down (I2C 3.1.1). A transfer is START
 ; (SDA falls while SCL is HIGH), bytes of eight bits, most significant first, each followed by an
 ; acknowledge bit from the receiver (LOW = ACK), then STOP (SDA rises while SCL is HIGH). The
-; I2C-bus specification (extract cleanroom-facts/s3/cleanroom/primary-extracts/i2c-bus-standard-mode.md)
+; I2C-bus specification (extract cleanroom-facts/common/cleanroom/primary-extracts/i2c-bus-standard-mode.md)
 ; 3.1 gives the conditions, 6.1 table 11 the standard-mode times; RBIL INT 10h AX=4F15h the call,
 ; and RBIL table 00127 the EDID record.
 ;

@@ -30,7 +30,7 @@ selectors are "The clearance table" below.
 
 ## Cleared to cross, conditionally
 
-### docs/cleanroom-facts/s3/chip-rules.md - 29 rule IDs and four prose sections
+### cleanroom-facts/s3/chip-rules.md - 29 rule IDs and four prose sections
 
 The 24 IDs of 7 November (cleared after the CH-1..CH-8 edits and cuts, applied by #204; the full
 record's "Independent part B and chip-rule second-reader review"), confirmed by the delta review of
@@ -62,7 +62,7 @@ counts and cross as such; the dirty-side run material does not cross. The delta 
 18 November 2026 confirmed those edits and cleared all seven sections, the introduction and the
 milestone-1 section of #311 included.
 
-### docs/cleanroom-facts/s3/bios-rules.md - all 325 rule IDs
+### cleanroom-facts/common/bios-rules.md - all 325 rule IDs
 
 Cleared by the delta review of 18 November 2026, with no held ID and no held question: every rule ID
 of the file, and the prose of the 33 sections its selectors name (the four repeated "Open questions"
@@ -175,7 +175,7 @@ the unimplemented 4F04h); questions 3, 5, 7 and 9 cross. The later-milestone IDs
   dirty-side first, only a copy meeting that condition crosses, after a fresh leak review like
   any other entry here.
 - **The PoC PCI option ROM** ([src/rom/s3trio64.asm](https://github.com/reinvga/bios/blob/main/src/rom/s3trio64.asm),
-  [build.py](https://github.com/reinvga/bios/blob/main/src/rom/build.py) and [docs/cleanroom-facts/s3/86c764-rom.md](../86c764-rom.md); the clean emulator's
+  [build.py](https://github.com/reinvga/bios/blob/main/src/rom/build.py) and [cleanroom-facts/s3/86c764-rom.md](../../s3/86c764-rom.md); the clean emulator's
   `rom_test.py` runs it) - owner decision of 19 November 2026, cleared by the leak review of that day
   at commit `0712f4d` (review record "Leak review of the PoC option ROM - 2026-11-19"). A
   generic PCI option ROM with no VGA code, from PCI 2.3 section 6.3 (the primary extract), the
@@ -235,8 +235,8 @@ the unimplemented 4F04h); questions 3, 5, 7 and 9 cross. The later-milestone IDs
   calls no BIOS function; it reads and prints, and judges only the EDID header and checksum (VESA EDID
   as RBIL gives it). Its sources are the primary extracts
   [i2c-bus-standard-mode.md](primary-extracts/i2c-bus-standard-mode.md),
-  [trio64vplus-serial-port-and-mmio-window.md](primary-extracts/trio64vplus-serial-port-and-mmio-window.md)
-  and [trio-general-io-ports-ddc.md](primary-extracts/trio-general-io-ports-ddc.md), which cross with it
+  [trio64vplus-serial-port-and-mmio-window.md](../../s3/cleanroom/primary-extracts/trio64vplus-serial-port-and-mmio-window.md)
+  and [trio-general-io-ports-ddc.md](../../s3/cleanroom/primary-extracts/trio-general-io-ports-ddc.md), which cross with it
   under the same decision; the emulator's DDC model (`vgaemu.py` `attach_ddc`, `DdcMonitor`) and its
   clean-tagged tests `ddcread` and `vbe_ddc` cross with the emulator core's next delta review. On the
   same condition as VALIDATE: nothing in it may come from a reference or patched ROM. Written dirty-side
@@ -263,13 +263,13 @@ the unimplemented 4F04h); questions 3, 5, 7 and 9 cross. The later-milestone IDs
 The crossing copies of the allowlisted tools no longer exist only as a manual task:
 `make cleanroom-export DIR` (`src/cleanroom/cleanroom_export.py`, run by the CI job `cleanroom`) assembles
 them into DIR - the VALIDATE, VBESHOW, VGASHOW and DACDUMP sources and the PoC option ROM
-(`src/poc-pci-rom/`, with `docs/cleanroom-facts/s3/86c764-rom.md`) with the shared includes of
+(`src/poc-pci-rom/`, with `cleanroom-facts/s3/86c764-rom.md`) with the shared includes of
 `src/tools/common/`, **chip.inc with its whole `%ifdef CHIPVAR` block cut** (the condition "assembled
 without CHIPVAR" applied to the crossing copy; the driver-derived `chippart`/`chipvar` tables sit in
 that block), the clean emulator core (`src/emu/tests.py`, `vgaemu.py`, `monitor.py`, `codemap.py`,
 `rom_test.py`) **without the dirty-*.py files**, the tracked public sources of
 `standards/` and `datasheets/`, the cleared units of the rule files (see "The clearance table"
-below), and the process docs (`docs/cleanroom-facts/s3/clean-room.md`, this file, `readings.md`, `primary-extracts/`). It then writes a Makefile into DIR (`make tools`,
+below), and the process docs (`cleanroom-facts/common/clean-room.md`, this file, `readings.md`, `primary-extracts/`). It then writes a Makefile into DIR (`make tools`,
 `make check ROM=...`, `make vbios-86c775-test`) and runs the leak gate over every exported file we authored: the
 LEAK-REVIEW.md step-1 name and offset searches plus patterns for driver-INF
 material and BIOS-image offsets, failing the export on any hit not in the gate's documented
@@ -323,7 +323,7 @@ the branch commit `2a1bbcc` was named first). The export fails when a named comm
 of the commit it exports.
 
 ```clearance
-file: docs/cleanroom-facts/s3/chip-rules.md
+file: docs/chip-rules.md
 commit: c6c35b3ec17d8555c8a884af4db69cc846f4a870
 record: "Release delta review - v1.0.6 - 2026-11-20"
 ids: T64-ID-1 VP-ID-1 T64-PCI-1 PLL-1 PLL-2 CLK-1 CLK-2 CLK-3 CLK-6 MEM-1 T64-PLL-1 T64-CLK-1
@@ -335,7 +335,7 @@ section: Documents
 section: Interface between the PC and the card
 allow-cite: V2-CLK-1 V2-PLL-1 VP-MEM-5 VP-MEM-2 T64-MEM-4
 
-file: docs/cleanroom-facts/s3/bios-rules.md
+file: docs/bios-rules.md
 commit: c6c35b3ec17d8555c8a884af4db69cc846f4a870
 record: "Release delta review - v1.0.6 - 2026-11-20"
 ids: MODE-1 MODE-2 MODE-3 MODE-4 MODE-5 MODE-6 MODE-7 MODE-8 MODE-9 MODE-10 MODE-11 MODE-12
@@ -400,7 +400,7 @@ section: AH=1Ch: save/restore video state
 section: Fonts, alternate select and state (AH=11h, 12h, 1Ah, 1Bh, 1Ch) > Open questions
 section: Fonts, alternate select and state (AH=11h, 12h, 1Ah, 1Bh, 1Ch) > Sources disagree
 
-file: docs/cleanroom-facts/s3/cleanroom/spec-a-post.md
+file: docs/cleanroom/spec-a-post.md
 commit: c6c35b3ec17d8555c8a884af4db69cc846f4a870
 record: "Release delta review - v1.0.6 - 2026-11-20"
 ids: POST-1 POST-2 POST-3 POST-4 POST-5 POST-6 POST-7 POST-8 POST-9 POST-10 POST-11 POST-12
@@ -424,7 +424,7 @@ hold: Open questions #2
 hold: Open questions #11
 
 # the reviewer's exact rewrites A-D1 and A-D2 (questions 12 and 13), cleared at the applying commit (LR-4)
-file: docs/cleanroom-facts/s3/cleanroom/spec-a-post.md
+file: docs/cleanroom/spec-a-post.md
 commit: aefcfd4b276af5484e323cb1e442df22e5450255
 record: "Independent delta review - 2026-11-18"
 section: Open questions
@@ -432,7 +432,7 @@ hold: Open questions #1
 hold: Open questions #2
 hold: Open questions #11
 
-file: docs/cleanroom-facts/s3/cleanroom/spec-b-modeset.md
+file: docs/cleanroom/spec-b-modeset.md
 commit: c6c35b3ec17d8555c8a884af4db69cc846f4a870
 record: "Release delta review - v1.0.6 - 2026-11-20"
 ids: MODE-101 MODE-103 MODE-104 MODE-105 MODE-106 MODE-107 MODE-108 MODE-109 MODE-110 MODE-111 MODE-112 MODE-113
@@ -455,12 +455,12 @@ hold: Open questions #15
 allow-cite: V2-REG-6
 
 # the reviewer's exact MODE-151 table header, cleared at the applying commit (LR-4)
-file: docs/cleanroom-facts/s3/cleanroom/spec-b-modeset.md
+file: docs/cleanroom/spec-b-modeset.md
 commit: aefcfd4b276af5484e323cb1e442df22e5450255
 record: "Independent delta review - 2026-11-18"
 ids: MODE-151
 
-file: docs/cleanroom-facts/s3/cleanroom/spec-c-vbe.md
+file: docs/cleanroom/spec-c-vbe.md
 commit: c6c35b3ec17d8555c8a884af4db69cc846f4a870
 record: "Release delta review - v1.0.6 - 2026-11-20"
 ids: VBE-1 VBE-2 VBE-3 VBE-4 VBE-5 VBE-6 VBE-10 VBE-11 VBE-12 VBE-20 VBE-21 VBE-22
@@ -486,7 +486,7 @@ hold: Open questions #13
 hold: Open questions #14
 hold: Open questions #15
 
-file: docs/cleanroom-facts/s3/cleanroom/milestone-calls.md
+file: docs/cleanroom/milestone-calls.md
 commit: c6c35b3ec17d8555c8a884af4db69cc846f4a870
 record: "Release delta review - v1.0.6 - 2026-11-20"
 section: The INT 10h calls of the milestone programs (card record of 2 November 2026)
@@ -561,7 +561,7 @@ files: src/tools/validate/validate.asm
   src/emu/rom_test.py
   src/poc-pci-rom/hello.asm
   src/poc-pci-rom/build.py
-  docs/cleanroom-facts/s3/86c764-rom.md
+  docs/poc-rom.md
 ```
 
 
@@ -603,7 +603,7 @@ files: src/tools/validate/validate.asm
 2. **Apply the review's exact rewrites and cuts** - done on 17 November 2026 (#204). See "The
    rewrites as applied" below for which rows carry the reviewer's text verbatim and which the author
    wrote. Dirty material moved out of the crossing files: the driver identification rows to
-   `docs/chip-rules-dirty.md`, "The run" to milestone-run.md;
+   `docs-s3/chip-rules-dirty.md`, "The run" to milestone-run.md;
    the out-of-scope rows of parts B and C to a "Later milestones" section at the end of each file
    (not reviewed, does not cross).
 3. **A delta leak review** of the rows the author rewrote, and of rows never reviewed, against

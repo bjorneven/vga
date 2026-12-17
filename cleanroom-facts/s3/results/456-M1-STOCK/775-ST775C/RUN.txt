@@ -1,0 +1,7 @@
+Date: 15 December 2026 (the run file as received from the owner on that day)
+Card: ST775C rev C (86C775, PCI 5333:8901)
+Memory: 1 MB 1-cycle EDO
+BIOS: the board's own BIOS, not the clean ROM
+Monitor: not recorded
+PC: AMD K6-2 (VIDSPEED's header reads 80486 on this PC)
+Command: VIDSPEED, output saved as S_ST765.SPD

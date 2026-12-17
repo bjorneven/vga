@@ -6,7 +6,7 @@ description: Use when running the clean ROM (build/video/rein/86c765_m55.vbi on 
 # Running the clean ROM in 86Box
 
 This skill runs the clean ROM in 86Box. Read the clean-room conditions first (86BOX-HOST in
-[cleanroom-facts/s3/clean-room.md](../../../cleanroom-facts/s3/clean-room.md)): 86Box runs with no
+[cleanroom-facts/common/clean-room.md](../../../cleanroom-facts/common/clean-room.md)): 86Box runs with no
 video ROM but the clean ROM, on a board without onboard video, and the system BIOS is only run, never read, disassembled or compared.
 
 `rein86.py` (next to this file) does the steps. Run it from the repository root:
@@ -203,7 +203,7 @@ Reading INT 10h information from 86Box (the INT 10h, 1Fh, 43h and 6Dh vectors, t
 area's video fields, traces of INT 10h calls, registers and memory around them) is allowed only
 while 86Box runs our clean ROM as the video ROM. It is not allowed if a vendor video ROM is
 loaded by 86Box: that is observing the vendor's ROM (dirty-side work, 86BOX-HOST in
-[cleanroom-facts/s3/clean-room.md](../../../cleanroom-facts/s3/clean-room.md)).
+[cleanroom-facts/common/clean-room.md](../../../cleanroom-facts/common/clean-room.md)).
 
 `python3 $S int10` reads it the allowed way: it runs `check` again, makes sure the running
 machine's card is the scratch VM's (`s3_trio64vplus_pci` or `s3_trio64_pci`), runs `verify` (C0000h is the clean ROM), and only then reads

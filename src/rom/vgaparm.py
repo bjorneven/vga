@@ -51,9 +51,9 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FERRARO = os.path.join(HERE, '../../cleanroom-facts/s3/cleanroom/primary-extracts/'
+FERRARO = os.path.join(HERE, '../../cleanroom-facts/common/cleanroom/primary-extracts/'
                        'ferraro-table-8-14-color-register-defaults.md')
-FERRARO_9_6 = os.path.join(HERE, '../../cleanroom-facts/s3/cleanroom/primary-extracts/'
+FERRARO_9_6 = os.path.join(HERE, '../../cleanroom-facts/common/cleanroom/primary-extracts/'
                            'ferraro-table-9-6-control-register-initial-values.md')
 VGAREF = os.path.join(HERE, '../tools/validate/vgaref.inc')
 OUT = os.path.join(HERE, 'vga', 'tables', 'vgaparm.inc')

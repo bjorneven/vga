@@ -20,7 +20,7 @@ In short:
 
 VBE 1.2 section 6.3 recommends the standard output functions in VESA modes, but does not require
 them. A mode that reports ModeAttributes D2 = 1 must support all of them (VBE-31 in
-[spec-c-vbe.md](../cleanroom-facts/s3/cleanroom/spec-c-vbe.md)), so a mode gets all of them or none.
+[spec-c-vbe.md](../cleanroom-facts/common/cleanroom/spec-c-vbe.md)), so a mode gets all of them or none.
 When the survey started, the ROM had them in 102h only.
 
 ## Method

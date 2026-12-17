@@ -4,8 +4,8 @@ DOS tools for testing the project's video BIOS on real hardware. [cleanroom.md](
 describes the clean-room distribution: its contents and what each tool does.
 
 To link the code to the documentation, there are Rule IDs in the source comments, such as `BDA-13`, `MODE-14`, `T64-REG-1` or `CONV-8`, name facts
-in [cleanroom-facts/s3/](cleanroom-facts/s3/) (`bios-rules.md`,
-`chip-rules.md` and the specs in `cleanroom/`). Each rule there cites its public source.
+in [cleanroom-facts/common/](cleanroom-facts/common/) (`bios-rules.md` and the general rules of the specs
+in `cleanroom/`) and [cleanroom-facts/s3/](cleanroom-facts/s3/) (`chip-rules.md` and the S3 rules of the specs). Each rule there cites its public source.
 
 ## Building the tools
 
