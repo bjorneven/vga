@@ -58,7 +58,7 @@ Trio64-family chip.
 Open an [issue](https://github.com/reinvga/vga/issues/new) titled `Board profile: <card name>` and
 attach the text files. A photo of the card, with the memory chips' markings readable, helps us check
 the DRAM part. Also say whether the card works normally with its own BIOS (any picture faults, in
-which modes), and which ROM it ran: its own, or ours and which version.
+which modes). The profile itself records which ROM ran (`bios=ours` or `bios=vendor`).
 
 ### What PROFILER reads, and what it doesn't
 
@@ -70,8 +70,8 @@ anywhere: you decide what to attach. A profile holds:
 - the chip's strapping registers (CR36, CR37, CR68);
 - the amount and type of video memory;
 - the memory clock the BIOS set;
-- whether the video ROM is ours. It contains nothing of any other ROM: no text from it and no
-  checksum.
+- whether the video ROM is ours (`bios=`). It contains nothing of any other ROM: no text from it
+  and no checksum.
 
 Every line is `key=value`, in a format a program can read. [tools.md](tools.md), "PROFILER", lists
 every key.

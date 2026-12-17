@@ -39,7 +39,8 @@ taken, a vendor's strings and sets of choices may not):
   BIOS may write them);
 - the memory clock (SR10/SR11) is one observation per board, weighed with the DRAM part's data sheet
   and S3_MCLK /T, never a vendor's table of clocks;
-- no vendor ROM content: PROFILER prints no text or CRC of a ROM that is not ours.
+- no vendor ROM content: PROFILER prints no text, CRC or byte sum of a ROM that is not ours, and its
+  `bios=` line says whether the profile was made with our ROM or the card's own.
 
 The exception covers PROFILER's profile alone. Every other tool's output, and anything else read with
 the vendor ROM in the card, stays dirty-side material as above.

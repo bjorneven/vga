@@ -29,12 +29,13 @@ Tests
       gaps over 0.5 MHz (71039 to 71590 to 72186 kHz, #437) to the highest pair at or below the
       cap as its last step, names a recommended maximum and puts the clock found at the start back. SR08, CR38 and CR39 as found after each
   tool.profiler.run
-      PROFILER.COM (issue #413): every line key=value, first profiler=, last end=1, the two
-      questions on stderr; each value against the model (card_name and dram, chip code, PCI
-      IDs, CR2D-CR30, CR6F on the V2 only, CR36/CR37/CR68, the memory, SR10/SR11 and the clock,
-      the ROM's size, sum, CRC-32 and build line); typed answers; the CRTC and sequencer
-      registers and indexes as found. A ROM without our build line: rom.ours=0, no rom.crc or
-      rom.id; no AA55: rom.size and rom.sum none. No chip: exit 1, chip=NONE. /H, /X
+      PROFILER.COM (issue #413): every line key=value, first profiler=, then format=1 and bios=,
+      last end=1, the two questions on stderr; each value against the model (bios=ours,
+      card_name and dram, chip code, PCI IDs, CR2D-CR30, CR6F on the V2 only, CR36/CR37/CR68
+      and their .boot none (#436), the memory, SR10/SR11 and the clock, the ROM's size, sum,
+      CRC-32 and build line); typed answers; the CRTC and sequencer registers and indexes as
+      found. A ROM without our build line: bios=vendor, rom.ours=0, no rom.sum, rom.crc or
+      rom.id; no AA55: bios=none, rom.size none. No chip: exit 1, chip=NONE. /H, /X
   tool.runtests_bat
       RUNTESTS.BAT read as text: every file it writes zipped and nothing else, the header
       names them, every DOS tool runs (RUNTESTS_NOT_RUN apart), VGALOG /M, /D, /U in turn,
@@ -301,7 +302,8 @@ def profile_run(c: Ctx, m: Machine, name: str, want_exit: int) -> dict[str, str]
     check(not bad, '%s: lines not key=value: %r' % (name, bad[:3]))
     keys = [l.split('=', 1)[0] for l in lines]
     check(len(set(keys)) == len(keys), '%s: a key twice: %s' % (name, keys))
-    check(keys[0] == 'profiler' and lines[-1] == 'end=1', '%s: first line %r, last %r' % (name, lines[0], lines[-1]))
+    check(keys[:3] == ['profiler', 'format', 'bios'] and lines[-1] == 'end=1',
+          '%s: first keys %r, last line %r' % (name, keys[:3], lines[-1]))
     err = bytes(r.stderr).decode('latin1')
     check(err.startswith('Card name ') and '\r\nDRAM part number ' in err and 'Card name' not in out,
           '%s: the questions not on stderr alone: stderr %r' % (name, err[:200]))
@@ -327,13 +329,13 @@ def profile_want(c: Ctx, m: Machine) -> dict[str, str]:
     size = rom[2] * 512
     sr10, sr11 = seq.get(0x10, 0), seq.get(0x11, 0)
     sub = m._pci_cfg(0x2C)
-    return {'format': '1', 'card_name': 'none', 'dram': 'none', 'chip': chip_code(), 'chip.name': CHIPS[Machine.chip]['name'],
+    return {'format': '1', 'bios': 'ours', 'card_name': 'none', 'dram': 'none', 'chip': chip_code(), 'chip.name': CHIPS[Machine.chip]['name'],
             'pci.bdf': '00:09.0', 'pci.id': '5333:%04X' % CHIPS[Machine.chip]['dev'], 'pci.rev': '%02X' % (m._pci_cfg(0x08) & 0xFF),
             'pci.subsys': '%04X:%04X' % (sub & 0xFFFF, sub >> 16),
             'cr2d': '%02X' % ids[0], 'cr2e': '%02X' % ids[1], 'cr2f': '%02X' % ids[2], 'cr30': '%02X' % ids[3],
             'cr6f': '%02X' % crtc.get(0x6F, 0) if Machine.chip == 'v2' else 'none',
-            'cr36': '%02X' % cr36, 'cr36.boot': 'none', 'cr37': '%02X' % crtc.get(0x37, 0),
-            'cr68': '%02X' % crtc.get(0x68, 0), 'mem.kb': str(m.vlim >> 10),
+            'cr36': '%02X' % cr36, 'cr36.boot': 'none', 'cr37': '%02X' % crtc.get(0x37, 0), 'cr37.boot': 'none',
+            'cr68': '%02X' % crtc.get(0x68, 0), 'cr68.boot': 'none', 'mem.kb': str(m.vlim >> 10),
             'mem.cr36.kb': str(sizes[cr36 >> 5] or 'reserved'), 'mem.type': types[(cr36 >> 2) & 3],
             'sr10': '%02X' % sr10, 'sr11': '%02X' % sr11, 'mclk.n': str(sr10 & 0x1F), 'mclk.r': str((sr10 >> 5) & 3),
             'mclk.m': str(sr11 & 0x7F), 'mclk.khz': str(mclk_khz(sr10, sr11)),
@@ -344,12 +346,14 @@ def profile_want(c: Ctx, m: Machine) -> dict[str, str]:
 def t_profiler(c: Ctx) -> str:
     """PROFILER.COM (issue #413): every line key=value (profile_run), each value against the model
     (profile_want): card_name and dram none when Enter alone answers, the chip code (as NEXTNAME's), the
-    PCI IDs, CR2D-CR30, CR6F on the Trio64V2 only (#267), CR36, CR37, CR68 as POST left them, the memory
+    PCI IDs, CR2D-CR30, CR6F on the Trio64V2 only (#267), CR36, CR37, CR68 as POST left them and their
+    .boot values none (#436), bios=ours, the memory
     by POST's size and CR36's codes (T64-MEM-5, VP-MEM-3, V2-MEM-2, UV-MEM-1), SR10/SR11 and the clock by
     the PLL formula, and the video ROM's size, sum, CRC-32 (zlib) and build line (rom_id); nothing
     changed. Typed answers: leading and trailing blanks dropped, Backspace, '=' refused. A ROM without
-    our build line stands for a vendor ROM: rom.ours=0 and no rom.crc or rom.id (no vendor ROM text or
-    CRC, owner 17 December 2026); with no AA55 at C000:0000 rom.size and rom.sum are none. With no chip
+    our build line stands for a vendor ROM: bios=vendor, rom.ours=0 and no rom.sum, rom.crc or rom.id
+    (no vendor ROM content, AGENTS.md, owner 17 December 2026); with no AA55 at C000:0000 bios=none and
+    rom.size none. With no chip
     found (a PCI device ID chipfind does not search) exit 1 and chip=NONE, the ROM lines still there.
     /H exits 0, an unknown option 1."""
     com = c.tool('PROFILER.COM')
@@ -370,13 +374,14 @@ def t_profiler(c: Ctx) -> str:
     m = c.machine()
     m.mu.mem_write(0xC0000 + b, b'Built')
     q = profile_run(c, m, 'PROFILER-NOTOURS', 0)
-    check(q['rom.ours'] == '0' and 'rom.crc' not in q and 'rom.id' not in q and q['rom.size'] == want['rom.size'],
-          'ROM without our build line: %s' % {k: v for k, v in q.items() if k.startswith('rom.')})
+    check(q['bios'] == 'vendor' and {k: v for k, v in q.items() if k.startswith('rom.')}
+          == {'rom.sig': 'AA55', 'rom.size': want['rom.size'], 'rom.ours': '0'},
+          'ROM without our build line: %s' % {k: v for k, v in q.items() if k == 'bios' or k.startswith('rom.')})
     m = c.machine()
     m.mu.mem_write(0xC0000, b'\x00\x00')
     q = profile_run(c, m, 'PROFILER-NOROM', 0)
-    check({k: v for k, v in q.items() if k.startswith('rom.')}
-          == {'rom.sig': '0000', 'rom.size': 'none', 'rom.sum': 'none', 'rom.ours': '0'}, 'no AA55 at C000:0000: %s' % q)
+    check(q['bios'] == 'none' and {k: v for k, v in q.items() if k.startswith('rom.')}
+          == {'rom.sig': '0000', 'rom.size': 'none', 'rom.ours': '0'}, 'no AA55 at C000:0000: %s' % q)
     dev = CHIPS[Machine.chip]['dev']
     CHIPS[Machine.chip]['dev'] = 0x1234
     try:
