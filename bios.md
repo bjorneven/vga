@@ -103,7 +103,7 @@ VI-941B as examples, is [getting-started.md](getting-started.md), "A ROM for you
 
 Bench boards: `make bench-roms` builds `build/bench/rom/<board>.vbi` from each test card's profile,
 `bench/boards/<board>.prf` (8.3 names; PROFILER's `key=value` format, [tools.md](tools.md)
-"PROFILER"). Every profile has the board's `cr36`, `cr37` and `cr68` as read; only the ECS VI-941B's
+"PROFILER"). Every profile has the board's `cr68` as read (profile format 2); only the ECS VI-941B's
 has `build.hardcode_cr68=1`, the CR68 workaround. Each profile's
 `build.mclk` is the clock its board runs: the owner's choice of 17 December 2026, each board's own
 BIOS clock from issue #422 (decision MCLK-RANGE: any clock of the data book range is ours to choose

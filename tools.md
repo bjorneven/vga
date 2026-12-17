@@ -27,8 +27,8 @@ in `cleanroom/`) and [fact-base/s3/](fact-base/s3/) (`chip-rules.md` and the S3 
 - `DDCREAD.COM`: reads a DDC2 monitor's EDID through the serial port register MMFF20 (Trio64V+,
   Trio64V2, Trio64UV+), without a BIOS call;
 - `S3_MCLK.COM`: shows, sets (/S) or tests (/T) the memory clock (SR10/SR11), with the memory size and type;
-- `PROFILER.COM`: the board profile (card name, DRAM part, chip, PCI IDs, strapping, memory, memory
-  clock) as `key=value` lines, for a user or tester to attach to an issue;
+- `PROFILER.COM`: the board profile (card name, DRAM part, chip, CR68, memory, memory clock) as
+  `key=value` lines, for a user or tester to attach to an issue;
 - `RUNTESTS.BAT`: runs `PROFILER /N` and the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and
   CGASHOW /R under VGALOG, with VGAREGS snapshots, then DDCREAD, and packs the logs into a new archive in `RESULTS`, named by NEXTNAME;
 - `ZIP.EXE`: Info-ZIP for DOS, which `RUNTESTS.BAT` packs the results with;
@@ -487,13 +487,14 @@ What a vendor BIOS left is observed, never copied (owner, 17 December 2026; the 
 [fact-base/common/clean-room.md](fact-base/common/clean-room.md): facts may be taken, a
 vendor's strings and sets of choices may not):
 
-- the PCI IDs, the chip ID registers and the memory type and size are facts of the board;
-- CR36 bits 4-0, CR37 and CR68 are read whatever ROM ran, but a vendor BIOS may write them (the
-  Trio64V+ boards' own BIOSes do not leave CR37 at the straps, STRAP-OBS), so they are used only for a
-  board known to leave its straps floating;
-- SR10/SR11 is the memory clock that BIOS chose: one observation per board, weighed with the DRAM
+- format 2 prints only what a build or a board decision uses (owner, 17 December 2026): no PCI IDs,
+  chip ID registers, CR36, CR37 or PLL values, and of the video ROM only whether it is ours;
+- the chip and the memory type and size are facts of the board;
+- CR68 is read whatever ROM ran, but a vendor BIOS may write it, so it is used only for a board known
+  to leave its straps floating (`build.hardcode_cr68`, issue #435);
+- `mclk.khz` is the memory clock that BIOS chose: one observation per board, weighed with the DRAM
   part's data sheet and `S3_MCLK /T`;
-- nothing of a vendor ROM's content is printed: `rom.sum`, `rom.crc` and `rom.id` only for our ROM;
+- nothing of a vendor ROM's content is printed: no text, CRC or byte sum;
 - `bios=` on the third line says which ROM ran. The exception for PROFILER in
   [AGENTS.md](AGENTS.md) covers a profile with `bios=vendor` alone; a board's build input (issue #435)
   is made only from a profile with `bios=ours`.
@@ -504,43 +505,28 @@ vendor's strings and sets of choices may not):
 | `/N [name]` | no questions: `card_name` is `name` (`unknown` without it), `dram` is `unknown` |
 | `/H`, `/?` | the help |
 
-Format 1: one `key=value` per line, keys in lower case with dots or `_`, register values in hex (two
+Format 2: one `key=value` per line, keys in lower case with dots or `_`, register values in hex (two
 digits per byte, no suffix), counts and clocks in decimal, `none` where a value is not available. The
-first line is `profiler=<version>`, the second `format=1`, the last `end=1` (a file without it was cut
+first line is `profiler=<version>`, the second `format=2`, the last `end=1` (a file without it was cut
 short). A reader skips keys it does not know; a change an old reader would misread gets a new format
-number.
+number. Format 1 (PROFILER 1.2.2 and before) also had `chip.name`, the `pci.` keys, `cr2d`-`cr30`,
+`cr6f`, `cr36`, `cr37`, `mem.cr36.kb`, `sr10`, `sr11`, `mclk.n`/`.r`/`.m` and `rom.sig`, `rom.size`,
+`rom.sum`, `rom.crc` and `rom.id`; a format 1 profile still builds (`build.py --board` skips them).
 
 | Key | Value |
 | --- | --- |
 | `profiler` | the tool version |
-| `format` | `1` |
+| `format` | `2` |
 | `bios` | the video ROM: `ours` (it holds our build line, as `rom.ours=1`), `vendor` (an option ROM without it) or `none` (no `AA55` at C000:0000) |
 | `date` | the DOS date the profile was taken (INT 21h AH=2Ah), `YYYY-MM-DD` |
 | `card_name` | the card's name as typed or given after `/N` (at most 40 characters, no `=`); `unknown` when none was given |
 | `dram` | the DRAM part number as typed; `unknown` when none was given (Enter alone, or `/N`) |
 | `chip` | the chip code, as NEXTNAME's (`764X`, `764P`, `764`, `765`, `775`, ...); `NONE` when no Trio64-family chip is found, and then the keys up to `mclk.khz` are left out |
-| `chip.name` | the chip's name (`Trio64V+`) |
-| `pci.bdf` | bus:device.function of the card, hex (`00:09.0`) |
-| `pci.id` | vendor:device (`5333:8811`) |
-| `pci.rev` | revision ID |
-| `pci.subsys` | subsystem vendor:subsystem ID, configuration register 2Ch (`0000:0000` before the Trio64V2) |
-| `cr2d`, `cr2e`, `cr2f`, `cr30` | the chip ID registers |
-| `cr6f` | CR6F on the Trio64V2; `none` on the others (a read upsets the Trio64V+, issue #267) |
-| `cr36` | CR36 as found: bits 7-5 the memory size the BIOS wrote (boards for an S3 BIOS need not strap them), bits 4-0 the strapping |
-| `cr37` | CR37 as found: the strapping unless the BIOS wrote it (our POST never does) |
-| `cr68` | CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the DRAM timing (our POST writes none of it; a board build may write bits 3-2, issue #435). With our standard ROM the strapped bits of `cr36` (bits 4-0), `cr37` and `cr68` are as read at power-on, so the profile keeps no power-on copy (issue #436) |
+| `cr68` | CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the DRAM timing (our POST writes none of it; a board build may write bits 3-2, issue #435). With our standard ROM its strapped bits are as read at power-on, so the profile keeps no power-on copy (issue #436) |
 | `mem.kb` | video memory by VBE 4F00h, in KB; `none` when 4F00h fails |
-| `mem.cr36.kb` | the size code in CR36 bits 7-5, in KB; `reserved` for a reserved code |
 | `mem.type` | CR36 bits 3-2 by chip: `fpm` (fast page), `edo` (Trio32/64), `edo1` (1-cycle EDO), `edo2` (2-cycle EDO), `sgram`, `reserved` |
-| `sr10`, `sr11` | the MCLK PLL as the BIOS loaded it |
-| `mclk.n`, `mclk.r`, `mclk.m` | its N, R and M, decimal |
-| `mclk.khz` | the memory clock, (14318 x (M + 2) / (N + 2)) >> R, as S3_MCLK and VALIDATE compute it |
-| `rom.sig` | the word at C000:0000 (`AA55` for an option ROM) |
-| `rom.size` | the ROM's size from its header (bytes); `none` without `AA55` |
-| `rom.ours` | `1` when the ROM holds our build line, else `0` |
-| `rom.sum` | our ROM only: its byte sum (`00` for a valid ROM) |
-| `rom.crc` | our ROM only: its CRC-32 (as zip; VALIDATE `/V`'s `CRC=`) |
-| `rom.id` | our ROM only: its build line (`reinVGA-0.9.26-1a2b3c4d`; VALIDATE `/V`'s `D:ENV VROMID=`) |
+| `mclk.khz` | the memory clock from the PLL as the BIOS loaded it (SR10/SR11), (14318 x (M + 2) / (N + 2)) >> R, as S3_MCLK and VALIDATE compute it |
+| `rom.ours` | `1` when the video ROM (`AA55` at C000:0000) holds our build line, else `0` |
 | `end` | `1` |
 
 Exit code 0, 1 when no Trio64-family chip is found or on an unknown option.
@@ -552,7 +538,7 @@ The test cards' profiles are kept in `bench/boards/<board>.prf` (8.3 names), the
 `make bench-roms` ([bios.md](bios.md), "How to build"). Each comes from a PROFILER run or from the
 results archive named by `source=` (a key PROFILER does not write; a reader skips it), with our ROM
 (`bios=ours`) or, on the 775 boards, the card's own (`bios=vendor`); a value no run shows is
-`unknown`. `cr36`, `cr37` and `cr68` are as read. Any profile builds with `make profile-rom
+`unknown`. `cr68` is as read. Any profile builds with `make profile-rom
 PROFILE=<file>`. The keys PROFILER never writes are the build's: `build.mclk` (MHz),
 `build.overclock=1` above 60 MHz, `build.mclk_skip=allow` for a clock from 55 to 57 MHz, which only
 the ECS VI-940's bench profile has (a project decision, [bios.md](bios.md)), and
@@ -750,8 +736,8 @@ The archive holds `VALIDATE.LOG`, `S3TESTS.LOG`, `VBESHOW.LOG`, `VGASHOW.LOG`, `
 `VGALOG2.BIN` (VBESHOW), `VGALOG3.BIN` (VGASHOW), `VGALOG4.BIN` (EGASHOW), `VGALOG5.BIN` (CGASHOW),
 `VGALOG6.BIN` (S3TESTS, which runs right after VALIDATE; the number is the next free one),
 `DDCREAD.LOG`, `S3_MCLK.LOG`, `PROFILE.TXT` and `CARD.TXT`. `PROFILE.TXT` identifies the run in one
-file a program can read: the date, the label, the chip, PCI and subsystem IDs, the memory, the memory
-clock and the ROM that ran (`rom.crc`, `rom.id`; issue #431). The `.DBG` files name the ROM too
+file a program can read: the date, the label, the chip, CR68, the memory, the memory clock and whether
+the ROM was ours (issue #431). The `.DBG` files name the ROM that ran
 (`D:ENV VROMID=` and the `CRC=` of the `D:ENV ... VROM=` record,
 [src/tools/common/vdebug.inc](src/tools/common/vdebug.inc)).
 
