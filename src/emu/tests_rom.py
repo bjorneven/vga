@@ -19,7 +19,7 @@ Tests
       what the Windows 98 SE S3 driver reads (issue #367): the mode list at 4F00h's
       VideoModePtr ends in FFFFh twice and its 200 bytes lie in the image (VBE-132); no
       text of 3 or more characters in the first 320 bytes but the PCIR structure and the
-      IBM mark at 1Eh (ROM-14; owner, 13 December 2026, Q-2026-12-13-1)
+      IBM mark at 1Eh (ROM-14; the mark allowed by ROM-9 and ROM-10, decision ROM-IBM)
   rom.image.mclk_build
       build.py --mclk (make MCLK=): the POST-23 examples 50, 54.9, 60, 69.8 and 70 MHz each
       build an image whose POST loads the SR10/SR11 of that table and signs on with the
@@ -88,9 +88,9 @@ Tests
   rom.post.warm_boot_state
       POST after a warm boot left the POST-36 registers dirty and the locks open:
       each row of spec A after it (POST-36b to y), the locks (POST-8), CR58 bits
-      7, 4, 3 = 0 (POST-13), 4AE8h = 0 (POST-31), MISC bit 3 = 0 during the MCLK
-      load (POST-26), no write to CR36 bits 4-0, CR37, CR68, CR6D and above
-      (POST-36z, CONV-11), INT 42h = the system BIOS's INT 10h, INT 6Dh = ours (TAB-30)
+      7, 4, 3 = 0 (POST-13; bit 7 POST-18), 4AE8h = 0 (POST-31), MISC bit 3 = 0
+      during the MCLK load (POST-26), no write to CR36 bits 4-0, CR37, CR68, CR6D
+      and above (POST-36z, POST-18, CONV-11), INT 42h = the system BIOS's INT 10h, INT 6Dh = ours (TAB-30)
   rom.post.board_3c3
       a board whose setup register is 3C3h (CR65 = 04h, the chip
       asleep until 3C3h bit 0 = 1; DSP-3364P, issue #58): POST adds
@@ -193,7 +193,8 @@ def t_driver_reads(c: RomCtx) -> str:
     words between the first and the second FFFFh as its mode list). ROM-14: the first 320 bytes name no
     board maker or board: no run of 3 or more printable characters there outside the PCI data
     structure (whose 'PCIR' and vendor ID 5333h read 'PCIR3S') but "IBM" at 1Eh, Ferraro Table 9.23's
-    mark (project choice, owner, 13 December 2026; Q-2026-12-13-1)."""
+    mark, which ROM-9 allows there and ROM-10 makes the one exception to "no BIOS vendor name" (decision
+    ROM-IBM, the answer to Q-2026-12-13-1)."""
     m, _ = c.hooked()
     m.mu.mem_write(0x30000, bytes(512))
     r = m.int10(0x4F00, es=0x3000)
@@ -744,9 +745,11 @@ def t_post_state(c: RomCtx) -> None:
     """POST after a warm boot that left every S3 register of spec A's POST-36 rows dirty, the locks
     open (SR08 = 06h, CR38 = 48h, CR39 = A5h, CR40 bit 0 = 1), CR58 bits 7, 4, 3 set, 4AE8h = 0031h
     and MISC with clock select 11b: after POST each row holds its value (POST-36b to y), the chip is
-    locked (POST-8), CR58 bits 7, 4, 3 = 0 (POST-13), 4AE8h = 0000h (POST-31); MISC bit 3 = 0 at
-    every SR10, SR11 and SR15 write of the MCLK load (POST-26); CR36 bits 4-0 written only as read,
-    and no write to CR37, CR68 or CR6D and above (POST-36z, CONV-11); INT 42h = the system BIOS's
+    locked (POST-8), CR58 bits 7, 4, 3 = 0 (POST-13; bit 7 a must of POST-18), 4AE8h = 0000h
+    (POST-31); MISC bit 3 = 0 at every SR10, SR11 and SR15 write of the MCLK load (POST-26); CR36
+    bits 4-0 written only as read, and no write to CR37, CR68 or CR6D and above (POST-36z, CONV-11;
+    POST-18 as changed by decision CR68-MAY forbids CR37 and CR68 bits 7-4 and 1-0, and allows bits
+    3-2 = 00b, which our images never write); INT 42h = the system BIOS's
     INT 10h handler before POST and INT 6Dh = the INT 10h entry (TAB-30)."""
     m = Recorder(c.rom)
     m.r['seq'].update(DIRTY_SR)

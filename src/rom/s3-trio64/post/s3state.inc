@@ -75,13 +75,14 @@ post_engine:
 ; 32-bit reads, and a dword read there stopped both project boards, decision MMIO-OLD), with
 ; CR40 bit 0 = 1; then CR53 = 00h (POST-50 (a)) and CR40 bit 0 = 0 again (engine_close). The
 ; register is never read, and no other streams register is written (POST-61).
-; Here, and in no mode set: project choice (issue #372) against MODE-153, which has every mode set
-; write it, and against POST-49, which has POST write neither MM81EC nor MMFF00 (should). ROM 0.9.18
-; wrote it in the mode set (#364); on the STB Powergraph 64 (1 MB) Windows 98 then locked hard at or
-; a second after the login, with the write first in the mode set and with it after CR67, CR54 and
+; Here, and in no mode set: POST-49 and MODE-153 as changed by decision VP-FIFO-5 (15 December
+; 2026, the answer to Q-2026-12-12-2): POST writes it once, and a mode set leaves it as POST or a
+; display driver left it (MODE-162). ROM 0.9.18 wrote it in the mode set (#364), as MODE-153 then
+; asked (decision VP-FIFO-4); on the STB Powergraph 64 (1 MB) Windows 98 then locked hard at or a
+; second after the login, with the write first in the mode set and with it after CR67, CR54 and
 ; CR60 alike, and logged in with the write at POST only (test images w365a, w365d, w365e, 13
-; December 2026). The Trio64V+ BIOSes of the MODE-153 evidence write it at POST too (MODE-153's
-; black-box observation). Asked back as Q-2026-12-12-2. On a chip that is not a Trio64V+
+; December 2026; issue #372), the evidence of VP-FIFO-5. None of MM81EC bits 15-18 (the timing
+; overrides) is set: the power-on value stays (decision MM81EC-OBS). On a chip that is not a Trio64V+
 ; (ext_chip_match, s3-trio64/post/chip.inc; the image may boot on a Trio64, which shares its PCI ID)
 ; nothing is written.
 ; In: the S3 registers unlocked (CR38 = 48h). Clobbers: AX, BL, CX, DX.

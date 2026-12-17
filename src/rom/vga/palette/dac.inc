@@ -114,7 +114,7 @@ dac_get_mask:
         mov [bp+CALLER_BL], al
         jmp int10_return
 
-; AL=1Bh (B101Bh-1, B101B-2, B101B-3, B10-11, B10-13, B10-14; Ferraro 11.11.7): CX entries
+; AL=1Bh (B101B-1, B101B-2, B101B-3, B10-11, B10-13, B10-14; Ferraro 11.11.7): CX entries
 ; from BL become grey, whether grey summing is on or not: each entry is read, summed (dac_grey)
 ; and written back, the screen off for the transfer.
 dac_grey_block:
