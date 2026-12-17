@@ -28,9 +28,9 @@
 %define HAS_3C3_WAKE     1      ; 3C3h = 01h after the unlock, whatever the chip answered (POST-46)
 %define HAS_EDO1         1      ; CR36 bits 3-2 = 00b is 1-cycle EDO (POST-47)
 %define HAS_4MB_EDO      1      ; 4 MB tried with either memory type (POST-48)
-%define HAS_STREAMS      1      ; the streams FIFO MM81EC = 00003000h (POST-49's power-on value)
-                                ;   written at POST, which POST-49 does not ask, instead of in
-                                ;   each mode set as MODE-153 asks (issue #372, Q-2026-12-12-2)
+%define HAS_STREAMS      1      ; the streams FIFO MM81EC = 00003000h (its power-on value)
+                                ;   written once at POST, and in no mode set (POST-49, MODE-153;
+                                ;   decision VP-FIFO-5, issue #372)
 %define HAS_FIFO_M_MCLK  1      ; the display FIFO M in MCLKs, one value in every mode (MODE-153)
 
 ; CR54 in the VGA modes (s3-trio64/mode/s3regs.inc): 30h, M = 6 MCLKs, the value of every mode on the

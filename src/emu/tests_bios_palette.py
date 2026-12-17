@@ -159,7 +159,7 @@ def palette_dac(m: Recorder) -> None:
     check(regs.get('pel') == 0x0F, 'AX=1018h BL=0Fh: PEL mask %02Xh' % regs.get('pel', 0xFF))
     same(0x1019, call(0x1019, 0x5500), (0x1019, 0x550F, 0, 0))
     call(0x1018, 0x00FF)
-    # AX=101Bh (B101Bh-1, B101B-2): (30 R + 59 G + 11 B + 50) / 100 within 1; entry 45h kept
+    # AX=101Bh (B101B-1, B101B-2): (30 R + 59 G + 11 B + 50) / 100 within 1; entry 45h kept
     rgbs = ([63, 0, 0], [0, 63, 0], [0, 0, 63], [10, 40, 20], [33, 33, 33])
     for i, rgb in enumerate(rgbs):
         m.dac[0x40 + i] = list(rgb)

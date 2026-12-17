@@ -249,8 +249,9 @@ section .text
         dw pcir                 ; 18h: offset of the PCI data structure
         times 4 db 0            ; 1Ah-1Dh
 ; The IBM mark at 1Eh (Ferraro 9.5.1, Table 9.23 "IBM Logo"): programs that test for an EGA or a
-; compatible read it there. Project choice (owner, 13 December 2026): ROM-9 prescribes no mark;
-; whether ROM-10 and ROM-14 allow it is asked in Q-2026-12-13-1.
+; compatible read it there. Allowed, not required (ROM-9 at 1Eh-20h; ROM-10 makes it the one exception
+; to "no BIOS vendor name": it names IBM as the compatibility mark, not as the ROM's maker; decision
+; ROM-IBM, 15 December 2026, the answer to Q-2026-12-13-1).
         db "IBM"                ; 1Eh-20h
         times 3 db 0            ; 21h-23h: pad to the DWORD-aligned PCIR
 

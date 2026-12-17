@@ -71,7 +71,7 @@ IMAGE_SIZE = 32 * 1024
 # that changes src/rom (build.py --bump, make rom-bump; src/rom/CLAUDE.md). The sign-on shows
 # "Version <VERSION>" and "Build reinVGA-<VERSION>-<short SHA of the last src/rom commit>", both
 # padded (ABC_FIELD, VERSION_FIELD); VALIDATE (VROMID) and VGALOG read the second.
-VERSION = "0.9.31"
+VERSION = "0.9.32"
 # the sign-on's version field, padded with trailing spaces to this many characters, so the banner
 # is as long, and POST makes as many INT 10h calls, whatever the version, the SHA and the "+"
 # (project choice: a NUL would end the string early and change the count again)
@@ -85,13 +85,14 @@ PAD_KB = 64
 # an overclock: up to 70 MHz (the ExpertColor DSP-3364P's board overclock, T64-MEM-7) only with
 # --overclock, never by default (POST-22). Nothing below 50 MHz is a project choice: POST-23 asks for
 # no particular clock in the data book range (10 to 60 MHz, MCLK-RANGE). The default of both
-# images is 50 MHz, 50.11 MHz by POST-23 (SR10/SR11 = 41h/28h), the default of every image before
+# images is 50 MHz, 50.11 MHz (SR10/SR11 = 41h/28h), POST-23's default input on every chip (decision
+# MCLK-50, 15 December 2026, the answer to Q-2026-12-13-2), the default of every image before
 # 2 December 2026. From then the default was 54.9 MHz, 54.89 MHz (41h/2Ch, owner decision MCLK-55,
 # below the 55-57 MHz range in which the data book asks for SR15 bit 7 with SRA bit 7 when linear
-# addressing is used, T64-MEM-4, VP-MEM-2). Owner decisions of 13 December 2026: at 54.89 MHz the
-# 1 MB STB Powergraph 64 showed thin black lines in windowed video under Windows 98 SE at 1024x768x8
-# (the secondary stream running dry), with every display FIFO M tried, so the 765 image went back to
-# 50 MHz (issue #378); the 764 image follows for the same reason (the 1 MB Trio64 cards streaked
+# addressing is used, T64-MEM-4, VP-MEM-2). Owner decisions of 13 December 2026, the evidence of
+# MCLK-50: at 54.89 MHz the 1 MB STB Powergraph 64 showed thin black lines in windowed video under
+# Windows 98 SE at 1024x768x8 (the secondary stream running dry), with every display FIFO M tried, so
+# the 765 image went back to 50 MHz (issue #378); the 764 image follows for the same reason (the 1 MB Trio64 cards streaked
 # in video playback at 54.89 MHz, issues #254, #284 and #305). Any MCLK of the range stays a build
 # option for either image (build.py --mclk). No MCLK from 55 to 57 MHz is ever loaded:
 # an input there is refused and mclk_pll never picks an output there (POST-23, decision MCLK-SKIP)

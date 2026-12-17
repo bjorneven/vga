@@ -230,7 +230,7 @@ vesa_write_pixel:
         jmp vesa_return
 
 ; ---------------------------------------------------------------------------
-; AH=0Dh (B0Dh-1, B0D-2): from i10_read_pixel. AL = the pixel at column CX, row DX: the byte at 8
+; AH=0Dh (B0D-1, B0D-2): from i10_read_pixel. AL = the pixel at column CX, row DX: the byte at 8
 ; bits a pixel; in a direct colour mode the first DAC entry whose pixel (vesa_pixel) equals its
 ; red, green and blue fields (the ModeInfoBlock's MaskSize and FieldPosition, VBE12 6.3; the
 ; reserved bits do not count), 00h when none does. AH comes back as given.

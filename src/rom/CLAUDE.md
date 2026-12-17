@@ -239,14 +239,15 @@ What the cards showed that the data book and the emulators do not; each comes wi
   in MCLKs, up to 63 (issue #293). Windows 98 under load with 30h: clean on the Hercules (2 MB);
   the STB (1 MB) is #308.
 - No mode set writes the Trio64V+ streams FIFO register MM81EC; POST writes it once
-  (`post_streams` in [s3-trio64/post/s3state.inc](s3-trio64/post/s3state.inc)). ROM 0.9.18 wrote it in every mode
-  set, as MODE-153 asks (#364): one 32-bit write of 00003000h through the A8000h MMIO window. On
+  (`post_streams` in [s3-trio64/post/s3state.inc](s3-trio64/post/s3state.inc)), as POST-49 and MODE-153 have it
+  since decision VP-FIFO-5 (15 December 2026, the answer to Q-2026-12-12-2). ROM 0.9.18 wrote it in every mode
+  set, as MODE-153 then asked (#364, decision VP-FIFO-4): one 32-bit write of 00003000h through the A8000h MMIO window. On
   the STB Powergraph 64 (1 MB) Windows 98 then locked hard at the login (keyboard dead), and a
   second after it with the write moved after CR67, CR54 and CR60 and the engine idle. With the
   write at POST only, or none, Windows logged in; the Hercules and the VI-940 never locked.
   DOS (RUNTESTS, the 4F10h tests) never showed it: only a mode set made under the Windows
   display driver does. Found with test images on the card (w365a-e on the share, 13 December
-  2026). Issue #372; asked back as Q-2026-12-12-2.
+  2026). Issue #372, the evidence of VP-FIFO-5.
 - POST restarts the pixel clock PLL. On the Hercules Terminator 64 (86C765) the DCLK PLL does not
   run after some power-ons, on every ROM up to 0.8.0: the picture stays black with sync, 3DAh does
   not change (VALIDATE measures 0.0 Hz in every mode), AR00-AR0F read 00h and the DAC reads 3Fh

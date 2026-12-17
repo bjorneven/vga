@@ -23,8 +23,9 @@ Tests
   chip.streams_kept
       (emulator only, Trio64V+/V2/UV+ models) the Streams Processor registers (#314, #364,
       #372): POST writes MM81EC = 00003000h by one 32-bit write through the A8000h window
-      with CR40 bit 0 = 1, and none of the others; AH=00h 03h, 12h, 13h and 4F02h 101h, 8111h,
-      8114h write and read none of them (a driver's MM81EC stays), CR53 = 00h after each;
+      with CR40 bit 0 = 1, and none of the others (POST-49, POST-61); AH=00h 03h, 12h, 13h and
+      4F02h 101h, 8111h, 8114h write and read none of them (a driver's MM81EC stays; MODE-153,
+      MODE-162, decision VP-FIFO-5), CR53 = 00h after each;
       on the Trio64 model the image never opens the window
 """
 from __future__ import annotations
@@ -172,9 +173,10 @@ def t_streams_kept(c: Ctx) -> str:
     """(emulator only) The Trio64V+ Streams Processor registers MM8180-MM81FC after POST and after the
     mode sets of DOS and of a display driver (issues #314, #364, #372). POST writes MM81EC = 00003000h,
     its power-on value, by one 32-bit write at 81ECh with CR53 = 10h (the A8000h window, VBE-111 (a))
-    and CR40 bit 0 = 1, and no other streams register (POST-61). No mode set writes any of them: ROM
-    0.9.18's write in every mode set (MODE-153) locked Windows 98 on the STB (#372), so a driver's
-    MM81EC stays. The model holds a pattern unlike any power-on value from before POST
+    and CR40 bit 0 = 1, and no other streams register (POST-49, POST-61). No mode set writes any of
+    them, so a driver's MM81EC stays (MODE-153, MODE-162, as changed by decision VP-FIFO-5, the answer
+    to Q-2026-12-12-2): ROM 0.9.18's write in every mode set, which MODE-153 asked before, locked
+    Windows 98 on the STB (#372). The model holds a pattern unlike any power-on value from before POST
     (attach_streams, which also sees writes and reads through the Trio64-type window), and before each
     mode set a driver's MM81EC. After AH=00h 03h, 12h, 13h, 4F02h 101h, 8111h, 8114h and AH=00h 03h
     again: every register as before, nothing written or read through the window, CR53 = 00h (POST-50
@@ -189,7 +191,7 @@ def t_streams_kept(c: Ctx) -> str:
     log = m.streams_win_log
     check(len(log) == 1 and log[0][:3] == (0x81EC, 4, 0x3000) and log[0][4] & 1 and log[0][5] == 0x10,
           'POST: the writes through the window (offset, size, value, SR01, CR40, CR53): %s, expected one 32-bit'
-          ' 00003000h at 81ECh with CR40 bit 0 = 1 and CR53 = 10h (POST-49, #372)' % log)
+          ' 00003000h at 81ECh with CR40 bit 0 = 1 and CR53 = 10h (POST-49, VP-FIFO-5)' % log)
     diff = ['MM%04X=%08X(%08X)' % (o, st[o], v) for o, v in want.items() if o != 0x81EC and st[o] != v]
     check(not diff and st[0x81EC] == 0x3000, 'after POST: MM81EC %08Xh, other registers changed: %s'
           % (st[0x81EC], ' '.join(diff[:4])))

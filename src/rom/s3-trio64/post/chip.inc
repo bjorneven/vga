@@ -22,8 +22,8 @@
 ;   post_engine    reset and idle the graphics engine, then close   (POST-30 to POST-33)
 ;                  its registers (engine_close, s3-trio64/hw/engine.inc)
 ;   post_s3_state  the S3 registers after POST                      (POST-36)
-;   post_streams   the Trio64V+ streams FIFO (HAS_STREAMS)          (POST-49's value; issue #372,
-;                  Q-2026-12-12-2)
+;   post_streams   the Trio64V+ streams FIFO (HAS_STREAMS)          (POST-49, MODE-153; decision
+;                  VP-FIFO-5, issue #372)
 ;                  the last three: s3-trio64/post/s3state.inc
 ; Then init fills the BIOS data (post_bda, POST-37), sets mode 03h and signs on
 ; (vga/post/signon.inc, with chip_signon_name and chip_signon below); chip_lock
@@ -71,7 +71,7 @@ chip_post:
         call post_engine        ; POST-30 to POST-33
         call post_s3_state      ; POST-36
 %if HAS_STREAMS
-        call post_streams       ; MM81EC = POST-49's value, at POST only (#372)
+        call post_streams       ; MM81EC = 00003000h, at POST only (POST-49, VP-FIFO-5)
 %endif
         ret
 
@@ -165,7 +165,8 @@ post_pci:
 ; ---------------------------------------------------------------------------
 ; post_linear: CR5A bits 6-0 = 0 (bit 7 mirrors BAR0 bit 23 and is kept; CR59 is not written);
 ; CR58 bits 7, 4, 3 = 0: no linear addressing, the strapped RAS timing, no VL-Bus delay
-; (POST-11, POST-13; T32/64 CR58, CR59, CR5A). With CF = 1 from post_pci (AX did not address
+; (POST-11, POST-13; T32/64 CR58, CR59, CR5A). Bit 7 = 0, no shortened RAS precharge, is a must of
+; POST-18 as changed by decision CR68-MAY (15 December 2026, the answer to Q-2026-12-14-3; MEM-2). With CF = 1 from post_pci (AX did not address
 ; our device) the base is unknown and CR5A stays as found (POST-1). Clobbers: AX, BL.
 ; ---------------------------------------------------------------------------
 post_linear:
@@ -178,15 +179,15 @@ post_linear:
 ; post_mclk: the memory clock (MCLK), loaded at every POST (POST-21 to POST-27; T32/64 9.1 "Clock
 ; Synthesis", 9.2 "Clock Reprogramming", SR10, SR11, SR15).
 ; MCLK = 14.31818 MHz x (M + 2) / ((N + 2) x 2^R) (PLL-1). The MCLK is a build input (POST-23):
-; build.py --mclk (make MCLK=, 50 to 70 MHz) computes the nearest PLL setting and passes it as
-; MCLK_SR10/MCLK_SR11. The default of both images, 41h/28h (N = 1, R = 2, M = 40), gives 50.11 MHz
-; (50 MHz asked; owner decisions of 13 December 2026: the 765 image for issue #378, windowed video
-; lines on the 1 MB Trio64V+ at the earlier 54.89 MHz, decision MCLK-55, and the 764 image for the
-; same reason, video playback streaks on the 1 MB Trio64 at 54.89 MHz). This departs from
-; POST-23's default of 54.89 MHz; asked back as Q-2026-12-13-2. It is under the data book's 60 MHz
-; maximum and below the 55-57 MHz range that no build loads (POST-23, decision MCLK-SKIP: the data
-; book asks for SR15 bit 7 there with SRA bit 7 and linear addressing, T64-MEM-4); above 60 MHz
-; is the project's optional board overclock (POST-22).
+; build.py --mclk (make MCLK=, 50 to 60 MHz) computes the nearest PLL setting and passes it as
+; MCLK_SR10/MCLK_SR11. The default of both images, 41h/28h (N = 1, R = 2, M = 40), gives 50.11 MHz,
+; POST-23's default input of 50 MHz (decision MCLK-50, 15 December 2026, the answer to
+; Q-2026-12-13-2; before it decision MCLK-55's 54.89 MHz): at 54.89 MHz the 1 MB boards of both
+; chips streaked in windowed video and video playback (issue #378 and the owner decisions of 13
+; December 2026). It is under the data book's 60 MHz maximum and below the 55-57 MHz range that no
+; build loads (POST-23, decision MCLK-SKIP: the data book asks for SR15 bit 7 there with SRA bit 7
+; and linear addressing, T64-MEM-4); above 60 MHz is an overclock, built only with --overclock
+; (POST-22, decision MCLK-RANGE).
 ;   1. a fixed VGA pixel clock is selected first (MISC bit 3 = 0: 25.175 or 28.322 MHz), so
 ;      the pixel clock stays above half the PCI clock while the MCLK changes (POST-26);
 ;   2. SR15 = 02h (POST-25);
