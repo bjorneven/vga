@@ -308,7 +308,9 @@ AX = 004Fh.
 
 - A 32 KB PCI option ROM, stored twice in a 64 KB file, so a board may map either half of its
   EEPROM. The VGA cards themselves have a 64KB EEPROM or EPROM from the factory, so this size fits them well.
-- The first 320 bytes hold no text but the PCI data structure's "PCIR" (spec A ROM-14): the Windows
+- The first 320 bytes hold no text but the PCI data structure's "PCIR" and the IBM mark "IBM" at 1Eh
+  (spec A ROM-14; the mark allowed by ROM-9 and ROM-10, decision ROM-IBM, and read as outside ROM-14,
+  IBM being no maker of these boards: owner, 17 December 2026, #415): the Windows
   98 SE S3 display driver searches them for board makers' names when Windows starts and sets the
   card up for that maker's boards on a match. Checked by `rom.image.driver_reads` (issue #367).
 

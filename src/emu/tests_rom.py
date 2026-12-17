@@ -19,7 +19,8 @@ Tests
       what the Windows 98 SE S3 driver reads (issue #367): the mode list at 4F00h's
       VideoModePtr ends in FFFFh twice and its 200 bytes lie in the image (VBE-132); no
       text of 3 or more characters in the first 320 bytes but the PCIR structure and the
-      IBM mark at 1Eh (ROM-14; the mark allowed by ROM-9 and ROM-10, decision ROM-IBM)
+      IBM mark at 1Eh (ROM-14; the mark allowed by ROM-9 and ROM-10, decision ROM-IBM,
+      and outside ROM-14 by the owner's reading, #415)
   rom.image.mclk_build
       build.py --mclk (make MCLK=): the POST-23 examples 50, 54.9, 60, 69.8 and 70 MHz each
       build an image whose POST loads the SR10/SR11 of that table and signs on with the
@@ -194,7 +195,8 @@ def t_driver_reads(c: RomCtx) -> str:
     board maker or board: no run of 3 or more printable characters there outside the PCI data
     structure (whose 'PCIR' and vendor ID 5333h read 'PCIR3S') but "IBM" at 1Eh, Ferraro Table 9.23's
     mark, which ROM-9 allows there and ROM-10 makes the one exception to "no BIOS vendor name" (decision
-    ROM-IBM, the answer to Q-2026-12-13-1)."""
+    ROM-IBM, the answer to Q-2026-12-13-1); ROM-14 is read as not covering it, IBM being no maker of
+    these boards (owner, 17 December 2026, #415)."""
     m, _ = c.hooked()
     m.mu.mem_write(0x30000, bytes(512))
     r = m.int10(0x4F00, es=0x3000)

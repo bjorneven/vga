@@ -251,7 +251,9 @@ section .text
 ; The IBM mark at 1Eh (Ferraro 9.5.1, Table 9.23 "IBM Logo"): programs that test for an EGA or a
 ; compatible read it there. Allowed, not required (ROM-9 at 1Eh-20h; ROM-10 makes it the one exception
 ; to "no BIOS vendor name": it names IBM as the compatibility mark, not as the ROM's maker; decision
-; ROM-IBM, 15 December 2026, the answer to Q-2026-12-13-1).
+; ROM-IBM, 15 December 2026, the answer to Q-2026-12-13-1). ROM-14 (no board maker or board name in
+; the first 320 bytes) is read as not covering it: IBM is not a maker of these boards (owner,
+; 17 December 2026, issue #415).
         db "IBM"                ; 1Eh-20h
         times 3 db 0            ; 21h-23h: pad to the DWORD-aligned PCIR
 
