@@ -1376,3 +1376,61 @@ Where it does, a POST-23 rule saying what the memory clock (and MM81EC) depends 
 board strapped or fitted another way; where it does not, POST-23 with a default by chip and memory
 size (and type) that the boards above play clean with.
 
+
+## Q-2026-12-17-1
+
+**Milestone:** later
+
+**Rules:** POST-36e, POST-50 (g), MODE-150, VBE-114, VBE-131, VP-DDC-2
+
+**Question:** On a Trio64V+ in LPB mode (CR6F bit 0 = 0), what may a program read in SRD bits 1-0
+after POST and after a mode set? POST-36e asks for SRD = 00h with the reason that enabling the
+feature connector forces the 32-bit PD bus of a 1 MB configuration (T32/64 7.1). V+ 7.1 and 12.5 give
+that restriction only for the Trio64-compatible connector (SRD bit 1 = 0); with the LPB connector
+(SRD bit 1 = 1) the chip "is not restricted to 32-bit PD bus operation" (12.5). Does POST-36e's 00h
+hold for the Trio64V+ in LPB mode, or may SRD bits 1-0 read 11b (or 10b) after POST and stay so through
+mode sets (MODE-150), as spec A open question 21 records for seven Trio64V+ BIOSes, the two project
+boards' own among them? If they may, what must a program find of DDC through MMFF20 outside 4F15h? The
+data books give PCI configurations serial port pins that the feature connector does not share, but on
+both project boards SRD bit 1 = 1 takes MMFF20's clock pin away (Observed).
+
+**Observed:** Card runs of 17 December 2026 with the clean ROM 0.9.33 (86c765_m50, 50.11 MHz), each
+board run twice from a cold boot: once as POST leaves it (SRD = 00h), once with SRD set to 03h by hand
+after boot (DEBUG: SR8 = 06h, SRD = 03h, SR8 = 00h); SR1C bits 1-0 = 00b in both. STB Powergraph 64
+(CR2F 41h, 1 MB 1-cycle EDO, CR36 = D2h) and Hercules Terminator 64 (CR2F 54h, 2 MB 1-cycle EDO,
+CR36 = 92h):
+- SRD read 03h before and after every tool, through all mode sets of VALIDATE, S3TESTS, VBESHOW (every
+  VESA mode the memory holds, 100h-117h, dot clocks below and above 37.5 MHz), VGASHOW, EGASHOW and
+  CGASHOW. SR1C, SRA, CR36, CR5C and CR68 read the same as with SRD = 00h, on the 2 MB board too.
+- The picture on the VGA connector was right in every mode on both boards (owner). VBESHOW's
+  measured timings, and VALIDATE's and S3TESTS's results, were the same as with SRD = 00h; 4F15h read
+  the EDID (VBE-131).
+- DDC through MMFF20 without 4F15h: on both boards, with SRD bit 1 = 1 (SRD = 03h or 02h) SCL (pin
+  205) stayed high while MMFF20 bit 0 was 0 (MMFF20 read 1Eh, 1Ah with SRD bit 1 = 0) and no device
+  answered at A0h. With SRD = 01h the STB read the EDID; on the Hercules SCL and SDA followed MMFF20 but
+  no device answered at A0h (pin 151, ENFEAT with SR1C bits 1-0 = 00b, is low with SRD bit 0 = 1;
+  VBE-114). Both read the EDID with SRD = 00h.
+- No VAFC device or scope was at hand: the connector's own signals were not measured.
+
+What the data books say about these pins, and where the boards differ from them:
+- V+ 12.6: "For PCI LPB configurations, SPCLK and SPD are not multiplexed"; they share pins 205 and 206
+  with ESYNC and BLANK only on VL-Bus. The V+ pin lists agree: on PCI, ESYNC is pin 183 and BLANK pin
+  191, on VL-Bus 205 and 206. Table 12-3 (the LPB connector on PCI) lists BLANK on 206, which matches
+  the VL-Bus table 12-2 and not the pin lists. The Trio64V2 book (a pin-compatible upgrade of the V+,
+  1.4) gives SPCLK 205, SPD 206 and BLANK 191 on the DX. With SRD bit 1 = 1 both boards behaved as if
+  pin 205 were ESYNC, an input.
+- The 37.5 MHz VAFC clock limit is in V+ table 4-15 (note 2), "Output from Feature Connector to
+  Trio64V+", for VCLK and VCLKI clocking pixel data in (Trio64V2 table 5-17 note 1 alike); table 4-14,
+  the output to the connector, gives no clock limit. V+ 12.5 states the limit in its paragraph on the
+  Trio64-compatible connector.
+
+**Tried:** V+ 7.1, 12.4 (pins 151 and 190 high at power-up on PCI), 12.5 (tables 12-1 to 12-3), 12.6,
+table 3-1 (ENFEAT: "This also enables all feature connector operations"), the pin lists, tables 4-14
+and 4-15, SRD, SR1C; Trio64V2 1.4, 2.3 (pin lists), 4.1 (SRD bit 1), tables 5-16 and 5-17; T32/64
+7.1, SRD; spec A POST-36e, POST-50 (g), open questions 15 and 21; spec B MODE-150; spec C VBE-114,
+VBE-131; chip rules VP-DDC-2.
+
+**Wanted:** a rule for SRD bits 1-0 on the Trio64V+ in LPB mode after POST and after a mode set:
+whether 11b (or 10b) is allowed, or confirmation that POST-36e's 00h holds there as well; if they may
+be set, whether a mode whose dot clock is above 37.5 MHz needs them cleared, and whether DDC through
+MMFF20 outside 4F15h may fail while they are set.
