@@ -1,9 +1,11 @@
 # Contributing
 
-Thank you for helping reinVGA. [README.md](README.md) says what the project is, and
-[getting-started.md](getting-started.md) is the path from a first look to a tested card.
+You can contribute by testing. We are looking for test data from cards with S3 Trio-family chips:
+the Trio32, Trio64, Trio64V+, Trio64V2 and Trio64UV+. Cards differ from board to board, and data
+from boards we don't have shows us how to support them. [README.md](README.md) says what the
+project is.
 
-You can help in three ways:
+There are two ways to test:
 
 - **Profile your card with PROFILER** (below). You don't need our ROM, an EEPROM programmer or any
   changes to your card: PROFILER runs with the card's own BIOS. It's the easiest way to help, and every
@@ -11,8 +13,6 @@ You can help in three ways:
 - **Test our ROM on your card**: put our ROM on a spare EEPROM, run RUNTESTS.BAT and open an issue
   with the results archive ([getting-started.md](getting-started.md), and "Your first test run" in
   [tools.md](tools.md)).
-- **Change the code or the documentation**: read [AGENTS.md](AGENTS.md) first. Its rules apply to
-  everyone, human or AI agent, and include the clean-room rules this project depends on.
 
 ## Profile your card with PROFILER
 
