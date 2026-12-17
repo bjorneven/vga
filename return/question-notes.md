@@ -164,7 +164,7 @@ Each answer has an issue of its own (owner, 17 December 2026).
 
 | Question | Rule | ROM |
 | --- | --- | --- |
-| Q-2026-11-25-4 | spec A open question 16 (MM81EC and MMFF00 after POST with the boards' own BIOSes, cold and warm; decision MM81EC-OBS) | meets POST-49; MMFF00 after a warm boot following the LPB still open (issue #424) |
+| Q-2026-11-25-4 | spec A open question 16 (MM81EC and MMFF00 after POST with the boards' own BIOSes, cold and warm; decision MM81EC-OBS) | meets POST-49; the MMFF00 warm-boot point closed by the clean side, as no driver of ours turns the LPB on (below, issue #424); question taken out |
 | Q-2026-12-12-2 | POST-49, MODE-153, MODE-162, POST-57 (decision VP-FIFO-5): MM81EC written once at POST, never in a mode set | meets it since #372; citations updated (issue #414, PR #429); question taken out |
 | Q-2026-12-13-1 | ROM-9, ROM-10 (decision ROM-IBM): "IBM" at 1Eh-20h allowed, not required | meets it; citations updated, ROM-14 not amended and read as not covering the mark (owner, issue #415, PR #429); question taken out |
 | Q-2026-12-13-2 | POST-23 (decision MCLK-50): the default 50 MHz on every chip | meets it since #378; citations updated (issue #416, PR #429); question taken out |
@@ -183,6 +183,16 @@ Besides the findings, the new POST-22 and POST-23 text (decision MCLK-RANGE) ask
 above the chip's 60 MHz, which the build now has (`--overclock`, #412, PR #428). The export also changes
 the tools: VALIDATE checks B0B-8 with a marker in 0040:0065h/0066h, and a new tool, MCLK.COM, shows,
 sets and tests the memory clock; both are ported, the tool as S3_MCLK.COM (issue #413, PR #426).
+
+The last open point of Q-2026-11-25-4, MMFF00 after a warm boot that followed a driver session with
+the LPB on, is closed on the clean side, with no dirty-side answer (owner, 17 December 2026; issue
+#424). On the STB Powergraph 64 with our ROM, Windows 98 SE's display driver plays windowed video
+through the Streams Processor (CR67 = 5Ch, the secondary stream window set, MM81EC = 0000A10Ch) with
+the LPB off: VGAREGS `/N` in a DOS box during playback read MMFF00 = 00000000h. After the restart
+S3TESTS `/G 765` passed every line, MM81EC back to 00003000h and MMFF00 = 00000000h (the `LPB as
+found` line, PR #440). So in the project's use nothing turns the LPB on, and POST-49 cannot be
+broken by a warm boot; what the chip does after a warm boot with the LPB on stays unknown. The
+question is taken out.
 
 ### 1. The full vgaref.inc, with the sequencer, attribute and graphics values (open, 22 November 2026)
 

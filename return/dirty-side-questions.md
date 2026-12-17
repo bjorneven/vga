@@ -523,51 +523,6 @@ Q-2026-11-25-2 (the 86C764X reads CR2F = 20h, the 86C764-P 02h: bit 6 is 0 on bo
 outside; and a rule giving the CR2E/CR2F test that identifies a Trio64V+ (upper nibble 4h, bit 6,
 or a list of revisions), with what a program must do with a revision the rule does not list.
 
-## Q-2026-11-25-4
-
-**Status:** answered in part (export 7851ace, 28 November 2026) by POST-45 to POST-50 in [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md) ("The Trio64V+ (86C765): milestone 7") and VP-SYS-1, VP-CLK-1, VP-CLK-2, VP-MEM-1, VP-MEM-3 to VP-MEM-5, VP-MEM-7, REG-2, ENG-1 in [chip-rules.md](../cleanroom-facts/s3/chip-rules.md). Since the cleanroom export 5bf2ef3 (12 December 2026): open question 15 (the black picture after POST on the LPB-strapped board) is answered by the owner with no dirty-side answer: a regression in this ROM, to be found by bisecting the clean ROM builds on the Hercules Terminator 64, a series of cold boots per build, best with that board as the only VGA card. Open question 16 is answered in part: MM81EC reads 00003000h after a warm boot as after a power-on (POST-49 holds); still open are MMFF00 after a warm boot and what MM81EC and MMFF00 read after POST with the boards' own BIOSes. Since the cleanroom export 89e28ec (17 December 2026) open question 16 records what MM81EC and MMFF00 read after POST with the boards' own BIOSes, the same after a cold and a warm boot (Hercules Terminator 64 0000B000h and 00000000h, STB Powergraph 64 0FF1B000h and 00000000h; decision MM81EC-OBS: the project ROM keeps the power-on MM81EC); still open is MMFF00 after a warm boot that followed a driver session with the LPB on. findings.md no longer flags POST-46 or POST-47.
-
-**Milestone:** later
-
-**Rules:** POST-2, POST-3, POST-9, POST-11, POST-14, POST-15, POST-16, POST-17, POST-21, POST-22,
-POST-23, POST-24, POST-25, POST-26, POST-27, POST-36, T64-PCI-1, T64-REG-1, T64-CLK-1, T64-PLL-1, T64-MEM-3, T64-MEM-5, T64-ENG-1
-
-**Question:** Which of the POST rules that rest on T32/T64-only chip rules hold unchanged on a
-Trio64V+, and what must a program read after POST where they differ? In particular: (1) the
-power-on MCLK and DCLK and the MCLK load sequence; (2) the unlock keys (CR38, CR39, SR08) and the
-PCI command and CR66 bit 7 order; (3) the memory type codes of CR36 bits 3-2 (00b 1-cycle EDO,
-10b 2-cycle EDO, 11b fast page on the V+, where 00b is reserved on the Trio64) and the sizing
-with SRA bit 6 for 4 MB; (4) the values POST must leave in the registers the Trio64 does not have
-or uses differently: SR1A-SR1C, CR67 bits 3-2 (Streams Processor mode), the LPB enable (MMFF00
-bit 0), CR54 bit 2 (the high bit of the 6-bit M parameter) and CR65; (5) what a program must read
-after POST, for the picture to show, in 3C3h (bit 0, video subsystem enable), SRD bits 1-0, SR18
-bit 5 and the LPB enable on a card strapped for LPB mode (CR6F bit 0 = 0); and whether a Trio64V+
-answers at 3C4h/3C5h and 3D4h/3D5h while 3C3h bit 0 is still 0.
-
-**Observed:** In the emulator's Trio64V+ model the clean ROM's POST runs the Trio64 rules
-unchanged, leaves CR67 = 00h (POST-36), finds 2 MB, and its sign-on shows no memory type for CR36
-bits 3-2 = 00b, which it reads as the Trio64's reserved code.
-First card run, 28 November 2026 (issue #182): a Hercules Terminator 64, CR2D-CR30 = 88h 11h 54h
-E1h, CR36 = 92h (2 MB, 1-cycle EDO), CR37 = FFh, CR68 = FFh, CR6F = 1Eh (bit 0 = 0, LPB mode),
-clean ROM 0.1.30. The system BIOS finds the card and runs the clean ROM, the monitor gets a
-signal, and VALIDATE, run blind, passes all 158 tests with the refresh rates of the 86C764X; but
-the picture stays black from POST on. With its own BIOS the same card, cable and
-monitor show a picture. After the clean ROM's POST: SR0D = 00h, SR18 = 00h, CR65 = 04h (as on
-the 86C764X), CR67 = 00h, DAC mask 3C6h = FFh; 3C3h and MMFF00 were not read. The clean ROM writes 3C3h = 01h
-only when the sequencer index does not read back after the 46E8h wake-up; one boot with 3C3h = 01h
-always written was also black, but the card was badly seated then, so it does not decide.
-
-**Tried:** V+ 13.1 (Chip Wakeup), 13.3, table 5-1 (CR36 strapping: bits 3-2 00b 1-cycle EDO,
-10b 2-cycle EDO, 11b fast page), section 7 (memory configurations, SRA bit 6 and pin 50), CR54,
-CR67, SR1C and the LPB register; chip-rules REG-1, REG-4, MEM-1, CLK-1, CLK-3, CLK-7 (which name
-the V+ already); spec A POST-6. For (5): V+ 16 (3C3h, SRD, SR18), 19 (CR65, CR6F), 12.5 (the
-feature connector: LPB and the Streams Processor must be off for the Trio64-type path), table 5-1
-(CR6F bit 0 strapping); none of them says which state shows the picture on an LPB-strapped card.
-
-**Wanted:** for each POST rule listed, "holds on the V+" or the V+ form of it, and the values a
-program must read after POST in 3C3h, SRD, SR18, SR1A-SR1C, CR67, CR54, CR65 and the LPB enable on
-a Trio64V+, for a card strapped for LPB mode (CR6F bit 0 = 0) and for Trio64-compatible mode.
-
 ## Q-2026-11-25-5
 
 **Status:** answered (export 7851ace, 28 November 2026) by MODE-153 in [spec-b-modeset.md](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md) (decision VP-FIFO), with VP-MEM-5, VP-MEM-7 and VP-CLK-2 in [chip-rules.md](../cleanroom-facts/s3/chip-rules.md): the mode set writes the Trio64 registers (CR54 bit 2 = 0, CR60 = FFh, CR3B as MODE-134) and leaves MM81EC as POST left it.
