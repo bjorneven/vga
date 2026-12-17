@@ -18,10 +18,10 @@ reference; this is the summary.
   unless the workflow is started by hand.
 - A pull request that changes only Markdown files (`*.md`) does not run it: no NASM build, no
   emulator suite. The filter is `on.pull_request.paths`: every file, then not `**.md`, then
-  `cleanroom-facts/**` again (the last matching pattern wins).
-- Markdown under [cleanroom-facts/](cleanroom-facts/) still runs it, because those files are inputs:
+  `fact-base/**` again (the last matching pattern wins).
+- Markdown under [fact-base/](fact-base/) still runs it, because those files are inputs:
   [src/rom/vgaparm.py](src/rom/vgaparm.py) builds the ROM's tables from the Ferraro table extracts in
-  `cleanroom-facts/common/cleanroom/primary-extracts/`, and [src/emu/rom_test.py](src/emu/rom_test.py)
+  `fact-base/common/cleanroom/primary-extracts/`, and [src/emu/rom_test.py](src/emu/rom_test.py)
   and [src/emu/tests.py](src/emu/tests.py) check against them.
 - For a pull request, the filter looks at every file the pull request changes, so a pull request
   with one code change and many Markdown changes runs it.

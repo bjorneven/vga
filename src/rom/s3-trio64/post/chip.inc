@@ -34,8 +34,8 @@
 ; several. PCI 2.3 section 6.3 says how the system BIOS finds and calls the ROM; the chip's data
 ; book says how to bring the chip up (T32/64 section 11; memory section 7; clocks section 9);
 ; the IBM BIOS Interface Technical Reference and RBIL say which BIOS data and vectors a VGA BIOS
-; must leave behind (Ferraro 9.3 for an overview). Spec A (cleanroom-facts/common/cleanroom/
-; spec-a-post.md, the general rules, and cleanroom-facts/s3/cleanroom/spec-a-post.md, the S3 ones)
+; must leave behind (Ferraro 9.3 for an overview). Spec A (fact-base/common/cleanroom/
+; spec-a-post.md, the general rules, and fact-base/s3/cleanroom/spec-a-post.md, the S3 ones)
 ; collects all of them as rules with their sources.
 
 ; ---------------------------------------------------------------------------

@@ -392,7 +392,7 @@ def t_mode_rules(c: Ctx) -> str:
     return '%d mode sets, %d table entries' % (len(runs), len(TABLE_ENTRIES))
 
 
-TABLE_9_6 = os.path.join(REPO, 'cleanroom-facts/common/cleanroom/primary-extracts/'
+TABLE_9_6 = os.path.join(REPO, 'fact-base/common/cleanroom/primary-extracts/'
                          'ferraro-table-9-6-control-register-initial-values.md')
 
 

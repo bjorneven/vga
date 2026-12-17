@@ -73,7 +73,7 @@ CARD, CARD_BIOS = CARDS[DEFAULT_CARD]
 CARD_CODE = DEFAULT_CARD
 CARD_ROM = CARD_ROMS[DEFAULT_CARD]
 ROM = ROMS / CARD_ROM
-HOSTS = {"ninja", "k6bv3p_a"}  # host boards checked to have no onboard video (86BOX-HOST, cleanroom-facts/common/clean-room.md)
+HOSTS = {"ninja", "k6bv3p_a"}  # host boards checked to have no onboard video (86BOX-HOST, fact-base/common/clean-room.md)
 # Boards prepare can put in the scratch VM instead of the VM's own, with the [Machine] settings
 # they need. k6bv3p_a, the DFI K6BV3+ (rev. A+): VIA Apollo MVP3, Award BIOS, the nearest to the
 # owner's EPoX MVP3GM-2 test machine; checked 21 November 2026 in our fork's machine_table.c:

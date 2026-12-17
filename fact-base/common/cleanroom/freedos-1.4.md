@@ -1,6 +1,6 @@
 # FreeDOS 1.4: what it asks of the video BIOS
 
-The compatibility target of the clean ROM's milestone 6 ([`cleanroom-facts/common/clean-room.md`](../clean-room.md) "Decisions", "Scope", item 6, which
+The compatibility target of the clean ROM's milestone 6 ([`fact-base/common/clean-room.md`](../clean-room.md) "Decisions", "Scope", item 6, which
 gives the pass condition). From a reading of the
 FreeDOS 1.4 sources (GitLab group FreeDOS, tag `FreeDOS-v1.4` where it exists; the installer FDI and its
 language scripts from their default branches; EDIT's console code from its `unstable` branch, since the

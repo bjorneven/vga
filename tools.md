@@ -4,8 +4,8 @@ DOS tools for testing the project's video BIOS on real hardware. [cleanroom.md](
 describes the clean-room distribution: its contents and what each tool does.
 
 To link the code to the documentation, there are Rule IDs in the source comments, such as `BDA-13`, `MODE-14`, `T64-REG-1` or `CONV-8`, name facts
-in [cleanroom-facts/common/](cleanroom-facts/common/) (`bios-rules.md` and the general rules of the specs
-in `cleanroom/`) and [cleanroom-facts/s3/](cleanroom-facts/s3/) (`chip-rules.md` and the S3 rules of the specs). Each rule there cites its public source.
+in [fact-base/common/](fact-base/common/) (`bios-rules.md` and the general rules of the specs
+in `cleanroom/`) and [fact-base/s3/](fact-base/s3/) (`chip-rules.md` and the S3 rules of the specs). Each rule there cites its public source.
 
 ## Building the tools
 
@@ -484,7 +484,7 @@ RUNTESTS.BAT runs `PROFILER /N <label> > PROFILE.TXT` (issue #431), so every res
 the profile of the card and the ROM that ran.
 
 What a vendor BIOS left is observed, never copied (owner, 17 December 2026; the open-source rules of
-[cleanroom-facts/common/clean-room.md](cleanroom-facts/common/clean-room.md): facts may be taken, a
+[fact-base/common/clean-room.md](fact-base/common/clean-room.md): facts may be taken, a
 vendor's strings and sets of choices may not):
 
 - the PCI IDs, the chip ID registers and the memory type and size are facts of the board;

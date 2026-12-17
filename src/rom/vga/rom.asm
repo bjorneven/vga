@@ -8,12 +8,12 @@
 ; Provenance
 ; ===========================================================================================
 ; This ROM is written from scratch on the clean side of the project's clean room
-; (cleanroom-process.md, cleanroom-facts/common/clean-room.md). Its only inputs are:
-;   - the cleared behaviour specification in cleanroom-facts/common/ (the general rules) and
-;     cleanroom-facts/s3/ (those of the S3 Trio64 family), rules with IDs, each naming its public
+; (cleanroom-process.md, fact-base/common/clean-room.md). Its only inputs are:
+;   - the cleared behaviour specification in fact-base/common/ (the general rules) and
+;     fact-base/s3/ (those of the S3 Trio64 family), rules with IDs, each naming its public
 ;     source, and
 ;   - the public standards and data books the specification cites, ranked in
-;     cleanroom-facts/common/cleanroom/readings.md.
+;     fact-base/common/cleanroom/readings.md.
 ; It contains no code, tables, strings, labels, routine structure or comments of any vendor's
 ; video BIOS, and was not written from a disassembly or from any vendor's BIOS source material.
 ; Where it must match what programs expect of a VGA BIOS, the values come from public sources
@@ -23,20 +23,20 @@
 ;
 ; Every "why" in the comments points at its source, so a reader (or a leak reviewer) can check
 ; that each choice comes from the clean side. The citation forms:
-;   POST-n, CONV-n, ROM-n         spec A: cleanroom-facts/common/cleanroom/spec-a-post.md (the
-;                                 general rules) and cleanroom-facts/s3/cleanroom/spec-a-post.md
+;   POST-n, CONV-n, ROM-n         spec A: fact-base/common/cleanroom/spec-a-post.md (the
+;                                 general rules) and fact-base/s3/cleanroom/spec-a-post.md
 ;                                 (the S3 ones); each spec is split so, a rule ID lives in one half
-;   MODE-101 to MODE-162          spec B: cleanroom-facts/{common,s3}/cleanroom/spec-b-modeset.md
+;   MODE-101 to MODE-162          spec B: fact-base/{common,s3}/cleanroom/spec-b-modeset.md
 ;   MQ-n                          spec B's open questions (its section "Open questions")
-;   VBE-n, S3M-n, OEM-n           spec C: cleanroom-facts/{common,s3}/cleanroom/spec-c-vbe.md
+;   VBE-n, S3M-n, OEM-n           spec C: fact-base/{common,s3}/cleanroom/spec-c-vbe.md
 ;   Bxx-n (B00-, B0E-, B12.30-...), the standard VGA BIOS rules, one family per INT 10h function:
-;   MODE-1 to MODE-28, TAB-n,     cleanroom-facts/common/bios-rules.md
+;   MODE-1 to MODE-28, TAB-n,     fact-base/common/bios-rules.md
 ;   BDA-n
-;   T64-xxx-n, VP-xxx-n,          chip rules: cleanroom-facts/s3/chip-rules.md ("Conventions",
+;   T64-xxx-n, VP-xxx-n,          chip rules: fact-base/s3/chip-rules.md ("Conventions",
 ;   PLL-n, CLK-n, MEM-n,          IDs: T64- the Trio32/64 book, VP- the Trio64V+ book, no prefix
 ;   REG-n, ENG-n, PCI-IDS         more than one chip; PCI-IDS the pci.ids database, readings.md
 ;                                 row 2a)
-;   FD-n                          FreeDOS 1.4's needs: cleanroom-facts/common/cleanroom/freedos-1.4.md
+;   FD-n                          FreeDOS 1.4's needs: fact-base/common/cleanroom/freedos-1.4.md
 ;   decision X, A-n, M1-xxx       an owner decision, as the rule that cites it records it (spec A,
 ;                                 bios-rules); M1-xxx also cleanroom/milestone-calls.md
 ;   open question n               an open question of a rule file, named with its file and
@@ -46,13 +46,13 @@
 ;                                 Mar1995.pdf)
 ;   V+ n.n, V+ CRnn, V+ MMFFnn    S3 Trio64V+ data book DB018-A, July 1995, section or register
 ;                                 (datasheets/s3/pdf/DB018-A_Trio64V+_Integrated_Graphics_Video_
-;                                 Accelerator_Jul95.pdf; extract cleanroom-facts/s3/cleanroom/
+;                                 Accelerator_Jul95.pdf; extract fact-base/s3/cleanroom/
 ;                                 primary-extracts/trio64vplus-serial-port-and-mmio-window.md)
 ;   I2C n.n                       NXP UM10204, the I2C-bus specification, section or table
-;                                 (extract cleanroom-facts/common/cleanroom/primary-extracts/
+;                                 (extract fact-base/common/cleanroom/primary-extracts/
 ;                                 i2c-bus-standard-mode.md)
 ;   PCI 2.3 n.n                   PCI Local Bus Specification 2.3 (standards/pci/pci23.pdf;
-;                                 extract cleanroom-facts/common/cleanroom/primary-extracts/)
+;                                 extract fact-base/common/cleanroom/primary-extracts/)
 ;   Ferraro n.n                   R. F. Ferraro, Programmer's Guide to the EGA, VGA, and Super
 ;                                 VGA Cards, 3rd edition, 1994, section, table or figure
 ;   RBIL                          Ralf Brown's Interrupt List, release 61 (standards/rbil-all/):
@@ -73,7 +73,7 @@
 ;                                 row 11), the chip's file (S3.TXT), as spec B cites it (MODE-131)
 ;   V53C16256H, V53C16258H, ...   the DRAM data sheets of the parts fitted on the cards
 ;                                 (datasheets/dram/; POST-41)
-;   PoC notes                     cleanroom-facts/s3/86c764-rom.md, the allowlisted notes of the
+;   PoC notes                     fact-base/s3/86c764-rom.md, the allowlisted notes of the
 ;                                 project's first option ROM (the init call, the PIT, port 61h)
 ;   project choice                no public source settles it; the rule says why it was chosen
 ;   owner, date                   an owner's choice, recorded in the issue or the notes

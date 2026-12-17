@@ -30,7 +30,7 @@ selectors are "The clearance table" below.
 
 ## Cleared to cross, conditionally
 
-### cleanroom-facts/s3/chip-rules.md - 29 rule IDs and four prose sections
+### fact-base/s3/chip-rules.md - 29 rule IDs and four prose sections
 
 The 24 IDs of 7 November (cleared after the CH-1..CH-8 edits and cuts, applied by #204; the full
 record's "Independent part B and chip-rule second-reader review"), confirmed by the delta review of
@@ -62,7 +62,7 @@ counts and cross as such; the dirty-side run material does not cross. The delta 
 18 November 2026 confirmed those edits and cleared all seven sections, the introduction and the
 milestone-1 section of #311 included.
 
-### cleanroom-facts/common/bios-rules.md - all 325 rule IDs
+### fact-base/common/bios-rules.md - all 325 rule IDs
 
 Cleared by the delta review of 18 November 2026, with no held ID and no held question: every rule ID
 of the file, and the prose of the 33 sections its selectors name (the four repeated "Open questions"
@@ -175,7 +175,7 @@ the unimplemented 4F04h); questions 3, 5, 7 and 9 cross. The later-milestone IDs
   dirty-side first, only a copy meeting that condition crosses, after a fresh leak review like
   any other entry here.
 - **The PoC PCI option ROM** ([src/rom/s3trio64.asm](https://github.com/reinvga/bios/blob/main/src/rom/s3trio64.asm),
-  [build.py](https://github.com/reinvga/bios/blob/main/src/rom/build.py) and [cleanroom-facts/s3/86c764-rom.md](../../s3/86c764-rom.md); the clean emulator's
+  [build.py](https://github.com/reinvga/bios/blob/main/src/rom/build.py) and [fact-base/s3/86c764-rom.md](../../s3/86c764-rom.md); the clean emulator's
   `rom_test.py` runs it) - owner decision of 19 November 2026, cleared by the leak review of that day
   at commit `0712f4d` (review record "Leak review of the PoC option ROM - 2026-11-19"). A
   generic PCI option ROM with no VGA code, from PCI 2.3 section 6.3 (the primary extract), the
@@ -263,13 +263,13 @@ the unimplemented 4F04h); questions 3, 5, 7 and 9 cross. The later-milestone IDs
 The crossing copies of the allowlisted tools no longer exist only as a manual task:
 `make cleanroom-export DIR` (`src/cleanroom/cleanroom_export.py`, run by the CI job `cleanroom`) assembles
 them into DIR - the VALIDATE, VBESHOW, VGASHOW and DACDUMP sources and the PoC option ROM
-(`src/poc-pci-rom/`, with `cleanroom-facts/s3/86c764-rom.md`) with the shared includes of
+(`src/poc-pci-rom/`, with `fact-base/s3/86c764-rom.md`) with the shared includes of
 `src/tools/common/`, **chip.inc with its whole `%ifdef CHIPVAR` block cut** (the condition "assembled
 without CHIPVAR" applied to the crossing copy; the driver-derived `chippart`/`chipvar` tables sit in
 that block), the clean emulator core (`src/emu/tests.py`, `vgaemu.py`, `monitor.py`, `codemap.py`,
 `rom_test.py`) **without the dirty-*.py files**, the tracked public sources of
 `standards/` and `datasheets/`, the cleared units of the rule files (see "The clearance table"
-below), and the process docs (`cleanroom-facts/common/clean-room.md`, this file, `readings.md`, `primary-extracts/`). It then writes a Makefile into DIR (`make tools`,
+below), and the process docs (`fact-base/common/clean-room.md`, this file, `readings.md`, `primary-extracts/`). It then writes a Makefile into DIR (`make tools`,
 `make check ROM=...`, `make vbios-86c775-test`) and runs the leak gate over every exported file we authored: the
 LEAK-REVIEW.md step-1 name and offset searches plus patterns for driver-INF
 material and BIOS-image offsets, failing the export on any hit not in the gate's documented

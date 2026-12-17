@@ -47,7 +47,7 @@ separate session and the similarity check reduce that risk; they do not remove i
 ## Public documents for the clean side
 
 The reading order, and which guide outranks which, is
-[`cleanroom-facts/common/cleanroom/readings.md`](cleanroom/readings.md). Ralf Brown's Interrupt List outranks
+[`fact-base/common/cleanroom/readings.md`](cleanroom/readings.md). Ralf Brown's Interrupt List outranks
 Ferraro's book; both outrank VGADOC (6 November 2026).
 
 The clean side may read the IBM VGA references, the Trio64 data book, and the parts of the VESA
@@ -70,7 +70,7 @@ ROM header, the start-up call and the VGA palette snoop). DMT 1.0 Rev. 10 was th
 6 November 2026; it is read from its public copy now
 ([VESA-DMT-1.10.pdf](https://glenwing.github.io/docs/VESA-DMT-1.10.pdf)). Clean-room extracts of
 the pages the leak review needs are under
-[`cleanroom-facts/common/cleanroom/primary-extracts/`](cleanroom/primary-extracts/).
+[`fact-base/common/cleanroom/primary-extracts/`](cleanroom/primary-extracts/).
 
 Ralf Brown's Interrupt List (release 61) is in the repository since 8 November 2026
 ([`standards/rbil-all/`](../../standards/rbil-all/)): its notice permits use and redistribution in any way,
@@ -109,7 +109,7 @@ readings.md row 15). A link collection for that subject, not itself a standard, 
 https://grokipedia.com/page/VESA_Display_Power_Management_Signaling . Its sync table cites the
 X.Org extension: On both active, Standby horizontal inactive and vertical pulsed, Suspend horizontal
 pulsed and vertical inactive, Off both inactive. The reading order is
-[`cleanroom-facts/common/cleanroom/readings.md`](cleanroom/readings.md).
+[`fact-base/common/cleanroom/readings.md`](cleanroom/readings.md).
 
 ### The X11 project
 
@@ -141,10 +141,10 @@ and its emulator test keeps the `cleanroom` tag only while that holds.
 
 ## What we have
 
-- [`cleanroom-facts/common/bios-rules.md`](bios-rules.md): the rules for the standard functions (INT 10h AH=00h-1Ch, the BIOS data
+- [`fact-base/common/bios-rules.md`](bios-rules.md): the rules for the standard functions (INT 10h AH=00h-1Ch, the BIOS data
   area, the published tables) from public sources, with the open questions still to settle in the
   emulator: the start of item 1 below.
-- [`cleanroom-facts/s3/chip-rules.md`](../s3/chip-rules.md): the chip rules, from the data books and the PCI ID database
+- [`fact-base/s3/chip-rules.md`](../s3/chip-rules.md): the chip rules, from the data books and the PCI ID database
   (PCI-IDS, a public source since 10 November 2026) apart from the CR2F variant-name table taken from
   S3's drivers (marked *derived*; dirty-side only per the ID-INF decision): clock
   limits, memory timing, register meanings, each with its source.
@@ -158,9 +158,9 @@ and its emulator test keeps the `cleanroom` tag only while that holds.
 
 ## What is missing, in order of size
 
-The plan of 31 October 2026. Written since: item 1 in [`cleanroom-facts/common/bios-rules.md`](bios-rules.md) and parts A
+The plan of 31 October 2026. Written since: item 1 in [`fact-base/common/bios-rules.md`](bios-rules.md) and parts A
 and B, item 2 in part C, item 3 in part B, item 4 in part A, the monitor sense in part D ("The parts of
-the clean ROM" below, `cleanroom-facts/common/cleanroom/`); item 6 is closed. What is still open is
+the clean ROM" below, `fact-base/common/cleanroom/`); item 6 is closed. What is still open is
 tracked by the project owner.
 
 1. **A function-by-function interface specification.** For every INT 10h function and subfunction
@@ -185,7 +185,7 @@ tracked by the project owner.
    Owner decision: that source is **closed** for the project (Gil notice + generated
    tables; see `docs/cleanroom/asset-manifest.md`). The clean side
    downloads Gil's collection from its public origin itself and builds its own tables (owner decision
-   18 November 2026; origin and file hashes in [`cleanroom-facts/common/cleanroom/allowlist.md`](cleanroom/allowlist.md)
+   18 November 2026; origin and file hashes in [`fact-base/common/cleanroom/allowlist.md`](cleanroom/allowlist.md)
    "Public sources cleared to cross"); our `src/roms/fonts/` and `fonts.py` stay on the dirty side.
 7. **A card configuration table.** The values that differ from one card maker to the next (the
    MCLK, CR5C's General Output Port value, the timing bytes) as inputs of the build, like today's
@@ -280,7 +280,7 @@ how the decision was reached (`docs/clean-room-archive.md`, "Scope, base and lic
      passed or failed) and the VGALOG recording of the same boot. Only the text mode the boot leaves
      (03h, 80x25) is needed; the VESA text modes are outside this milestone. FreeDOS defects unrelated
      to the video BIOS do not add requirements to the clean ROM (M6-NOTOURS). What FreeDOS 1.4 asks of
-     the video BIOS is in `cleanroom-facts/common/cleanroom/freedos-1.4.md`.
+     the video BIOS is in `fact-base/common/cleanroom/freedos-1.4.md`.
   7. **Milestone 7: DDC (VBE 4F15h) with interrupts enabled between hardware accesses** (an idea from
      #117, opened 24 November 2026, M7-DDC). Reading a monitor's EDID must not stop BIOS timekeeping
      or lose serial input. The Trio64 has no DDC pins (the data book leaves the wiring to the board,
@@ -379,7 +379,7 @@ how the decision was reached (`docs/clean-room-archive.md`, "Scope, base and lic
 
   Milestone 3 needs only standard VGA: mode 13h and the DAC block load AX=1012h. Milestone 4 is the
   first that needs VBE: VESA mode 101h (640x480 in 256 colours, banked; recorded on a card on
-  2 November 2026, [`cleanroom-facts/common/cleanroom/milestone-calls.md`](cleanroom/milestone-calls.md)). It brings in part C (4F00h, 4F01h for 100h
+  2 November 2026, [`fact-base/common/cleanroom/milestone-calls.md`](cleanroom/milestone-calls.md)). It brings in part C (4F00h, 4F01h for 100h
   and 101h, 4F02h, the window function, which the program reaches without an INT 10h call) and part
   B's mode set for that one mode. Everything else stays outside the current scope: the S3 and VESA
   modes no milestone names, 132 columns and 50 lines, games other than milestone 8's, and Windows
@@ -404,7 +404,7 @@ how the decision was reached (`docs/clean-room-archive.md`, "Scope, base and lic
 - **Scope of the leak review:** a clean-room implementation of milestones 1-4 and 6-11 (milestone 5 is
   dropped). What has crossed so far covers milestones 1-4, the first milestone set for the clean side
   (decision of 15 November 2026, #200). The rules of milestone 6 are written but not reviewed, and
-  cross when a review clears them ([`cleanroom-facts/common/cleanroom/allowlist.md`](cleanroom/allowlist.md) "Not
+  cross when a review clears them ([`fact-base/common/cleanroom/allowlist.md`](cleanroom/allowlist.md) "Not
   cleared"); milestones 7 to 10 cross first as the pass conditions above, and their rules and
   contracts are written and reviewed as they are recorded (`docs/cleanroom/LEAK-REVIEW.md` "Scope of
   this review").
@@ -478,7 +478,7 @@ The clean implementers cannot:
 - Take a mode table format, a save area layout or an INT 10h dispatch scheme from these sources;
   IBM's public layouts are the source for those.
 - Take font data from any of them. The fonts come only from Gil's FNTCOL16 collection, fetched from
-  its public origin ([`cleanroom-facts/common/cleanroom/allowlist.md`](cleanroom/allowlist.md) "Public sources cleared to cross").
+  its public origin ([`fact-base/common/cleanroom/allowlist.md`](cleanroom/allowlist.md) "Public sources cleared to cross").
 
 This replaces the earlier "the emulator to read first" for DOSBox-X's `int10_vesa.cpp` and
 `int10_modes.cpp`: they implement the VBE and VGA functions, which makes them Group A. DOSBox-X's
@@ -526,8 +526,8 @@ VGATEST), or labelled as a project design choice; never as code, and never as a 
 ## The parts of the clean ROM
 
 What the clean ROM has to do besides the standard VGA functions (INT 10h AH=00h-1Ch,
-[`cleanroom-facts/common/bios-rules.md`](bios-rules.md)), numbered as the specifications cite them. Parts A, B and C of
-[`cleanroom-facts/common/cleanroom/`](cleanroom/) specify them (part D, the monitor sense, belonged to the dropped milestone 5 and does not cross); the milestones above decide which are needed when.
+[`fact-base/common/bios-rules.md`](bios-rules.md)), numbered as the specifications cite them. Parts A, B and C of
+[`fact-base/common/cleanroom/`](cleanroom/) specify them (part D, the monitor sense, belonged to the dropped milestone 5 and does not cross); the milestones above decide which are needed when.
 
 1. **Chip start-up at POST** (part A): the S3 register unlock and the lock left as found, the memory
    size, the memory clock, the PCI base, the enhanced mode set-up and the graphics engine reset. The

@@ -6,13 +6,13 @@
 ; between them every check VALIDATE had is still made (the table below).
 ;
 ; EVERY expectation in this tool comes from a public source or is pure observation: the chip data
-; books (cleanroom-facts/s3/chip-rules.md), the VESA VBE 2.0 specification, VESA DMT,
+; books (fact-base/s3/chip-rules.md), the VESA VBE 2.0 specification, VESA DMT,
 ; the PCI specification, or zero-error/observation checks. No expected value, tolerance, table or
 ; observation comes from a vendor BIOS image. The tolerances are project test choices, as VALIDATE's:
 ; a measured refresh within 2 % (at least 1 Hz) of the rate the CRTC and clock registers predict, a
 ; factor 2 either way a WARN (a doubled or halved scan), a measured 4F14h rate within 1.5 Hz. This
 ; tool IS allowed for the clean-room implementation team
-; (cleanroom-facts/common/cleanroom/allowlist.md). It runs on any ROM - a stock BIOS, a clean ROM or ours -
+; (fact-base/common/cleanroom/allowlist.md). It runs on any ROM - a stock BIOS, a clean ROM or ours -
 ; on every chip of the family (chipfind, src/tools/common/chip.inc); on a chip it does not classify no
 ; chip limit is judged.
 ;
@@ -171,7 +171,7 @@ mset_hook:
 ; bits a board wires to the VGA connector's DDC lines (pins 12 and 15). The data book gives the ports
 ; (T32/64 10.3, 10.4: a CR5C write strobes STWR and latches GOP bits 7-0 on GD7-0; with CR55 bit 2 = 1
 ; an I/O read of 3C8h strobes STRD and reads the GIP buffer) but leaves the bits to the board
-; (cleanroom-facts/s3/chip-rules.md T64-DDC-1). The probe toggles one GOP bit at a time around the value found, reads the
+; (fact-base/s3/chip-rules.md T64-DDC-1). The probe toggles one GOP bit at a time around the value found, reads the
 ; GIP at once after each write, after about 20 us, 1 ms and 10 ms more, and again after the restore,
 ; and logs the raw bytes; no verdict, no result line, nothing on stdout. A wired open-collector DDC
 ; line shows as a GIP bit that follows a GOP bit (driven low reads 0, released reads 1 through the
@@ -4462,7 +4462,7 @@ dschk:  call rdall
 .g6:    call regchk
         ret
 
-; Register rules after a VESA mode set (cleanroom-facts/s3/chip-rules.md), on [q_*] from rdall. Every chip:
+; Register rules after a VESA mode set (fact-base/s3/chip-rules.md), on [q_*] from rdall. Every chip:
 ;   FAIL 1000 SR15 bit 5 set ("This register must never be left set to 1", REG-1)
 ; Trio64V+, Trio64V2, Trio64UV+ (the chips with a Streams Processor):
 ;   FAIL 1000 CR66 bit 3 = 1 with bit 7 = 0: "illegal and causes a system hang" (Trio64UV+ update

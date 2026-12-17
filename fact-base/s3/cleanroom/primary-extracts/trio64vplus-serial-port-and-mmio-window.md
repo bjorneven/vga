@@ -7,7 +7,7 @@ Trio64-type MMIO window), BEE8H index E bit 9 (page 20-19), CR53 bits 5-3 (page 
 (page 19-16) and the Serial Port register MMFF20 (pages 22-9, 22-10). The Trio64V2/DX & GX book does
 not redefine any of these (its 4.1 changes CR6F bits 0 and 3 only, CR53 bits 4-3 only for the
 VL-Bus, and of BEE8H index E only the power-on default), so they hold on the Trio64V2 too
-([`cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) "Inheritance"). Used for chip-rules VP-DDC-1, V2-DDC-1
+([`fact-base/s3/chip-rules.md`](../../chip-rules.md) "Inheritance"). Used for chip-rules VP-DDC-1, V2-DDC-1
 and part C VBE-121 to VBE-127 (4F15h on the Trio64V2/DX, milestone 7), and for part B MODE-153 and
 part A open question 16 (MM81EC written through the window, never read there; the access widths of
 page 15-5 are given for the Enhanced command registers, not for MM81EC).

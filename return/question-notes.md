@@ -4,7 +4,7 @@ The background to the questions in [dirty-side-questions.md](dirty-side-question
 side found, the sources it checked against its own ROM source, and its plans while a question is
 open. These notes stay on the clean side: the return export carries the questions file only, and
 the questions file names no clean source and no design (RX-21 in
-[return-export.md](../cleanroom-facts/common/cleanroom/return-export.md)).
+[return-export.md](../fact-base/common/cleanroom/return-export.md)).
 
 The notes below are the questions file as it stood on 22 November 2026, before the questions were
 rewritten in the return export's format. Its question 1 became Q-2026-11-22-1 and Q-2026-11-22-2,
@@ -14,10 +14,10 @@ rule the answer became.
 ### Answers in the cleanroom export of 24 November 2026 (b88fe46)
 
 The export (dirty-side commit dd8ae74) answered every question but Q-2026-11-24-3 (the 132-column
-text timing), which stays open. The rules are in [bios-rules.md](../cleanroom-facts/common/bios-rules.md)
-and [spec-b-modeset.md](../cleanroom-facts/s3/cleanroom/spec-b-modeset.md); the dirty side's check of
+text timing), which stays open. The rules are in [bios-rules.md](../fact-base/common/bios-rules.md)
+and [spec-b-modeset.md](../fact-base/s3/cleanroom/spec-b-modeset.md); the dirty side's check of
 the ROM of the return export of 7c91c30 is in
-[findings.md](../cleanroom-facts/common/cleanroom/findings.md). The sections below keep their "open"
+[findings.md](../fact-base/common/cleanroom/findings.md). The sections below keep their "open"
 titles as the record of what was asked.
 
 | Question | Rule | ROM |
@@ -46,8 +46,8 @@ The export (dirty-side commit 101e717) answered every question from Q-2026-11-24
 Q-2026-11-25-1 (ROM-4, one image per EEPROM file; withdrawn by the owner on 28 November 2026, when
 the build went to ROM-4's two copies), and part of Q-2026-11-25-4
 (the black picture on the LPB-strapped Trio64V+ and the LPB registers after a warm boot, open
-questions 15 and 16 of [spec-a-post.md](../cleanroom-facts/s3/cleanroom/spec-a-post.md)). Its
-[findings.md](../cleanroom-facts/common/cleanroom/findings.md) is the dirty side's check of the ROM of
+questions 15 and 16 of [spec-a-post.md](../fact-base/s3/cleanroom/spec-a-post.md)). Its
+[findings.md](../fact-base/common/cleanroom/findings.md) is the dirty side's check of the ROM of
 6f49759. The ROM column is the clean side's reading of src/rom at 6f49759, with emulator runs.
 
 | Question | Rule | ROM |
@@ -84,7 +84,7 @@ The export (dirty-side commit 6e95a41) answered Q-2026-11-28-3, Q-2026-11-28-4, 
 Q-2026-12-01-3, Q-2026-12-01-4, Q-2026-12-02-1 and Q-2026-12-02-2, and Q-2026-11-29-2 in part (4 MB
 on a Trio64V2/DX and the BX of 4F15h BL = 00h stay open). Q-2026-11-29-1 (VBE 2.0) stays open: the
 export names a part E (`spec-e-vbe2.md`) and two primary extracts for it, but holds all three back.
-Its [findings.md](../cleanroom-facts/common/cleanroom/findings.md) is the dirty side's check of the ROM
+Its [findings.md](../fact-base/common/cleanroom/findings.md) is the dirty side's check of the ROM
 of fd847a9a, in the emulator and on the cards (bench run #411). The ROM column is the clean side's
 reading of src/rom at main 24332ad (ROM 0.9.4). The four questions whose rule the ROM meets are
 taken out of [dirty-side-questions.md](dirty-side-questions.md); their text stays in its history.
@@ -115,11 +115,11 @@ issue #282.
 ### Answers in the cleanroom export of 12 December 2026 (5bf2ef3)
 
 The export (dirty-side commit 6020022) answered Q-2026-11-29-1 (VBE 2.0: part E,
-[spec-e-vbe2.md](../cleanroom-facts/common/cleanroom/spec-e-vbe2.md), now crosses with its two primary extracts),
+[spec-e-vbe2.md](../fact-base/common/cleanroom/spec-e-vbe2.md), now crosses with its two primary extracts),
 Q-2026-12-05-1, Q-2026-12-05-2, Q-2026-12-06-1, Q-2026-12-07-1, Q-2026-12-10-1, Q-2026-12-10-2,
 Q-2026-12-10-3 and Q-2026-12-12-1. It also answered Q-2026-11-25-4 further: open question 15 of part A
 was answered by the owner, and open question 16 in part. Q-2026-11-29-2 gained black-box observations,
-and its two open points stay open. Its [findings.md](../cleanroom-facts/common/cleanroom/findings.md) is the dirty
+and its two open points stay open. Its [findings.md](../fact-base/common/cleanroom/findings.md) is the dirty
 side's check of the ROMs of cefce1d8, 4b2203f6 and ab80517f, in the emulator and on the cards (bench
 run #441). The ROM column is the clean side's reading of src/rom at main ab80517 (ROM 0.9.16). The six
 questions whose rules the ROM meets are taken out of
@@ -149,14 +149,14 @@ Besides the findings, the export's new rows VBE-132 (a second FFFFh after the mo
 ### Answers in the cleanroom export of 17 December 2026 (89e28ec)
 
 The export (dirty-side commit ed42d9e) splits every rule file into the general rules (`docs/`, here
-[cleanroom-facts/common/](../cleanroom-facts/common/)) and those of the S3 Trio64 family (`docs-s3/`,
-here [cleanroom-facts/s3/](../cleanroom-facts/s3/)); every rule keeps its ID. It answered
+[fact-base/common/](../fact-base/common/)) and those of the S3 Trio64 family (`docs-s3/`,
+here [fact-base/s3/](../fact-base/s3/)); every rule keeps its ID. It answered
 Q-2026-12-12-2, Q-2026-12-13-1, Q-2026-12-13-2, Q-2026-12-14-1, Q-2026-12-14-2, Q-2026-12-14-3,
 Q-2026-12-15-1, Q-2026-12-15-2 and Q-2026-12-15-3, Q-2026-12-13-3 in part, and Q-2026-11-25-4 further
-(open question 16 of [spec-a-post.md (S3)](../cleanroom-facts/s3/cleanroom/spec-a-post.md)). The
+(open question 16 of [spec-a-post.md (S3)](../fact-base/s3/cleanroom/spec-a-post.md)). The
 VIDSPEED logs of Q-2026-12-15-3 are in
-[cleanroom-facts/s3/results/456-M1-STOCK/](../cleanroom-facts/s3/results/456-M1-STOCK/). Its
-[findings.md](../cleanroom-facts/common/cleanroom/findings.md) is the dirty side's check of the two
+[fact-base/s3/results/456-M1-STOCK/](../fact-base/s3/results/456-M1-STOCK/). Its
+[findings.md](../fact-base/common/cleanroom/findings.md) is the dirty side's check of the two
 ROMs of the return export of f4155473, 1 and 2 MB, in the emulator. The ROM column is the clean
 side's reading of src/rom at main 40678bf (ROM 0.9.29). Seven questions whose rules the ROM meets
 are taken out of [dirty-side-questions.md](dirty-side-questions.md); their text stays in its history.
@@ -540,7 +540,7 @@ register test sent with the 86Box pull request) shows the 86Box fault with any B
 ### Q-2026-12-02-1: the Trio64V2 chip rows (open, 2 December 2026)
 
 **Background:** issue #260. The cleanroom export of 28 November 2026 (7851ace) has no `V2-` row in
-[chip-rules.md](../cleanroom-facts/s3/chip-rules.md): its allowlist lets the citations of V2-CLK-1, V2-PLL-1 and V2-REG-6 stand without
+[chip-rules.md](../fact-base/s3/chip-rules.md): its allowlist lets the citations of V2-CLK-1, V2-PLL-1 and V2-REG-6 stand without
 clearing the rows, and the other chip rows outside milestones 1-4 did not cross (CH-8). The ID-INF
 owner decision cuts the INF parts of VP-ID-1 and V2-ID-1. With the 775 now a target the scope
 reason no longer holds, so the question asks for every `V2-` row, not only the four whose IDs leaked

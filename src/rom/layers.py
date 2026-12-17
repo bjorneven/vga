@@ -44,7 +44,7 @@ IFDEF_HAS = re.compile(r'^\s*%(?:ifdef|ifndef|elifdef|elifndef)\s+HAS_')
 EXT_MACRO = re.compile(r'\b(SET|MOD)_(CR|SR)\s+(0x[0-9A-Fa-f]+|\d+)')
 LABEL = re.compile(r'^([A-Za-z_]\w*):|^([A-Za-z_]\w*)\s+equ\b', re.I)
 INC_PATH = re.compile(r'(?<![\w/.-])((?:[\w.-]+/)*[\w-]+\.inc)\b')
-SKIP_MD = ('standards', 'datasheets', 'cleanroom-facts', 'build', 'node_modules', '.git')
+SKIP_MD = ('standards', 'datasheets', 'fact-base', 'build', 'node_modules', '.git')
 
 
 def code_of(line: str) -> str:

@@ -4,8 +4,8 @@ Source: S3 Trio32/Trio64 Integrated Graphics Accelerators, March 1995,
 [`datasheets/s3/pdf/358_357_86c732-86c764_trio32_64.pdf`](../../../../datasheets/s3/pdf/358_357_86c732-86c764_trio32_64.pdf)
 (sections 6.1, 7.4, 13, 13.1, 13.3.3, register 9AE8h; the second scan
 `DB014-B_Trio32_Trio64_Graphics_Accelerators_Mar1995.pdf` has the same text). Used for
-[`cleanroom-facts/s3/chip-rules.md`](../../chip-rules.md) ENG-2, ENG-3, ENG-4 and
-[`cleanroom-facts/s3/cleanroom/spec-b-modeset.md`](../spec-b-modeset.md) MODE-151: clearing video memory
+[`fact-base/s3/chip-rules.md`](../../chip-rules.md) ENG-2, ENG-3, ENG-4 and
+[`fact-base/s3/cleanroom/spec-b-modeset.md`](../spec-b-modeset.md) MODE-151: clearing video memory
 with the graphics engine at a mode set.
 
 ASCII transcription (the scan's OCR errors lightly corrected). Prefer the PDF on any

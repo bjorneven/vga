@@ -13,10 +13,10 @@ before speed and size there.
 - The comments prove that the ROM rests on clean-room information alone, so a reader or leak
   reviewer can check each choice. Every comment that explains why the code does something, and
   every value or register sequence, cites its clean-side source:
-  - first the clean-room rule: the S3 facts of [cleanroom-facts/s3/](../../cleanroom-facts/s3/)
+  - first the clean-room rule: the S3 facts of [fact-base/s3/](../../fact-base/s3/)
     (chip rules `T64-...`, `PLL-n`, `REG-n`, and the S3 rules of specs A, B, C and E) or the
-    general facts of [cleanroom-facts/common/](../../cleanroom-facts/common/): the generic VGA BIOS
-    rules of [bios-rules.md](../../cleanroom-facts/common/bios-rules.md) (`Bxx-n`, `BDA-n`,
+    general facts of [fact-base/common/](../../fact-base/common/): the generic VGA BIOS
+    rules of [bios-rules.md](../../fact-base/common/bios-rules.md) (`Bxx-n`, `BDA-n`,
     `TAB-n`, `MODE-1` to `MODE-28`) and the general rules of the specs (spec A `POST-n`, `ROM-n`;
     spec B `MODE-101` and up; spec C `VBE-n`; each spec is split in two, a rule ID lives in one
     half); checked to exist there;
@@ -30,7 +30,7 @@ before speed and size there.
   names, and in a few words what the rule requires. Don't copy paragraphs, tables or register
   descriptions from the rules or the sources. The citation legend and the provenance statement
   are at the top of [vga/rom.asm](vga/rom.asm); keep them current, and add a source to the
-  legend only if [readings.md](../../cleanroom-facts/common/cleanroom/readings.md) or the allowlist
+  legend only if [readings.md](../../fact-base/common/cleanroom/readings.md) or the allowlist
   names it.
 - Nothing comes from a vendor BIOS: no code, tables, strings, labels, routine structure or comments
   from a vendor ROM, its disassembly or its source. Neither the source nor the image names a BIOS
@@ -164,7 +164,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   standard mode ends at HT - 2 (VGATEST). Leave CR5D bit 3 (blank + 64) at 0: on the card it
   blacked or darkened the screen. Issue #50; the dirty side made both rules from it: MODE-112
   (the blank ends at HT - 2) and MODE-113 (CR5D bits 3 and 5 stay 0) in
-  [spec-b-modeset.md](../../cleanroom-facts/s3/cleanroom/spec-b-modeset.md).
+  [spec-b-modeset.md](../../fact-base/s3/cleanroom/spec-b-modeset.md).
 - The vertical blank ends before the frame's last line: End Vertical Blank (CR16) at the low 8 bits
   of VT - 2, never VT - 1. On the DSP-3364P (86C764X) a blank end of
   VT - 1 in 103h, 105h and 114h (800x600 and 1024x768) was not met: blanking ran on into the next
@@ -172,7 +172,7 @@ What the cards showed that the data book and the emulators do not; each comes wi
   screen, the same under the Windows 98 S3 driver (it sets its modes through 4F02h). `VBESHOW mode
   /O CR16=` with VT - 2 showed the whole picture. 101h and 111h (640x480) showed it whole either
   way. Issue #152; sent to the dirty side as Q-2026-11-26-1, which made MODE-115 (CR16 at VT - 2,
-  decision VBLANK-2) in [spec-b-modeset.md](../../cleanroom-facts/s3/cleanroom/spec-b-modeset.md).
+  decision VBLANK-2) in [spec-b-modeset.md](../../fact-base/s3/cleanroom/spec-b-modeset.md).
 - The display FIFO fetch start CR3B (with CR34 bit 4 on) lies past the blank start: CR00 - 5
   (MODE-134), but at least CR02 + 4. In 10Fh, whose 50-character line puts CR00 - 5 on the blank
   start itself (CR02 = CR3B = 28h), the 764X and the 764-P showed the first FIFO's worth of each

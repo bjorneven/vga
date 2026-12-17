@@ -12,7 +12,7 @@ open question 4, decision MCLK-OBS), and ours was built for it at 70 MHz (today
 same machine (AMD K6-2, CPUID 058Ch, under DOS).
 
 - Stock: the card with its own BIOS, the dirty side's baseline of Q-2026-12-15-3
-  ([cleanroom-facts/s3/results/456-M1-STOCK/764X-DSP3364P/](cleanroom-facts/s3/results/456-M1-STOCK/764X-DSP3364P/),
+  ([fact-base/s3/results/456-M1-STOCK/764X-DSP3364P/](fact-base/s3/results/456-M1-STOCK/764X-DSP3364P/),
   `S_DSP.SPD`, received 15 December 2026; issue #423). Until 17 December 2026 this column held a
   clean-side run with the vendor ROM in the card (1 December 2026), which the project no longer
   makes (#391). The two agree within 1 % in every figure, so no conclusion below changed.

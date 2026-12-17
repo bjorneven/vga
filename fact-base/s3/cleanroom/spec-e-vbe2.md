@@ -13,7 +13,7 @@ The rules of this part that do not depend on the chip (the VBE 2.0 functions, th
 blocks, 4F09h, the protected mode interface) and the conventions are in
 [docs/cleanroom/spec-e-vbe2.md](../../common/cleanroom/spec-e-vbe2.md).
 
-Split on 12 December 2026 into the general rules (`cleanroom-facts/common/`) and the S3 ones (`cleanroom-facts/s3/`). Every
+Split on 12 December 2026 into the general rules (`fact-base/common/`) and the S3 ones (`fact-base/s3/`). Every
 rule keeps its ID and its wording, and every open question its number; a number missing here is
 in the other file.
 

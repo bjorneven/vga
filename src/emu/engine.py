@@ -9,7 +9,7 @@ BKGD_COLOR A2E8h, FRGD_COLOR A6E8h, WRT_MASK AAE8h, RD_MASK AEE8h, BKGD_MIX B6E8
 FRGD_MIX BAE8h, BEE8h index 0 (MIN_AXIS_PCNT), 1-4 (the scissors), A (PIX_CNTL), D (MULT_MISC2),
 E (MULT_MISC), 42E8h (subsystem control, the reset); CR40 bit 0 (the registers open), CR50 (the
 engine's screen width and pixel length), CR31 bit 1 (1024 read as 2048), 4AE8h bits 0 and 2
-(T32/64 11.4.2: the engine draws with 4AE8h bit 0 = 1). Chip rules (cleanroom-facts/s3/chip-rules.md):
+(T32/64 11.4.2: the engine draws with 4AE8h bit 0 = 1). Chip rules (fact-base/s3/chip-rules.md):
 T64-ENG-1 (9AE8h bit 0 always 1), ENG-1 (BEE8h D and E undefined at power-on on the V+ family),
 ENG-3 (the busy flag, 9AE8h bit 9).
 
