@@ -29,6 +29,21 @@ problem with it), ask the dirty side through a return question
 ([return/dirty-side-questions.md](return/dirty-side-questions.md)); the answer comes back as rule text
 in a cleanroom export, as MODE-153's "both boards read CR54 = 30h with their own BIOSes" did.
 
+The one exception is PROFILER (owner, 17 December 2026; issue #413): a user or tester may run it on a
+card with its own BIOS and send us the profile, so we can decide the board's memory values, memory
+clock and, where its straps float, the strapped registers. What that BIOS left is observed, never
+copied (the open-source rules of [clean-room.md](cleanroom-facts/common/clean-room.md): facts may be
+taken, a vendor's strings and sets of choices may not):
+- the PCI IDs, the chip ID registers and the memory type and size are facts of the board;
+- CR36 bits 4-0, CR37 and CR68 are used only for a board known to leave its straps floating (a vendor
+  BIOS may write them);
+- the memory clock (SR10/SR11) is one observation per board, weighed with the DRAM part's data sheet
+  and S3_MCLK /T, never a vendor's table of clocks;
+- no vendor ROM content: PROFILER prints no text or CRC of a ROM that is not ours.
+
+The exception covers PROFILER's profile alone. Every other tool's output, and anything else read with
+the vendor ROM in the card, stays dirty-side material as above.
+
 ## Project context
 
 - Hardware: the project covers four members of the S3 Trio64 family, each with its ROM and its test
