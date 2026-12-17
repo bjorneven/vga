@@ -730,11 +730,11 @@ class Machine:
                 return r['sr17']
             v = r['seq'].get(r['si'], 0)
             if r['si'] == 8 and Machine.chip == 'trio64':
-                # SR8 bits 7-4 are reserved and do not read back as written on the 86C764X card
-                # (06h written reads 46h, #237; T64-REG-1); bits 3-0, the lock key, read back as
-                # written. The Trio64 model uses this card observation for its reserved bits.
-                # Only bits 3-0 are used for the lock check in _out.
-                return (v & 0x0F) | 0x40
+                # SR8 bits 7-4 are reserved and read 0000b on the Trio64 cards whatever was written
+                # (654 of 661 VGAREGS dumps; T64-REG-1, #455); bits 3-0, the lock key, read back as
+                # written. Bit 6 reads 1 for a while after S3TESTS (the 46h of #237), a passing chip
+                # state that is not modelled. Only bits 3-0 are used for the lock check in _out.
+                return v & 0x0F
             return v & 0xFE if r['si'] == 4 else v      # SR04 bit 0 is reserved and reads 0
         if port in (0x3B4, 0x3B5, 0x3BA) and r['misc'] & 1:
             return 0xFF                                 # colour I/O: the mono ports are not decoded

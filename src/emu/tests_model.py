@@ -27,9 +27,9 @@ Tests
       the emulated DOS runs an MZ program built with nasm: relocation, memory blocks
       (62h/4Ah/48h), and an INT 21h hook that turns the program's own AH=4Ch into AH=31h
   model.sr8_readback
-      (emulator only, Trio64 model) T64-REG-1/#237: SR8 bits 7-4 are reserved and do not
-      read back as written on the 86C764X (06h written reads 46h); bits 3-0, the lock
-      key, read back as written
+      (emulator only, Trio64 model) T64-REG-1/#455: SR8 bits 7-4 are reserved and read
+      0000b whatever was written (F6h written reads 06h); bits 3-0, the lock key, read
+      back as written
   model.sr8_lock
       (emulator only, every chip model) REG-4: a write to SR9+ while SR8 does not hold
       the unlock key xxxx0110b is dropped, the Trio64V2 included (CLK-3; the V2 book
@@ -397,12 +397,11 @@ def t_dos_exe(c: Ctx) -> str:
 
 
 def t_sr8_readback(c: Ctx) -> str:
-    """T64-REG-1 / #237: on the 86C764X, SR8 bits 7-4 are reserved and do not read back as written
-    (06h written reads 46h); the lock key, bits 3-0, reads back as written. The Trio64 model returns
-    bits 3-0 as written and bits 7-4 as the card shows them (the observation is from the 764X,
-    CR2F 20h, and is applied to the whole trio64 model; a 764P card run can confirm the other CR2F).
-    The lock check uses bits 3-0 only, so the lock itself is unaffected (test model.sr8_lock).
-    Trio64 model only (--chip 764, 764x or 764p)."""
+    """T64-REG-1 / #455: on the Trio64 cards SR8 bits 7-4 are reserved and read 0000b whatever was
+    written (654 of 661 VGAREGS dumps); the lock key, bits 3-0, reads back as written. Bit 6 reads 1
+    for a while after S3TESTS (the 46h of #237, the 40h dumps of #455), a passing chip state the
+    model does not keep. The lock check uses bits 3-0 only, so the lock itself is unaffected (test
+    model.sr8_lock). Trio64 model only (--chip 764, 764x or 764p)."""
     if Machine.chip != 'trio64':
         raise Skip('Trio64 SR8 readback (--chip 764, 764x or 764p)')
     m = c.machine()
@@ -414,10 +413,8 @@ def t_sr8_readback(c: Ctx) -> str:
 
     for v in (0x00, 0x02, 0x06, 0x46, 0xA6, 0xFF):
         rb = sr8(v)
-        check(rb & 0x0F == v & 0x0F and rb & 0xF0 == 0x40,
-              'SR8 %02Xh reads %02Xh: bits 3-0 must read as written, bits 7-4 as 40h (#237)' % (v, rb))
-    check(sr8(0x06) == 0x46, 'SR8 06h reads 46h on the 86C764X (#237)')
-    return 'SR8: key bits 3-0 as written, bits 7-4 = 40h (06h -> 46h, #237)'
+        check(rb == v & 0x0F, 'SR8 %02Xh reads %02Xh: bits 3-0 must read as written, bits 7-4 as 0 (#455)' % (v, rb))
+    return 'SR8: key bits 3-0 as written, bits 7-4 = 0 (F6h -> 06h, #455)'
 
 
 def t_sr8_lock(c: Ctx) -> str:

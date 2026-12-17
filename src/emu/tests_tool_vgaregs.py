@@ -51,8 +51,8 @@ def t_vgaregs(c: Ctx) -> str:
     com, exe = c.tool('VGAREGS.COM'), c.tool('VGAREGSW.EXE')
     m = c.machine()
     m.int10(0x4F02, bx=0x0101)
-    # SR8 by its key bits 3-0 only: bits 7-4 are reserved and read 40h on the 86C764X model
-    # (T64-REG-1, #237), so a read-modify-write of SR8 latches them; the lock is the key
+    # SR8 by its key bits 3-0 only: bits 7-4 are reserved and read 0 on the Trio64 model
+    # (T64-REG-1, #455), so a read-modify-write of SR8 clears them there; the lock is the key
     key8 = lambda mm: mm.r['seq'].get(8, 0) & 0x0F
     before = (m.r['si'], m.r['gi'], m.r['ci'], m.r['crtc'].get(0x38), m.r['crtc'].get(0x39), key8(m))
     r = m.run_com(com, 'test label')
