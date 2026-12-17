@@ -25,8 +25,9 @@ Tests
       S3_MCLK.COM (issue #413, from the cleanroom export 89e28ec, where it is MCLK.COM): /H; the
       report gives the clock POST loaded (SR10/SR11 by the PLL formula) and writes nothing; /S 52 loads the highest pair at or
       below 52 MHz and reads it back (OK, exit 0); /S 70 /Y above the data book maximum, confirmed
-      by /Y; /T /I 73 /Y steps up to the cap with every step PASS on the model, names a recommended
-      maximum and puts the clock found at the start back. SR08, CR38 and CR39 as found after each
+      by /Y; /T /I 71 /Y steps up to the cap with every step PASS on the model, across pll.inc's
+      gaps over 0.5 MHz (71039 to 71590 to 72186 kHz, #437) to the highest pair at or below the
+      cap as its last step, names a recommended maximum and puts the clock found at the start back. SR08, CR38 and CR39 as found after each
   tool.profiler.run
       PROFILER.COM (issue #413): every line key=value, first profiler=, last end=1, the two
       questions on stderr; each value against the model (card_name and dram, chip code, PCI
@@ -218,6 +219,12 @@ def mclk_khz(sr10: int, sr11: int) -> int:
     return (14318 * (m + 2) // (n + 2)) >> r
 
 
+def pll_khz() -> list[int]:
+    """The clocks of pll.inc in kHz, in its rising order."""
+    with open(PLL_INC) as f:
+        return [int(k) for k in re.findall(r'^\s*dd (\d+)', f.read(), re.M)]
+
+
 def mclk_run(c: Ctx, com: bytes, args: str) -> tuple[str, tuple[int, int], tuple[int, int]]:
     """S3_MCLK with args on a fresh machine: (its output, SR10/SR11 before, after). Checks the exit
     code 0 and that SR08, CR38 and CR39 are as found."""
@@ -256,9 +263,13 @@ def t_mclk(c: Ctx) -> str:
     out, _, after = mclk_run(c, com, '/S 70 /Y')
     check('Confirmed: /Y given' in out and ': OK' in out and 69000 < mclk_khz(*after) <= 70000,
           '/S 70 /Y: %r, SR10/SR11 %s' % (out[-300:], after))
-    out, before, after = mclk_run(c, com, '/T /I 73 /Y')
+    out, before, after = mclk_run(c, com, '/T /I 71 /Y')
     steps = re.findall(r'^STEP .* (PASS|FAIL)\r?$', out, re.M)
     check(steps and set(steps) == {'PASS'}, '/T: steps %s' % steps)
+    khzs = [round(float(f) * 1000) for f in re.findall(r'^STEP ([\d.]+) MHz .* PASS\r?$', out, re.M)]
+    top = max(k for k in pll_khz() if k <= 75000)       # the cap: the 60 MHz maximum + 25 %
+    check({71590, 72186} <= set(khzs) and khzs[-1] == top,
+          '/T: steps %s kHz, expected 71590 and 72186 (gaps over 0.5 MHz) and %d last (#437)' % (khzs, top))
     check('Recommended max ' in out and 'Restored ' in out and after == before,
           '/T: %r, SR10/SR11 %s after, %s before' % (out[-300:], after, before))
     return 'report %d kHz, /S 52 %d kHz, /S 70 /Y, /T %d steps' % (khz, got, len(steps))
@@ -387,6 +398,9 @@ RUNTESTS_NOT_RUN = {'DACDUMP': 'a bench dump of the DAC by hand; VALIDATE and S3
                     'PROFILER': 'the board profile a tester attaches to an issue (PROFILER > CARD.TXT); '
                                 'the run records its values in VGAREGS.TXT, S3_MCLK.LOG and the .DBG files',
                     'VGAREGSW': 'the Win32 build of VGAREGS, for a DOS box under Windows'}
+
+
+PLL_INC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'common', 'pll.inc')
 
 
 RUNTESTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'runtests.bat')
