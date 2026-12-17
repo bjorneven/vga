@@ -25,14 +25,14 @@
 ;     profile with bios=vendor alone, and a board's build input is made only from one with bios=ours
 ;     (issue #435).
 ;
-; Questions (on stderr, answered at the keyboard through INT 16h; Enter alone gives "none")
+; Questions (on stderr, answered at the keyboard through INT 16h; Enter alone gives "unknown")
 ;   Card name          the maker and model as printed on the card            -> card_name=
 ;   DRAM part number   as printed on the memory chips                        -> dram=
 ;   At most 40 printable characters each, no '='; Backspace deletes.
 ;   /N asks nothing: the card name is the rest of the command line after /N (RUNTESTS.BAT passes its
-;   label), "none" when there is none, and dram=none. The same rules apply to the name taken from
-;   the command line: at most 40 characters, '=' and control characters left out, no leading or
-;   trailing blanks.
+;   label), "unknown" when there is none, and dram=unknown.
+;   The same rules apply to the name taken from the command line: at most 40 characters, '=' and
+;   control characters left out, no leading or trailing blanks.
 ;
 ; Output format (format=1)
 ;   One "key=value" per line, CR LF, on stdout. Keys are lower case, with dots or '_'; a value runs
@@ -46,8 +46,8 @@
 ;     bios=ours               the video ROM at C000h: ours (it holds our build line, as rom.ours=1),
 ;                             vendor (an option ROM, AA55, without it) or none (no AA55)
 ;     date=2026-12-17         the DOS date the profile was taken (INT 21h AH=2Ah), YYYY-MM-DD
-;     card_name=STB Powergraph 64   as typed, or given after /N
-;     dram=V53C16258H50       as typed
+;     card_name=STB Powergraph 64   as typed, or given after /N; "unknown" when none was given
+;     dram=V53C16258H50       as typed; "unknown" when none was given (Enter alone, or /N)
 ;     chip=765                the chip code (chipcode, chip.inc; NEXTNAME's archive code), NONE
 ;                             when no Trio64-family chip is found: then the lines up to mclk.khz
 ;                             are left out
@@ -92,7 +92,7 @@
 ;
 ; Usage
 ;   PROFILER > CARD.TXT   the two questions, then the profile on stdout
-;   PROFILER /N [name] > PROFILE.TXT   no questions: card_name= the rest of the line, dram=none
+;   PROFILER /N [name] > PROFILE.TXT   no questions: card_name= the rest of the line, dram=unknown
 ;   PROFILER /H, /?       this help
 ;   Exit code 0 when a chip was found, 1 when none was (no Trio64-family chip) or on an unknown
 ;   option. RUNTESTS.BAT runs "PROFILER /N <label> > PROFILE.TXT" first, so every results archive
@@ -167,7 +167,9 @@ run:    mov di,obuf
         jz .ask
         call tailline                   ; /N: the rest of the command line, no questions
         KEY 'dram'
-        call none
+        mov si,t_unknown                ; not asked
+        call cpy
+        call nl
         jmp .chip
 .ask:   mov si,s_askcard
         call askline
@@ -519,7 +521,7 @@ dd2:    aam                             ; AH = tens, AL = ones
         ret
 
 ; tailline: the command line from SI to its CR -> [DI] by the rules of a typed answer (takec), then
-; CR LF; "none" when nothing is left. Changes AX, BX, DX, SI.
+; CR LF; "unknown" when nothing is left. Changes AX, BX, DX, SI.
 tailline:
         mov bx,di                       ; the start of the value
 .l:     lodsb
@@ -550,8 +552,8 @@ takec:  cmp al,' '
         ret
 
 ; askline: the question at SI (ASCIZ) on stderr, then a line typed at the keyboard (INT 16h, so a
-; redirected stdin cannot answer it) -> [DI], echoed on stderr, and CR LF; "none" when the line is
-; empty. Printable characters only (20h-7Eh) but '=', at most ASKMAX, no leading or trailing blanks
+; redirected stdin cannot answer it) -> [DI], echoed on stderr, and CR LF; "unknown" when the line
+; is empty. Printable characters only (20h-7Eh) but '=', at most ASKMAX, no leading or trailing blanks
 ; (takec); Backspace deletes, Enter ends. Changes AX, BX, CX, DX, SI.
 ASKMAX  equ 40
 askline:
@@ -584,7 +586,9 @@ askline:
         dec di
         jmp .t
 .ok:    jmp nl
-.no:    jmp none
+.no:    mov si,t_unknown
+        call cpy
+        jmp nl
 
 ; errz: the ASCIZ text at SI to stderr. Keeps every register.
 errz:   pusha
@@ -787,12 +791,13 @@ t_edo2  db 'edo2',0
 t_fpm   db 'fpm',0
 t_sgram db 'sgram',0
 t_none  db 'none',0
+t_unknown db 'unknown',0
 t_ours  db 'ours',0
 t_vendor db 'vendor',0
 t_crlf  db 13,10,0
 s_bs    db 8,' ',8,0
-s_askcard db 'Card name (maker and model, as printed on the card; Enter for none): ',0
-s_askdram db 'DRAM part number (printed on the memory chips; Enter for none): ',0
+s_askcard db 'Card name (maker and model, as printed on the card; Enter if unknown): ',0
+s_askdram db 'DRAM part number (printed on the memory chips; Enter if unknown): ',0
 echo    db 0,0
 
 s_ver   db VERSION,0

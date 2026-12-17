@@ -332,7 +332,7 @@ def profile_want(c: Ctx, m: Machine) -> dict[str, str]:
     size = rom[2] * 512
     sr10, sr11 = seq.get(0x10, 0), seq.get(0x11, 0)
     sub = m._pci_cfg(0x2C)
-    return {'format': '1', 'bios': 'ours', 'date': '%04d-%02d-%02d' % DOS_DATE, 'card_name': 'none', 'dram': 'none', 'chip': chip_code(), 'chip.name': CHIPS[Machine.chip]['name'],
+    return {'format': '1', 'bios': 'ours', 'date': '%04d-%02d-%02d' % DOS_DATE, 'card_name': 'unknown', 'dram': 'unknown', 'chip': chip_code(), 'chip.name': CHIPS[Machine.chip]['name'],
             'pci.bdf': '00:09.0', 'pci.id': '5333:%04X' % CHIPS[Machine.chip]['dev'], 'pci.rev': '%02X' % (m._pci_cfg(0x08) & 0xFF),
             'pci.subsys': '%04X:%04X' % (sub & 0xFFFF, sub >> 16),
             'cr2d': '%02X' % ids[0], 'cr2e': '%02X' % ids[1], 'cr2f': '%02X' % ids[2], 'cr30': '%02X' % ids[3],
@@ -348,13 +348,13 @@ def profile_want(c: Ctx, m: Machine) -> dict[str, str]:
 
 def t_profiler(c: Ctx) -> str:
     """PROFILER.COM (issue #413): every line key=value (profile_run), each value against the model
-    (profile_want): card_name and dram none when Enter alone answers, the chip code (as NEXTNAME's), the
+    (profile_want): card_name and dram unknown when Enter alone answers, the chip code (as NEXTNAME's), the
     PCI IDs, CR2D-CR30, CR6F on the Trio64V2 only (#267), CR36, CR37, CR68 as POST left them, bios=ours,
     the memory by POST's size and CR36's codes (T64-MEM-5, VP-MEM-3, V2-MEM-2, UV-MEM-1), SR10/SR11 and the clock by
     the PLL formula, and the video ROM's size, sum, CRC-32 (zlib) and build line (rom_id); nothing
     changed; date= the emulated DOS date (DOS_DATE). Typed answers: leading and trailing blanks dropped,
     Backspace, '=' refused. /N: no questions, card_name the rest of the command line by the same rules
-    (none when empty, '=' left out, at most 40 characters), dram=none. A ROM without
+    (unknown when empty, '=' left out, at most 40 characters), dram=unknown. A ROM without
     our build line stands for a vendor ROM: bios=vendor, rom.ours=0 and no rom.sum, rom.crc or rom.id
     (no vendor ROM content, AGENTS.md, owner 17 December 2026); with no AA55 at C000:0000 bios=none and
     rom.size none. With no chip
@@ -373,7 +373,7 @@ def t_profiler(c: Ctx) -> str:
     q = profile_run(c, c.machine(typed), 'PROFILER-TYPED', 0)
     check((q['card_name'], q['dram']) == ('STB Powergraph 64', 'V53C16258H50'),
           'typed answers: card_name %r dram %r' % (q['card_name'], q['dram']))
-    for args, card in (('/N', 'none'), ('/n   DSP-3364P 2MB=70MHz  ', 'DSP-3364P 2MB70MHz'), ('/N ' + 'x' * 50, 'x' * 40)):
+    for args, card in (('/N', 'unknown'), ('/n   DSP-3364P 2MB=70MHz  ', 'DSP-3364P 2MB70MHz'), ('/N ' + 'x' * 50, 'x' * 40)):
         q = profile_run(c, c.machine(), 'PROFILER-N', 0, args)
         check({k: v for k, v in q.items() if k != 'profiler'} == dict(want, card_name=card),
               '%r: card_name %r dram %r, other values %s' % (args, q['card_name'], q['dram'],
