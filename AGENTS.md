@@ -131,6 +131,10 @@ New results from running tests on physical graphics cards are in /srv/dosshare/r
   (00h 00h in 8 of its runs from 0.9.2 to 0.9.25; 4Ah 16h and 00h 00h both on 0.9.24, runs 765_027
   and 765_029), the Hercules Terminator 64 46h BDh or 46h DDh, the 764X 43h 56h, 02h 16h, 61h D6h or
   FFh FEh. All the dumps of one run show the same value.
+- SR08 = 40h in `vgaregs.txt` (00h expected) needs no explanation either. Bits 7-5 of SR08 read what
+  bits 7-5 of the sequencer index (3C4h, reserved) hold, and every program writes the index back as
+  it found it, so a set bit 6 travels from tool to tool (T64-REG-1 in
+  [fact-base/s3/chip-rules.md](fact-base/s3/chip-rules.md), #455). The lock is SR08 bits 3-0 only.
 - The ROM version is a.b.c, `VERSION` in [src/rom/build.py](src/rom/build.py). The sign-on's first
   line shows it (`Version 0.9.19`); its last line shows the build, the version with the short SHA of
   the last src/rom commit as build number (`Build reinVGA-0.9.19-a76af67e`), the identification
