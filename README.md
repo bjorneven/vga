@@ -64,7 +64,9 @@ including video BIOSes of their own, for these chips or others.
 
 ## Planned
 
-- 86c755, Trio64v2
+- 86c775, Trio64v2
+- 86c767, Trio64uv+
+- 86CM65, Aurora64v+
 - Virge family
 - Cirrus Logic GD5446
 
