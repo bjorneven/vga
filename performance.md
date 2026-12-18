@@ -158,9 +158,9 @@ Modes in one list only: stock 1280x1024x16 (S-VGA), 640x480x24bit (S-VGA); ours 
   in 104h 8 % (16-bit) and 11 % (32-bit) below, although ours runs it at 60 Hz and stock at 75 Hz (#464).
 - Text: the second 80x25 measurement and 160x50 are 10 % to 14 % below stock in byte reads and
   16-bit access, 5 % to 6 % in byte writes, at the same timing; 32-bit access equal. The first
-  80x25 measurement is only 2 % to 5 % below. In the mode order of the sample runs in VIDSPEED's
-  `VIDSPEED.TXT` (40x25, 80x25, 80x50) the first is 40 columns and the other two 80 columns, so
-  the gap would be in the 80-column text modes (#464). 132-column text 3 % to 6 % below,
+  80x25 measurement is only 2 % to 5 % below. That first line is 40x25 text, the second 80x25 and
+  160x50 is 80x50 (appendix, "VIDSPEED's text mode lines"), so the gap is in the 80-column text
+  modes (#464). 132-column text 3 % to 6 % below,
   ours at 71 Hz 28.3 kHz and stock at 70 Hz 28.0 kHz.
 - 8-bit writes are the same in every mode but text (the bus limit).
 
@@ -196,3 +196,37 @@ and leaves the cycle as long as it was (db018 7.3, CR58, CR68, MM81EC; T32/64 Ta
 
   The engine fill times were equal to the tenth of a microsecond. VIDSPEED changed only in its last
   digits, up or down.
+
+## Appendix: VIDSPEED's text mode lines
+
+VIDSPEED 4.0 (`VIDSPEED * +`) prints a mode's size in a form that is not its columns and rows,
+and two text lines in our tables read "80x25 (text)". The order below was read from
+`VIDSPEED.EXE` itself (VIDSPEED 4.0, Oct 06 1992, 30076 bytes, on the share in
+`/srv/dosshare/vidspeed`), 18 December 2026:
+
+- `+` runs the modes in the order of one table of 45 mode keys (`0`-`8` for the text modes,
+  `A` and up for the graphics modes), skipping each mode the card or monitor lacks. The mode name
+  and the bracketed type it prints (`(text)`, `(B&W text)`, `(CGA)` and so on) come from two
+  tables indexed alike, so the order of the output is the order of these tables.
+- The text keys, in order: `0` 40x25 color text, `1` 80x25 color text, `2` 80x25 B&W text,
+  `3` EGA 80x43 / VGA 80x50 color text, `4` VESA 80x60, `5` VESA 132x25, `6` VESA 132x43,
+  `7` VESA 132x50, `8` VESA 132x60. The routine that maps the current BIOS mode to a key gives `0`
+  for modes 00h and 01h, `1` for 02h and 03h, and `3` instead when the BIOS row count
+  (40:84h + 1) is above 25 in an 80-column mode.
+- The size printed is two variables of VIDSPEED's mode-setting library plus 1 each, not the
+  mode's column count. For the graphics modes they are the pixel width and height; in text they
+  give 80 for 40x25, 80 for 80x25 and 160 for the 80- and 132-column modes from 80x50 on
+  (twice the columns, so 264 for 132 columns).
+- The 80x25 B&W line needs a monochrome adapter and is never in our runs.
+
+So the text lines map to these modes:
+
+| VIDSPEED line | Mode |
+|---|---|
+| 80x25 (text), the first | 40x25 colour text (BIOS mode 00h/01h) |
+| 80x25 (text), second measurement | 80x25 colour text (BIOS mode 02h/03h) |
+| 160x50 (text) | 80x50 colour text |
+| 160x60 (text) | VESA 80x60 (108h) |
+| 264x25, 264x43, 264x50, 264x60 (text) | VESA 132x25, 132x43, 132x50, 132x60 (109h-10Ch) |
+
+The stock ROMs that list no 160x60, 264x50 or 264x60 line lack VESA modes 108h, 10Bh and 10Ch.
