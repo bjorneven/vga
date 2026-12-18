@@ -29,8 +29,8 @@ Tests
       gaps over 0.5 MHz (71039 to 71590 to 72186 kHz, #437) to the highest pair at or below the
       cap as its last step, names a recommended maximum and puts the clock found at the start back. SR08, CR38 and CR39 as found after each
   tool.profiler.run
-      PROFILER.COM (issue #413): every line key=value, first profiler=, then format=2 and bios=,
-      last end=1, the two questions on stderr; exactly the format 2 keys, each value against the
+      PROFILER.COM (issue #413): every line key=value, first profiler=, then format=3 and bios=,
+      last end=1, the two questions on stderr; exactly the format 3 keys (the S3 one s3.trio64.cr68), each value against the
       model (bios=ours, date=, card_name and dram, chip code, CR68, the memory, the clock,
       rom.ours); typed answers; the CRTC and sequencer registers and indexes as found; /N: no
       questions, the card name from the command line. A ROM without our build line: bios=vendor,
@@ -326,14 +326,14 @@ def profile_want(c: Ctx, m: Machine) -> dict[str, str]:
     types = {'trio64': ('reserved', 'reserved', 'edo', 'fpm'), 'trio32': ('reserved', 'reserved', 'edo', 'fpm'),
              'vplus': ('edo1', 'reserved', 'edo2', 'fpm')}.get(Machine.chip, ('edo1', 'sgram', 'edo2', 'fpm'))
     sr10, sr11 = seq.get(0x10, 0), seq.get(0x11, 0)
-    return {'format': '2', 'bios': 'ours', 'date': '%04d-%02d-%02d' % DOS_DATE, 'card_name': 'unknown', 'dram': 'unknown',
-            'chip': chip_code(), 'cr68': '%02X' % crtc.get(0x68, 0), 'mem.kb': str(m.vlim >> 10),
+    return {'format': '3', 'bios': 'ours', 'date': '%04d-%02d-%02d' % DOS_DATE, 'card_name': 'unknown', 'dram': 'unknown',
+            'chip': chip_code(), 's3.trio64.cr68': '%02X' % crtc.get(0x68, 0), 'mem.kb': str(m.vlim >> 10),
             'mem.type': types[(cr36 >> 2) & 3], 'mclk.khz': str(mclk_khz(sr10, sr11)), 'rom.ours': '1', 'end': '1'}
 
 
 def t_profiler(c: Ctx) -> str:
     """PROFILER.COM (issue #413): every line key=value (profile_run), each value against the model
-    (profile_want), exactly the keys of format 2 (owner, 17 December 2026: only what a build or a board
+    (profile_want), exactly the keys of format 3 (owner, 17 December 2026: only what a build or a board
     decision uses): card_name and dram unknown when Enter alone answers, the chip code (as NEXTNAME's),
     CR68 as POST left it, bios=ours, the memory by POST's size and CR36's type codes (T64-MEM-5,
     VP-MEM-3, V2-MEM-2), the clock by the PLL formula from SR10/SR11, rom.ours=1; nothing changed;
@@ -382,14 +382,14 @@ def t_profiler(c: Ctx) -> str:
         n = profile_run(c, c.machine(), 'PROFILER-NONE', 1)
     finally:
         CHIPS[Machine.chip]['dev'] = dev
-    check(n['chip'] == 'NONE' and not {'cr68', 'mem.kb', 'mem.type', 'mclk.khz'} & set(n) and n['rom.ours'] == '1',
+    check(n['chip'] == 'NONE' and not {'s3.trio64.cr68', 'mem.kb', 'mem.type', 'mclk.khz'} & set(n) and n['rom.ours'] == '1',
           'no chip: %s' % n)
     h = c.machine().run_com(com, '/H', name='PROFILER.COM')
     check(h.exit == ('exit', 0) and bytes(h.stdout).startswith(b'PROFILER '), '/H: %s' % (h.exit,))
     h = c.machine().run_com(com, '/X', name='PROFILER.COM')
     check(h.exit == ('exit', 1), '/X: %s, expected exit 1' % (h.exit,))
-    return 'chip=%s cr68=%s mclk.khz=%s; typed, /N, not ours, no ROM, no chip, /H, /X' % (
-        p['chip'], p['cr68'], p['mclk.khz'])
+    return 'chip=%s s3.trio64.cr68=%s mclk.khz=%s; typed, /N, not ours, no ROM, no chip, /H, /X' % (
+        p['chip'], p['s3.trio64.cr68'], p['mclk.khz'])
 
 
 # the DOS tools of TOOLS.ZIP that RUNTESTS.BAT does not run, with why (t_runtests_bat)

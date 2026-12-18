@@ -31,8 +31,9 @@ Tests
       Needs NASM and build/fonts (make fonts): without them a SKIP, a FAIL on our ROM
   rom.image.cr68_build
       build.py --board without the CR68 write, with --hardcode-cr68 (make profile-rom
-      HARDCODE_CR68=1) and with the profile's build.hardcode_cr68=1 (issue #435), the 764
-      and the 765 image from a profile whose cr68 line is a strap: with it POST's only CR68
+      HARDCODE_CR68=1) and with the profile's build.s3.trio64.hardcode_cr68=1 (issue #435), or
+      a format 2 profile's build.hardcode_cr68=1, the 764 and the 765 image from a profile whose
+      s3.trio64.cr68 (format 2: cr68) line is a strap: with it POST's only CR68
       writes clear bits 3-2 and keep bits 7-4 and 1-0 as strapped, for several straps; no
       CR37 write; CR58 bit 7 = 0 (POST-18, decision CR68-MAY). Without it POST writes no
       CR68. Needs NASM and build/fonts (make fonts): without them a SKIP
@@ -326,7 +327,8 @@ def t_cr68_build(c: Ctx) -> str:
     """build.py --hardcode-cr68: POST writes CR68 bits 3-2 = 00b, the longer RAS precharge and RAS
     low time, by read-modify-write, and nothing else of CR68 or CR37; CR58 bit 7 = 0 after POST
     (POST-18 as changed by decision CR68-MAY; post_linear in s3-trio64/post/chip.inc; issue #435).
-    The profile's build.hardcode_cr68=1 does the same; its cr68 line (the strap as read) alone does
+    The profile's build.s3.trio64.hardcode_cr68=1 does the same, as does a format 2 profile's
+    build.hardcode_cr68=1 (build.py PROFILE_V2); its s3.trio64.cr68 line (the strap as read) alone does
     not, and without either POST writes no CR68. Both images, each on its chip's model, built through
     --board from a profile (PROFILER's key=value lines, make profile-rom, make bench-roms)."""
     nasm = need_nasm()
@@ -341,11 +343,16 @@ def t_cr68_build(c: Ctx) -> str:
             for chip, model in (('764P', 'trio64'), ('765', 'vplus')):
                 prf = os.path.join(tmp, 'card.prf')
                 Machine.chip = model        # vgaemu.CHIPS: trio64 the 86C764, vplus the 86C765
-                for how in ('', '--hardcode-cr68', 'build.hardcode_cr68=1'):
-                    hard = bool(how)
+                # format 3 keys, and a format 2 profile's (build.py PROFILE_V2): the cr68 line the strap
+                # as read, and with build.hardcode_cr68=1 the CR68 write
+                for how in ('', '--hardcode-cr68', 'build.s3.trio64.hardcode_cr68=1', 'build.hardcode_cr68=1',
+                            'format=2'):
+                    hard = how not in ('', 'format=2')
+                    v2 = how in ('build.hardcode_cr68=1', 'format=2')
                     with open(prf, 'w') as f:
-                        f.write('profiler=unknown\nformat=2\nbios=ours\nchip=%s\ncr68=8D\nmclk.khz=50113\n%send=1\n'
-                                % (chip, how + '\n' if how.startswith('build.') else ''))
+                        f.write('profiler=unknown\nformat=%s\nbios=ours\nchip=%s\n%s=8D\nmclk.khz=50113\n%send=1\n'
+                                % ('2' if v2 else '3', chip, 'cr68' if v2 else 's3.trio64.cr68',
+                                   how + '\n' if how.startswith('build.') else ''))
                     out = os.path.join(tmp, 'card.vbi')
                     subprocess.run([sys.executable, build, '--nasm', nasm, '--fonts', fonts, '-o', out,
                                     '--sha', '00000000', '--board', prf] + ([how] if how.startswith('--') else []),
@@ -376,7 +383,8 @@ def t_cr68_build(c: Ctx) -> str:
                         runs += 1
     finally:
         Machine.chip = saved
-    return ('%d POSTs: CR68 bits 3-2 written 00b only with --hardcode-cr68 or build.hardcode_cr68=1,'
+    return ('%d POSTs: CR68 bits 3-2 written 00b only with --hardcode-cr68 or build.s3.trio64.hardcode_cr68=1'
+            ' (format 2: build.hardcode_cr68=1),'
             ' no CR37 write' % runs)
 
 
@@ -406,7 +414,7 @@ def t_sra7_build(c: Ctx) -> str:
             cmd += ['--sra7', opt] if opt else []
             if mhz is None:
                 with open(prf, 'w') as f:
-                    f.write('profiler=unknown\nformat=2\nbios=ours\nchip=764X\nbuild.mclk=69.8\nbuild.overclock=1\n'
+                    f.write('profiler=unknown\nformat=3\nbios=ours\nchip=764X\nbuild.mclk=69.8\nbuild.overclock=1\n'
                             'build.s3.trio64.sra7=%s\nend=1\n' % key)
                 cmd += ['--board', prf]
             else:
@@ -425,7 +433,7 @@ def t_sra7_build(c: Ctx) -> str:
                 check(sra & 0x80 == want, '%s: SRA = %02Xh after %s, expected bit 7 = %d'
                       % (what, sra, name, want >> 7))
         with open(prf, 'w') as f:
-            f.write('profiler=unknown\nformat=2\nbios=ours\nchip=764X\nbuild.mclk=50\nbuild.s3.trio64.sra7=yes\nend=1\n')
+            f.write('profiler=unknown\nformat=3\nbios=ours\nchip=764X\nbuild.mclk=50\nbuild.s3.trio64.sra7=yes\nend=1\n')
         r = subprocess.run([sys.executable, build, '--nasm', nasm, '--fonts', fonts, '-o', out, '--board', prf],
                            capture_output=True, text=True)
         check(r.returncode != 0 and 'build.s3.trio64.sra7=yes' in r.stderr,

@@ -1,11 +1,11 @@
 profiler=1.2.0-b4382c28
-format=2
+format=3
 bios=ours
 date=2026-12-17
 card_name=STB Powergraph 64
 dram=V53C16258H50
 chip=765
-cr68=FF
+s3.trio64.cr68=FF
 mem.kb=1024
 mem.type=edo1
 mclk.khz=50113

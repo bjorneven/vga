@@ -489,11 +489,11 @@ What a vendor BIOS left is observed, never copied (owner, 17 December 2026; the 
 [fact-base/common/clean-room.md](fact-base/common/clean-room.md): facts may be taken, a
 vendor's strings and sets of choices may not):
 
-- format 2 prints only what a build or a board decision uses (owner, 17 December 2026): no PCI IDs,
+- format 3 (as format 2 before it) prints only what a build or a board decision uses (owner, 17 December 2026): no PCI IDs,
   chip ID registers, CR36, CR37 or PLL values, and of the video ROM only whether it is ours;
 - the chip and the memory type and size are facts of the board;
 - CR68 is read whatever ROM ran, but a vendor BIOS may write it, so it is used only for a board known
-  to leave its straps floating (`build.hardcode_cr68`, issue #435);
+  to leave its straps floating (`build.s3.trio64.hardcode_cr68`, issue #435);
 - `mclk.khz` is the memory clock that BIOS chose: one observation per board, weighed with the DRAM
   part's data sheet and `S3_MCLK /T`;
 - nothing of a vendor ROM's content is printed: no text, CRC or byte sum;
@@ -507,24 +507,29 @@ vendor's strings and sets of choices may not):
 | `/N [name]` | no questions: `card_name` is `name` (`unknown` without it), `dram` is `unknown` |
 | `/H`, `/?` | the help |
 
-Format 2: one `key=value` per line, keys in lower case with dots or `_`, register values in hex (two
+Format 3: one `key=value` per line, keys in lower case with dots or `_`, register values in hex (two
 digits per byte, no suffix), counts and clocks in decimal, `none` where a value is not available. The
-first line is `profiler=<version>`, the second `format=2`, the last `end=1` (a file without it was cut
+first line is `profiler=<version>`, the second `format=3`, the last `end=1` (a file without it was cut
 short). A reader skips keys it does not know; a change an old reader would misread gets a new format
-number. Format 1 (PROFILER 1.2.2 and before) also had `chip.name`, the `pci.` keys, `cr2d`-`cr30`,
+number. A key of one chip family is named for it, `<maker>.<family>.<name>`: `s3.trio64.cr68`, and
+`build.s3.trio64.` for such a build key, so a profile of another family's card can hold its own keys
+next to the shared ones (`cirrus.gd5446.` for example; owner, 18 December 2026). Format 2 (PROFILER
+1.2.3 builds before 18 December 2026) had the same keys with `cr68` for `s3.trio64.cr68`;
+`build.py --board` reads a format 2 profile's `cr68`, `build.hardcode_cr68` and `build.mclk_skip` as
+the format 3 names. Format 1 (PROFILER 1.2.2 and before) also had `chip.name`, the `pci.` keys, `cr2d`-`cr30`,
 `cr6f`, `cr36`, `cr37`, `mem.cr36.kb`, `sr10`, `sr11`, `mclk.n`/`.r`/`.m` and `rom.sig`, `rom.size`,
 `rom.sum`, `rom.crc` and `rom.id`; a format 1 profile still builds (`build.py --board` skips them).
 
 | Key | Value |
 | --- | --- |
 | `profiler` | the tool version |
-| `format` | `2` |
+| `format` | `3` |
 | `bios` | the video ROM: `ours` (it holds our build line, as `rom.ours=1`), `vendor` (an option ROM without it) or `none` (no `AA55` at C000:0000) |
 | `date` | the DOS date the profile was taken (INT 21h AH=2Ah), `YYYY-MM-DD` |
 | `card_name` | the card's name as typed or given after `/N` (at most 40 characters, no `=`); `unknown` when none was given |
 | `dram` | the DRAM part number as typed; `unknown` when none was given (Enter alone, or `/N`) |
 | `chip` | the chip code, as NEXTNAME's (`764X`, `764P`, `764`, `765`, `775`, ...); `NONE` when no Trio64-family chip is found, and then the keys up to `mclk.khz` are left out |
-| `cr68` | CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the DRAM timing (our POST writes none of it; a board build may write bits 3-2, issue #435). With our standard ROM its strapped bits are as read at power-on, so the profile keeps no power-on copy (issue #436) |
+| `s3.trio64.cr68` | CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the DRAM timing (our POST writes none of it; a board build may write bits 3-2, issue #435). With our standard ROM its strapped bits are as read at power-on, so the profile keeps no power-on copy (issue #436) |
 | `mem.kb` | video memory by VBE 4F00h, in KB; `none` when 4F00h fails |
 | `mem.type` | CR36 bits 3-2 by chip: `fpm` (fast page), `edo` (Trio32/64), `edo1` (1-cycle EDO), `edo2` (2-cycle EDO), `sgram`, `reserved` |
 | `mclk.khz` | the memory clock from the PLL as the BIOS loaded it (SR10/SR11), (14318 x (M + 2) / (N + 2)) >> R, as S3_MCLK and VALIDATE compute it |
@@ -540,11 +545,11 @@ The test cards' profiles are kept in `bench/boards/<board>.prf` (8.3 names), the
 `make bench-roms` ([bios.md](bios.md), "How to build"). Each comes from a PROFILER run or from the
 results archive named by `source=` (a key PROFILER does not write; a reader skips it), with our ROM
 (`bios=ours`) or, on the 775 boards, the card's own (`bios=vendor`); a value no run shows is
-`unknown`. `cr68` is as read. Any profile builds with `make profile-rom
+`unknown`. `s3.trio64.cr68` is as read. Any profile builds with `make profile-rom
 PROFILE=<file>`. The keys PROFILER never writes are the build's: `build.mclk` (MHz),
-`build.overclock=1` above 60 MHz, `build.mclk_skip=allow` for a clock from 55 to 57 MHz, which only
+`build.overclock=1` above 60 MHz, `build.s3.trio64.mclk_skip=allow` for a clock from 55 to 57 MHz, which only
 the ECS VI-940's bench profile has (a project decision, [bios.md](bios.md)), and
-`build.hardcode_cr68=1`, the workaround for floating DRAM timing straps, which only the ECS VI-941B's
+`build.s3.trio64.hardcode_cr68=1`, the workaround for floating DRAM timing straps, which only the ECS VI-941B's
 has ([getting-started.md](getting-started.md), "Workaround for a rare hardware issue"), and
 `build.s3.trio64.sra7=on|off`, SRA bit 7 whatever the clock, for a bench test build only (no bench profile
 has it; [bios.md](bios.md), "How to build").

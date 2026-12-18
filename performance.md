@@ -342,7 +342,7 @@ byte and 16-bit reads 9 % to 14 % below, 32-bit writes +10 % to +15 %.
 
 Both ROMs run the card's memory clock at 55.48 MHz: the stock ROM does so itself (spec A open
 question 4), and ours is built for the board's own clock (`build.mclk=55.48` with
-`build.mclk_skip=allow` in [bench/boards/vi940.prf](bench/boards/vi940.prf), #422). At that clock
+`build.s3.trio64.mclk_skip=allow` in [bench/boards/vi940.prf](bench/boards/vi940.prf), #422). At that clock
 the ROM sets SRA bit 7. Same card, same machine (AMD K6-2, plain DOS after a cold boot), issue #423.
 
 - Stock: the card with its own BIOS, the dirty side's baseline of Q-2026-12-15-3
@@ -414,7 +414,7 @@ The other modes:
 Both ROMs run the card's memory clock at 59.96 MHz: the stock ROM does so itself (spec A open
 question 4), and ours is built for the board's own clock (`build.mclk=59.96` in
 [bench/boards/vi941b.prf](bench/boards/vi941b.prf), #422). The build also writes CR68 = 80h
-(`build.hardcode_cr68=1`). Above 57 MHz the ROM leaves SRA bit 7 off (#467). Same card, same
+(`build.s3.trio64.hardcode_cr68=1`). Above 57 MHz the ROM leaves SRA bit 7 off (#467). Same card, same
 machine (AMD K6-2, plain DOS after a cold boot), issue #423. Q-2026-12-17-3 (pixel errors under
 Windows at this clock) is still open.
 
