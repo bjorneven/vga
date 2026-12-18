@@ -24,8 +24,8 @@ Tests
   rom.image.mclk_build
       build.py --mclk (make MCLK=): the POST-23 examples 50, 54.9, 60, 69.8 and 70 MHz each
       build an image whose POST loads the SR10/SR11 of that table and signs on with the
-      clock, SRA bit 7 (2-MCLK CPU writes) after POST and after mode 12h 1 at 50 and 54.9
-      MHz and 0 from 60 MHz on (issue #186), the FIFO M of 105h (2 MB) after 4F02h that
+      clock, SRA bit 7 (2-MCLK CPU writes) after POST and after mode 12h 1 at every clock
+      (issue #186, decision SRA7-ALL), the FIFO M of 105h (2 MB) after 4F02h that
       clock's (MODE-137); 49.9 and 70.1 MHz are refused (POST-22), so are 55,
       56 and 57 MHz (POST-23, MCLK-SKIP).
       Needs NASM and build/fonts (make fonts): without them a SKIP, a FAIL on our ROM
@@ -40,8 +40,8 @@ Tests
   rom.image.sra7_build
       build.py --sra7 on|off and a --board profile's build.s3.trio64.sra7=on|off (make profile-rom
       SRA7=, issue #467): SRA bit 7 after POST and after modes 12h and 13h is as asked at
-      50.11 and 69.8 MHz, --sra7 auto and no option keep mclk_sra's choice, --sra7 replaces
-      the profile's key, and build.py says the image is a test build; build.s3.trio64.sra7=yes is
+      50.11 and 69.8 MHz, --sra7 auto and no option keep the default (on), --sra7 replaces
+      the profile's key, and build.py says the bit is not the default; build.s3.trio64.sra7=yes is
       refused. Needs NASM and build/fonts (make fonts): without them a SKIP
   rom.image.layers
       generic code touches no extension register: both images built from this source with
@@ -295,8 +295,8 @@ def t_mclk_build(c: Ctx) -> str:
     SR10/SR11, and the sign-on shows its clock; requests outside 50-60 MHz are refused, and above 60
     MHz build only with --overclock, up to 70 (POST-22, decision MCLK-RANGE, T64-MEM-7); 55, 56 and
     57 MHz are refused with and without it (POST-23, decision MCLK-SKIP).
-    SRA bit 7 (2-MCLK CPU writes) after POST (mode 03h) and after mode 12h is 1 below 57 MHz and 0
-    from there on (T32/64 SRA; POST-20; s3-trio64/mode/s3regs.inc; issue #186). The display FIFO M after 4F02h
+    SRA bit 7 (2-MCLK CPU writes) after POST (mode 03h) and after mode 12h is 1 at every clock
+    (T32/64 SRA; POST-20; s3-trio64/mode/s3regs.inc; issue #186, decision SRA7-ALL, issue #467). The display FIFO M after 4F02h
     105h with 2 MB follows the MCLK (MODE-137: floor(128 x MCLK / (9 x 65.15 MHz)) - 1); in the
     Trio64V+ image (--chip 765, on that model) the M of 117h does not: 6 MCLKs at every MCLK
     (MODE-153, issue #364). The model has 2 MB
@@ -308,8 +308,8 @@ def t_mclk_build(c: Ctx) -> str:
     build = os.path.join(REPO, 'src', 'rom', 'build.py')
     # POST-23: the asked MHz, SR10, SR11, the sign-on's MHz, SRA bit 7 (POST-20) and the FIFO M of
     # 105h with 2 MB (MODE-137, 1024x768 at 65.15 MHz, a byte a pixel)
-    table = ((50, 0x41, 0x28, '50.1', 0x80, 9), (54.9, 0x41, 0x2C, '54.9', 0x80, 10), (60, 0x42, 0x41, '60.0', 0, 12),
-             (69.8, 0x22, 0x25, '69.8', 0, 14), (70, 0x27, 0x56, '70.0', 0, 14))
+    table = ((50, 0x41, 0x28, '50.1', 0x80, 9), (54.9, 0x41, 0x2C, '54.9', 0x80, 10), (60, 0x42, 0x41, '60.0', 0x80, 12),
+             (69.8, 0x22, 0x25, '69.8', 0x80, 14), (70, 0x27, 0x56, '70.0', 0x80, 14))
     saved_mb = Machine.vram
     Machine.vram = 2
     try:
@@ -390,17 +390,17 @@ def t_cr68_build(c: Ctx) -> str:
 
 # t_sra7_build: (the MCLK, --sra7 or None, build.s3.trio64.sra7 or None, SRA bit 7 expected); a None MCLK
 # builds from a profile at build.mclk=69.8, else from --mclk
-SRA7_BUILDS = ((50, 'off', None, 0x00), (50, 'auto', None, 0x80), (69.8, 'on', None, 0x80),
-               (69.8, 'auto', None, 0x00), (69.8, None, None, 0x00), (None, None, 'on', 0x80),
+SRA7_BUILDS = ((50, 'off', None, 0x00), (50, 'auto', None, 0x80), (69.8, 'off', None, 0x00),
+               (69.8, 'auto', None, 0x80), (69.8, None, None, 0x80), (None, None, 'on', 0x80),
                (None, None, 'off', 0x00), (None, 'off', 'on', 0x00), (None, 'on', 'off', 0x80))
 
 
 def t_sra7_build(c: Ctx) -> str:
     """build.py --sra7 on|off, or a --board profile's build.s3.trio64.sra7=on|off, sets SRA bit 7 (2-MCLK CPU
-    writes, T32/64 SRA) whatever the MCLK, a bench test build (issue #467: the bit at 69.8 MHz on the
-    DSP-3364P, Q-2026-12-18-1); auto, or neither, keeps mclk_sra's choice (on below 57 MHz, POST-20);
+    writes, T32/64 SRA) whatever the MCLK (issue #467); auto, or neither, keeps the
+    default, on at every MCLK (SRA7_DEFAULT, POST-20, decision SRA7-ALL);
     --sra7 replaces the profile's key. No mode set writes SRA (MODE-150): the bit stays through modes
-    12h and 13h. build.py names the image a test build, and refuses build.s3.trio64.sra7 other than auto, on, off."""
+    12h and 13h. build.py says so (not the default), and refuses build.s3.trio64.sra7 other than auto, on, off."""
     nasm = need_nasm()
     fonts = os.path.join(c.build, 'fonts')
     if not os.path.isdir(fonts):
@@ -420,8 +420,8 @@ def t_sra7_build(c: Ctx) -> str:
             else:
                 cmd += ['--mclk', str(mhz)] + (['--overclock'] if mhz > 60 else [])
             r = subprocess.run(cmd, check=True, capture_output=True, text=True)
-            forced = 'a test build' in r.stdout
-            check(forced == ((opt or key or 'auto') != 'auto'), '%s: build.py says test build %s (%r)'
+            forced = 'not the default' in r.stdout
+            check(forced == ((opt or key or 'auto') != 'auto'), '%s: build.py says not the default %s (%r)'
                   % (what, forced, r.stdout))
             m = Recorder(open(out, 'rb').read())
             m.post()
@@ -438,7 +438,7 @@ def t_sra7_build(c: Ctx) -> str:
                            capture_output=True, text=True)
         check(r.returncode != 0 and 'build.s3.trio64.sra7=yes' in r.stderr,
               'build.s3.trio64.sra7=yes: not refused (exit %d, %r)' % (r.returncode, r.stderr))
-    return '%d builds: SRA bit 7 as --sra7 or build.s3.trio64.sra7 asks, else mclk_sra; build.s3.trio64.sra7=yes refused' % len(SRA7_BUILDS)
+    return '%d builds: SRA bit 7 as --sra7 or build.s3.trio64.sra7 asks, else on; build.s3.trio64.sra7=yes refused' % len(SRA7_BUILDS)
 
 
 def t_dmt_timings(c: Ctx) -> str:

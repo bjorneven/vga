@@ -66,10 +66,11 @@ A key of one chip family is named for it, <maker>.<family>.<name> (profile forma
 none) names them without it, `cr68`, `build.hardcode_cr68` and `build.mclk_skip`: board() reads
 those names as the format 3 ones (PROFILE_V2).
 
---sra7 on|off, or `build.s3.trio64.sra7=on|off` in the --board profile, sets SRA bit 7 (2-MCLK CPU writes)
-whatever the MCLK, in place of mclk_sra's choice (on below 57 MHz, off from 57 MHz on): a test
-build for the bench (issue #467: the bit at 69.8 MHz on the DSP-3364P, Q-2026-12-18-1), never a
-release image. --sra7 given as well replaces the profile's key; --sra7 auto is mclk_sra's choice.
+POST sets SRA bit 7 (2-MCLK CPU writes) at every MCLK (SRA7_DEFAULT). --sra7 on|off, or
+`build.s3.trio64.sra7=on|off` in the --board profile, sets it on or off in its place: off for a card
+that shows graphical glitches above 55 MHz (getting-started.md, "The 2-MCLK writes"), or to measure
+the bit on the bench (issue #467); the release images keep the default. --sra7 given as well replaces the profile's key;
+--sra7 auto is the default.
 
 Usage: build.py --nasm PATH -o OUT [--chip 764|765] [--vendor 0x8086] [--device 0x1229]
                 [--pad 64] [--fonts build/fonts] [--mclk 50] [--symbols FILE]
@@ -102,7 +103,7 @@ IMAGE_SIZE = 32 * 1024
 # that changes src/rom (build.py --bump, make rom-bump; src/rom/CLAUDE.md). The sign-on shows
 # "Version <VERSION>" and "Build reinVGA-<VERSION>-<short SHA of the last src/rom commit>", both
 # padded (ABC_FIELD, VERSION_FIELD); VALIDATE (VROMID) and VGALOG read the second.
-VERSION = "1.0.4"
+VERSION = "1.0.5"
 # the sign-on's version field, padded with trailing spaces to this many characters, so the banner
 # is as long, and POST makes as many INT 10h calls, whatever the version, the SHA and the "+"
 # (project choice: a NUL would end the string early and change the count again)
@@ -136,10 +137,19 @@ MCLK_SKIP = (55.0, 57.0)
 # 50.11 MHz, the default; m55 gives 54.89 MHz, the highest below MCLK_SKIP, for the 2 MB cards that
 # need the bandwidth (owner, 15 December 2026: the VI-941B played video at 1024x768x16 clean only at
 # 54.89 MHz); m60 gives 59.96 MHz (SR10/SR11 42h/41h), the highest PLL setting below the data book's
-# 60 MHz (MEM-1), with SRA bit 7 = 0 there (mclk_sra: 3-MCLK CPU writes from 57 MHz) (owner, 15
-# December 2026). make check and CI test the m55 images
+# 60 MHz (MEM-1) (owner, 15 December 2026). make check and CI test the m55 images
 MCLK_SPEEDS = {"m50": 50.0, "m55": 54.9, "m60": 59.96}
 SRA7_CHOICES = ("auto", "on", "off")                # build.py --sra7, a profile's build.s3.trio64.sra7
+# SRA bit 7 POST writes (post_sr; no mode set writes SRA, MODE-150): 2-MCLK CPU writes at every MCLK.
+# The data book says the bit "improves performance" below 57 MHz (T32/64 SRA; V+ SRA, T64-MEM-4); at
+# 57 MHz and above setting it is a project design choice (spec A POST-20, open questions 5 and 17).
+# Project decision SRA7-ALL (owner, 18 December 2026, issue #467): on at every MCLK. Up to then the
+# ROM left it 0 from 57 MHz on, and the ECS VI-941B at 59.96 MHz showed cyan and magenta pixel errors
+# under Windows 98 SE; SRA bit 7 set by a program after POST cured them (issue #463). The bit passed
+# the VRAM test on the VI-940 at 59.96 and 69.8 MHz, and VALIDATE on the DSP-3364P at 70 MHz, where it
+# brings 13h and Mode X writes back above its own BIOS (performance.md); s3-trio64/mode/s3regs.inc has
+# the measurements below 57 MHz (issue #186)
+SRA7_DEFAULT = 0x80
 FREF = 14.31818                                 # MHz, the PLL reference (PLL-1)
 
 
@@ -189,17 +199,9 @@ def pll_mhz(m: int, n: int, r: int) -> float:
     return FREF * (m + 2) / ((n + 2) << r)
 
 
-def mclk_sra(mhz: float) -> int:
-    """SRA bit 7 POST writes (post_sr; no mode set writes SRA, MODE-150), for an MCLK of mhz: 2-MCLK
-    CPU writes below 57 MHz, where the data book says the bit "improves performance" (T32/64 SRA; V+
-    SRA), 3-MCLK writes at 57 MHz and above; spec A POST-20 and its open question 5 (the bit passed the VRAM test on the VI-940);
-    s3-trio64/mode/s3regs.inc has the card measurements (issue #186)."""
-    return 0x80 if mhz < 57.0 else 0x00
-
-
-def sra_value(mhz: float, sra7: str | None) -> int:
-    """SRA bit 7 of the build: --sra7 (or the profile's build.s3.trio64.sra7) on or off, else mclk_sra's."""
-    return {"on": 0x80, "off": 0x00}.get(sra7 or "auto", mclk_sra(mhz))
+def sra_value(sra7: str | None) -> int:
+    """SRA bit 7 of the build: --sra7 (or the profile's build.s3.trio64.sra7) on or off, else SRA7_DEFAULT."""
+    return {"on": 0x80, "off": 0x00}.get(sra7 or "auto", SRA7_DEFAULT)
 
 
 def mclk_pll(mhz: float, top: float = MCLK_MAX, skip_ok: bool = False) -> tuple[int, int]:
@@ -300,8 +302,8 @@ def make_parser() -> argparse.ArgumentParser:
                     help="POST writes CR68 bits 3-2 = 00b, for a board whose strapping pins float"
                          " (POST-18, decision CR68-MAY); a --board profile's build.s3.trio64.hardcode_cr68=1 does too")
     ap.add_argument("--sra7", choices=SRA7_CHOICES,
-                    help="SRA bit 7 (2-MCLK CPU writes) on or off whatever the MCLK, a bench test build"
-                         " (issue #467); auto (the default) is on below 57 MHz, off from there (mclk_sra);"
+                    help="SRA bit 7 (2-MCLK CPU writes) on or off: off for a card with glitches above 55 MHz (issue #467); auto"
+                         " (the default) is on at every MCLK (SRA7_DEFAULT, decision SRA7-ALL);"
                          " a --board profile's build.s3.trio64.sra7=on|off does the same")
     ap.add_argument("--symbols", metavar="FILE",
                     help="also write the code's labels to FILE, one \"offset label\" line each (hex, the"
@@ -373,7 +375,7 @@ def main() -> None:
         r = subprocess.run([nasm, "-f", "bin", "-DFONT_BYTES=%d" % font_bytes] + listing
                            + ['-DREIN_VERSION="%s"' % field(ver), '-DREIN_ABC="%s"' % abc_field(ver)]
                            + ["-DMCLK_SR10=0x%02X" % sr10, "-DMCLK_SR11=0x%02X" % sr11]
-                           + ["-DMCLK_SRA=0x%02X" % sra_value(mhz, args.sra7)]
+                           + ["-DMCLK_SRA=0x%02X" % sra_value(args.sra7)]
                            + ['-DPROFILE="%s"' % profile.path]
                            + (["-DBOARD_CR68_RAS=1"] if args.hardcode_cr68 else [])
                            + ["--before", "[map sections symbols %s]" % mapfile] + [
@@ -422,8 +424,8 @@ def main() -> None:
     print("build.py: %s, %d KB: %d x the %d KB image, checksum %02Xh"
           % (args.out, len(out) // 1024, len(out) // IMAGE_SIZE, IMAGE_SIZE // 1024, rom[6]))
     print("build.py: MCLK %.2f MHz (asked %g), SR10 = %02Xh, SR11 = %02Xh, SRA bit 7 = %d%s, FIFO M for it"
-          % (mhz, args.mclk, sr10, sr11, sra_value(mhz, args.sra7) >> 7,
-             " (--sra7 %s, a test build)" % args.sra7 if args.sra7 in ("on", "off") else ""))
+          % (mhz, args.mclk, sr10, sr11, sra_value(args.sra7) >> 7,
+             " (--sra7 %s, not the default)" % args.sra7 if args.sra7 in ("on", "off") else ""))
     print("build.py: free space %d bytes (%.2f KB) of the %d KB image, between the code and the"
           " mode data" % (free, free / 1024, IMAGE_SIZE // 1024))
 
@@ -458,7 +460,7 @@ class Board(NamedTuple):
     ours: bool              # the clock may be used: build.mclk always, mclk.khz only with bios=ours
     skip_ok: bool           # build.s3.trio64.mclk_skip=allow: 55 to 57 MHz allowed (the bench, MCLK_SKIP)
     hardcode_cr68: bool     # build.s3.trio64.hardcode_cr68=1: POST writes CR68 bits 3-2 = 00b (POST-18)
-    sra7: str | None        # build.s3.trio64.sra7=on|off: SRA bit 7 whatever the MCLK (a test build, issue #467)
+    sra7: str | None        # build.s3.trio64.sra7=on|off: SRA bit 7 on or off in place of SRA7_DEFAULT (issue #467)
 
 
 # the keys of a format 2 profile (or one with no format line) and their format 3 names: the chip

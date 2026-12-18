@@ -112,7 +112,7 @@ you need", above) and the profile:
 2. Copy the file to the build machine and run:
 
    ```
-   make profile-rom PROFILE=MYCARD.TXT [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1]
+   make profile-rom PROFILE=MYCARD.TXT [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1] [SRA7=off]
    ```
 
    The ROM is `build/profile/rom/mycard.vbi`. Burn it as any other image
@@ -125,10 +125,26 @@ you need", above) and the profile:
 | `OVERCLOCK=1` | allow a clock above 60 MHz, up to 70: beyond the data book, at your own risk (the same as `build.overclock=1` in the file) |
 | `NASM=` | the NASM 3.02 binary, if it is not `nasm/nasm-3.02/nasm` in the checkout ([bios.md](bios.md), "Requirements") |
 | `HARDCODE_CR68=1` | the workaround for floating DRAM timing straps ("Workaround for a rare hardware issue", below): POST sets the longest RAS precharge and RAS low time (CR68 bits 3-2 = 00b). Off by default; `build.s3.trio64.hardcode_cr68=1` in the profile does the same |
+| `SRA7=off` | turns off the 2-MCLK CPU writes (SRA bit 7), a performance boost the ROM turns on at every memory clock. Turn it off if you see graphical glitches and the memory clock is above 55 MHz ("The 2-MCLK writes", below). `build.s3.trio64.sra7=off` in the profile does the same |
 
 **The memory clock.** A higher clock gives the display more memory bandwidth (fewer streaks in video
 playback at high resolutions), but your memory has to take it: its data sheet and `S3_MCLK /T` on
 the card ([tools.md](tools.md), "S3_MCLK") tell you how far it goes. 50.11 MHz is the safe default.
+
+**The 2-MCLK writes.** The ROM sets SRA bit 7 at every boot: the CPU writes to video memory in 2
+memory clocks instead of 3, a performance boost (16- and 32-bit writes about a third faster in the
+standard VGA modes). The data book promises it below 57 MHz; above that it is our choice, and our
+test cards ran clean with it (on the ECS VI-941B at 59.96 MHz it cured pixel errors under Windows, and
+the DSP-3364P passed an hour of WRSOAK at 69.80 MHz). If your card shows graphical glitches, such
+as single pixels of a wrong colour or trails left behind windows, and its memory clock is above 55 MHz,
+turn it off: add a line to the profile before `end=1`,
+
+```
+build.s3.trio64.sra7=off
+```
+
+and build again (`SRA7=off` on the command line does the same for one build). If the glitches stay,
+the bit is not the cause: turn it back on and lower the memory clock instead.
 
 ### Find the highest memory clock
 
@@ -139,11 +155,11 @@ nothing permanent: the next boot loads the ROM's clock again.
 1. Boot plain DOS (no Windows, no memory manager that maps the video memory) and run:
 
    ```
-   S3_MCLK /T /A 0 > MCLKT.LOG
+   S3_MCLK /T /A 1 > MCLKT.LOG
    ```
 
    `/T` steps from 50.11 MHz upward in 0.5 MHz steps (`/P` for steps of about 0.1 MHz) and tests the
-   memory at each. `/A 0` tests with the 3-MCLK CPU writes a ROM above 57 MHz sets, so the result
+   memory at each. `/A 1` tests with the 2-MCLK CPU writes our ROM sets at every clock, so the result
    holds for the ROM you will build. The screen stays blank while it runs; Esc stops it. If you are
    going to build with the CR68 workaround (below), run it on a ROM built that way, since the DRAM timing
    changes how fast the memory can go.

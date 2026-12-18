@@ -227,9 +227,9 @@ DCLK_POST_SR13 equ 0x28         ; SR13: M = 40: 25.057 MHz, VCO 200.5 MHz (MODE-
 %define MCLK_SR11 0x28
 %endif
 %ifndef MCLK_SRA
-%define MCLK_SRA 0x80           ; SRA bit 7, 2-MCLK CPU writes below 57 MHz (T64-MEM-4; POST-20,
-                                ;   its open question 5; build.py mclk_sra; POST writes it,
-                                ;   post_sr in s3-trio64/post/s3state.inc)
+%define MCLK_SRA 0x80           ; SRA bit 7, 2-MCLK CPU writes at every MCLK (T64-MEM-4; POST-20,
+                                ;   its open questions 5 and 17; decision SRA7-ALL, build.py
+                                ;   SRA7_DEFAULT; POST writes it, post_sr in s3-trio64/post/s3state.inc)
 %endif
 post_mclk:
         mov dx, MISC_READ

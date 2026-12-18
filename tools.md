@@ -453,8 +453,13 @@ planar fill) differs, `0002` a byte outside the blocks changed (the compare at t
 The summary line is VALIDATE's; exit code 0 when nothing failed, 1 otherwise.
 
 To judge a timing, run the same WRSOAK on two images that differ only in it (for example
-`make profile-rom PROFILE=bench/boards/dsp3364p.prf SRA7=on` and without `SRA7`), each after a cold
-boot: `WRSOAK /T 60 > SOAK.LOG`.
+`make profile-rom PROFILE=bench/boards/dsp3364p.prf SRA7=off` and without `SRA7`), each after a cold
+boot: `WRSOAK /T 60 > SOAK.LOG`. It is a test of correct writes, not of speed: most of each pass is
+the read-back and compare, so the passes hardly follow the write speed (VIDSPEED measures that).
+
+On the card: the DSP-3364P at 69.80 MHz passed all ten tests in 60 minutes with SRA bit 7 on, after a
+cold boot and again warm, and with it off (18 December 2026, issue #467). With the bit off only the
+13h 32-bit test made fewer passes, 3 % (22396 against 23102).
 
 ### DDCREAD
 
@@ -601,7 +606,7 @@ PROFILE=<file>`. The keys PROFILER never writes are the build's: `build.mclk` (M
 the ECS VI-940's bench profile has (a project decision, [bios.md](bios.md)), and
 `build.s3.trio64.hardcode_cr68=1`, the workaround for floating DRAM timing straps, which only the ECS VI-941B's
 has ([getting-started.md](getting-started.md), "Workaround for a rare hardware issue"), and
-`build.s3.trio64.sra7=on|off`, SRA bit 7 whatever the clock, for a bench test build only (no bench profile
+`build.s3.trio64.sra7=on|off`, SRA bit 7 on or off in place of the default (on): off for a card with glitches above 55 MHz (no bench profile
 has it; [bios.md](bios.md), "How to build").
 
 ### VGALOG
