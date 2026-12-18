@@ -121,7 +121,8 @@ card, same machine (AMD K6-2, plain DOS after a cold boot), issue #423.
 - Stock: the card with its own BIOS, the dirty side's baseline of Q-2026-12-15-3
   ([fact-base/s3/results/456-M1-STOCK/765-STB/](fact-base/s3/results/456-M1-STOCK/765-STB/),
   `S_STB.SPD`, received 15 December 2026).
-- Ours: ROM 1.0.2 (`102_stb.spd`, 18 December 2026).
+- Ours: ROM 1.0.2 built from main at fe67f10, the last change to `src/rom` and `bench` before the
+  run (`102_stb.spd`, 18 December 2026).
 
 Bytes per millisecond, **stock / ours**, with the change in brackets when it is 2 % or more.
 
@@ -188,7 +189,8 @@ the ROM sets SRA bit 7. Same card, same machine (AMD K6-2, plain DOS after a col
 - Stock: the card with its own BIOS, the dirty side's baseline of Q-2026-12-15-3
   ([fact-base/s3/results/456-M1-STOCK/764P-VI940/](fact-base/s3/results/456-M1-STOCK/764P-VI940/),
   `S_VI940.SPD`, received 15 December 2026).
-- Ours: ROM 1.0.2 (`102_940.spd`, 18 December 2026).
+- Ours: ROM 1.0.2 built from main at fe67f10, the last change to `src/rom` and `bench` before the
+  run (`102_940.spd`, 18 December 2026).
 
 Bytes per millisecond, **stock / ours**, with the change in brackets when it is 2 % or more. The
 text lines are named as VIDSPEED prints them (appendix, "VIDSPEED's text mode lines").
