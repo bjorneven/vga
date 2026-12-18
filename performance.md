@@ -4,6 +4,18 @@ CPU access to video memory, our ROM against the stock ROM on the same card, meas
 (a DOS benchmark that times 8-, 16- and 32-bit writes and reads to video memory in each mode).
 The work behind these numbers is in issue [#186](https://github.com/reinvga/vga/issues/186).
 
+## What we tune for
+
+We tune performance for games in DOS and Windows released in 1993 or later: mode 13h and the
+unchained 256-colour modes (Mode X), the VESA 256-colour modes and the VESA 15/16- and 24-bit
+modes. A speed gap against the stock ROM counts where those games feel it, chiefly in CPU writes
+to video memory. Games read video memory little, so a gap in reads weighs less than one in
+writes.
+
+Older games, and the CGA, EGA and text modes, need no tuning. On a PCI system with these chips,
+their speed is high enough for smooth play in any case. A gap there is recorded in the tables
+below but is not a reason to change the ROM.
+
 ## DSP-3364P (86C764X), 2 MB fast page
 
 Both ROMs run the card's memory clock at 70 MHz: the stock ROM does so itself (69.80 MHz, spec A
