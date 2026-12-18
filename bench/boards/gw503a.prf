@@ -1,11 +1,11 @@
 profiler=1.2.2-2bdf364c
-format=2
+format=3
 bios=vendor
 date=2026-12-17
 card_name=Gainward GW503A
 dram=unknown
 chip=775
-cr68=F3
+s3.trio64.cr68=F3
 mem.kb=2048
 mem.type=edo1
 mclk.khz=50113

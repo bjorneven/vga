@@ -12,12 +12,12 @@
 ;   set), the PCI BIOS reads and the keyboard.
 ;   What a vendor BIOS left is observed, never copied (fact-base/common/clean-room.md, open-
 ;   source rules: facts may be taken, a vendor's strings and sets of choices may not; owner, 17
-;   December 2026). Format 2 prints only what a build or a board decision uses (owner, 17 December
-;   2026): no PCI IDs or chip ID registers beyond the chip code, no CR36, CR37, SR10 or SR11, and
+;   December 2026). Format 2 and 3 print only what a build or a board decision uses (owner, 17
+;   December 2026): no PCI IDs or chip ID registers beyond the chip code, no CR36, CR37, SR10 or SR11, and
 ;   nothing of the video ROM but whether it is ours:
 ;   - the chip, the memory type (CR36 bits 3-2) and size are facts of the board;
 ;   - CR68 is read whatever ROM ran, but a vendor BIOS may write it: its value is used only for a
-;     board known to leave its straps floating (build.hardcode_cr68, issue #435);
+;     board known to leave its straps floating (build.s3.trio64.hardcode_cr68, issue #435);
 ;   - the memory clock (mclk.khz) is the clock that BIOS chose: one observation per board, next to the
 ;     DRAM part's data sheet and S3_MCLK /T; the PLL values themselves are not printed;
 ;   - nothing of a vendor ROM's content is printed: no text, no CRC and no byte sum;
@@ -34,15 +34,19 @@
 ;   The same rules apply to the name taken from the command line: at most 40 characters, '=' and
 ;   control characters left out, no leading or trailing blanks.
 ;
-; Output format (format=2)
+; Output format (format=3)
 ;   One "key=value" per line, CR LF, on stdout. Keys are lower case, with dots or '_'; a value runs
 ;   to the end of the line and has no '='. Register values are hex, two digits per byte, upper case,
 ;   no suffix ("D2"); counts and clocks are decimal (kHz, KB, bytes); "none" when the value is not
 ;   available. The first line names the tool and its version, the last is "end=1": a file without
 ;   it was cut short. A reader skips keys it does not know; a change that would make an old reader
-;   misread a key gets a new format number.
+;   misread a key gets a new format number. A key of one chip family is named for it,
+;   <maker>.<family>.<name> (s3.trio64.cr68), so a profile of another family's card can carry its own
+;   keys next to the shared ones (format 3, owner 18 December 2026).
 ;     profiler=<VERSION>      the tool version (version.inc)
-;     format=2                this layout (format 1, PROFILER 1.2.2 and before, also had the PCI
+;     format=3                this layout (format 2, PROFILER 1.2.3 builds before 18 December
+;                             2026, had cr68= for s3.trio64.cr68=; format 1, PROFILER 1.2.2 and
+;                             before, also had the PCI
 ;                             IDs, CR2D-CR30, CR6F, CR36, CR37, SR10/SR11 and the ROM's size, sum,
 ;                             CRC-32 and build line)
 ;     bios=ours               the video ROM at C000h: ours (it holds our build line, as rom.ours=1),
@@ -53,7 +57,7 @@
 ;     chip=765                the chip code (chipcode, chip.inc; NEXTNAME's archive code), NONE
 ;                             when no Trio64-family chip is found: then the lines up to mclk.khz
 ;                             are left out
-;     cr68=                   CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the
+;     s3.trio64.cr68=8D       CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the
 ;                             DRAM timing (POST-18: our POST writes no part of it; a board build
 ;                             may write bits 3-2, issue #435). With our standard ROM (no board
 ;                             build) its strapped bits are as read at power-on, so no power-on copy
@@ -126,7 +130,7 @@ run:    mov di,obuf
         call cpy
         call nl
         KEY 'format'
-        mov al,'2'
+        mov al,'3'
         stosb
         call nl
         KEY 'bios'
@@ -200,7 +204,7 @@ reglines:
         mov al,0x36
         call rdcr
         mov [cr36],al
-        KEY 'cr68'
+        KEY 's3.trio64.cr68'
         mov al,0x68
         call rdcr
         jmp hexnl

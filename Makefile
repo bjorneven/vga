@@ -211,7 +211,7 @@ vbios: $(VBIOS) $(NOTICE)
 
 # the bench boards' images: one build/bench/rom/<board>.vbi for each bench/boards/<board>.prf whose
 # chip has an image (764P, 764X: the 764 image; 765), built from its profile by build.py --board: the
-# chip, the MCLK (build.mclk) and, with build.hardcode_cr68=1 (only the ECS VI-941B, whose strapping
+# chip, the MCLK (build.mclk) and, with build.s3.trio64.hardcode_cr68=1 (only the ECS VI-941B, whose strapping
 # pins float), the CR68 write: POST writes CR68 bits 3-2 = 00b (POST-18, issue #435). A profile of a
 # chip with no image is skipped.
 BENCH_CHIPS = $(patsubst src/rom/s3-trio64/%.inc,%,$(wildcard src/rom/s3-trio64/[0-9]*.inc))
@@ -231,8 +231,8 @@ bench-roms: $(BENCH_ROMS)
 # build/profile/rom/<name>.vbi (the file's name, lower case) with the profile's chip and its MCLK, or
 # MCLK= or the file's build.mclk= (one of them needed with a profile taken with the card's own BIOS;
 # OVERCLOCK=1 or build.overclock=1 above 60 MHz);
-# HARDCODE_CR68=1, or build.hardcode_cr68=1 in the profile (off by default), has POST write CR68 bits
-# 3-2 = 00b, for a board whose strapping pins float (build.py --hardcode-cr68; the profile's cr68 line
+# HARDCODE_CR68=1, or build.s3.trio64.hardcode_cr68=1 in the profile (off by default), has POST write CR68 bits
+# 3-2 = 00b, for a board whose strapping pins float (build.py --hardcode-cr68; the profile's s3.trio64.cr68 line
 # is the strap as read and never turns it on); SRA7=on or off, or build.s3.trio64.sra7= in the profile, sets SRA
 # bit 7 (2-MCLK CPU writes) whatever the MCLK, a bench test build (build.py --sra7, issue #467)
 profile-rom: $(ROM_GEN) $(FONTS) build/sha.txt | nasm-check

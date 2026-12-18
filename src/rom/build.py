@@ -49,16 +49,22 @@ recommended maximum) or else `mclk.khz`, and `build.overclock=1` for a clock abo
 T64-MEM-7). --mclk (and --overclock) given as well replace both. A profile taken with the card's own
 BIOS (bios= not ours) needs build.mclk or --mclk: its mclk.khz is that BIOS's choice, observed, never
 copied into a build (AGENTS.md, the PROFILER exception). --chip or --speed as well as --board is an
-error. `build.mclk_skip=allow` lets a board build load a clock from 55 to 57 MHz, which every other
+error. `build.s3.trio64.mclk_skip=allow` lets a board build load a clock from 55 to 57 MHz, which every other
 build refuses (MCLK_SKIP): a project decision for the bench (owner, 17 December 2026), so the ECS
 VI-940 runs its own BIOS's 55.48 MHz in our bench tests; the release images never do. POST still
 leaves SR15 bit 7 = 0 there, which the data book asks to be set with SRA bit 7 when linear
 addressing is used (T64-MEM-4).
 
---hardcode-cr68, or `build.hardcode_cr68=1` in the --board profile, makes POST write CR68 bits 3-2 =
+--hardcode-cr68, or `build.s3.trio64.hardcode_cr68=1` in the --board profile, makes POST write CR68 bits 3-2 =
 00b, the only value POST-18 allows, for a board whose strapping pins float (the ECS VI-941B): NASM
 gets BOARD_CR68_RAS (post_linear in s3-trio64/post/chip.inc; decision CR68-MAY, issue #435). Without
-either nothing writes CR68; a profile's `cr68` line is the strap as read and never turns it on.
+either nothing writes CR68; a profile's `s3.trio64.cr68` line is the strap as read and never turns it
+on.
+
+A key of one chip family is named for it, <maker>.<family>.<name> (profile format 3, PROFILER):
+`s3.trio64.cr68`, and `build.s3.trio64.` for such a build key. A format 2 profile (`format=2`, or
+none) names them without it, `cr68`, `build.hardcode_cr68` and `build.mclk_skip`: board() reads
+those names as the format 3 ones (PROFILE_V2).
 
 --sra7 on|off, or `build.s3.trio64.sra7=on|off` in the --board profile, sets SRA bit 7 (2-MCLK CPU writes)
 whatever the MCLK, in place of mclk_sra's choice (on below 57 MHz, off from 57 MHz on): a test
@@ -96,7 +102,7 @@ IMAGE_SIZE = 32 * 1024
 # that changes src/rom (build.py --bump, make rom-bump; src/rom/CLAUDE.md). The sign-on shows
 # "Version <VERSION>" and "Build reinVGA-<VERSION>-<short SHA of the last src/rom commit>", both
 # padded (ABC_FIELD, VERSION_FIELD); VALIDATE (VROMID) and VGALOG read the second.
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 # the sign-on's version field, padded with trailing spaces to this many characters, so the banner
 # is as long, and POST makes as many INT 10h calls, whatever the version, the SHA and the "+"
 # (project choice: a NUL would end the string early and change the count again)
@@ -200,7 +206,7 @@ def mclk_pll(mhz: float, top: float = MCLK_MAX, skip_ok: bool = False) -> tuple[
     """(SR10, SR11) for the MCLK nearest to mhz (POST-23): M 1-127, N 1-31, R 0-3 (PLL-2), the
     VCO 14.31818 x (M + 2) / (N + 2) in 135-270 MHz (PLL-1, POST-21), the output not above top,
     MCLK_MAX or with --overclock MCLK_OVERCLOCK (POST-22), and not from 55 to 57 MHz (MCLK_SKIP, POST-23)
-    unless skip_ok (a bench profile's build.mclk_skip=allow); on equal frequencies the smallest N,
+    unless skip_ok (a bench profile's build.s3.trio64.mclk_skip=allow); on equal frequencies the smallest N,
     then the smallest R. SR10 = R x 20h
     + N, SR11 = M, bits 7 = 0 (POST-21)."""
     best: tuple[tuple[float, int, int], int, int, int] | None = None
@@ -292,7 +298,7 @@ def make_parser() -> argparse.ArgumentParser:
                          " chip, and the MCLK unless --mclk is given (make bench-roms, make profile-rom)")
     ap.add_argument("--hardcode-cr68", action="store_true",
                     help="POST writes CR68 bits 3-2 = 00b, for a board whose strapping pins float"
-                         " (POST-18, decision CR68-MAY); a --board profile's build.hardcode_cr68=1 does too")
+                         " (POST-18, decision CR68-MAY); a --board profile's build.s3.trio64.hardcode_cr68=1 does too")
     ap.add_argument("--sra7", choices=SRA7_CHOICES,
                     help="SRA bit 7 (2-MCLK CPU writes) on or off whatever the MCLK, a bench test build"
                          " (issue #467); auto (the default) is on below 57 MHz, off from there (mclk_sra);"
@@ -339,7 +345,7 @@ def main() -> None:
         die("--mclk must be %g to %g MHz (POST-22)" % (MCLK_MIN, top))
     if MCLK_SKIP[0] <= args.mclk <= MCLK_SKIP[1] and not skip_ok:
         die("--mclk must not be %g to %g MHz (POST-23, decision MCLK-SKIP: the data book asks for"
-            " SR15 bit 7 there, T64-MEM-4; a bench profile may allow it, build.mclk_skip=allow)"
+            " SR15 bit 7 there, T64-MEM-4; a bench profile may allow it, build.s3.trio64.mclk_skip=allow)"
             % MCLK_SKIP)
     sr10, sr11 = mclk_pll(args.mclk, top, skip_ok)
     mhz = pll_mhz(sr11, sr10 & 0x1F, sr10 >> 5)
@@ -423,9 +429,9 @@ def main() -> None:
 
 
 def board_args(args: argparse.Namespace) -> bool:
-    """--board: the chip, the CR68 write (build.hardcode_cr68=1, or --hardcode-cr68), SRA bit 7 (build.s3.trio64.sra7
+    """--board: the chip, the CR68 write (build.s3.trio64.hardcode_cr68=1, or --hardcode-cr68), SRA bit 7 (build.s3.trio64.sra7
     unless --sra7 is given), and the MCLK and overclock flag unless --mclk is given, from the profile
-    into args; whether the profile allows 55 to 57 MHz (build.mclk_skip=allow)."""
+    into args; whether the profile allows 55 to 57 MHz (build.s3.trio64.mclk_skip=allow)."""
     if args.chip or args.speed:
         die("--board takes the chip from %s: give no --chip or --speed with it" % args.board)
     prof = board(args.board)
@@ -450,14 +456,20 @@ class Board(NamedTuple):
     mclk: float | None      # MHz: build.mclk, else mclk.khz; None when unknown
     overclock: bool         # build.overclock=1
     ours: bool              # the clock may be used: build.mclk always, mclk.khz only with bios=ours
-    skip_ok: bool           # build.mclk_skip=allow: 55 to 57 MHz allowed (the bench, MCLK_SKIP)
-    hardcode_cr68: bool     # build.hardcode_cr68=1: POST writes CR68 bits 3-2 = 00b (POST-18)
+    skip_ok: bool           # build.s3.trio64.mclk_skip=allow: 55 to 57 MHz allowed (the bench, MCLK_SKIP)
+    hardcode_cr68: bool     # build.s3.trio64.hardcode_cr68=1: POST writes CR68 bits 3-2 = 00b (POST-18)
     sra7: str | None        # build.s3.trio64.sra7=on|off: SRA bit 7 whatever the MCLK (a test build, issue #467)
+
+
+# the keys of a format 2 profile (or one with no format line) and their format 3 names: the chip
+# family's prefix (PROFILER format 3)
+PROFILE_V2 = {"cr68": "s3.trio64.cr68", "build.hardcode_cr68": "build.s3.trio64.hardcode_cr68",
+              "build.mclk_skip": "build.s3.trio64.mclk_skip"}
 
 
 def board(path: str) -> Board:
     """The build inputs of the board profile at path (PROFILER's key=value lines; unknown keys are
-    skipped)."""
+    skipped; a format 2 profile's keys by their format 3 names, PROFILE_V2)."""
     values: dict[str, str] = {}
     with open(path) as f:
         for line in f:
@@ -466,12 +478,14 @@ def board(path: str) -> Board:
                 values[key] = value
     if values.get("end") != "1":
         die("%s: no end=1 line, the profile is cut short" % path)
+    if values.get("format", "2") in ("1", "2"):
+        values = {PROFILE_V2.get(k, k): v for k, v in values.items()}
     chip = re.sub(r"\D.*", "", values.get("chip", ""))      # 764P, 764X: 764
     if chip not in chips.codes():
         die("%s: chip=%s has no image (%s)" % (path, values.get("chip"), ", ".join(chips.codes())))
     overclock = values.get("build.overclock") == "1"
-    skip_ok = values.get("build.mclk_skip") == "allow"
-    hard = values.get("build.hardcode_cr68") == "1"
+    skip_ok = values.get("build.s3.trio64.mclk_skip") == "allow"
+    hard = values.get("build.s3.trio64.hardcode_cr68") == "1"
     sra7 = values.get("build.s3.trio64.sra7")
     if sra7 is not None and sra7 not in SRA7_CHOICES:
         die("%s: build.s3.trio64.sra7=%s, expected one of %s" % (path, sra7, ", ".join(SRA7_CHOICES)))

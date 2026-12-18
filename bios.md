@@ -92,11 +92,11 @@ from `MCLK=`, else the file's `build.mclk=` (MHz, the builder's own choice, a ke
 writes), else `mclk.khz`, which a profile taken with the card's own BIOS cannot give (its clock is
 that BIOS's choice, not copied); above 60 MHz `OVERCLOCK=1` or `build.overclock=1`.
 
-CR68 workaround: `build.hardcode_cr68=1` in the profile (or `HARDCODE_CR68=1`), off by default, is the
+CR68 workaround: `build.s3.trio64.hardcode_cr68=1` in the profile (or `HARDCODE_CR68=1`), off by default, is the
 workaround for a hardware fault of a few cards, strapping pins left floating so the DRAM timing in
 CR68 bits 3-2 changes from boot to boot (the ECS VI-941B). POST then writes CR68 bits 3-2 = 00b, the
 longer RAS precharge and RAS low time, and nothing else of CR68 or CR37 (POST-18 as changed by
-decision CR68-MAY; `post_linear`). The profile's `cr68` line is the strap as read and never turns it
+decision CR68-MAY; `post_linear`). The profile's `s3.trio64.cr68` line is the strap as read and never turns it
 on. Without it the image is the chip's image at that clock.
 
 SRA bit 7 test build: `SRA7=on` or `SRA7=off` (`build.py --sra7`, or `build.s3.trio64.sra7=on|off` in the
@@ -109,8 +109,8 @@ VI-941B as examples, is [getting-started.md](getting-started.md), "A ROM for you
 
 Bench boards: `make bench-roms` builds `build/bench/rom/<board>.vbi` from each test card's profile,
 `bench/boards/<board>.prf` (8.3 names; PROFILER's `key=value` format, [tools.md](tools.md)
-"PROFILER"). Every profile has the board's `cr68` as read (profile format 2); only the ECS VI-941B's
-has `build.hardcode_cr68=1`, the CR68 workaround. Each profile's
+"PROFILER"). Every profile has the board's `s3.trio64.cr68` as read (profile format 3); only the ECS VI-941B's
+has `build.s3.trio64.hardcode_cr68=1`, the CR68 workaround. Each profile's
 `build.mclk` is the clock its board runs: the owner's choice of 17 December 2026, each board's own
 BIOS clock from issue #422 (decision MCLK-RANGE: any clock of the data book range is ours to choose
 per board). The 775 profiles hold their clocks for when a Trio64V2/DX image exists; `make
@@ -118,7 +118,7 @@ bench-roms` skips them until then.
 
 | Board | Chip, memory | MCLK | Why |
 | --- | --- | --- | --- |
-| ECS VI-940 | 86C764-P, 1 MB fast page | 55.48 MHz, `build.mclk_skip=allow` | its own BIOS's clock. It lies in the 55-57 MHz range every other build refuses (POST-23, decision MCLK-SKIP); allowing it for this bench profile is a project decision (owner, 17 December 2026), for our bench tests only, never in a release image. POST still leaves SR15 bit 7 = 0 there, which the data book asks to be set with SRA bit 7 when linear addressing is used (T64-MEM-4). The 1 MB VI-940 streaked in video playback at 54.89 MHz before (#254, #284, #305) |
+| ECS VI-940 | 86C764-P, 1 MB fast page | 55.48 MHz, `build.s3.trio64.mclk_skip=allow` | its own BIOS's clock. It lies in the 55-57 MHz range every other build refuses (POST-23, decision MCLK-SKIP); allowing it for this bench profile is a project decision (owner, 17 December 2026), for our bench tests only, never in a release image. POST still leaves SR15 bit 7 = 0 there, which the data book asks to be set with SRA bit 7 when linear addressing is used (T64-MEM-4). The 1 MB VI-940 streaked in video playback at 54.89 MHz before (#254, #284, #305) |
 | ECS VI-941B | 86C764-P, 2 MB fast page | 59.96 MHz, CR68 bits 3-2 = 00b | streaked in 117h at 50.11 MHz and played clean at 54.89; its own BIOS runs 59.96 MHz |
 | ExpertColor DSP-3364P | 86C764X, 2 MB fast page | 69.80 MHz, `build.overclock=1` | its own BIOS's clock, the board overclock of T64-MEM-7; `S3_MCLK /T /A 0` passed every step up to 74.84 MHz |
 | STB Powergraph 64 | 86C765, 1 MB 1-cycle EDO | 50.11 MHz | a 1 MB board; streaked at 54.89 MHz (#378) |
