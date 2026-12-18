@@ -14,6 +14,7 @@ public reference texts, and the clean-room facts the BIOS and tools are written 
 ├── CONTRIBUTING.md              contributing by testing: profile a card with PROFILER, test the ROM
 ├── cleanroom.md                 the clean-room distribution's description of this repository
 ├── cleanroom-process.md         how the clean side, the dirty side and the leak reviewer work
+├── milestones.md                where each milestone stands (pass conditions in fact-base/common/clean-room.md)
 ├── reinvga-banner.svg           the banner at the top of this file
 ├── fact-base/             the clean-room facts, split as the export splits them (12 December 2026)
 │   ├── common/                  the general rules (the export's docs/)
