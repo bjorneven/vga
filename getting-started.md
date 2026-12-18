@@ -247,8 +247,6 @@ on the same line builds it at 54.89 MHz instead.
 Both profiles are in [bench/boards/](bench/boards/), the profiles of our test cards. `make bench-roms`
 builds a ROM for each of them into `build/bench/rom/`, each at the clock in its profile.
 
-## Try it in an emulator first
-||||||| parent of 2b6c842 (update guide)
 ## Try it in an emulator 
 
 86Box runs the ROM with no risk to a card. A released 86Box
