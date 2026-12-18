@@ -8,9 +8,9 @@ The work behind these numbers is in issue [#186](https://github.com/reinvga/vga/
 
 We tune performance for games in DOS and Windows released in 1993 or later, in four mode groups:
 mode 13h (320x200x256), the unchained 256-colour modes (Mode X: 320x200, 320x240, 360x480), the
-VESA 256-colour modes (640x400 and up) and the VESA 15/16-bit modes. A speed gap against the stock ROM counts where those games feel it, chiefly in CPU writes
-to video memory. Games read video memory little, so a gap in reads weighs less than one in
-writes.
+VESA 256-colour modes (640x400 and up) and the VESA 15/16-bit modes. A speed gap against the
+stock ROM counts where those games feel it, chiefly in CPU writes to video memory. Games read
+video memory little, so a gap in reads weighs less than one in writes.
 
 Older games, and the CGA, EGA and text modes, need no tuning. On a PCI system with these chips,
 their speed is high enough for smooth play in any case. A gap there is recorded in the tables
