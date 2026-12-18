@@ -88,6 +88,70 @@ Modes in one list only: stock 1280x1024x16 (S-VGA); ours 160x60 (text), 264x50 (
 - 8-bit writes are the same in every mode (the bus limit). Byte reads are within 2 %. 16-bit
   writes stop at about 26700 bytes/ms in both ROMs, the bus limit for them.
 
+### ROM 1.0.2 at 69.80 MHz (18 December 2026)
+
+The same comparison with ROM 1.0.2, built from main at fe67f10, the last change to `src/rom` and
+`bench` before the run (`102_dsp.spd`). The build loads the board's own clock, 69.80 MHz
+(`build.mclk=69.8`, `build.overclock=1` in [bench/boards/dsp3364p.prf](bench/boards/dsp3364p.prf),
+#422), and leaves SRA bit 7 off, as above 57 MHz it always does. Same card and machine (AMD K6-2,
+plain DOS after a cold boot), issue #423. Every figure is within 3.4 % of the ROM 0.8.11 column
+above, so the picture has not changed. Stock is `S_DSP.SPD` again.
+
+Bytes per millisecond, **stock / ours**, with the change in brackets when it is 2 % or more. The
+text lines are named as VIDSPEED prints them (appendix, "VIDSPEED's text mode lines").
+
+| Mode | Timing, stock / ours | 8-bit W | 8-bit R | 16-bit W | 16-bit R | 32-bit W | 32-bit R |
+|---|---|---|---|---|---|---|---|
+| 80x25 (text) | 70 Hz 27.9 kHz, both | 10448 / 10448 | 1809 / 1777 | 26947 / 26947 | 3631 / 3580 | 51200 / 39384 (-23 %) | 4612 / 4654 |
+| 80x25 (text), second measurement | 70 Hz 27.9 kHz, both | 10343 / 10343 | 1712 / 1698 | 26947 / 26947 | 3424 / 3401 | 40960 / 35310 (-14 %) | 4432 / 4452 |
+| 160x50 (text) | 70 Hz 27.9 kHz, both | 10291 / 10291 | 1710 / 1698 | 26947 / 26597 | 3424 / 3396 | 39384 / 35929 (-9 %) | 4432 / 4461 |
+| 264x25 (text) | 71 Hz 28.2 kHz / 71 Hz 28.3 kHz | 7010 / 10302 (+47 %) | 1761 / 1767 | 15644 / 26819 (+71 %) | 3527 / 3534 | 23797 / 32492 (+37 %) | 4234 / 4234 |
+| 264x43 (text) | 71 Hz 24.3 kHz / 71 Hz 24.8 kHz | 7357 / 10268 (+40 %) | 1832 / 1825 | 16896 / 26661 (+58 %) | 3664 / 3650 | 29959 / 33792 (+13 %) | 4423 / 4416 |
+| 320x200x4 (CGA) | 70 Hz 27.9 kHz, both | 10285 / 10285 | 2041 / 2037 | 26742 / 26742 | 4087 / 4075 | 56015 / 42297 (-24 %) | 5136 / 5136 |
+| 640x200x2 (CGA) | 70 Hz 27.9 kHz, both | 10285 / 10285 | 2108 / 2066 | 24821 / 20319 (-18 %) | 2541 / 2539 | 25907 / 20319 (-22 %) | 2817 / 2810 |
+| 640x200x16 (EGA) | 70 Hz 27.9 kHz, both | 10265 / 10265 | 2108 / 2069 | 24674 / 20378 (-17 %) | 2540 / 2539 | 25924 / 20378 (-21 %) | 2817 / 2809 |
+| 640x350x16 (EGA) | 70 Hz 24.4 kHz, both | 10269 / 10269 | 2120 / 2084 | 24975 / 20657 (-17 %) | 2564 / 2564 | 26846 / 20657 (-23 %) | 2855 / 2848 |
+| 320x200x16 (EGA) | 70 Hz 27.9 kHz, both | 10291 / 10291 | 2048 / 2043 | 26947 / 21113 (-22 %) | 2572 / 2572 | 28444 / 21113 (-26 %) | 2904 / 2900 |
+| 320x200x256 (VGA/MCGA) | 70 Hz 27.9 kHz, both | 10265 / 10265 | 2096 / 2061 | 26684 / 26684 | 4191 / 4122 | 51360 / 40454 (-21 %) | 5069 / 5067 |
+| 640x480x16 (VGA) | 60 Hz 28.6 kHz, both | 10272 / 10272 | 2103 / 2063 | 24576 / 20227 (-18 %) | 2529 / 2528 | 25533 / 20227 (-21 %) | 2801 / 2793 |
+| 640x480x2 (VGA/MCGA) | 60 Hz 28.6 kHz, both | 10272 / 10272 | 2103 / 2062 | 24576 / 20227 (-18 %) | 2529 / 2528 | 25533 / 20227 (-21 %) | 2801 / 2793 |
+| 800x600x2 (S-VGA) | 57 Hz 33.9 kHz / 60 Hz 36.3 kHz | 10267 / 10267 | 1995 / 2009 | 26666 / 19345 (-27 %) | 2375 / 2448 (+3 %) | 27876 / 19369 (-31 %) | 2787 / 2740 |
+| 800x600x16 (S-VGA) | 57 Hz 33.9 kHz / 60 Hz 36.3 kHz | 10267 / 10267 | 1995 / 2009 | 26666 / 19369 (-27 %) | 2375 / 2448 (+3 %) | 27876 / 19369 (-31 %) | 2787 / 2740 |
+| 640x400x256 (S-VGA) | 70 Hz 27.9 kHz, both | 10265 / 10265 | 2058 / 2067 | 26666 / 26666 | 2536 / 4134 (+63 %) | 29221 / 40127 (+37 %) | 2805 / 5068 (+81 %) |
+| 640x480x256 (S-VGA) | 60 Hz 28.6 kHz, both | 10265 / 10265 | 2056 / 2062 | 26666 / 26666 | 2529 / 4125 (+63 %) | 29120 / 40031 (+37 %) | 2795 / 5056 (+81 %) |
+| 800x600x256 (S-VGA) | 57 Hz 33.9 kHz / 60 Hz 36.3 kHz | 10265 / 10265 | 1992 / 2003 | 26666 / 26666 | 2374 / 4005 (+69 %) | 27955 / 37607 (+35 %) | 2785 / 4891 (+76 %) |
+| 1024x768x2 (S-VGA) | 86 Hz 33.1 kHz / 60 Hz 46.2 kHz | 10265 / 10265 | 1952 / 1984 | 26497 / 18093 (-32 %) | 2351 / 2421 (+3 %) | 27140 / 18093 (-33 %) | 2620 / 2718 (+4 %) |
+| 1024x768x16 (S-VGA) | 86 Hz 33.1 kHz / 60 Hz 46.2 kHz | 10265 / 10265 | 1952 / 1994 (+2 %) | 26497 / 18093 (-32 %) | 2351 / 2432 (+3 %) | 27140 / 18093 (-33 %) | 2620 / 2717 (+4 %) |
+| 360x480x256 (VGA) | 60 Hz 28.7 kHz, both | 10268 / 10268 | 2022 / 2012 | 23989 / 20034 (-16 %) | 2534 / 2515 | 24908 / 20034 (-20 %) | 2851 / 2844 |
+| 1024x768x256 (S-VGA) | 86 Hz 33.1 kHz / 60 Hz 46.2 kHz | 10265 / 10265 | 1952 / 1992 (+2 %) | 26539 / 26666 | 2351 / 3983 (+69 %) | 27184 / 33083 (+22 %) | 2620 / 4830 (+84 %) |
+| 1280x1024x256 (S-VGA) | 89 Hz 45.4 kHz / 60 Hz 61.6 kHz | 10265 / 10265 | 1922 / 1995 (+4 %) | 23360 / 24450 (+5 %) | 2403 / 3990 (+66 %) | 23724 / 26966 (+14 %) | 2737 / 4904 (+79 %) |
+| 640x480x16bit (S-VGA) | 60 Hz 28.7 kHz / 60 Hz 28.6 kHz | 10265 / 10265 | 2005 / 2005 | 23071 / 26666 (+16 %) | 2436 / 4010 (+65 %) | 23995 / 35916 (+50 %) | 2745 / 4842 (+76 %) |
+| 800x600x16bit (S-VGA) | 61 Hz 36.5 kHz / 60 Hz 36.3 kHz | 10265 / 10265 | 2008 / 2019 | 22727 / 26666 (+17 %) | 2455 / 4039 (+65 %) | 23491 / 31293 (+33 %) | 2765 / 4890 (+77 %) |
+| 1024x768x16bit (S-VGA) | 86 Hz 33.2 kHz / 60 Hz 46.2 kHz | 10265 / 9780 (-5 %) | 1992 / 1994 | 17220 / 21071 (+22 %) | 2454 / 3989 (+63 %) | 17958 / 24133 (+34 %) | 2750 / 4878 (+77 %) |
+| 640x480x24bit (S-VGA) | 60 Hz 28.6 kHz, both | 10265 / 10265 | 2009 / 2005 | 18391 / 24558 (+34 %) | 2468 / 4011 (+63 %) | 19301 / 28380 (+47 %) | 2766 / 4937 (+78 %) |
+| 800x600x24bit (S-VGA) | 61 Hz 36.5 kHz / 60 Hz 36.3 kHz | 8865 / 8234 (-7 %) | 1935 / 1962 | 13862 / 18133 (+31 %) | 2269 / 3925 (+73 %) | 14459 / 21614 (+49 %) | 2544 / 4543 (+79 %) |
+
+Modes in one list only: stock 1280x1024x16 (S-VGA); ours 160x60 (text), 264x50 (text),
+264x60 (text), 320x200x16bit (S-VGA), 320x200x24bit (S-VGA).
+
+The four mode groups we tune for:
+
+- Mode 13h: 32-bit writes 21 % below stock (40454 against 51360); 8- and 16-bit writes and every
+  read equal (#467).
+- Mode X (360x480x256): 16-bit writes 16 % below, 32-bit writes 20 % below; reads equal (#467).
+- VESA 256 colours: 16-bit writes equal or better (+5 % in 1280x1024), 32-bit writes +14 % to
+  +37 %, 16- and 32-bit reads +63 % to +84 %. 8-bit access equal or better.
+- VESA 15/16 bits: 16-bit writes +16 % to +22 %, 32-bit writes +33 % to +50 %, 16- and 32-bit
+  reads +63 % to +77 %. 8-bit writes 5 % below in 1024x768x16bit, which the stock ROM runs
+  interlaced.
+
+Both losses in the four groups come from SRA bit 7 being off at 69.80 MHz. The experiment below
+put 13h 14 % above stock with the bit on.
+
+The other modes: 32-bit writes in 80x25 and 80x50 text and 04h 9 % to 24 % below; 16- and 32-bit
+writes in 0Dh-12h, 102h and 104h 17 % to 33 % below; 132-column text writes +13 % to +71 %.
+Reads equal or better throughout.
+
 ### SRA bit 7 above 57 MHz (an experiment, not in the ROM)
 
 The gap in the standard modes is SRA bit 7. The same image with the bit forced on at 70 MHz
