@@ -1,6 +1,6 @@
-"""tests_tool_misc.py - tool.dacdump, tool.nextname, tool.ddcread, tool.s3_mclk, tool.profiler, tool.runtests_bat, tool.common: the other tools and what all tools share.
+"""tests_tool_misc.py - tool.dacdump, tool.wrsoak, tool.nextname, tool.ddcread, tool.s3_mclk, tool.profiler, tool.runtests_bat, tool.common: the other tools and what all tools share.
 
-DACDUMP, NEXTNAME, DDCREAD, S3_MCLK, PROFILER and RUNTESTS.BAT; tool.common: rules every tool keeps
+DACDUMP, WRSOAK, NEXTNAME, DDCREAD, S3_MCLK, PROFILER and RUNTESTS.BAT; tool.common: rules every tool keeps
 (the summary line and exit code, the S3 locks, no CR6F read).
 
 tests.py runs these tests (its header: every group, the options, how CI splits them).
@@ -9,6 +9,11 @@ Tests
   tool.dacdump.run
       DACDUMP.COM prints 3C2h, 3CCh and all 256 DAC entries it reads; the DAC model after POST is
       the reference, so the printed palette must equal it byte for byte.
+  tool.wrsoak.run
+      WRSOAK.COM /P 1: the ten tests PASS in order on the model's write path (write modes 0-3,
+      latches, Mode X), the ROM line with our build text and CRC-32, the summary, exit 0; a byte
+      changed between two blocks of the Mode X test gives that test a FAIL with its first
+      difference and exit 1; /H, and /P 0, /X, /T 601 refused
   tool.nextname.run
       NEXTNAME.COM names RUNTESTS' next archive, RESULTS\\<code>_<nnn>.ZIP, in ZIPNAME.BAT: the
       modelled chip's code, 001 first, the highest nnn + 1 (other names ignored), a stale
@@ -55,7 +60,7 @@ Tests
       read it, and chipfind (NEXTNAME) on the Trio64V2 only
 """
 from __future__ import annotations
-import os, re
+import os, re, zlib
 
 from vgaemu import CHIPS, DOS_DATE, ComResult, DdcMonitor, Machine, chip_ids
 from testkit import Ctx, TOOL_SUMMARY, TestFn, check, ddc_edid, tool_summary
@@ -83,6 +88,65 @@ def t_dacdump(c: Ctx) -> str:
     check(h.exit == ('exit', 0) and bytes(h.stdout).startswith(b'DACDUMP '),
           '/H ended with %s, %r' % (h.exit, bytes(h.stdout)[:60]))
     return '256 entries match the DAC model, header %r' % lines[1]
+
+
+# t_wrsoak: the result lines WRSOAK prints, in its order
+WRSOAK_TESTS = ('13h 8-bit writes', '13h 16-bit writes', '13h 32-bit writes', 'Mode X 8-bit latch copies, write mode 1',
+                'Mode X 32-bit writes, write mode 0', '12h 8-bit writes, write mode 0',
+                '12h 16-bit writes, write mode 0', '12h 32-bit writes, write mode 0',
+                '12h 8-bit writes, write mode 2', '12h 8-bit writes, write mode 3')
+
+
+def t_wrsoak(c: Ctx) -> str:
+    """WRSOAK.COM /P 1, one pass of each test: the ten result lines PASS in order, each with its count
+    line, the ROM line names our ROM by its build text and its CRC-32 (zlib.crc32 of the image's
+    first 32 KB, romid.inc), the summary counts 10 passed, exit code 0; the model's write path (write
+    modes 0-3, the latches, Mode X) is the reference the tool's own copy of the planes must match.
+    A fault the card could make is found: a byte of plane 1 changed in the Mode X latch test (at the
+    tool's tenth keyboard poll, between two blocks) gives that test a FAIL with its first difference,
+    the others still PASS, and exit code 1.
+    /H prints the help with exit 0, /P 0, /X and /T 601 are refused with exit 1."""
+    com = c.tool('WRSOAK.COM')
+    m = c.machine()
+    r = m.run_com(com, '/P 1', name='WRSOAK.COM')
+    out = bytes(r.stdout).decode('latin1')
+    check(r.exit == ('exit', 0), 'WRSOAK /P 1 ended with %s, stdout %r' % (r.exit, out[-600:]))
+    lines = out.split('\r\n')
+    check(lines[0].startswith('WRSOAK '), 'title %r' % lines[:1])
+    crc = '%08X' % (zlib.crc32(bytes(m.rom[:0x8000])) & 0xFFFFFFFF)
+    check(lines[1].startswith('ROM reinVGA-') and lines[1].endswith(', CRC-32 ' + crc),
+          'ROM line %r, expected our build text and CRC-32 %s' % (lines[1], crc))
+    res = [l for l in lines if l.startswith('VGA  ')]
+    names = [re.sub(r' \.* .*$', '', l[5:]) for l in res]
+    check(names == list(WRSOAK_TESTS), 'tests %r' % names)
+    check(all(l.endswith(' PASS') for l in res), 'not all PASS: %s' % ([l for l in res if not l.endswith(' PASS')]
+          + [l for l in lines if l.startswith('     first') or l.startswith('     write') or l.startswith('     source')]))
+    counts = [l for l in lines if re.fullmatch(r'     1 passes, \d+ KB written', l)]
+    check(len(counts) == len(WRSOAK_TESTS), 'count lines %r' % counts)
+    check('Passed: 10  Failed: 0  Warnings: 0  Info: 0  Skipped: 0' in lines, 'summary missing: %r' % lines[-4:])
+    polls = [0]
+    f = c.machine()
+
+    def flip() -> None:
+        polls[0] += 1
+        if polls[0] == 10:
+            f.vram[4 * 0xFFF0 + 1] ^= 0x5A          # plane 1, offset FFF0h
+
+    f.on_key = flip
+    r = f.run_com(com, '/P 1', name='WRSOAK.COM')
+    lines = bytes(r.stdout).decode('latin1').split('\r\n')
+    bad = [l for l in lines if l.startswith('VGA  ') and not l.endswith(' PASS')]
+    check(r.exit == ('exit', 1) and len(bad) == 1 and bad[0].startswith('VGA  ' + WRSOAK_TESTS[3])
+          and re.search(r' FAIL 000[12]$', bad[0]) is not None
+          and any(l.startswith('     first difference: pass 1 ') and ' plane 1 offset FFF0h ' in l for l in lines)
+          and all(re.fullmatch(r'VGA  .* \.+  (PASS|FAIL 000[12])', l) for l in lines if l.startswith('VGA  ')),
+          'a changed byte in the Mode X test: exit %s, %r' % (r.exit, [l for l in lines if l.startswith(('VGA', '     f'))]))
+    h = m.run_com(com, '/H', name='WRSOAK.COM')
+    check(h.exit == ('exit', 0) and bytes(h.stdout).startswith(b'WRSOAK '), '/H: %s' % (h.exit,))
+    for opt in ('/P 0', '/X', '/T 601'):
+        b = m.run_com(com, opt, name='WRSOAK.COM')
+        check(b.exit == ('exit', 1), '%s: %s, expected exit 1' % (opt, b.exit))
+    return '10 tests PASS in one pass each, ROM CRC-32 %s; a changed byte found; /H, /P 0, /X, /T 601' % crc
 
 
 def t_nextname(c: Ctx) -> str:
@@ -394,6 +458,7 @@ def t_profiler(c: Ctx) -> str:
 
 # the DOS tools of TOOLS.ZIP that RUNTESTS.BAT does not run, with why (t_runtests_bat)
 RUNTESTS_NOT_RUN = {'DACDUMP': 'a bench dump of the DAC by hand; VALIDATE and S3TESTS read the DAC themselves',
+                    'WRSOAK': 'a soak run of minutes to hours, started by hand (WRSOAK > SOAK.LOG)',
                     'VGAREGSW': 'the Win32 build of VGAREGS, for a DOS box under Windows'}
 
 
@@ -546,6 +611,7 @@ def t_tool_cr6f(c: Ctx) -> str:
 # the tests of this module: name, test, categories (tests.py TAGS)
 TESTS: list[tuple[str, TestFn, str]] = [
     ('tool.dacdump.run', t_dacdump, 'tools card cleanroom clean'),
+    ('tool.wrsoak.run', t_wrsoak, 'tools card cleanroom clean'),
     ('tool.nextname.run', t_nextname, 'tools s3 card cleanroom clean'),
     ('tool.ddcread.run', t_ddcread, 'vbe s3 tools card cleanroom clean'),
     ('tool.s3_mclk.run', t_mclk, 's3 tools card cleanroom clean'),

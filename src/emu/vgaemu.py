@@ -44,7 +44,7 @@ What is emulated
     16-colour and unchained modes (chain-4 and odd/even off, A0000 mapped) the four planes are the
     interleaved bytes of the same memory (plane p, address a is vram[4a + p], so a mode 13h byte at A
     is plane A AND 3 at address A / 4) and the window's plane address starts at page x 16 KB, with the
-    plane logic: map mask, read map, bit mask, set/reset, latches, write modes 0-2, read modes 0 and 1.
+    plane logic: map mask, read map, bit mask, set/reset, latches, write modes 0-3, read modes 0 and 1.
     With the enhanced mapping (CR31 bit 3 = 1) or the high speed font fetch (CR31 bit 6 = 1) the
     plane address wraps at 64 KB, so the window reaches only the first 256 KB whatever the page;
     with both 0 the page reaches the whole plane. The data book says none of it; these are the
@@ -1286,8 +1286,12 @@ class Machine:
                 if mode == 1:
                     d = latch[p]
                 else:
+                    m = mask
                     if mode == 2:
                         d = 0xFF if cpu & (1 << p) else 0
+                    elif mode == 3:                     # set/reset as data, GR8 AND the rotated byte as mask (Ferraro 7.5.13)
+                        d = 0xFF if sr_val & (1 << p) else 0
+                        m = mask & cpu
                     elif sr_en & (1 << p):
                         d = 0xFF if sr_val & (1 << p) else 0
                     else:
@@ -1298,7 +1302,7 @@ class Machine:
                         d |= latch[p]
                     elif fn == 3:
                         d ^= latch[p]
-                    d = (d & mask) | (latch[p] & ~mask & 0xFF)
+                    d = (d & m) | (latch[p] & ~m & 0xFF)
                 vm[4 * off + p] = d
 
     def _vread(self, uc: Any, acc: int, addr: int, size: int, val: int, ud: Any) -> None:
