@@ -99,7 +99,7 @@ longer RAS precharge and RAS low time, and nothing else of CR68 or CR37 (POST-18
 decision CR68-MAY; `post_linear`). The profile's `cr68` line is the strap as read and never turns it
 on. Without it the image is the chip's image at that clock.
 
-SRA bit 7 test build: `SRA7=on` or `SRA7=off` (`build.py --sra7`, or `build.sra7=on|off` in the
+SRA bit 7 test build: `SRA7=on` or `SRA7=off` (`build.py --sra7`, or `build.s3.trio64.sra7=on|off` in the
 profile) sets SRA bit 7, 2-MCLK CPU writes, whatever the memory clock, in place of the build's own
 choice (on below 57 MHz, off from 57 MHz on, `mclk_sra`). It is for bench measurements only, such as
 the bit at 69.8 MHz on the DSP-3364P (issue #467, Q-2026-12-18-1), never a release image; build.py

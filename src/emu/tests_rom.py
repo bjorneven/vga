@@ -37,10 +37,10 @@ Tests
       CR37 write; CR58 bit 7 = 0 (POST-18, decision CR68-MAY). Without it POST writes no
       CR68. Needs NASM and build/fonts (make fonts): without them a SKIP
   rom.image.sra7_build
-      build.py --sra7 on|off and a --board profile's build.sra7=on|off (make profile-rom
+      build.py --sra7 on|off and a --board profile's build.s3.trio64.sra7=on|off (make profile-rom
       SRA7=, issue #467): SRA bit 7 after POST and after modes 12h and 13h is as asked at
       50.11 and 69.8 MHz, --sra7 auto and no option keep mclk_sra's choice, --sra7 replaces
-      the profile's key, and build.py says the image is a test build; build.sra7=yes is
+      the profile's key, and build.py says the image is a test build; build.s3.trio64.sra7=yes is
       refused. Needs NASM and build/fonts (make fonts): without them a SKIP
   rom.image.layers
       generic code touches no extension register: both images built from this source with
@@ -380,7 +380,7 @@ def t_cr68_build(c: Ctx) -> str:
             ' no CR37 write' % runs)
 
 
-# t_sra7_build: (the MCLK, --sra7 or None, build.sra7 or None, SRA bit 7 expected); a None MCLK
+# t_sra7_build: (the MCLK, --sra7 or None, build.s3.trio64.sra7 or None, SRA bit 7 expected); a None MCLK
 # builds from a profile at build.mclk=69.8, else from --mclk
 SRA7_BUILDS = ((50, 'off', None, 0x00), (50, 'auto', None, 0x80), (69.8, 'on', None, 0x80),
                (69.8, 'auto', None, 0x00), (69.8, None, None, 0x00), (None, None, 'on', 0x80),
@@ -388,11 +388,11 @@ SRA7_BUILDS = ((50, 'off', None, 0x00), (50, 'auto', None, 0x80), (69.8, 'on', N
 
 
 def t_sra7_build(c: Ctx) -> str:
-    """build.py --sra7 on|off, or a --board profile's build.sra7=on|off, sets SRA bit 7 (2-MCLK CPU
+    """build.py --sra7 on|off, or a --board profile's build.s3.trio64.sra7=on|off, sets SRA bit 7 (2-MCLK CPU
     writes, T32/64 SRA) whatever the MCLK, a bench test build (issue #467: the bit at 69.8 MHz on the
     DSP-3364P, Q-2026-12-18-1); auto, or neither, keeps mclk_sra's choice (on below 57 MHz, POST-20);
     --sra7 replaces the profile's key. No mode set writes SRA (MODE-150): the bit stays through modes
-    12h and 13h. build.py names the image a test build, and refuses build.sra7 other than auto, on, off."""
+    12h and 13h. build.py names the image a test build, and refuses build.s3.trio64.sra7 other than auto, on, off."""
     nasm = need_nasm()
     fonts = os.path.join(c.build, 'fonts')
     if not os.path.isdir(fonts):
@@ -401,13 +401,13 @@ def t_sra7_build(c: Ctx) -> str:
     with tempfile.TemporaryDirectory() as tmp:
         prf, out = os.path.join(tmp, 'card.prf'), os.path.join(tmp, 'card.vbi')
         for mhz, opt, key, want in SRA7_BUILDS:
-            what = 'MCLK %s, --sra7 %s, build.sra7=%s' % (mhz or '69.8 (profile)', opt, key)
+            what = 'MCLK %s, --sra7 %s, build.s3.trio64.sra7=%s' % (mhz or '69.8 (profile)', opt, key)
             cmd = [sys.executable, build, '--nasm', nasm, '--fonts', fonts, '-o', out, '--sha', '00000000']
             cmd += ['--sra7', opt] if opt else []
             if mhz is None:
                 with open(prf, 'w') as f:
                     f.write('profiler=unknown\nformat=2\nbios=ours\nchip=764X\nbuild.mclk=69.8\nbuild.overclock=1\n'
-                            'build.sra7=%s\nend=1\n' % key)
+                            'build.s3.trio64.sra7=%s\nend=1\n' % key)
                 cmd += ['--board', prf]
             else:
                 cmd += ['--mclk', str(mhz)] + (['--overclock'] if mhz > 60 else [])
@@ -425,12 +425,12 @@ def t_sra7_build(c: Ctx) -> str:
                 check(sra & 0x80 == want, '%s: SRA = %02Xh after %s, expected bit 7 = %d'
                       % (what, sra, name, want >> 7))
         with open(prf, 'w') as f:
-            f.write('profiler=unknown\nformat=2\nbios=ours\nchip=764X\nbuild.mclk=50\nbuild.sra7=yes\nend=1\n')
+            f.write('profiler=unknown\nformat=2\nbios=ours\nchip=764X\nbuild.mclk=50\nbuild.s3.trio64.sra7=yes\nend=1\n')
         r = subprocess.run([sys.executable, build, '--nasm', nasm, '--fonts', fonts, '-o', out, '--board', prf],
                            capture_output=True, text=True)
-        check(r.returncode != 0 and 'build.sra7=yes' in r.stderr,
-              'build.sra7=yes: not refused (exit %d, %r)' % (r.returncode, r.stderr))
-    return '%d builds: SRA bit 7 as --sra7 or build.sra7 asks, else mclk_sra; build.sra7=yes refused' % len(SRA7_BUILDS)
+        check(r.returncode != 0 and 'build.s3.trio64.sra7=yes' in r.stderr,
+              'build.s3.trio64.sra7=yes: not refused (exit %d, %r)' % (r.returncode, r.stderr))
+    return '%d builds: SRA bit 7 as --sra7 or build.s3.trio64.sra7 asks, else mclk_sra; build.s3.trio64.sra7=yes refused' % len(SRA7_BUILDS)
 
 
 def t_dmt_timings(c: Ctx) -> str:

@@ -233,7 +233,7 @@ bench-roms: $(BENCH_ROMS)
 # OVERCLOCK=1 or build.overclock=1 above 60 MHz);
 # HARDCODE_CR68=1, or build.hardcode_cr68=1 in the profile (off by default), has POST write CR68 bits
 # 3-2 = 00b, for a board whose strapping pins float (build.py --hardcode-cr68; the profile's cr68 line
-# is the strap as read and never turns it on); SRA7=on or off, or build.sra7= in the profile, sets SRA
+# is the strap as read and never turns it on); SRA7=on or off, or build.s3.trio64.sra7= in the profile, sets SRA
 # bit 7 (2-MCLK CPU writes) whatever the MCLK, a bench test build (build.py --sra7, issue #467)
 profile-rom: $(ROM_GEN) $(FONTS) build/sha.txt | nasm-check
 	$(if $(PROFILE),,$(error give the profile: make profile-rom PROFILE=<file> [HARDCODE_CR68=1]))

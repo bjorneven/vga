@@ -60,7 +60,7 @@ addressing is used (T64-MEM-4).
 gets BOARD_CR68_RAS (post_linear in s3-trio64/post/chip.inc; decision CR68-MAY, issue #435). Without
 either nothing writes CR68; a profile's `cr68` line is the strap as read and never turns it on.
 
---sra7 on|off, or `build.sra7=on|off` in the --board profile, sets SRA bit 7 (2-MCLK CPU writes)
+--sra7 on|off, or `build.s3.trio64.sra7=on|off` in the --board profile, sets SRA bit 7 (2-MCLK CPU writes)
 whatever the MCLK, in place of mclk_sra's choice (on below 57 MHz, off from 57 MHz on): a test
 build for the bench (issue #467: the bit at 69.8 MHz on the DSP-3364P, Q-2026-12-18-1), never a
 release image. --sra7 given as well replaces the profile's key; --sra7 auto is mclk_sra's choice.
@@ -133,7 +133,7 @@ MCLK_SKIP = (55.0, 57.0)
 # 60 MHz (MEM-1), with SRA bit 7 = 0 there (mclk_sra: 3-MCLK CPU writes from 57 MHz) (owner, 15
 # December 2026). make check and CI test the m55 images
 MCLK_SPEEDS = {"m50": 50.0, "m55": 54.9, "m60": 59.96}
-SRA7_CHOICES = ("auto", "on", "off")                # build.py --sra7, a profile's build.sra7
+SRA7_CHOICES = ("auto", "on", "off")                # build.py --sra7, a profile's build.s3.trio64.sra7
 FREF = 14.31818                                 # MHz, the PLL reference (PLL-1)
 
 
@@ -192,7 +192,7 @@ def mclk_sra(mhz: float) -> int:
 
 
 def sra_value(mhz: float, sra7: str | None) -> int:
-    """SRA bit 7 of the build: --sra7 (or the profile's build.sra7) on or off, else mclk_sra's."""
+    """SRA bit 7 of the build: --sra7 (or the profile's build.s3.trio64.sra7) on or off, else mclk_sra's."""
     return {"on": 0x80, "off": 0x00}.get(sra7 or "auto", mclk_sra(mhz))
 
 
@@ -296,7 +296,7 @@ def make_parser() -> argparse.ArgumentParser:
     ap.add_argument("--sra7", choices=SRA7_CHOICES,
                     help="SRA bit 7 (2-MCLK CPU writes) on or off whatever the MCLK, a bench test build"
                          " (issue #467); auto (the default) is on below 57 MHz, off from there (mclk_sra);"
-                         " a --board profile's build.sra7=on|off does the same")
+                         " a --board profile's build.s3.trio64.sra7=on|off does the same")
     ap.add_argument("--symbols", metavar="FILE",
                     help="also write the code's labels to FILE, one \"offset label\" line each (hex, the"
                          " .text section of NASM's map), for the emulator's layer check")
@@ -423,7 +423,7 @@ def main() -> None:
 
 
 def board_args(args: argparse.Namespace) -> bool:
-    """--board: the chip, the CR68 write (build.hardcode_cr68=1, or --hardcode-cr68), SRA bit 7 (build.sra7
+    """--board: the chip, the CR68 write (build.hardcode_cr68=1, or --hardcode-cr68), SRA bit 7 (build.s3.trio64.sra7
     unless --sra7 is given), and the MCLK and overclock flag unless --mclk is given, from the profile
     into args; whether the profile allows 55 to 57 MHz (build.mclk_skip=allow)."""
     if args.chip or args.speed:
@@ -452,7 +452,7 @@ class Board(NamedTuple):
     ours: bool              # the clock may be used: build.mclk always, mclk.khz only with bios=ours
     skip_ok: bool           # build.mclk_skip=allow: 55 to 57 MHz allowed (the bench, MCLK_SKIP)
     hardcode_cr68: bool     # build.hardcode_cr68=1: POST writes CR68 bits 3-2 = 00b (POST-18)
-    sra7: str | None        # build.sra7=on|off: SRA bit 7 whatever the MCLK (a test build, issue #467)
+    sra7: str | None        # build.s3.trio64.sra7=on|off: SRA bit 7 whatever the MCLK (a test build, issue #467)
 
 
 def board(path: str) -> Board:
@@ -472,9 +472,9 @@ def board(path: str) -> Board:
     overclock = values.get("build.overclock") == "1"
     skip_ok = values.get("build.mclk_skip") == "allow"
     hard = values.get("build.hardcode_cr68") == "1"
-    sra7 = values.get("build.sra7")
+    sra7 = values.get("build.s3.trio64.sra7")
     if sra7 is not None and sra7 not in SRA7_CHOICES:
-        die("%s: build.sra7=%s, expected one of %s" % (path, sra7, ", ".join(SRA7_CHOICES)))
+        die("%s: build.s3.trio64.sra7=%s, expected one of %s" % (path, sra7, ", ".join(SRA7_CHOICES)))
     if "build.mclk" in values:
         try:
             return Board(chip, float(values["build.mclk"]), overclock, True, skip_ok, hard, sra7)
