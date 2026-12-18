@@ -8,24 +8,42 @@ The work behind these numbers is in issue [#186](https://github.com/reinvga/vga/
 
 We tune performance for games in DOS and Windows released in 1993 or later, in four mode groups:
 mode 13h (320x200x256), the unchained 256-colour modes (Mode X: 320x200, 320x240, 360x480), the
-VESA 256-colour modes (640x400 and up) and the VESA 15/16-bit modes. A speed gap against the
-stock ROM counts where those games feel it, chiefly in CPU writes to video memory. Games read
-video memory little, so a gap in reads weighs less than one in writes.
+VESA 256-colour modes (640x400 and up) and the VESA 15/16-bit modes. The VESA groups take in
+the VBE 2.0 linear frame buffer as well as the banked window, once the ROM offers it
+(Q-2026-11-29-1). A speed gap against the stock ROM counts where those games feel it.
 
 The order of priority, highest first:
 
-1. the VESA modes (256 colours, 15/16 bits);
-2. among the VGA modes, 13h and Mode X;
+1. the VESA modes (256 colours, 15/16 bits). A frame there is several times the bytes of a 13h
+   frame (300 KB at 640x480x256, against 64 KB), so the card's speed shows in the frame rate;
+2. among the VGA modes, 13h and Mode X. Most games of the period use them, but a frame takes
+   under 2 ms on these cards, so the CPU is the limit more often than the card;
 3. the other VGA modes (0Dh-12h);
 4. last, the EGA, CGA, monochrome and text modes.
 
 When a setting helps one level and costs another, the higher level wins.
 
-Older games, and the CGA, EGA, monochrome and text modes, need no tuning. On a PCI system with these chips,
-their speed is high enough for smooth play in any case. A gap there is recorded in the tables
-below but is not a reason to change the ROM. Outside the four groups we accept a speed loss against
-the stock ROM as long as it is not large, when it buys speed in the four groups: a setting
-that suits them can be chosen even if it costs the other modes some speed.
+Within a mode, the kinds of access weigh, highest first:
+
+1. CPU writes, 32- and 16-bit: games draw in system memory and copy the frame to the screen;
+2. 8-bit writes: in Mode X they come first with the 32- and 16-bit writes, since games such as
+   Doom draw there byte by byte straight into video memory;
+3. reads. Games read video memory little. The exception is Mode X, where games copy within video
+   memory through the VGA latches (a read and a write per byte), so reads there count with the
+   writes.
+
+VIDSPEED measures the DOS side: CPU access through the VGA and VESA windows. Windows games
+(DirectDraw) and the desktop go through the display driver and the chip's linear aperture. The
+driver sets the mode itself, and what the ROM decides there is the state POST leaves: the memory
+clock, the memory timing and whatever mode registers the driver does not rewrite. So speed under
+Windows is judged by a measurement under Windows, such as a DirectDraw blit or a game timedemo
+(#275), not by VIDSPEED.
+
+Older games, and the CGA, EGA, monochrome and text modes, need no tuning. On a PCI system with
+these chips, their speed is high enough for smooth play in any case. A gap there is recorded in
+the tables below but is not a reason to change the ROM. Outside the four groups we accept a speed
+loss against the stock ROM as long as it is not large, when it buys speed in the four groups: a
+setting that suits them can be chosen even if it costs the other modes some speed.
 
 ## DSP-3364P (86C764X), 2 MB fast page
 
