@@ -1,6 +1,6 @@
 # Getting started
 
-The path from first look to an upgrade card. [README.md](README.md) says what the project is.
+The path from first look to an upgraded video card. [README.md](README.md) says what the project is.
 
 1. (Optional) Read [features.md](features.md) to see what the ROM and the tools do.
 2. (Optional) Try the ROM in 86Box ("Try it in an emulator first", below).
