@@ -14,7 +14,9 @@ writes.
 
 Older games, and the CGA, EGA and text modes, need no tuning. On a PCI system with these chips,
 their speed is high enough for smooth play in any case. A gap there is recorded in the tables
-below but is not a reason to change the ROM.
+below but is not a reason to change the ROM. Outside the four groups we accept a speed loss against
+the stock ROM as long as it is not large, when it buys speed in the four groups: a setting
+that suits them can be chosen even if it costs the other modes some speed.
 
 ## DSP-3364P (86C764X), 2 MB fast page
 
