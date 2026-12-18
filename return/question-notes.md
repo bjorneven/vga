@@ -629,3 +629,16 @@ vendor name". The answer names no program that tests the mark, and ROM-14 was no
 owner keeps the mark and accepts the answer (17 December 2026): ROM-14 is read as not covering
 "IBM", which makes none of these boards. The ROM, `rom.image.driver_reads` and bios.md cite it
 (issue #415, PR #429).
+
+### Q-2026-12-18-1: SRA bit 7 above 57 MHz in every write path (open, 18 December 2026)
+
+**Background:** issue #467. With the performance priorities set (performance.md, "What we tune
+for": VESA first, then 13h and Mode X), the DSP-3364P at 69.80 MHz is the one board where our 13h
+and Mode X writes are well below stock (-16 % to -21 %). The cause is SRA bit 7 off above 57 MHz.
+Open question 17 (Q-2026-12-01-4) allows the bit there. The data book's "less than 57 MHz", read
+with SR15 bit 7 bypassing "the VGA logic", suggests the bound lies in the VGA write path. That is
+the path Mode X latch copies and the planar modes use, and our tests do not run it for long.
+
+**Plan while open:** nothing changes in the default ROM. Under #467, a test build with the bit on
+at the board's clock is run on the DSP-3364P: VIDSPEED, RUNTESTS and a long latch-copy and
+write-mode soak. The VI-941B waits for Q-2026-12-17-3.
