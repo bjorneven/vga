@@ -16,7 +16,7 @@ To help without flashing anything, profile your card with PROFILER and send us t
 
 ## What you need
 
-- One of the supported chips ([features.md](features.md)
+- One of the supported chips from [features.md](features.md)
 - For the tools on a real card: a DOS machine with a 386 or later
 - For a real card: an EEPROM programmer for parallel ROM chips like the card's own, and a spare 64 KB
   (512 Kbit) EEPROM or EPROM, so the card's own chip is kept as it is
