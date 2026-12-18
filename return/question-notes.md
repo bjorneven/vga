@@ -655,3 +655,17 @@ VBE-87 keeps mode 13h and Mode X on the VGA path, so the window does nothing for
 
 **Plan while open:** nothing changes in the ROM. The answer decides the design. Then an issue
 implements it: the window, BAR0 handling (M11-BAR0) and the milestone's evidence.
+
+### Q-2026-12-18-3 to Q-2026-12-18-5: fact-base review of issue #473 (open, 18 December 2026)
+
+**Background:** issue #473, a read-only review of fact-base/. Checked against main (bc995be) and the
+export 89e28ec: the "3?Ah" typo (V2E-47), BDA-2 against VBE-45 and S3M-1 on 0040:0049h, and the
+cited open questions that no file holds are all in the export as well, so an edit in fact-base/ only
+would be overwritten at the next import. The missing questions were never on the clean side
+(`git log -G` over every spec A/B/C file finds no entry for them), contrary to the issue's "after the
+common/s3 split". The issue's fourth point, mode 81FFh (V2E-81), is spec E open question 9, an owner
+decision, and is not asked here: the ROM reports VBE 1.2 (VBE-22), so V2E-2 and 81FFh do not apply
+yet.
+
+**Plan while open:** no ROM change; the ROM already does what VBE-45 and S3M-1 ask for 0040:0049h.
+Close #473's points 1-3 when the answers are imported.

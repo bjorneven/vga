@@ -1508,3 +1508,77 @@ MMIO.
 set, keep and restore for the window, how it reconciles T64-REG-2 with VBE-85 and VBE-90, what the
 other VBE functions do while the window is in use, any chip, memory size or program where the
 window must not be used, and the name of the program the milestone's 32-bit write measurement uses.
+
+## Q-2026-12-18-3
+
+**Milestone:** later
+
+**Rules:** V2E-47, V2E-53, MODE-14
+
+**Question:** V2E-47's source column cites "T32/64 3?Ah bit 3". Is the port 3DAh, as the rule text
+of the same row ("3DAh bit 3 = 1", "The wait polls 3DAh") and V2E-53 give, or is 3BAh/3DAh meant?
+
+**Observed:** spec E (spec-e-vbe2.md) V2E-47: rule text 3DAh twice, source "3?Ah". The same text is
+in the export of 17 December 2026 (89e28ec).
+
+**Tried:** spec E V2E-47 and V2E-53; bios-rules MODE-14 (input status 1 at 3BAh mono, 3DAh colour);
+T32/64, Input Status 1.
+
+**Wanted:** V2E-47's source column corrected.
+
+## Q-2026-12-18-4
+
+**Milestone:** later
+
+**Rules:** BDA-2, VBE-45, S3M-1, S3M-6, B00-16, B0F-1
+
+**Question:** BDA-2 (must) says 0040:0049h holds a mode 00h-13h and is "Written only by AH=00h".
+VBE-45 asks for 0040:0049h = 40h after 4F02h of 101h, and for AH=00h with AL = 40h to set 101h again;
+S3M-1 gives every listed VESA mode a 7-bit number in 14h-7Fh that AH=00h sets and that 0040:0049h
+then holds; the issue #103 decision recorded in freedos-1.4.md lets 0049h hold the OEM or VBE number
+in 108h-10Ch. Which wording of BDA-2 holds: what values may 0040:0049h hold, and which calls may
+write it?
+
+**Observed:** bios-rules.md excludes VBE from its scope (its introduction), but even within AH=00h
+BDA-2 and VBE-45/S3M-1 disagree: AH=00h with AL = 40h leaves 40h in 0040:0049h. The clean ROM
+follows VBE-45 and S3M-1: after 4F02h of a listed VESA mode, or AH=00h with its 7-bit number,
+0040:0049h holds that mode's number in 14h-7Fh (40h for 101h). The same texts are in the export of
+17 December 2026 (89e28ec).
+
+**Tried:** bios-rules BDA-2 and its introduction; spec C VBE-45, S3M-1, S3M-2, S3M-6;
+milestone-calls.md (AH=0Fh after 101h, Q0F); freedos-1.4.md (issue #103).
+
+**Wanted:** BDA-2 rewritten to agree with VBE-45 and S3M-1: 00h-13h after a standard mode set,
+the mode's 7-bit number after a VESA or OEM mode set (by 4F02h or AH=00h), with cross-references.
+
+## Q-2026-12-18-5
+
+**Milestone:** later
+
+**Rules:** POST-7, MODE-109 (all modes), MODE-110, VBE-64, VBE-65, VBE-66, VBE-68, VBE-70
+
+**Question:** Rules cite open questions that neither file of their part holds. The parts say "every
+open question [keeps] its number; a number missing here is in the other file", but these are in
+neither. Were they answered, merged into another question or withdrawn, and what do the citing
+rules now refer to?
+1. Part A: POST-7 "(see open question 2)" on a VL-Bus strapping. Part A has no questions 1 and 2.
+2. Part B: MODE-110 "not checked (MQ-1)" and MODE-109 (all modes) "(MQ-1, answered by card runs
+   ...)". Part B has no question 1 (MQ-1); 10, 13 and 15 are neither held nor cited.
+3. Part C: VBE-70 "(see open question 8 for CX = 0)"; VBE-66 and VBE-68 "open question 12" for
+   BL = 80h, also cited in spec E's rows table ("C VBE-66, VBE-68, open question 12"); VBE-64 "(AR13)
+   stays 0 (open question 10)"; VBE-65 "whether to refuse it is open question 11" (VBE-132 cites
+   "part A open question 11", which exists, so the bare citation reads as part C's own); spec E's rows
+   table "C open question 6 | answered: C101h is accepted (V2E-30)". Part C has no questions 4, 6, 8,
+   10, 11, 12 and 15.
+
+**Observed:** Part A holds 3-22 (13 in common), part B 2-9, 11, 12, 14, 16-20, part C 5, 7, 16, 19,
+22 (common) and 1-3, 9, 13, 14, 17, 18, 20, 21, 23-26 (S3). The citations to the missing numbers
+have been there since they first crossed (POST-7 and MODE-110 since the first export); the clean
+side never received these questions, so it did not lose them in its common/S3 split. The same
+gaps are in the export of 17 December 2026 (89e28ec).
+
+**Tried:** the Open questions sections of spec A, B and C, common and S3; spec E's rows table; the
+clean side's history of these files.
+
+**Wanted:** for each missing number, its entry restored (marked answered where it is), or the
+citing rule changed to name the rule or decision that answers it.
