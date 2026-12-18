@@ -642,3 +642,16 @@ the path Mode X latch copies and the planar modes use, and our tests do not run 
 **Plan while open:** nothing changes in the default ROM. Under #467, a test build with the bit on
 at the board's clock is run on the DSP-3364P: VIDSPEED, RUNTESTS and a long latch-copy and
 write-mode soak. The VI-941B waits for Q-2026-12-17-3.
+
+### Q-2026-12-18-2: what milestone 11 needs (open, 18 December 2026)
+
+**Background:** the owner wants milestone 11, the 64 KB linear window at A0000h behind the banked
+window in the packed and direct colour VESA modes (spec C VBE-85 to VBE-90; clean-room.md,
+milestone 11). The VESA modes come first in performance.md's "What we tune for", and VBE-85 gives
+about three times the 32-bit write speed. The specification leaves open how the window sits with
+T64-REG-2 (CR59/CR5A unchanged), BAR0 while the window is in use (VBE-90, a project choice), the
+Trio64V+ and 1 MB boards, and 4F04h, 4F06h, 4F07h and text output with the window in use.
+VBE-87 keeps mode 13h and Mode X on the VGA path, so the window does nothing for them.
+
+**Plan while open:** nothing changes in the ROM. The answer decides the design. Then an issue
+implements it: the window, BAR0 handling (M11-BAR0) and the milestone's evidence.

@@ -1460,3 +1460,51 @@ We also read spec A open questions 5 and 17 and POST-20, and Q-2026-12-01-4.
 it there in every mode, or only in some modes or on some chips or memory types, and where it must
 stay 0. As a black-box observation, SRA after the mode sets in point 3 on the stock BIOSes of the
 DSP-3364P and the VI-941B.
+
+## Q-2026-12-18-2
+
+**Milestone:** later
+
+**Rules:** VBE-85, VBE-86, VBE-87, VBE-88, VBE-89, VBE-90, VBE-74, T64-REG-2, POST-11
+
+**Question:** We want to implement milestone 11 (faster banked VESA modes, M11-WINDOW). What do we
+need for it that the specification does not yet give? In particular:
+1. T64-REG-2 asks that CR59/CR5A be programmed through PCI and written only by read-modify-write
+   that keeps them as they are, while VBE-85 writes them as 000Ah and so moves PCI Base Address 0
+   (VBE-90). Which rule holds while the window is in use? Does the window need anything besides
+   CR58 bits 1-0 = 00b, CR58 bit 4 = 1 and CR59/CR5A = 000Ah, such as a register order, the
+   graphics engine idle (T64-REG-2), CR53, CR40 bit 0 or a delay? Does it work with the PCI command
+   register's memory enable as the system BIOS left it?
+2. Do VBE-85 to VBE-90 hold unchanged on the Trio64V+ (86C765), in LPB mode with its new MMIO at
+   the linear base plus 16 MB (VBE-110)? Do they hold on the 86C764-P with 1 MB? Does a 1 MB board
+   get the same gain?
+3. What must the other VBE functions do while the window is in use: 4F04h save and restore state
+   (does D3, VBE-74, hold CR58, CR59 and CR5A, and what does a restore give when the window was in
+   use at the save?), 4F07h display start, 4F06h scan line length, and INT 10h text output (AH=09h,
+   0Eh) in these modes?
+4. What may a program observe while BAR0 reads 00000000h (VBE-90), and must the BIOS hide any of
+   it? Examples: a DOS extender or VBE 2.0 loader such as UniVBE that reads BAR0 or CR59/CR5A for
+   the frame buffer; a PCI scan by another program; a later warm boot with the window still in
+   place.
+5. VBE-85's "about three times faster" for 32-bit writes: which program measured it, on which cards
+   and at which memory clocks, so that the milestone's evidence can use the same program?
+
+**Observed:** The clean ROM, ROM 1.0.2 from main at fe67f10, sets the banked VESA modes with
+CR31 = 0Dh (enhanced mapping, the 64 KB window at A0000h, CR6A the bank) and CR58 bit 4 = 0 (no
+linear addressing, MODE-131). It has no window of VBE-85. VIDSPEED 4.0, same K6-2, bytes per
+millisecond, stock BIOS / clean ROM, 32-bit writes in 101h (640x480x256): DSP-3364P at 69.80 MHz
+29120 / 40031; STB Powergraph 64 at 50.11 MHz 19213 / 38916; Hercules Terminator 64 at 50.11 MHz
+21124 / 41724; ECS VI-940 at 55.48 MHz 19549 / 34726. In the 16- and 32-bit access figures, the
+clean ROM is already at or above the stock BIOSes in every banked packed and direct colour mode. The VESA
+modes have the highest priority in the project's speed goals (games in DOS and Windows from 1993 on).
+
+**Tried:** spec C VBE-85 to VBE-90 and VBE-74; fact-base/common/clean-room.md, milestone 11 (the
+pass conditions); chip rules T64-REG-2; spec A POST-11; T32/64 CR58 bit 4 ("Enabling linear
+addressing disables access to the A0000h" window, and the exception for a 64 KB window at A0000h),
+CR59-CR5A (bits 31-23 shared with PCI Base Address 0), CR6A; the V+ data book for CR58 and the new
+MMIO.
+
+**Wanted:** rule text that completes milestone 11 for each chip the ROM supports: what a BIOS must
+set, keep and restore for the window, how it reconciles T64-REG-2 with VBE-85 and VBE-90, what the
+other VBE functions do while the window is in use, any chip, memory size or program where the
+window must not be used, and the name of the program the milestone's 32-bit write measurement uses.
