@@ -1406,3 +1406,105 @@ Q-2026-12-17-2 (whether POST may write CR68 bits 3-0).
 bit 7 and SR15 bit 7 a program reads on this board after POST and after the 114h mode set at 59.96 MHz,
 and whether the picture is clean there; or, if the values do not explain a clean picture, which
 other register a BIOS must set for 2 MB of fast page memory on the 64-bit bus at that clock.
+
+## Q-2026-12-18-1
+
+**Milestone:** later
+
+**Rules:** POST-20, POST-23, MODE-145, T64-MEM-4, T64-MEM-8
+
+**Question:** On the 86C764X, 86C764-P and 86C765, at a memory clock above 57 MHz (59.96 and
+69.80 MHz), does SRA bit 7 = 1 (2-MCLK CPU writes) give correct video memory for every CPU write
+path a program uses, or only for some? Open question 17 allows the bit there and leaves setting it
+to the project. Before we set it in every mode, we ask:
+1. Does a program see wrong bytes in video memory with the bit on at these clocks? We mean writes
+   through the VGA write logic in particular: write modes 0-3 with set/reset, data rotate, the
+   logical function and the bit mask, and the latch copies of write mode 1 that Mode X programs use
+   (read a byte in one place, write it in another). Writes that bypass that logic are the packed
+   256-colour and direct colour modes through the banked window. We ask about long runs of such
+   writes (minutes), with the card cold and warm.
+2. Does the answer depend on the chip, on the memory type and speed (fast page 70 ns, EDO 50 ns)
+   or on the memory size (1, 2 MB)?
+3. As a black-box observation, what value of SRA does a program read on the DSP-3364P with its own
+   BIOS (at its 69.80 MHz) after these mode sets: INT 10h mode 13h; 13h made unchained (SR04
+   bit 3 = 0, CR14 bit 6 = 0, CR17 bit 6 = 1); mode 12h; 4F02h 101h? And the same on the VI-941B
+   with its own BIOS (at its 59.96 MHz)?
+
+**Observed:** The clean ROM sets SRA bit 7 = 1 below 57 MHz and 0 from 57 MHz on. VIDSPEED 4.0,
+same K6-2, bytes per millisecond, stock BIOS / clean ROM:
+- DSP-3364P (86C764X, 2 MB fast page), both at 69.80 MHz, the bit off (ROM 1.0.2, 18 December
+  2026): mode 13h 32-bit writes 51360 / 40454; Mode X (360x480x256) 16-bit writes 23989 / 20034
+  and 32-bit writes 24908 / 20034. Reads are equal.
+- The same card at 70 MHz with the bit on (test image, ROM 0.8.11, 1 December 2026): 13h 32-bit
+  writes 58724, mode 12h 29344 against stock 25533. VALIDATE 183 PASS / 0 FAIL / 0 WARN, its video
+  memory, VBE window and graphics engine checks included, and the VGASHOW, EGASHOW, CGASHOW and
+  VBESHOW pictures of every mode right. VALIDATE has no long latch-copy run.
+- With the bit on below 57 MHz, the clean ROM equals or beats the stock BIOS in 13h and Mode X
+  writes: STB Powergraph 64 and Hercules Terminator 64 (86C765, EDO) at 50.11 MHz, and ECS VI-940
+  (86C764-P, 1 MB fast page) at 55.48 MHz.
+- At 55.93 MHz with SRA bit 7 = 1, SR15 bit 7 = 1 gave video memory errors through the banked
+  window on the 86C764X and the 86C764-P, and SR15 bit 7 = 0 passed (open question 17).
+- The VI-941B at 59.96 MHz shows pixel errors under Windows with SRA bit 7 = 0 (Q-2026-12-17-3).
+  That is a separate open question; we would not set the bit on that board before it is answered.
+
+**Tried:** the Trio32/64 data book on SRA bit 7 ("Setting this bit to 1 improves performance for
+systems using an MCLK less than 57 MHz. For MCLK frequencies between 55 and 57 MHz, bit 7 of SR15
+should also be set to 1 if linear addressing is being used") and on SR15 bit 7 ("bypasses the VGA
+logic for linear addressing when bit 7 of SRA is set to 1"). The wording reads as if the bound
+comes from the VGA write logic rather than from the DRAM, but the book does not say. Section 7.3,
+figures 7-4 and 7-5, give no cycle for the bit, and T64-MEM-8 gives 2 MCLKs for a page mode cycle.
+We also read spec A open questions 5 and 17 and POST-20, and Q-2026-12-01-4.
+
+**Wanted:** a rule on SRA bit 7 above 57 MHz for each write path (VGA write logic with write modes
+0-3 and latch copies; packed and direct colour through the banked window): whether a BIOS may set
+it there in every mode, or only in some modes or on some chips or memory types, and where it must
+stay 0. As a black-box observation, SRA after the mode sets in point 3 on the stock BIOSes of the
+DSP-3364P and the VI-941B.
+
+## Q-2026-12-18-2
+
+**Milestone:** later
+
+**Rules:** VBE-85, VBE-86, VBE-87, VBE-88, VBE-89, VBE-90, VBE-74, T64-REG-2, POST-11
+
+**Question:** We want to implement milestone 11 (faster banked VESA modes, M11-WINDOW). What do we
+need for it that the specification does not yet give? In particular:
+1. T64-REG-2 asks that CR59/CR5A be programmed through PCI and written only by read-modify-write
+   that keeps them as they are, while VBE-85 writes them as 000Ah and so moves PCI Base Address 0
+   (VBE-90). Which rule holds while the window is in use? Does the window need anything besides
+   CR58 bits 1-0 = 00b, CR58 bit 4 = 1 and CR59/CR5A = 000Ah, such as a register order, the
+   graphics engine idle (T64-REG-2), CR53, CR40 bit 0 or a delay? Does it work with the PCI command
+   register's memory enable as the system BIOS left it?
+2. Do VBE-85 to VBE-90 hold unchanged on the Trio64V+ (86C765), in LPB mode with its new MMIO at
+   the linear base plus 16 MB (VBE-110)? Do they hold on the 86C764-P with 1 MB? Does a 1 MB board
+   get the same gain?
+3. What must the other VBE functions do while the window is in use: 4F04h save and restore state
+   (does D3, VBE-74, hold CR58, CR59 and CR5A, and what does a restore give when the window was in
+   use at the save?), 4F07h display start, 4F06h scan line length, and INT 10h text output (AH=09h,
+   0Eh) in these modes?
+4. What may a program observe while BAR0 reads 00000000h (VBE-90), and must the BIOS hide any of
+   it? Examples: a DOS extender or VBE 2.0 loader such as UniVBE that reads BAR0 or CR59/CR5A for
+   the frame buffer; a PCI scan by another program; a later warm boot with the window still in
+   place.
+5. VBE-85's "about three times faster" for 32-bit writes: which program measured it, on which cards
+   and at which memory clocks, so that the milestone's evidence can use the same program?
+
+**Observed:** The clean ROM, ROM 1.0.2 from main at fe67f10, sets the banked VESA modes with
+CR31 = 0Dh (enhanced mapping, the 64 KB window at A0000h, CR6A the bank) and CR58 bit 4 = 0 (no
+linear addressing, MODE-131). It has no window of VBE-85. VIDSPEED 4.0, same K6-2, bytes per
+millisecond, stock BIOS / clean ROM, 32-bit writes in 101h (640x480x256): DSP-3364P at 69.80 MHz
+29120 / 40031; STB Powergraph 64 at 50.11 MHz 19213 / 38916; Hercules Terminator 64 at 50.11 MHz
+21124 / 41724; ECS VI-940 at 55.48 MHz 19549 / 34726. In the 16- and 32-bit access figures, the
+clean ROM is already at or above the stock BIOSes in every banked packed and direct colour mode. The VESA
+modes have the highest priority in the project's speed goals (games in DOS and Windows from 1993 on).
+
+**Tried:** spec C VBE-85 to VBE-90 and VBE-74; fact-base/common/clean-room.md, milestone 11 (the
+pass conditions); chip rules T64-REG-2; spec A POST-11; T32/64 CR58 bit 4 ("Enabling linear
+addressing disables access to the A0000h" window, and the exception for a 64 KB window at A0000h),
+CR59-CR5A (bits 31-23 shared with PCI Base Address 0), CR6A; the V+ data book for CR58 and the new
+MMIO.
+
+**Wanted:** rule text that completes milestone 11 for each chip the ROM supports: what a BIOS must
+set, keep and restore for the window, how it reconciles T64-REG-2 with VBE-85 and VBE-90, what the
+other VBE functions do while the window is in use, any chip, memory size or program where the
+window must not be used, and the name of the program the milestone's 32-bit write measurement uses.
