@@ -5,7 +5,8 @@ The state of the clean ROM's milestones. The pass condition of each one is in
 only where each one stands. A milestone counts as met when the owner says so. Where a dated
 checklist exists, it is linked here.
 
-State as of 18 December 2026 (owner):
+State as of 18 December 2026 (owner). Milestone 7 is split in two by chip (owner, 18 December
+2026): 7a is DDC on the Trio64V+, 7b on the Trio64V2/DX, the card the pass condition names.
 
 | # | Milestone | State | Evidence and what is left |
 |---|---|---|---|
@@ -15,7 +16,8 @@ State as of 18 December 2026 (owner):
 | 4 | Chris's 3D Benchmark | met | owner, 18 December 2026 |
 | 5 | The monitor sense | dropped | decision M5-DROP, 24 November 2026 |
 | 6 | FreeDOS 1.4 | partly | see below |
-| 7 | DDC (VBE 4F15h) with interrupts enabled | cannot pass as written | DDC is in the ROM ([#136](https://github.com/reinvga/vga/issues/136)), but the milestone is judged on the GW503A (86C775, Trio64V2/DX), and no ROM of ours targets that chip ([#260](https://github.com/reinvga/vga/issues/260)) |
+| 7a | DDC (VBE 4F15h) with interrupts enabled, on the Trio64V+ (86C765) | met | owner, 18 December 2026. DDC is in the ROM ([#136](https://github.com/reinvga/vga/issues/136)); the STB Powergraph 64 and the Hercules Terminator 64 reach the monitor (spec C VBE-110 to VBE-115) |
+| 7b | DDC (VBE 4F15h) with interrupts enabled, on the Trio64V2/DX (86C775) | not met | the GW503A, the card the pass condition names; no ROM of ours targets that chip yet ([#260](https://github.com/reinvga/vga/issues/260)) |
 | 8 | DOS games | met | owner, 18 December 2026 |
 | 9 | Windows 98 SE in safe mode | met | owner, 18 December 2026 |
 | 10 | Windows 98 SE at 800x600 in 256 colours | met | owner, 18 December 2026 |
