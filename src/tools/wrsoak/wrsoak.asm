@@ -56,7 +56,9 @@
 ;   Esc). Exit code 0 when nothing failed, 1 otherwise.
 ;
 ; Expected on the current ROM: every test PASS in the emulator (tool.wrsoak.run); not yet run on a
-;   card (first runs: the DSP-3364P at 69.8 MHz with SRA bit 7 on and off, issue #467). Memory: 384 KB above the program (four planes and the CPU data).
+;   card the DSP-3364P at 69.80 MHz, 60 minutes (/T 60) each, every test PASS: with SRA bit 7 on
+;   after a cold boot and again warm, and with it off (ROM 1.0.3 SRA7=on build, bit cleared by a
+;   program, 18 December 2026; issue #467). Memory: 384 KB above the program (four planes and the CPU data).
 ;
 bits 16
 org 0x100

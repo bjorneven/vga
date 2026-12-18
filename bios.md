@@ -99,11 +99,12 @@ longer RAS precharge and RAS low time, and nothing else of CR68 or CR37 (POST-18
 decision CR68-MAY; `post_linear`). The profile's `s3.trio64.cr68` line is the strap as read and never turns it
 on. Without it the image is the chip's image at that clock.
 
-SRA bit 7 test build: `SRA7=on` or `SRA7=off` (`build.py --sra7`, or `build.s3.trio64.sra7=on|off` in the
-profile) sets SRA bit 7, 2-MCLK CPU writes, whatever the memory clock, in place of the build's own
-choice (on below 57 MHz, off from 57 MHz on, `mclk_sra`). It is for bench measurements only, such as
-the bit at 69.8 MHz on the DSP-3364P (issue #467, Q-2026-12-18-1), never a release image; build.py
-says "a test build" on its MCLK line. `SRA7=` given as well replaces the profile's key.
+SRA bit 7: `SRA7=on` or `SRA7=off` (`build.py --sra7`, or `build.s3.trio64.sra7=on|off` in the
+profile) sets SRA bit 7, 2-MCLK CPU writes, on or off in place of the build's default, on at every
+memory clock (`SRA7_DEFAULT`, decision SRA7-ALL below). Off is for a card that shows graphical
+glitches with a memory clock above 55 MHz ([getting-started.md](getting-started.md), "The 2-MCLK
+writes"), or to measure the bit on the bench (issue #467); the release images keep the default.
+build.py says "not the default" on its MCLK line. `SRA7=` given as well replaces the profile's key.
 `--chip` or `--speed` with `--board` is an error. The guide, with the STB Powergraph 64 and the ECS
 VI-941B as examples, is [getting-started.md](getting-started.md), "A ROM for your card".
 
@@ -131,8 +132,12 @@ whole MHz (owner, 15 December 2026; [src/rom/build.py](src/rom/build.py) `MCLK_S
 _m50 is 50.11 MHz (SR10/SR11 = 41h/28h, `MCLK_DEFAULT`, POST-23's default input of 50 MHz on every chip,
 decision MCLK-50, the answer to Q-2026-12-13-2), _m55 is 54.89 MHz (41h/2Ch), the highest below
 the 55-57 MHz the build refuses, and _m60 is 59.96 MHz (42h/41h), the highest PLL setting below the
-data book's 60 MHz (MEM-1); from 57 MHz POST leaves SRA bit 7 = 0 (3-MCLK CPU writes, POST-20), so
-_m60 gives the display more bandwidth and the CPU's writes less. A 1 MB card takes _m50; a 2 MB
+data book's 60 MHz (MEM-1). POST sets SRA bit 7 (2-MCLK CPU writes) at every clock, so at
+57 MHz and above too (project decision SRA7-ALL, owner, 18 December 2026; POST-20, spec A open
+question 17 leaves it to the project): up to ROM 1.0.4 it left the bit 0 there, and the ECS VI-941B
+at 59.96 MHz showed cyan and magenta pixel errors under Windows 98 SE that setting the bit after POST
+cured (issue #463); on the DSP-3364P at 69.8 MHz the bit brings 13h and Mode X writes above its own
+BIOS (issue #467, [performance.md](performance.md)). A 1 MB card takes _m50; a 2 MB
 card that streaks in video playback at 1024x768 with 64K colours takes _m55 (the VI-941B played
 clean only at 54.89 MHz, not at 50.11 or 51.90); _m60 is for memory and boards that take it. Each
 DRAM's data sheet sets the limit: two MCLKs a page mode cycle (T32/64 7.4) against its tPC. make

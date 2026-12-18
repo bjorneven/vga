@@ -1385,6 +1385,10 @@ PCI driver at 800x600 in 16-bit colour (High Color):
   errors, cyan in text labels and icons.
 - At 50.11 MHz (SR10/SR11 = 41h/28h, SR0A bit 7 = 1, M = 7 in 114h), everything else as above: no
   errors.
+- At 59.96 MHz as in the first point, with SR0A changed from 00h to 80h by a program after POST
+  (18 December 2026, issue #463): the magenta and cyan pixel errors are gone. Streaks in windowed
+  video playback remain. From ROM 1.0.5 POST sets SR0A bit 7 at every MCLK (owner decision SRA7-ALL,
+  Q-2026-12-18-1).
 - VALIDATE (EGA 28, VGA 44, VBE 75) and S3TESTS (102) pass with no failure at 59.96 MHz (764p_030).
 - PROFILER with the board's own BIOS (bios=vendor, under the PROFILER exception, 17 December 2026),
   two runs: cr68=80 and cr68=EF, mclk.khz=59956 and 2 MB fast page in both. So that BIOS does not
@@ -1445,7 +1449,17 @@ same K6-2, bytes per millisecond, stock BIOS / clean ROM:
 - At 55.93 MHz with SRA bit 7 = 1, SR15 bit 7 = 1 gave video memory errors through the banked
   window on the 86C764X and the 86C764-P, and SR15 bit 7 = 0 passed (open question 17).
 - The VI-941B at 59.96 MHz shows pixel errors under Windows with SRA bit 7 = 0 (Q-2026-12-17-3).
-  That is a separate open question; we would not set the bit on that board before it is answered.
+  With the bit set by a program after POST (SRA 00h to 80h) the pixel errors are gone (18 December
+  2026, issue #463). On that the owner made the bit a project decision (SRA7-ALL, 18 December 2026):
+  from ROM 1.0.5 POST sets it at every MCLK. The question stands: a rule that limits the bit to some
+  write paths, chips or memory types would change that.
+- WRSOAK (a soak test of the writes in point 1, each byte checked against the VGA write path:
+  13h with 8-, 16- and 32-bit writes; Mode X latch copies in write mode 1 and 32-bit writes in write
+  mode 0; 12h with 8-, 16- and 32-bit writes in write mode 0 and 8-bit in write modes 2 and 3, with
+  random set/reset, rotate, function, bit mask and map mask) on the DSP-3364P at 69.80 MHz, 60
+  minutes a run, 18 December 2026: no wrong byte with SRA bit 7 = 1 after a cold boot, none in a
+  second run with the card warm, none with the bit cleared by a program after POST. About 4 GB were
+  written in each run.
 
 **Tried:** the Trio32/64 data book on SRA bit 7 ("Setting this bit to 1 improves performance for
 systems using an MCLK less than 57 MHz. For MCLK frequencies between 55 and 57 MHz, bit 7 of SR15

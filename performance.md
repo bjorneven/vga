@@ -179,7 +179,7 @@ The other modes: 32-bit writes in 80x25 and 80x50 text and 04h 9 % to 24 % below
 writes in 0Dh-12h, 102h and 104h 17 % to 33 % below; 132-column text writes +13 % to +71 %.
 Reads equal or better throughout.
 
-### SRA bit 7 above 57 MHz (an experiment, not in the ROM)
+### SRA bit 7 above 57 MHz (an experiment, in the ROM since decision SRA7-ALL)
 
 The gap in the standard modes is SRA bit 7. The same image with the bit forced on at 70 MHz
 (`x70s.vbi`, `764x_s1.spd`) puts ours at or above stock in every mode but 104h. There the stock ROM
@@ -197,8 +197,10 @@ PASS / 0 FAIL / 0 WARN, every picture right.
 | 640x480x16bit | 23995 | 35993 | 51137 (+113 %) |
 
 The dirty side answered Q-2026-12-01-4 in the cleanroom export of 4 December 2026: the bit at
-57 MHz and above is a free project choice (issue #186). The ROM still sets the bit only below
-57 MHz. At the default 50.11 MHz (54.89 MHz up to ROM 0.9.22) the bit is on. No build loads an MCLK from 55 to 57 MHz (POST-23,
+57 MHz and above is a free project choice (issue #186). Since project decision SRA7-ALL (owner,
+18 December 2026, issue #467) POST sets the bit at every clock: the ECS VI-941B at 59.96 MHz showed
+pixel errors under Windows with the bit off, and none with it set after POST (issue #463). The
+tables of this file measured above 57 MHz before that ran with the bit off. No build loads an MCLK from 55 to 57 MHz (POST-23,
 decision MCLK-SKIP), where the data book asks for SR15 bit 7 with the bit when linear addressing
 is used.
 

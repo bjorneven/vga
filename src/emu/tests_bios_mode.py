@@ -59,8 +59,8 @@ Tests
       driver left there, so the font load reaches plane 2 (Windows 98's S3 driver leaves
       CR53 = 10h; project choice, issue #153)
   bios.mode.sra_2mclk_writes
-      POST sets SRA bit 7 (2-MCLK CPU writes, issue #186) below 57 MHz (_m50, _m55), 0 at
-      59.96 MHz (_m60), and it stays so in every standard mode and twelve VESA modes; after a
+      POST sets SRA bit 7 (2-MCLK CPU writes, issue #186) at every MCLK (_m50, _m55, _m60;
+      decision SRA7-ALL, issue #467), and it stays so in every standard mode and twelve VESA modes; after a
       driver's SRA = 00h
       each mode set leaves it 00h (MODE-150, issue #365)
   bios.mode.never_written
@@ -734,14 +734,14 @@ def t_int10_cr53(c: RomCtx) -> None:
 
 
 def t_int10_sra(c: RomCtx) -> None:
-    """POST sets SRA bit 7 (2-MCLK CPU writes to video memory, T32/64 SRA; post_sr) below 57 MHz, as
-    at 50.11 and 54.89 MHz (the _m50 and _m55 images), which made 16- and 32-bit writes 31-45 % faster
-    in every mode on the VI-940 (VIDSPEED, issue #186), and leaves it 0 from 57 MHz on (the _m60
-    image, 59.96 MHz; build.py mclk_sra); no mode set writes SRA (MODE-150, issue #365): the bit stays
+    """POST sets SRA bit 7 (2-MCLK CPU writes to video memory, T32/64 SRA; post_sr) at every MCLK,
+    as at 50.11, 54.89 and 59.96 MHz (the _m50, _m55 and _m60 images), which made 16- and 32-bit writes
+    31-45 % faster in every mode on the VI-940 (VIDSPEED, issue #186; decision SRA7-ALL, issue #467:
+    from 57 MHz too; build.py SRA7_DEFAULT); no mode set writes SRA (MODE-150, issue #365): the bit stays
     as POST left it through every standard mode and twelve VESA modes, and after a driver's SRA = 00h
     (written through the ports) each of them leaves SRA = 00h."""
     m, _ = c.hooked()
-    want = 0x80 if testkit.IMAGE_MCLK < 57.0 else 0x00         # the MCLK the image loads (set_image_mclk)
+    want = 0x80
     check(m.r['seq'].get(0x0A, 0) & 0x80 == want, 'after POST at %.2f MHz: SRA = %02Xh, expected bit 7 = %d'
           % (testkit.IMAGE_MCLK, m.r['seq'].get(0x0A, 0), want >> 7))
     std = [n for n in range(0x14) if n not in (8, 9, 10, 11, 12)]
