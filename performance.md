@@ -12,7 +12,16 @@ VESA 256-colour modes (640x400 and up) and the VESA 15/16-bit modes. A speed gap
 stock ROM counts where those games feel it, chiefly in CPU writes to video memory. Games read
 video memory little, so a gap in reads weighs less than one in writes.
 
-Older games, and the CGA, EGA and text modes, need no tuning. On a PCI system with these chips,
+The order of priority, highest first:
+
+1. the VESA modes (256 colours, 15/16 bits);
+2. among the VGA modes, 13h and Mode X;
+3. the other VGA modes (0Dh-12h);
+4. last, the EGA, CGA, monochrome and text modes.
+
+When a setting helps one level and costs another, the higher level wins.
+
+Older games, and the CGA, EGA, monochrome and text modes, need no tuning. On a PCI system with these chips,
 their speed is high enough for smooth play in any case. A gap there is recorded in the tables
 below but is not a reason to change the ROM. Outside the four groups we accept a speed loss against
 the stock ROM as long as it is not large, when it buys speed in the four groups: a setting
@@ -242,6 +251,74 @@ Modes in one list only: stock 1280x1024x16 (S-VGA), 640x480x24bit (S-VGA); ours 
   modes (#464). 132-column text 3 % to 6 % below,
   ours at 71 Hz 28.3 kHz and stock at 70 Hz 28.0 kHz.
 - 8-bit writes are the same in every mode but text (the bus limit).
+
+## Hercules Terminator 64 (86C765), 2 MB EDO
+
+Both ROMs run the card's memory clock at 50.11 MHz: the stock ROM does so itself (spec A open
+question 4), and ours is built for the board's own clock (`build.mclk=50.11` in
+[bench/boards/hercules.prf](bench/boards/hercules.prf), #422). At that clock the ROM sets SRA
+bit 7. Same card, same machine (AMD K6-2, plain DOS after a cold boot), issue #423.
+
+- Stock: the card with its own BIOS, the dirty side's baseline of Q-2026-12-15-3
+  ([fact-base/s3/results/456-M1-STOCK/765-HERC/](fact-base/s3/results/456-M1-STOCK/765-HERC/),
+  `S_HERC.SPD`, received 15 December 2026).
+- Ours: ROM 1.0.2 built from main at fe67f10, the last change to `src/rom` and `bench` before the
+  run (`102_herc.spd`, 18 December 2026).
+
+Bytes per millisecond, **stock / ours**, with the change in brackets when it is 2 % or more. The
+text lines are named as VIDSPEED prints them (appendix, "VIDSPEED's text mode lines").
+
+| Mode | Timing, stock / ours | 8-bit W | 8-bit R | 16-bit W | 16-bit R | 32-bit W | 32-bit R |
+|---|---|---|---|---|---|---|---|
+| 80x25 (text) | 70 Hz 27.9 kHz, both | 10240 / 10039 | 1815 / 1790 | 26947 / 25600 (-5 %) | 3631 / 3580 | 39384 / 39384 | 4530 / 4376 (-3 %) |
+| 80x25 (text), second measurement | 70 Hz 27.9 kHz, both | 10240 / 9752 (-5 %) | 1600 / 1549 (-3 %) | 26256 / 23813 (-9 %) | 3210 / 3103 (-3 %) | 33032 / 34133 (+3 %) | 3849 / 3923 |
+| 160x50 (text) | 70 Hz 27.9 kHz, both | 10240 / 9660 (-6 %) | 1605 / 1549 (-3 %) | 26256 / 23540 (-10 %) | 3210 / 3098 (-3 %) | 32507 / 34133 (+5 %) | 3835 / 3915 (+2 %) |
+| 264x25 (text) | 71 Hz 28.2 kHz / 71 Hz 28.3 kHz | 10117 / 9283 (-8 %) | 1531 / 1320 (-14 %) | 21942 / 21942 | 3066 / 2640 (-14 %) | 24486 / 26819 (+10 %) | 3300 / 3280 |
+| 264x43 (text) | 71 Hz 27.2 kHz / 71 Hz 24.8 kHz | 10125 / 9374 (-7 %) | 1554 / 1414 (-9 %) | 21850 / 22528 (+3 %) | 3108 / 2835 (-9 %) | 25270 / 29061 (+15 %) | 3363 / 3501 (+4 %) |
+| 320x200x4 (CGA) | 70 Hz 27.9 kHz, both | 10285 / 10285 | 1958 / 1957 | 26742 / 26571 | 3917 / 3914 | 43633 / 43633 | 4742 / 4694 |
+| 640x200x2 (CGA) | 70 Hz 27.9 kHz, both | 10285 / 10285 | 1897 / 1849 (-3 %) | 20829 / 21366 (+3 %) | 2349 / 2302 (-2 %) | 20829 / 21366 (+3 %) | 2554 / 2552 |
+| 640x200x16 (EGA) | 70 Hz 27.9 kHz, both | 10265 / 10265 | 1896 / 1849 (-2 %) | 20897 / 21333 (+2 %) | 2349 / 2302 (-2 %) | 20897 / 21333 (+2 %) | 2553 / 2552 |
+| 640x350x16 (EGA) | 70 Hz 24.4 kHz, both | 10269 / 10269 | 1918 / 1876 (-2 %) | 21082 / 21525 (+2 %) | 2374 / 2339 | 21082 / 21525 (+2 %) | 2602 / 2602 |
+| 320x200x16 (EGA) | 70 Hz 27.9 kHz, both | 10291 / 10291 | 1961 / 1959 | 22021 / 22021 | 2375 / 2351 | 22021 / 22021 | 2734 / 2701 |
+| 320x200x256 (VGA/MCGA) | 70 Hz 27.9 kHz, both | 10265 / 10265 | 1891 / 1845 (-2 %) | 26640 / 26468 | 3782 / 3691 (-2 %) | 41583 / 42445 (+2 %) | 4687 / 4595 |
+| 640x480x16 (VGA) | 60 Hz 28.6 kHz, both | 10272 / 10272 | 1890 / 1840 (-3 %) | 20783 / 21324 (+3 %) | 2342 / 2290 (-2 %) | 20783 / 21277 (+2 %) | 2538 / 2537 |
+| 640x480x2 (VGA/MCGA) | 60 Hz 28.6 kHz, both | 10272 / 10272 | 1890 / 1840 (-3 %) | 20783 / 21324 (+3 %) | 2342 / 2290 (-2 %) | 20783 / 21277 (+2 %) | 2538 / 2537 |
+| 800x600x2 (S-VGA) | 61 Hz 36.4 kHz / 60 Hz 36.3 kHz | 10267 / 10267 | 1829 / 1725 (-6 %) | 19717 / 20290 (+3 %) | 2184 / 2144 | 19717 / 20290 (+3 %) | 2479 / 2449 |
+| 800x600x16 (S-VGA) | 61 Hz 36.4 kHz / 60 Hz 36.3 kHz | 10267 / 10267 | 1829 / 1725 (-6 %) | 19717 / 20290 (+3 %) | 2184 / 2144 | 19717 / 20290 (+3 %) | 2479 / 2449 |
+| 640x400x256 (S-VGA) | 70 Hz 27.9 kHz, both | 10265 / 10265 | 1847 / 1710 (-7 %) | 21178 / 26666 (+26 %) | 2289 / 3420 (+49 %) | 21178 / 41828 (+98 %) | 2514 / 4355 (+73 %) |
+| 640x480x256 (S-VGA) | 60 Hz 28.6 kHz, both | 10265 / 10265 | 1841 / 1699 (-8 %) | 21124 / 26666 (+26 %) | 2282 / 3400 (+49 %) | 21124 / 41724 (+98 %) | 2504 / 4335 (+73 %) |
+| 800x600x256 (S-VGA) | 61 Hz 36.4 kHz / 60 Hz 36.3 kHz | 10265 / 10265 | 1769 / 1760 | 19896 / 26666 (+34 %) | 2120 / 3520 (+66 %) | 19873 / 39652 (+100 %) | 2364 / 4149 (+76 %) |
+| 1024x768x2 (S-VGA) | 60 Hz 46.1 kHz / 60 Hz 46.2 kHz | 10265 / 10265 | 1786 / 1700 (-5 %) | 17545 / 18391 (+5 %) | 2058 / 2007 (-2 %) | 17545 / 18391 (+5 %) | 2166 / 2164 |
+| 1024x768x16 (S-VGA) | 60 Hz 46.1 kHz / 60 Hz 46.2 kHz | 10265 / 10265 | 1786 / 1700 (-5 %) | 17545 / 18391 (+5 %) | 2058 / 2007 (-2 %) | 17545 / 18391 (+5 %) | 2166 / 2164 |
+| 360x480x256 (VGA) | 60 Hz 28.7 kHz, both | 10268 / 10268 | 1819 / 1791 | 20594 / 20905 | 2306 / 2256 (-2 %) | 20594 / 20905 | 2575 / 2576 |
+| 1024x768x256 (S-VGA) | 60 Hz 46.1 kHz / 60 Hz 46.2 kHz | 10265 / 10265 | 1758 / 1704 (-3 %) | 18035 / 26666 (+48 %) | 2136 / 3409 (+60 %) | 18035 / 35163 (+95 %) | 2396 / 4069 (+70 %) |
+| 1280x1024x256 (S-VGA) | 87 Hz 44.5 kHz / 60 Hz 61.6 kHz | 10265 / 10265 | 1819 / 1685 (-7 %) | 17045 / 26666 (+56 %) | 2153 / 3370 (+57 %) | 17045 / 29898 (+75 %) | 2393 / 4104 (+72 %) |
+| 320x200x16bit (S-VGA) | 70 Hz 28.1 kHz / 70 Hz 27.9 kHz | 10265 / 10265 | 1862 / 1715 (-8 %) | 21178 / 26666 (+26 %) | 2299 / 3429 (+49 %) | 21178 / 41828 (+98 %) | 2513 / 4368 (+74 %) |
+| 640x480x16bit (S-VGA) | 60 Hz 28.6 kHz, both | 10265 / 10265 | 1810 / 1753 (-3 %) | 19147 / 26666 (+39 %) | 2167 / 3507 (+62 %) | 19147 / 38120 (+99 %) | 2410 / 4152 (+72 %) |
+| 800x600x16bit (S-VGA) | 61 Hz 36.4 kHz / 60 Hz 36.3 kHz | 10265 / 10265 | 1805 / 1755 (-3 %) | 17097 / 26666 (+56 %) | 2157 / 3510 (+63 %) | 17097 / 34371 (+101 %) | 2412 / 4145 (+72 %) |
+| 1024x768x16bit (S-VGA) | 60 Hz 46.1 kHz / 60 Hz 46.2 kHz | 10265 / 10265 | 1803 / 1715 (-5 %) | 13114 / 24775 (+89 %) | 2148 / 3431 (+60 %) | 13114 / 27862 (+112 %) | 2385 / 4039 (+69 %) |
+| 320x200x24bit (S-VGA) | 70 Hz 28.1 kHz / 70 Hz 27.9 kHz | 10265 / 10265 | 1810 / 1747 (-3 %) | 19435 / 26666 (+37 %) | 2194 / 3495 (+59 %) | 19413 / 38382 (+98 %) | 2456 / 4192 (+71 %) |
+| 640x480x24bit (S-VGA) | 60 Hz 28.6 kHz, both | 10265 / 10265 | 1811 / 1752 (-3 %) | 15559 / 26666 (+71 %) | 2179 / 3505 (+61 %) | 15573 / 31707 (+104 %) | 2423 / 4144 (+71 %) |
+
+Modes in one list only: stock 1280x1024x16 (S-VGA); ours 160x60 (text), 264x50 (text),
+264x60 (text).
+
+### What the table shows
+
+The four mode groups we tune for:
+
+- Mode 13h: writes equal (32-bit +2 %), reads up to 2 % below stock.
+- Mode X (360x480x256): writes equal, reads up to 2 % below.
+- VESA 256 colours: 16-bit writes +26 % to +56 %, 32-bit writes +75 % to +100 %, 16- and 32-bit
+  reads +49 % to +76 %. Byte reads up to 8 % below.
+- VESA 15/16 bits: 16-bit writes +26 % to +89 %, 32-bit writes +98 % to +112 %, 16- and 32-bit
+  reads +49 % to +74 %. Byte reads 3 % to 8 % below.
+
+The other modes: CGA, EGA and 12h writes equal or up to 3 % above, byte reads up to 3 % below;
+102h and 104h writes +3 % and +5 %, byte reads 5 % and 6 % below. 80-column text (the second
+80x25 line and 160x50): byte reads 3 % below and 16-bit writes 9 % to 10 % below, against 14 %
+and 10 % to 12 % on the STB, the same chip and memory at the same clock (#464). 132-column text:
+byte and 16-bit reads 9 % to 14 % below, 32-bit writes +10 % to +15 %.
 
 ## ECS VI-940 (86C764-P), 1 MB fast page
 
