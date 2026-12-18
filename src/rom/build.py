@@ -60,9 +60,14 @@ addressing is used (T64-MEM-4).
 gets BOARD_CR68_RAS (post_linear in s3-trio64/post/chip.inc; decision CR68-MAY, issue #435). Without
 either nothing writes CR68; a profile's `cr68` line is the strap as read and never turns it on.
 
+--sra7 on|off, or `build.s3.trio64.sra7=on|off` in the --board profile, sets SRA bit 7 (2-MCLK CPU writes)
+whatever the MCLK, in place of mclk_sra's choice (on below 57 MHz, off from 57 MHz on): a test
+build for the bench (issue #467: the bit at 69.8 MHz on the DSP-3364P, Q-2026-12-18-1), never a
+release image. --sra7 given as well replaces the profile's key; --sra7 auto is mclk_sra's choice.
+
 Usage: build.py --nasm PATH -o OUT [--chip 764|765] [--vendor 0x8086] [--device 0x1229]
                 [--pad 64] [--fonts build/fonts] [--mclk 50] [--symbols FILE]
-                [--listing FILE --map FILE]   (for src/emu/codemap.py)
+                [--sra7 on|off] [--listing FILE --map FILE]   (for src/emu/codemap.py)
        build.py --nasm PATH -o OUT --board bench/boards/vi941b.prf
        build.py --bump      (the ROM version a.b.c becomes a.b.c+1, see VERSION)
 Out: a --pad KB file: the image in each 32 KB block, each copy with a valid checksum. It prints
@@ -91,7 +96,7 @@ IMAGE_SIZE = 32 * 1024
 # that changes src/rom (build.py --bump, make rom-bump; src/rom/CLAUDE.md). The sign-on shows
 # "Version <VERSION>" and "Build reinVGA-<VERSION>-<short SHA of the last src/rom commit>", both
 # padded (ABC_FIELD, VERSION_FIELD); VALIDATE (VROMID) and VGALOG read the second.
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 # the sign-on's version field, padded with trailing spaces to this many characters, so the banner
 # is as long, and POST makes as many INT 10h calls, whatever the version, the SHA and the "+"
 # (project choice: a NUL would end the string early and change the count again)
@@ -128,6 +133,7 @@ MCLK_SKIP = (55.0, 57.0)
 # 60 MHz (MEM-1), with SRA bit 7 = 0 there (mclk_sra: 3-MCLK CPU writes from 57 MHz) (owner, 15
 # December 2026). make check and CI test the m55 images
 MCLK_SPEEDS = {"m50": 50.0, "m55": 54.9, "m60": 59.96}
+SRA7_CHOICES = ("auto", "on", "off")                # build.py --sra7, a profile's build.s3.trio64.sra7
 FREF = 14.31818                                 # MHz, the PLL reference (PLL-1)
 
 
@@ -183,6 +189,11 @@ def mclk_sra(mhz: float) -> int:
     SRA), 3-MCLK writes at 57 MHz and above; spec A POST-20 and its open question 5 (the bit passed the VRAM test on the VI-940);
     s3-trio64/mode/s3regs.inc has the card measurements (issue #186)."""
     return 0x80 if mhz < 57.0 else 0x00
+
+
+def sra_value(mhz: float, sra7: str | None) -> int:
+    """SRA bit 7 of the build: --sra7 (or the profile's build.s3.trio64.sra7) on or off, else mclk_sra's."""
+    return {"on": 0x80, "off": 0x00}.get(sra7 or "auto", mclk_sra(mhz))
 
 
 def mclk_pll(mhz: float, top: float = MCLK_MAX, skip_ok: bool = False) -> tuple[int, int]:
@@ -282,6 +293,10 @@ def make_parser() -> argparse.ArgumentParser:
     ap.add_argument("--hardcode-cr68", action="store_true",
                     help="POST writes CR68 bits 3-2 = 00b, for a board whose strapping pins float"
                          " (POST-18, decision CR68-MAY); a --board profile's build.hardcode_cr68=1 does too")
+    ap.add_argument("--sra7", choices=SRA7_CHOICES,
+                    help="SRA bit 7 (2-MCLK CPU writes) on or off whatever the MCLK, a bench test build"
+                         " (issue #467); auto (the default) is on below 57 MHz, off from there (mclk_sra);"
+                         " a --board profile's build.s3.trio64.sra7=on|off does the same")
     ap.add_argument("--symbols", metavar="FILE",
                     help="also write the code's labels to FILE, one \"offset label\" line each (hex, the"
                          " .text section of NASM's map), for the emulator's layer check")
@@ -352,7 +367,7 @@ def main() -> None:
         r = subprocess.run([nasm, "-f", "bin", "-DFONT_BYTES=%d" % font_bytes] + listing
                            + ['-DREIN_VERSION="%s"' % field(ver), '-DREIN_ABC="%s"' % abc_field(ver)]
                            + ["-DMCLK_SR10=0x%02X" % sr10, "-DMCLK_SR11=0x%02X" % sr11]
-                           + ["-DMCLK_SRA=0x%02X" % mclk_sra(mhz)]
+                           + ["-DMCLK_SRA=0x%02X" % sra_value(mhz, args.sra7)]
                            + ['-DPROFILE="%s"' % profile.path]
                            + (["-DBOARD_CR68_RAS=1"] if args.hardcode_cr68 else [])
                            + ["--before", "[map sections symbols %s]" % mapfile] + [
@@ -400,21 +415,23 @@ def main() -> None:
               "6.3.2): build with --vendor and --device", file=sys.stderr)
     print("build.py: %s, %d KB: %d x the %d KB image, checksum %02Xh"
           % (args.out, len(out) // 1024, len(out) // IMAGE_SIZE, IMAGE_SIZE // 1024, rom[6]))
-    print("build.py: MCLK %.2f MHz (asked %g), SR10 = %02Xh, SR11 = %02Xh, SRA bit 7 = %d, FIFO M for it"
-          % (mhz, args.mclk, sr10, sr11, mclk_sra(mhz) >> 7))
+    print("build.py: MCLK %.2f MHz (asked %g), SR10 = %02Xh, SR11 = %02Xh, SRA bit 7 = %d%s, FIFO M for it"
+          % (mhz, args.mclk, sr10, sr11, sra_value(mhz, args.sra7) >> 7,
+             " (--sra7 %s, a test build)" % args.sra7 if args.sra7 in ("on", "off") else ""))
     print("build.py: free space %d bytes (%.2f KB) of the %d KB image, between the code and the"
           " mode data" % (free, free / 1024, IMAGE_SIZE // 1024))
 
 
 def board_args(args: argparse.Namespace) -> bool:
-    """--board: the chip, the CR68 write (build.hardcode_cr68=1, or --hardcode-cr68), and the MCLK and
-    overclock flag unless --mclk is given, from the profile into args; whether the profile allows 55
-    to 57 MHz (build.mclk_skip=allow)."""
+    """--board: the chip, the CR68 write (build.hardcode_cr68=1, or --hardcode-cr68), SRA bit 7 (build.s3.trio64.sra7
+    unless --sra7 is given), and the MCLK and overclock flag unless --mclk is given, from the profile
+    into args; whether the profile allows 55 to 57 MHz (build.mclk_skip=allow)."""
     if args.chip or args.speed:
         die("--board takes the chip from %s: give no --chip or --speed with it" % args.board)
     prof = board(args.board)
     args.chip = prof.chip
     args.hardcode_cr68 = args.hardcode_cr68 or prof.hardcode_cr68
+    args.sra7 = args.sra7 or prof.sra7
     if args.mclk is None:
         if not prof.ours:
             die("%s was taken with the card's own BIOS: its mclk.khz is that BIOS's choice,"
@@ -435,6 +452,7 @@ class Board(NamedTuple):
     ours: bool              # the clock may be used: build.mclk always, mclk.khz only with bios=ours
     skip_ok: bool           # build.mclk_skip=allow: 55 to 57 MHz allowed (the bench, MCLK_SKIP)
     hardcode_cr68: bool     # build.hardcode_cr68=1: POST writes CR68 bits 3-2 = 00b (POST-18)
+    sra7: str | None        # build.s3.trio64.sra7=on|off: SRA bit 7 whatever the MCLK (a test build, issue #467)
 
 
 def board(path: str) -> Board:
@@ -454,14 +472,17 @@ def board(path: str) -> Board:
     overclock = values.get("build.overclock") == "1"
     skip_ok = values.get("build.mclk_skip") == "allow"
     hard = values.get("build.hardcode_cr68") == "1"
+    sra7 = values.get("build.s3.trio64.sra7")
+    if sra7 is not None and sra7 not in SRA7_CHOICES:
+        die("%s: build.s3.trio64.sra7=%s, expected one of %s" % (path, sra7, ", ".join(SRA7_CHOICES)))
     if "build.mclk" in values:
         try:
-            return Board(chip, float(values["build.mclk"]), overclock, True, skip_ok, hard)
+            return Board(chip, float(values["build.mclk"]), overclock, True, skip_ok, hard, sra7)
         except ValueError:
             die("%s: build.mclk=%s is not a clock in MHz" % (path, values["build.mclk"]))
     khz = values.get("mclk.khz", "unknown")
     mclk = int(khz) / 1000 if khz.isdigit() else None
-    return Board(chip, mclk, overclock, values.get("bios") == "ours", skip_ok, hard)
+    return Board(chip, mclk, overclock, values.get("bios") == "ours", skip_ok, hard, sra7)
 
 
 def pcir(rom: bytearray) -> int:

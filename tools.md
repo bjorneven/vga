@@ -545,7 +545,9 @@ PROFILE=<file>`. The keys PROFILER never writes are the build's: `build.mclk` (M
 `build.overclock=1` above 60 MHz, `build.mclk_skip=allow` for a clock from 55 to 57 MHz, which only
 the ECS VI-940's bench profile has (a project decision, [bios.md](bios.md)), and
 `build.hardcode_cr68=1`, the workaround for floating DRAM timing straps, which only the ECS VI-941B's
-has ([getting-started.md](getting-started.md), "Workaround for a rare hardware issue").
+has ([getting-started.md](getting-started.md), "Workaround for a rare hardware issue"), and
+`build.s3.trio64.sra7=on|off`, SRA bit 7 whatever the clock, for a bench test build only (no bench profile
+has it; [bios.md](bios.md), "How to build").
 
 ### VGALOG
 

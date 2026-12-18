@@ -85,7 +85,7 @@ governs the use of the fonts and is kept whole with them.
 Options: `VENDOR=0x.... DEVICE=0x....` write another card's PCI IDs into the image, and `PAD=32|64|128` sets the file size in KB, with the image in
 every 32 KB block (one, two or four copies; `make clean` after changing `PAD`).
 
-A ROM for one card: `make profile-rom PROFILE=<file> [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1]`
+A ROM for one card: `make profile-rom PROFILE=<file> [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1] [SRA7=on|off]`
 builds `build/profile/rom/<file>.vbi` from the card's PROFILER profile (`build.py --board`, issue
 #435): the chip from `chip` (764P and 764X take the 764 image, 765 the 765 image), the memory clock
 from `MCLK=`, else the file's `build.mclk=` (MHz, the builder's own choice, a key PROFILER never
@@ -98,6 +98,12 @@ CR68 bits 3-2 changes from boot to boot (the ECS VI-941B). POST then writes CR68
 longer RAS precharge and RAS low time, and nothing else of CR68 or CR37 (POST-18 as changed by
 decision CR68-MAY; `post_linear`). The profile's `cr68` line is the strap as read and never turns it
 on. Without it the image is the chip's image at that clock.
+
+SRA bit 7 test build: `SRA7=on` or `SRA7=off` (`build.py --sra7`, or `build.s3.trio64.sra7=on|off` in the
+profile) sets SRA bit 7, 2-MCLK CPU writes, whatever the memory clock, in place of the build's own
+choice (on below 57 MHz, off from 57 MHz on, `mclk_sra`). It is for bench measurements only, such as
+the bit at 69.8 MHz on the DSP-3364P (issue #467, Q-2026-12-18-1), never a release image; build.py
+says "a test build" on its MCLK line. `SRA7=` given as well replaces the profile's key.
 `--chip` or `--speed` with `--board` is an error. The guide, with the STB Powergraph 64 and the ECS
 VI-941B as examples, is [getting-started.md](getting-started.md), "A ROM for your card".
 

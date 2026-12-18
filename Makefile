@@ -9,9 +9,10 @@
 #   make vbios VENDOR=0x10B7 DEVICE=0x9055   (the same for another card's IDs)
 #   make bench-roms   (build/bench/rom/<board>.vbi, one for each bench board profile bench/boards/<board>.prf
 #                      with a chip that has an image: build.py --board)
-#   make profile-rom PROFILE=<file> [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1]   (build/profile/rom/<file>.vbi,
-#                      a ROM for one card from its PROFILER profile: its chip, its MCLK or MCLK=;
-#                      HARDCODE_CR68=1, off by default, writes CR68 bits 3-2 = 00b)
+#   make profile-rom PROFILE=<file> [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1] [SRA7=on|off]
+#                      (build/profile/rom/<file>.vbi, a ROM for one card from its PROFILER profile: its
+#                      chip, its MCLK or MCLK=; HARDCODE_CR68=1, off by default, writes CR68 bits 3-2 = 00b;
+#                      SRA7=on|off forces SRA bit 7, a bench test build, issue #467)
 #   make vbios-test   (build the ROMs, then run the emulator tests in src/emu/rom_test.py: 86c764_m55.vbi
 #                      with the Trio64 model, 86c765_m55.vbi with the Trio64V+ model)
 #   make typecheck   (mypy on our Python code, then src/funclen.py: no function over 120 lines;
@@ -232,13 +233,14 @@ bench-roms: $(BENCH_ROMS)
 # OVERCLOCK=1 or build.overclock=1 above 60 MHz);
 # HARDCODE_CR68=1, or build.hardcode_cr68=1 in the profile (off by default), has POST write CR68 bits
 # 3-2 = 00b, for a board whose strapping pins float (build.py --hardcode-cr68; the profile's cr68 line
-# is the strap as read and never turns it on)
+# is the strap as read and never turns it on); SRA7=on or off, or build.s3.trio64.sra7= in the profile, sets SRA
+# bit 7 (2-MCLK CPU writes) whatever the MCLK, a bench test build (build.py --sra7, issue #467)
 profile-rom: $(ROM_GEN) $(FONTS) build/sha.txt | nasm-check
 	$(if $(PROFILE),,$(error give the profile: make profile-rom PROFILE=<file> [HARDCODE_CR68=1]))
 	python3 src/rom/build.py --nasm "$(NASMBIN)" --fonts build/fonts \
 	  -o build/profile/rom/$(shell basename "$(PROFILE)" | sed 's/\.[^.]*$$//' | tr A-Z a-z).vbi \
 	  --board "$(PROFILE)" --pad $(PAD) $(if $(MCLK),--mclk $(MCLK)) $(if $(filter 1,$(OVERCLOCK)),--overclock) \
-	  $(if $(filter 1,$(HARDCODE_CR68)),--hardcode-cr68)
+	  $(if $(filter 1,$(HARDCODE_CR68)),--hardcode-cr68) $(if $(SRA7),--sra7 $(SRA7))
 
 # the ROM version a.b.c (src/rom/build.py VERSION): c up by one, once in each pull request that
 # changes src/rom; a and b are set by hand
