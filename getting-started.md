@@ -95,7 +95,7 @@ If none of the premade rom builds fit your card, build one for it ("A ROM for yo
 Building the rom yourself means you can choose the best memory clock setting for your card.
 
 
-### Strapped as Trio64
+### Uncommon: Trio64v+ hardware locked to Trio64v-mode
 A Trio64V+ can be configured in hardware to run as a Trio64 (strapped on the board (CR6F bit 0). Such a card needs our
 Trio64 image, `86c764_m50.vbi` or `86c764_m55.vbi`. This case does not appear to be common. If your card calls itself a Trio64
 at boot but the chip on the board is labeled Trio64V+ (86C765), you likely need to use our 
