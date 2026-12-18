@@ -52,7 +52,7 @@ INCS = $(wildcard $(COMMON)/*.inc $(COMMON)/*.mac)
 VTINCS = src/tools/validate/vtshared.inc src/tools/validate/vgaref.inc
 # the tools this distribution can build: each needs all of its source and includes, and a file held
 # by a leak review is not in the distribution (MANIFEST.txt), so neither is a tool that needs it
-TOOLS = build/VALIDATE.COM build/S3TESTS.COM build/VBESHOW.COM build/VGASHOW.COM build/EGASHOW.COM build/CGASHOW.COM build/DACDUMP.COM build/VGALOG.COM build/VGAREGS.COM build/VGAREGSW.EXE build/NEXTNAME.COM build/DDCREAD.COM build/S3_MCLK.COM build/PROFILER.COM build/RUNTESTS.BAT build/ZIP.EXE
+TOOLS = build/VALIDATE.COM build/S3TESTS.COM build/VBESHOW.COM build/VGASHOW.COM build/EGASHOW.COM build/CGASHOW.COM build/DACDUMP.COM build/VGALOG.COM build/VGAREGS.COM build/VGAREGSW.EXE build/NEXTNAME.COM build/DDCREAD.COM build/S3_MCLK.COM build/PROFILER.COM build/WRSOAK.COM build/RUNTESTS.BAT build/ZIP.EXE
 # six images: each chip's at three memory clocks (build.py MCLK_SPEEDS), 50.11 MHz (_m50), 54.89 MHz
 # (_m55) and 59.96 MHz (_m60); make check, vbios-test and CI test the _m55 images (owner, 15 December
 # 2026)
@@ -154,6 +154,10 @@ build/S3_MCLK.COM: src/tools/s3_mclk/s3_mclk.asm $(INCS) build/toolsha.txt | bui
 # PROFILER, the board profile as key=value lines (chip, PCI IDs, CR36/CR37/CR68, memory, MCLK, video
 # ROM; issue #413): PROFILER > CARD.TXT; RUNTESTS.BAT runs PROFILER /N <label> > PROFILE.TXT (#431)
 build/PROFILER.COM: src/tools/profiler/profiler.asm $(INCS) build/toolsha.txt | build
+	"$(NASMBIN)" -f bin $(TOOLDEFS) -i$(COMMON)/ -o $@ $<
+
+# WRSOAK, the soak test of CPU writes to video memory (13h, Mode X, 12h; issue #467): WRSOAK > SOAK.LOG
+build/WRSOAK.COM: src/tools/wrsoak/wrsoak.asm $(INCS) build/toolsha.txt | build
 	"$(NASMBIN)" -f bin $(TOOLDEFS) -i$(COMMON)/ -o $@ $<
 
 # RUNTESTS.BAT, the test run (PROFILER /N and the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R

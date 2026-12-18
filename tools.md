@@ -29,6 +29,7 @@ in `cleanroom/`) and [fact-base/s3/](fact-base/s3/) (`chip-rules.md` and the S3 
 - `S3_MCLK.COM`: shows, sets (/S) or tests (/T) the memory clock (SR10/SR11), with the memory size and type;
 - `PROFILER.COM`: the board profile (card name, DRAM part, chip, CR68, memory, memory clock) as
   `key=value` lines, for a user or tester to attach to an issue;
+- `WRSOAK.COM`: a soak test of CPU writes to video memory (13h, Mode X, 12h), each byte checked;
 - `RUNTESTS.BAT`: runs `PROFILER /N` and the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and
   CGASHOW /R under VGALOG, with VGAREGS snapshots, then DDCREAD, and packs the logs into a new archive in `RESULTS`, named by NEXTNAME;
 - `ZIP.EXE`: Info-ZIP for DOS, which `RUNTESTS.BAT` packs the results with;
@@ -406,6 +407,55 @@ from 3C9h. Exit code 0 always.
 
 Example: `DACDUMP > DAC.TXT`
 
+### WRSOAK
+
+A soak test of CPU writes to video memory, for minutes to hours: the writes games and drivers make,
+each checked byte for byte against what the VGA write path must leave (Ferraro 7.5). It tests the
+memory timing the ROM chose for the card, the memory clock and SRA bit 7 (2-MCLK CPU writes, issue
+#467): a write the card drops or garbles at that timing shows as a byte that differs. It reads and
+writes no S3 register, so it runs on any VGA; its second line is the video ROM's build text and
+CRC-32, which tell apart two images that differ only in a build option (`build.py --sra7`).
+RUNTESTS.BAT does not run it.
+
+The ten tests, each for an equal share of the time:
+
+| Test | What it does |
+| --- | --- |
+| 13h 8-, 16-, 32-bit writes | mode 13h: 64 KB of random bytes copied to A000:0000 with `rep movsb`, `movsw` or `movsd`, read back and compared |
+| Mode X 8-bit latch copies, write mode 1 | mode 13h unchained (SR4 = 06h, CR14 = 00h, CR17 = E3h): a byte read loads the latches, a byte write stores them in the planes the map mask enables |
+| Mode X 32-bit writes, write mode 0 | the same planes, dword writes in write mode 0 |
+| 12h 8-, 16-, 32-bit writes, write mode 0 | mode 12h, write mode 0 |
+| 12h 8-bit writes, write mode 2 and 3 | mode 12h, write modes 2 and 3 |
+
+A planar test fills the four planes with random bytes and checks them, then runs passes of 32 blocks.
+Each block picks random registers (set/reset, set/reset enable, rotate, function, bit mask, map mask,
+as far as the write mode uses them), a source, a destination and CPU data, and runs "read a byte at
+the source, write a byte, word or dword at the destination" 1 to 1024 times. The written range is
+read back from each plane and compared with the tool's own copy of the planes, updated by the same
+rules in the same order; at the end of a pass all 256 KB are compared. A word or dword write is
+modelled as that many byte writes with the same latches. A test stops at its first difference. The
+random numbers start from the same seed in every run, so two runs make the same writes.
+
+| Option | Meaning |
+| --- | --- |
+| (none) | ten minutes, one minute a test |
+| `/T n` | `n` minutes in all (1-600), shared by the ten tests |
+| `/P n` | `n` passes of each test (1-9999), whatever the time |
+| `/H`, `/?` | the help |
+
+Esc stops the run after the block or pass in progress; the tests not run print SKIP lines. Output on
+stdout: when it is a file each line is written and committed as it is printed, so a hang leaves the
+log up to the test that hung; on the console the lines are printed after the screen is back in mode
+03h. Each test prints a result line, `VGA  <test> ....  PASS` or `FAIL <bits>`, and its passes and
+KB written; a FAIL adds the first difference (pass, block, plane, offset, the byte read and the one
+expected) and the block's registers. Fail bits: `0001` a byte of a block (or of the 13h copy or the
+planar fill) differs, `0002` a byte outside the blocks changed (the compare at the end of a pass).
+The summary line is VALIDATE's; exit code 0 when nothing failed, 1 otherwise.
+
+To judge a timing, run the same WRSOAK on two images that differ only in it (for example
+`make profile-rom PROFILE=bench/boards/dsp3364p.prf SRA7=on` and without `SRA7`), each after a cold
+boot: `WRSOAK /T 60 > SOAK.LOG`.
+
 ### DDCREAD
 
 Reads a DDC2 monitor's EDID block 0 through the serial port register MMFF20 of a Trio64V+, Trio64V2
@@ -763,7 +813,7 @@ that wrote it, as the build line of the ROM's sign-on (`Build reinVGA-0.9.19-<sh
 
 ## Tests
 
-The emulator suite (`src/emu/tests.py`, `make check`) runs DACDUMP, DDCREAD, S3_MCLK, PROFILER, NEXTNAME, VGAREGS, VGAREGSW,
+The emulator suite (`src/emu/tests.py`, `make check`) runs DACDUMP, WRSOAK, DDCREAD, S3_MCLK, PROFILER, NEXTNAME, VGAREGS, VGAREGSW,
 VGASHOW, EGASHOW, CGASHOW, VBESHOW, VGALOG, VALIDATE (`validate.*`) and S3TESTS (`s3tests.*`, one
 result per check) against the ROM, with the tools built in `build/` (`--build`).
 DDCREAD and the 4F15h test `bios.vbe.ddc` run on the model's DDC lines (`Machine.attach_ddc` with a
