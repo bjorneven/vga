@@ -474,7 +474,7 @@ The four mode groups we tune for:
   writes 4 % below, 32-bit writes equal, reads +68 %. The stock ROM runs 1024x768 and 1280x1024
   interlaced (86 and 89 Hz, 33.1 and 45.4 kHz), ours at 60 Hz (46.2 and 61.6 kHz) (#466).
 - VESA 15/16 bits: 16-bit writes +19 % to +44 %, 32-bit writes +29 % to +53 %, 16- and 32-bit
-  reads +62 % to +78 %. 8-bit writes 26 % below in 1024x768x16bit, which the stock ROM runs
+  reads +62 % to +81 %. 8-bit writes 26 % below in 1024x768x16bit, which the stock ROM runs
   interlaced (#466).
 
 The other modes: 16- and 32-bit writes in 04h-06h, 0Dh-12h, 102h and 104h 15 % to 33 % below
