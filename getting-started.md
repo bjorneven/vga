@@ -21,8 +21,8 @@ To help without flashing anything, profile your card with PROFILER and send us t
 - For a real card: an EEPROM programmer for parallel ROM chips like the card's own, and a spare 64 KB
   (512 Kbit) EEPROM or EPROM, so the card's own chip is kept as it is
   ([docs/flashing.md](docs/flashing.md)).
-- To build from source: NASM 3.02 ("Get NASM 3.02", below), Python 3.14 or later, `zip` for the tools
-  archive, and network access to GitHub for the first build (the fonts, [bios.md](bios.md)).
+- To build from source: NASM 3.02, Python 3.14 or later, `zip` for the tools archive, and network
+  access to GitHub for the first build (the fonts, [bios.md](bios.md)). Those files can also be downloaded up-front and transferred.
 
 ## Get NASM 3.02
 
@@ -76,9 +76,7 @@ repository, with its SHA-256 in `nasm-3.02-linux-x86_64_SHA256.txt`.
    `nasm/nasm-3.02/nasm` and uses it from then on; `make clean` keeps both. `NASM=` is then optional:
    `NASM=nasm/nasm-3.02/nasm` names the same file. To check it, `nasm/nasm-3.02/nasm -v` after the
    first build prints `NASM version 3.02`.
-||||||| parent of 2b6c842 (update guide)
-- To build from source: NASM 3.02, Python 3.14 or later, `zip` for the tools archive, and network
-  access to GitHub for the first build (the fonts, [bios.md](bios.md)). Those files can also be downloaded up-front and transferred.
+
 
 ## Which ROM image
 
