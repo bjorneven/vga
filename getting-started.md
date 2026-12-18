@@ -16,7 +16,7 @@ To help without flashing anything, profile your card with PROFILER and send us t
 
 ## What you need
 
-- One of the supported chips from [features.md](features.md)
+- One of the supported graphics card chips from [features.md](features.md)
 - For the tools on a real card: a DOS machine with a 386 or later
 - For a real card: an EEPROM programmer for parallel ROM chips like the card's own, and a spare 64 KB
   (512 Kbit) EEPROM or EPROM, so the card's own chip is kept as it is
@@ -96,9 +96,9 @@ Building the rom yourself means you can choose the best memory clock setting for
 
 
 ### Strapped as Trio64
-A Trio64V+ can be strapped on the board (CR6F bit 0) to run as a Trio64. Such a card needs our
-Trio64 image, `86c764_m50.vbi` or `86c764_m55.vbi`. This does not appear to be common. If your card calls itself a Trio64
-at boot but the chip on the board is labeled Trio64V+ (86C765), this may be your card: use the
+A Trio64V+ can be configured in hardware to run as a Trio64 (strapped on the board (CR6F bit 0). Such a card needs our
+Trio64 image, `86c764_m50.vbi` or `86c764_m55.vbi`. This case does not appear to be common. If your card calls itself a Trio64
+at boot but the chip on the board is labeled Trio64V+ (86C765), you likely need to use our 
 Trio64 image. Check this with the card's original BIOS.
 
 ## A ROM for your card
