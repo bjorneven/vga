@@ -643,6 +643,10 @@ the path Mode X latch copies and the planar modes use, and our tests do not run 
 at the board's clock is run on the DSP-3364P: VIDSPEED, RUNTESTS and a long latch-copy and
 write-mode soak. The VI-941B waits for Q-2026-12-17-3.
 
+**Card run:** decision SRA7-ALL (owner, 18 December 2026) sets the bit at every MCLK from ROM 1.0.5.
+WRSOAK found no wrong byte on the DSP-3364P at 69.80 MHz (#467) and on the VI-941B at 59.96 MHz
+(#463), three 60-minute runs each: cold, warm, and with the bit cleared after POST.
+
 ### Q-2026-12-18-2: what milestone 11 needs (open, 18 December 2026)
 
 **Background:** the owner wants milestone 11, the 64 KB linear window at A0000h behind the banked

@@ -1389,6 +1389,9 @@ PCI driver at 800x600 in 16-bit colour (High Color):
   (18 December 2026, issue #463): the magenta and cyan pixel errors are gone. Streaks in windowed
   video playback remain. From ROM 1.0.5 POST sets SR0A bit 7 at every MCLK (owner decision SRA7-ALL,
   Q-2026-12-18-1).
+- ROM 1.0.5 at 59.96 MHz (SR0A bit 7 = 1 from POST): WRSOAK, 60 minutes a run of 13h, Mode X
+  latch-copy and 12h write mode 0-3 writes, found no wrong byte in video memory, cold or warm
+  (Q-2026-12-18-1).
 - VALIDATE (EGA 28, VGA 44, VBE 75) and S3TESTS (102) pass with no failure at 59.96 MHz (764p_030).
 - PROFILER with the board's own BIOS (bios=vendor, under the PROFILER exception, 17 December 2026),
   two runs: cr68=80 and cr68=EF, mclk.khz=59956 and 2 MB fast page in both. So that BIOS does not
@@ -1460,6 +1463,11 @@ same K6-2, bytes per millisecond, stock BIOS / clean ROM:
   minutes a run, 18 December 2026: no wrong byte with SRA bit 7 = 1 after a cold boot, none in a
   second run with the card warm, none with the bit cleared by a program after POST. About 4 GB were
   written in each run.
+- The same WRSOAK on the ECS VI-941B (86C764-P, 2 MB fast page, TC514256AJ-70) at 59.96 MHz with
+  ROM 1.0.5 (SRA bit 7 = 1 from POST, CR68 = 80h written by the board build), 60 minutes a run,
+  18 and 19 December 2026: no wrong byte after a cold boot, none in a second run with the card warm,
+  none with the bit cleared by a program after POST. About 3.9 GB were written in each run. With the
+  bit cleared, 13h 32-bit writes made 4 % fewer passes; the other tests are bound by the compare.
 
 **Tried:** the Trio32/64 data book on SRA bit 7 ("Setting this bit to 1 improves performance for
 systems using an MCLK less than 57 MHz. For MCLK frequencies between 55 and 57 MHz, bit 7 of SR15
