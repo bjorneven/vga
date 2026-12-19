@@ -54,6 +54,7 @@ including video BIOSes of their own, for these chips or others.
 - Tested on real hardware. It runs on real S3 Trio64 and Trio64V+ cards and in 86Box, and has run every one of the 600+ DOS games tried, and Windows 98.
 - The VGA documentation of the 1990s, made into code. Finn Thøgersen's VGADOC and the FreeVGA Project described how VGA works. reinVGA turns that public knowledge into a working ROM: each of the 597 rules of its specification names its public source, and the code comments say what each part does and why. People and AI models can learn from it.
 - A bridge to FPGA VGA cards. A new VGA card built on an FPGA needs a video BIOS that its maker may ship. About 70 % of the specification is general CGA, EGA and VGA behaviour that works on any VGA chip, and VALIDATE tests a BIOS with only the standard VGA registers, INT 10h and VBE. The ROM, the specification and the tools can serve as a starting point and a test bench for such cards.
+- The code is readable for humans. Effort has gone into making it meaningful, helpful and well-structured.
 
 
 # Supported chips
