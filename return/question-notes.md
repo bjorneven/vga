@@ -673,3 +673,18 @@ yet.
 
 **Plan while open:** no ROM change; the ROM already does what VBE-45 and S3M-1 ask for 0040:0049h.
 Close #473's points 1-3 when the answers are imported.
+
+### Q-2026-12-19-1 to Q-2026-12-19-4: fact-base defects of issue #475 (open, 19 December 2026)
+
+**Background:** issue #475, the documentation defects split out of the velocity9x source check
+(#474: B17, B18, B20, B22, C17, D10 and the VBE-80 and VBE-132 entries). Checked against main
+(0a9685b) and the export 89e28ec: every defect is in the export as well, so an edit in fact-base/
+only would be overwritten at the next import. None was asked before. The two OEM-n sets describe the
+same 4F14h functions twice, so the question asks for the duplicates to be marked. The undefined VBE
+IDs (more than the issue lists: also VBE-7 to -9, -13 to -19, -29, -38, -39) are not cited anywhere;
+the question asks whether they were withdrawn. VBE-132 and part A question 11 disagree only when the
+0.9.15 observation is read as the present ROM.
+
+**Plan while open:** no ROM change. The ROM already answers 4F08h with BH = 06h for every BH (VBE-80
+as written) and ends the mode list with two FFFFh words (VBE-132). If the answer to Q-2026-12-19-3
+is 014Fh for BH = 0 to 5, an issue changes vbe_dac. Close #475 when the answers are imported.

@@ -1614,3 +1614,103 @@ clean side's history of these files.
 
 **Wanted:** for each missing number, its entry restored (marked answered where it is), or the
 citing rule changed to name the rule or decision that answers it.
+
+## Q-2026-12-19-1
+
+**Milestone:** later
+
+**Rules:** OEM-1 to OEM-10 (spec C), OEM-1 to OEM-6 (chip-rules), V2E-2
+
+**Question:** Spec C and chip-rules both define rows OEM-1 to OEM-6, with different meanings: in
+chip-rules OEM-1 is the 4F14h query (BL = 00h, BH = 00h), in spec C OEM-1 is "4F14h is not offered"
+and the query is OEM-2; chip-rules OEM-2 to OEM-6 are spec C OEM-3 to OEM-7. Both files say "An ID
+is never reused for another rule". Spec C OEM-2 to OEM-7 restate the chip-rules rows (their source
+column cites them), so the two sets describe the same six functions twice. Can the duplicates be
+marked as duplicates, and the two sets of IDs be made distinct? Which OEM-1 does spec E V2E-2 ("4F14h
+once offered, OEM-1") mean?
+
+**Observed:** spec C (s3/cleanroom/spec-c-vbe.md) OEM-1 to OEM-10; chip-rules "S3 OEM functions"
+OEM-1 to OEM-6 (observed on two Trio64V2 BIOSes); the ID rules of both files ("IDs."). Citations
+read "chip-rules OEM-n" in spec C, but V2E-2 and other bare "OEM-n" citations can be read either
+way.
+The same texts are in the export of 17 December 2026 (89e28ec).
+
+**Tried:** the "IDs." paragraphs of spec C and chip-rules; spec E V2E-2.
+
+**Wanted:** the chip-rules rows under a prefix of their own (for example `V2-OEM-n`, as they were
+observed on Trio64V2 BIOSes), or spec C's rows marked as restating them; V2E-2's citation naming the
+file.
+
+## Q-2026-12-19-2
+
+**Milestone:** later
+
+**Rules:** VBE-3
+
+**Question:** VBE-3 cites "VBE-46 to VBE-83" as the rows of functions 03h, 04h and 06h-08h, but no
+fact-base file defines VBE-49, VBE-58, VBE-59, VBE-69 or VBE-76 to VBE-79. VBE-7 to VBE-9, VBE-13
+to VBE-19, VBE-29, VBE-38, VBE-39, VBE-93 to VBE-99, VBE-107 to VBE-109 and VBE-120 are not defined
+either. Were these IDs withdrawn or merged into other rows (and if so, which), or are rows missing
+from the export? If a number is a duplicate of another row, can it be marked as such?
+
+**Observed:** a search of every fact-base file for a table row headed with each of these IDs finds
+none, and no file cites any of them; VBE-1 to VBE-136 are otherwise all defined, in
+common/cleanroom/spec-c-vbe.md or s3/cleanroom/spec-c-vbe.md. The same gaps are in the export of
+17 December 2026 (89e28ec).
+
+**Tried:** spec C, common and S3; every other fact-base file.
+
+**Wanted:** a line in spec C naming the withdrawn IDs (and what replaced them), or the missing rows;
+VBE-3's range kept or narrowed to match.
+
+## Q-2026-12-19-3
+
+**Milestone:** later
+
+**Rules:** VBE-80, VBE-81, VBE-24
+
+**Question:** VBE-80 says a 4F08h set (BL = 00h) leaves the DAC width at 6 "whatever BH asks" and
+returns AX = 004Fh, BH = 06h. Its source, VBE12 6.10, selects "the next lower value" the hardware
+has. That covers BH = 7 and BH = 8 or more; for BH = 0 to 5 there is no lower value. What is the
+answer to BH = 0 to 5: AX = 004Fh and BH = 06h (and on what source, or is it a decision of this
+specification), or AX = 014Fh with nothing changed (VBE-2)?
+
+**Observed:** the clean ROM answers every BH with AX = 004Fh and BH = 06h, as VBE-80 reads. The
+checks VBE-80 names (VALIDATE '4F08 DAC width (6 bit hardware)', '4F00 capabilities vs 4F08') set
+BH = 8 only. The same text is in the export of 17 December 2026 (89e28ec).
+
+**Tried:** spec C VBE-80 to VBE-83; VBE12 6.10 and its notes; VBE20 4.11.
+
+**Wanted:** VBE-80 stating the answer to BH = 0 to 5 and its source or decision.
+
+## Q-2026-12-19-4
+
+**Milestone:** later
+
+**Rules:** T64-DDC-2, VBE-119, POST-29, VBE-132, B1C-4
+
+**Question:** Rule texts still call questions open, or point to a section, that the fact-base
+answers or places elsewhere. Can each be brought up to date?
+1. Spec E for the Trio64 family (s3/cleanroom/spec-e-vbe2.md, lines 7-8) points to "Rows of parts
+   A, B and C that read differently" below. That section is in the common file
+   (common/cleanroom/spec-e-vbe2.md), not below.
+2. chip-rules T64-DDC-2 says the DDC wiring of the project's Trio64 boards "is an open card
+   observation (part C open question 24)" and is "not checked: part C open question 24". Spec C
+   marks question 24 answered (3 December 2026) and VBE-119 holds the answer: none of the boards wires the
+   DDC lines.
+3. Part A POST-29 says the settling time after an MCLK load "is open question 6". Part A's question
+   6 is answered (15 November 2026): no settling wait is needed.
+4. bios-rules: open question 28 is marked "Answered by B1C-4", but the text on the AH=1Ch BIOS data
+   class ends "B1C-4 states only what the tests can check; open question 28", as if it were open.
+5. Part A question 11 (answered 12 December 2026) says "the clean ROM has ... one FFFFh after its
+   list". That was the clean ROM 0.9.15 before decision DRV-LIST; VBE-132 now requires a second
+   FFFFh and the clean ROM has it. Read as of now, the two texts disagree.
+
+**Observed:** the files named above; the same texts are in the export of 17 December 2026 (89e28ec).
+
+**Tried:** spec A, spec C and spec E, common and S3; chip-rules; bios-rules open questions 26-28.
+
+**Wanted:** (1) the pointer naming the common file; (2) T64-DDC-2 citing VBE-119 instead of the open
+question; (3) POST-29 stating that no wait is needed (question 6) or the wait the clean side chose;
+(4) the AH=1Ch text citing B1C-4 without "open question 28"; (5) question 11 saying "had" and dating
+the ROM version, or citing VBE-132.
