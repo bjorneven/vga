@@ -131,7 +131,29 @@ source, [src/rom/CLAUDE.md](src/rom/CLAUDE.md); this is the short form.
 
 ### Who may write ROM code
 
-Anyone may contribute ROM code when it meets three conditions:
+ROM code may come only from someone who has never read dirty material. The project holds itself to
+the same rule: everyone, person or agent session, who has read it is on the dirty side and does not
+write the ROM ([cleanroom-process.md](cleanroom-process.md), "The two sides"). Dirty material is:
+
+- a vendor video BIOS of any S3 Trio-family card: its code as a disassembly or a hex dump, its
+  tables or its strings, also a ROM image looked at in an editor or a debugger;
+- riplin's annotated disassembly of the Phoenix Trio64 BIOS, and any other disassembly or source
+  of a vendor video BIOS;
+- the dirty side's repository (public under another account from 27 October to 20 November 2026)
+  and its notes on what the vendor BIOSes do;
+- the source code of the BIOS implementations of group A: SeaVGABIOS, the Bochs VGABios and the
+  INT 10h code of DOSBox-X and DOSBox Staging;
+- S3's driver source code from a Windows development kit;
+- register dumps, logs, traces or measurements taken on a card running its own BIOS, other than a
+  PROFILER profile.
+
+Running a card with its own BIOS, as a user or to make a PROFILER profile, does not make you dirty;
+reading what that BIOS is made of does. If you have read any of the above, you can still help: test
+cards, send profiles and results, report bugs and write documentation. Say in your pull request
+that you have read none of it; a ROM change without that statement is not merged. If you are not
+sure whether something you read counts, ask in an issue before you write code.
+
+ROM code from a clean author must also meet three conditions:
 
 - it follows the provenance rules: every choice has a source to point to ("A source to point to",
   below);
