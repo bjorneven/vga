@@ -1372,6 +1372,13 @@ for the values the board's own BIOS leaves there, as rule text:
 3. CR68 after the 114h mode set (after POST it reads what the floating straps give, Observed);
 4. SR0A bit 7 (2-MCLK CPU writes) and SR15 bit 7 (2-MCLK memory writes);
 5. does that BIOS show the same pixel errors (Observed) in that mode, or a clean picture?
+6. With the clean ROM (1.0.5, SR0A bit 7 = 1 at 59.96 MHz) we see unwanted behaviour under Windows 98
+   SE with its S3 driver while a window that plays video is dragged, but find no fault in our
+   code, so we ask whether the board's own BIOS shows the same (Observed):
+   a. at 1024x768 in 16-bit colour, does the picture streak while the window is dragged?
+   b. do vertical magenta stripes appear while it is dragged; if so, do they stay in fixed
+      columns, and do they remain after the drag stops?
+   c. the same at 800x600 in 16-bit colour?
 
 **Observed:** Card runs with the clean ROM on the ECS VI-941B, Windows 98 SE with its S3 Trio32/64
 PCI driver at 800x600 in 16-bit colour (High Color):
@@ -1412,7 +1419,10 @@ Q-2026-12-17-2 (whether POST may write CR68 bits 3-0).
 **Wanted:** rule text naming the values of CR54, CR60, CR58 bit 7, CR68 (after the mode set), SR0A
 bit 7 and SR15 bit 7 a program reads on this board after POST and after the 114h mode set at 59.96 MHz,
 and whether the picture is clean there; or, if the values do not explain a clean picture, which
-other register a BIOS must set for 2 MB of fast page memory on the 64-bit bus at that clock.
+other register a BIOS must set for 2 MB of fast page memory on the 64-bit bus at that clock. For
+point 6, Observed text on whether the board's own BIOS streaks and shows magenta stripes while a
+video window is dragged at 1024x768 and 800x600 in 16-bit colour; if it does not, the register
+values it leaves in that mode as in points 1-4.
 
 ## Q-2026-12-18-1
 
