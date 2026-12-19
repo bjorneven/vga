@@ -72,5 +72,22 @@ Switch the PC on. The ROM's sign-on shows for about 2 seconds: the chip and the 
 (`S3 86C765 Video BIOS. Version 0.9.19`), then the chip's revision, the memory size
 and type, the memory clock and the DRAM timing. Then run the tests ("Your first test run" in [tools.md](../tools.md)).
 
-If the screen stays black, switch off and put the original chip back. Report what you saw, with
-the card's name and chip, as an issue on [reinvga/vga](https://github.com/reinvga/vga/issues).
+If the screen stays black, switch off and go back to the card's own BIOS (below). Report what you
+saw, with the card's name and chip, as an issue on [reinvga/vga](https://github.com/reinvga/vga/issues).
+
+## Going back to the card's own BIOS
+
+Keep a copy of your card's original ROM: the dump from "Keep the original" above, and the original
+chip itself if you burnt our ROM to a spare. With it you can always go back, whatever our ROM does:
+
+- **Our ROM is on a spare chip** (as this guide recommends): switch off, take our chip out and put
+  the original chip back.
+- **Our ROM is on the card's own chip**: take the chip out and restore the original ROM by flashing
+  the saved dump back to the EEPROM, as in "The programmer" above: erase it (a UV EPROM under UV
+  light), program the dump, and verify the chip against the dump. Then fit it again.
+
+The card does not have to work for either: the chip is programmed in the programmer, not in the
+card, so a black screen with our ROM is no obstacle. Keep the dump somewhere other than the PC the
+card sits in. The project cannot send you a copy of a vendor BIOS (the clean-room rules keep vendor
+ROMs out of it, [cleanroom-process.md](../cleanroom-process.md)), so your own dump or chip is the
+only way back.

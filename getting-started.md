@@ -7,7 +7,9 @@ The path from first look to an upgraded video card. [README.md](README.md) says 
 3. Get the ROM and the tools: download the prebuilt zips from
    [Releases](https://github.com/reinvga/vga/releases) (`rom-<version>_m<memory MHz>.zip` and
    `tools-<version>.zip`), or build them with `make` ([bios.md](bios.md), [tools.md](tools.md)).
-4. Burn the ROM to an EEPROM and put it on your card ([docs/flashing.md](docs/flashing.md)).
+4. Keep a copy of your card's original ROM, burn our ROM to an EEPROM and put it on your card
+   ([docs/flashing.md](docs/flashing.md); "Going back to the card's own BIOS" there restores the
+   original).
 5. Run RUNTESTS.BAT "card name" on your DOS machine to test the rom ("Your first test run" in
    [tools.md](tools.md)).
 

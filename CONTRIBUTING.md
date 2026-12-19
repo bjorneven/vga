@@ -12,7 +12,10 @@ There are two ways to test:
   board we hear about helps.
 - **Test our ROM on your card**: put our ROM on a spare EEPROM, run RUNTESTS.BAT and open an issue
   with the results archive ([getting-started.md](getting-started.md), and "Your first test run" in
-  [tools.md](tools.md)).
+  [tools.md](tools.md)). Keep a copy of your card's original ROM so you can go back
+  ([docs/flashing.md](docs/flashing.md), "Going back to the card's own BIOS").
+
+You can also contribute code and documentation ("Contributing code", at the end).
 
 ## Profile your card with PROFILER
 
@@ -118,3 +121,66 @@ every key.
 How we use profiles made with a card's own BIOS is set out in [AGENTS.md](AGENTS.md): we take the
 facts about the board from them, never anything of the vendor BIOS itself. This keeps our ROM a
 clean-room work ([cleanroom-process.md](cleanroom-process.md)).
+
+## Contributing code
+
+Code and documentation come as a pull request against main. The ROM is a clean-room work
+([cleanroom-process.md](cleanroom-process.md)), so a contribution must meet the same rules on
+sources as the rest of the project. The full rules are in [AGENTS.md](AGENTS.md) and, for the ROM
+source, [src/rom/CLAUDE.md](src/rom/CLAUDE.md); this is the short form.
+
+### Who may write ROM code
+
+The clean side is everyone who has not read the project's dirty-side material or an annotated
+disassembly of a vendor video BIOS ([cleanroom-process.md](cleanroom-process.md), "The two sides").
+If you have read either, don't contribute ROM code; testing, PROFILER profiles and bug reports are
+still welcome.
+
+### Allowed sources
+
+Use only:
+
+- the fact base, [fact-base/](fact-base/): the rules of the specification (spec A to E, the chip
+  rules, the generic VGA BIOS rules), by rule ID;
+- the public standards and the data books ([standards/](standards/), [datasheets/](datasheets/)),
+  in the order of [readings.md](fact-base/common/cleanroom/readings.md): the S3 data books, PCI,
+  VBE, VESA DMT, the IBM reference, VGATEST, Ralf Brown's list, Ferraro, VGADOC and the DRAM data
+  sheets;
+- the S3 hardware models of 86Box, DOSBox-X and DOSBox Staging, for chip behaviour only;
+- what our ROM does when run, on a real card or in an emulator;
+- third-party test programs run as black boxes, judged by what they show; their documentation may
+  be read.
+
+Never use:
+
+- anything from a vendor video BIOS: its code, a disassembly, tables, strings, labels, the order of
+  its routines or its comments;
+- data read from a card running its own BIOS (register dumps, logs, traces, measurements), apart
+  from a PROFILER profile ([AGENTS.md](AGENTS.md));
+- the source code of other VGA BIOSes (SeaVGABIOS, the Bochs VGABios, the INT 10h code of DOSBox-X
+  and DOSBox Staging), or of the third-party test programs;
+- an emulator's answer as the expected value of a test;
+- font data from anywhere but Gil's font collection at its public origin ([bios.md](bios.md), "Fonts").
+
+### A source to point to
+
+Every choice in the code must have a source to point to. Every value, register sequence and comment
+that says why the code does something cites one:
+
+- first the fact-base rule, by its ID (`T64-REG-2`, `MODE-131`, `VBE-85`), checked to exist;
+- then, where it helps the reader check it, the public source by section, table or register
+  (`T32/64 11.1`, `PCI 2.3 6.3.1.2`, `VBE12 n`, `Ferraro 11.13.7`);
+- or `project choice` with the reason, or the owner decision or question (`Q-yyyy-mm-dd-n`) where no
+  source settles it.
+
+Cite; don't copy paragraphs, tables or register descriptions. A test's expected values come from an
+independent reference (the IBM tables of VGATEST, VBE, VESA DMT, the data book or a formula), never
+from the ROM under test ([src/tools/CLAUDE.md](src/tools/CLAUDE.md)). Code with no source to point
+to can not be merged. If the fact base does not cover what you need, open an issue: the question goes to
+the dirty side as a return question ([return/dirty-side-questions.md](return/dirty-side-questions.md)),
+and the answer comes back as rule text.
+
+### Checks
+
+Run `make`, `make typecheck` and, for a ROM change, `make check` before you push. New behaviour in
+the ROM comes with a test ([AGENTS.md](AGENTS.md), "Verifying a change").
