@@ -516,6 +516,27 @@ and leaves the cycle as long as it was (db018 7.3, CR58, CR68, MM81EC; T32/64 Ta
   The engine fill times were equal to the tenth of a microsecond. VIDSPEED changed only in its last
   digits, up or down.
 
+## Benchmark
+
+The benchmark the tables in this file are measured with, defined in issue
+[#275](https://github.com/reinvga/vga/issues/275). Each version keeps the tests of the one
+before it, so a run of a later version can be set against the numbers of an earlier one.
+
+### Version 1
+
+- VIDSPEED 4.0 (`VIDSPEED * +`): 8-, 16- and 32-bit CPU writes and reads to video memory in
+  each mode the card and monitor offer. Every table above is a version 1 run.
+
+### Version 2
+
+- VIDSPEED 4.0, as in version 1.
+- Three marks from [DOSBench 1.6](https://www.philscomputerlab.com/uploads/3/7/2/3/37231621/dosbench_v1.6.zip):
+  - Doom, `timedemo demo3`, maximum detail (mode 13h);
+  - Quake, `timedemo demo1` in video mode 12 (640x480), which needs VBE 2.0;
+  - PC Player, 640x480 in 256 colours (VESA mode 101h), which needs VBE 1.2.
+- Windows: a tool of our own that times DirectDraw and GDI drawing, for the speed under Windows
+  that VIDSPEED does not measure ("What we tune for"). TBD.
+
 ## Appendix: VIDSPEED's text mode lines
 
 VIDSPEED 4.0 (`VIDSPEED * +`) prints a mode's size in a form that is not its columns and rows,
@@ -549,24 +570,3 @@ So the text lines map to these modes:
 | 264x25, 264x43, 264x50, 264x60 (text) | VESA 132x25, 132x43, 132x50, 132x60 (109h-10Ch) |
 
 The stock ROMs that list no 160x60, 264x50 or 264x60 line lack VESA modes 108h, 10Bh and 10Ch.
-
-## Benchmark
-
-The benchmark the tables in this file are measured with, defined in issue
-[#275](https://github.com/reinvga/vga/issues/275). Each version keeps the tests of the one
-before it, so a run of a later version can be set against the numbers of an earlier one.
-
-### Version 1
-
-- VIDSPEED 4.0 (`VIDSPEED * +`): 8-, 16- and 32-bit CPU writes and reads to video memory in
-  each mode the card and monitor offer. Every table above is a version 1 run.
-
-### Version 2
-
-- VIDSPEED 4.0, as in version 1.
-- Three marks from [DOSBench 1.6](https://www.philscomputerlab.com/uploads/3/7/2/3/37231621/dosbench_v1.6.zip):
-  - Doom, `timedemo demo3`, maximum detail (mode 13h);
-  - Quake, `timedemo demo1` in video mode 12 (640x480), which needs VBE 2.0;
-  - PC Player, 640x480 in 256 colours (VESA mode 101h), which needs VBE 1.2.
-- Windows: a tool of our own that times DirectDraw and GDI drawing, for the speed under Windows
-  that VIDSPEED does not measure ("What we tune for"). TBD.
