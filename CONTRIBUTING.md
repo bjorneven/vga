@@ -131,10 +131,15 @@ source, [src/rom/CLAUDE.md](src/rom/CLAUDE.md); this is the short form.
 
 ### Who may write ROM code
 
-The clean side is everyone who has not read the project's dirty-side material or an annotated
-disassembly of a vendor video BIOS ([cleanroom-process.md](cleanroom-process.md), "The two sides").
-If you have read either, don't contribute ROM code; testing, PROFILER profiles and bug reports are
-still welcome.
+Anyone may contribute ROM code when it meets three conditions:
+
+- it follows the provenance rules: every choice has a source to point to ("A source to point to",
+  below);
+- it rests on the allowed sources only ("Allowed sources", below);
+- it is general: it implements what the standards, the data books and the fact base describe, and
+  is not tied to how a vendor ROM behaves. Where the code needs to know what a card's own BIOS does,
+  that comes from the dirty side as rule text in the fact base, never from your own look at a
+  vendor ROM.
 
 ### Allowed sources
 
