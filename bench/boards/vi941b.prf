@@ -11,6 +11,6 @@ mem.type=fpm
 mclk.khz=50113
 rom.ours=1
 source=764p_029.zip
-build.mclk=54.89
+build.mclk=55.48
 build.s3.trio64.hardcode_cr68=1
 end=1
