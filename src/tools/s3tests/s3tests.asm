@@ -1070,20 +1070,25 @@ plst6a: dw 0x0601, 0x0E00, 0x0000, 0x2463, 0,  99, 0,  36, 1
 ;           lines are 4 KB apart (CR50: 1024 pixels of 2 bytes, CR31 bit 1 = 1 makes 1024 read as
 ;           2048; T32/64 CR50, CR31), more than a DRAM page, so every pixel is an entry cycle: 6-9
 ;           MCLKs (T32/64 7.4, by the DRAM timing in CR68 as found).
-;   row     32 fills 256 pixels wide and 1 line high (8192 pixels, the same bytes in runs of 512):
-;           page mode cycles, 2 MCLKs each (T32/64 7.4), several pixels a cycle on the 32 or 64 bit
-;           memory bus. It checks the column result (#157 step 2).
-; Each line: MCLKs a pixel = PIT counts x MCLK / (1193.182 kHz x 8192), then the time of the best
-; of 3 runs (the shortest) and the MCLK from SR10/SR11 (PLL-1, as t_post). The time includes the
-; 32 commands' register writes; the next command goes into the FIFO while one runs (5 slots free,
-; 9AE8h bit 3 = 0, T32/64 18 GP_STAT), so only the first one's and the last idle read are not
-; hidden. The run is in mode 101h with the screen off (SR01 bit 5, T32/64 SR1), so no display
-; fetch takes memory cycles (#157 step 1), and interrupts off.
+;   row     one fill 2048 pixels wide and 32 lines high (65536 pixels, 128 KB): the lines are
+;           4 KB, the same as the engine's line pitch, so the fill writes 128 KB in a row, in page
+;           mode cycles of 2 MCLKs each (T32/64 7.4), several pixels a cycle on the 32 or 64 bit
+;           memory bus. It checks the column result (#157 step 2). One command, so the CPU's
+;           command loop is not in the time: the 32 row fills of 256 pixels used before took the
+;           engine less time each than the loop that gave them, which timed the CPU (issue #493).
+; Each line: MCLKs a pixel = PIT counts x MCLK / (1193.182 kHz x the pixels), then the time of the
+; best of 3 runs (the shortest) and the MCLK from SR10/SR11 (PLL-1, as t_post). The column time
+; includes the 32 commands' register writes; the next command goes into the FIFO while one runs (5
+; slots free, 9AE8h bit 3 = 0, T32/64 18 GP_STAT), so only the first one's and the last idle read
+; are not hidden. The row time starts at its one command, with the other registers written before.
+; Both end at the first idle read, one GP_STAT and PIT read (a few us) after the engine finishes.
+; The run is in mode 101h with the screen off (SR01 bit 5, T32/64 SR1), so no display fetch takes
+; memory cycles (#157 step 1), and interrupts off.
 ; Engine programming as the ROM's engine_clear: CR40 bit 0 = 1, 4AE8h = 0001h (the engine draws in
 ; enhanced mode, T32/64 11.4.2), BEE8h index D and E written (POST-32, ENG-1), command bit 0 = 1
 ; (T64-ENG-1), the rectangle fill 40B1h (T32/64 13.3.3.3).
 ; Not judged, an INFO line saying so: 4F02h 101h refused (a SKIP line), the engine not idle or
-; not finishing within EF_BOUND PIT counts (about 27 ms; the column run should take 1 to 2 ms).
+; not finishing within EF_BOUND PIT counts (about 27 ms; each run should take 1 to 2 ms).
 ; CR31, CR40, CR50 and SR01 are put back, then mode 03h.
 ; /V: D:EFL mclk= col= row= ok= (the PIT counts of the three runs each, decimal; 1 when all finished)
 ; and the registers as found (CR31, CR50, SR01) and CR68 as found, the DRAM timing. That is the
@@ -1091,9 +1096,12 @@ plst6a: dw 0x0601, 0x0E00, 0x0000, 0x2463, 0,  99, 0,  36, 1
 ; 3-2 = 00b on a board whose pins float. 4 of the 17 Trio64 BIOSes the dirty side ran write one fixed
 ; value whatever the strapping (POST-18's black-box observation). So the line names no strap.
 
-EF_CMDS  equ 32                         ; fills a run
-EF_PX    equ EF_CMDS*256                ; pixels a run
+EF_CMDS  equ 32                         ; column fills a run
+EF_PX    equ EF_CMDS*256                ; pixels a column run
 EF_DEN   equ (1193182*EF_PX+5000)/10000 ; tenths of an MCLK a pixel = counts x kHz / EF_DEN
+EF_RW    equ 2048                       ; the row fill: pixels wide (one engine line, 4 KB)
+EF_RH    equ 32                         ;   and lines high
+EF_RDEN  equ (1193182*EF_RW*EF_RH+5000)/10000 ; EF_DEN of the row run
 EF_BOUND equ 0x8000                     ; PIT counts a run may take (27 ms)
 ENG_CUR_Y   equ 0x82E8                  ; T32/64 section 18
 ENG_CUR_X   equ 0x86E8
@@ -1211,17 +1219,20 @@ t_efill:
         call efvlog
         mov dx,s_efcol
         mov si,efcnt
+        mov ebx,EF_DEN
         call efline
         mov dx,s_efrow
         mov si,efcnt+12
+        mov ebx,EF_RDEN
         call efline
 .m3:    mov ax,0x0003
         int 0x10
         ret
 
-; efrun: one timed run of EF_CMDS fills. AL = 1 column (fill k at x = k, 1 x 256), 0 row (fill k at
-; y = k, 256 x 1). Out: EAX = PIT counts from before the first command to idle, CF = 1 when the
-; engine took EF_BOUND counts (or 65536 status reads in the run: a stopped PIT). Interrupts off inside.
+; efrun: one timed run. AL = 1 column (EF_CMDS fills, fill k at x = k, 1 x 256), 0 row (one fill
+; EF_RW x EF_RH at 0,0). Out: EAX = PIT counts from before the first command (column) or the
+; command (row) to idle, CF = 1 when the engine took EF_BOUND counts (or 65536 status reads in the
+; run: a stopped PIT). Interrupts off inside.
 ; Clobbers: EBX, CX, DX, DI.
 efrun:  mov bl,al
         xor di,di
@@ -1230,14 +1241,13 @@ efrun:  mov bl,al
         cli
         call rdcnt
         mov [eflast],ax
+        test bl,bl
+        jz .row
         xor cx,cx                       ; CX = the fill
 .c:     mov ax,0x0008                   ; 5 FIFO slots free (GP_STAT bit 3 = 0)
         call efwait
         jc .r
-        xor ax,ax
-        test bl,bl
-        jz .row
-        mov dx,ENG_CUR_X                ; column: x = k, y = 0, 1 wide, 256 high
+        mov dx,ENG_CUR_X                ; x = k, y = 0, 1 wide, 256 high
         mov ax,cx
         out dx,ax
         mov dx,ENG_CUR_Y
@@ -1245,18 +1255,8 @@ efrun:  mov bl,al
         out dx,ax
         mov dx,ENG_MAJ
         out dx,ax
-        mov ax,255                      ; MIN_AXIS_PCNT, BEE8h index 0
-        jmp .cmd
-.row:   mov dx,ENG_CUR_X                ; row: x = 0, y = k, 256 wide, 1 high
-        out dx,ax
-        mov dx,ENG_CUR_Y
-        mov ax,cx
-        out dx,ax
-        mov dx,ENG_MAJ
+        mov dx,ENG_MULTI                ; MIN_AXIS_PCNT, BEE8h index 0
         mov ax,255
-        out dx,ax
-        xor ax,ax
-.cmd:   mov dx,ENG_MULTI
         out dx,ax
         mov dx,ENG_CMD                  ; rectangle fill, +X +Y, draw, bit 0 = 1
         mov ax,0x40B1
@@ -1264,7 +1264,28 @@ efrun:  mov bl,al
         inc cx
         cmp cx,EF_CMDS
         jb .c
-        mov ax,0x0200                   ; idle (GP_STAT bit 9 = 0)
+        jmp .idle
+.row:   mov ax,0x0008                   ; 5 FIFO slots free, not timed
+        call efwait
+        jc .r
+        mov dx,ENG_CUR_X                ; x = 0, y = 0, EF_RW wide, EF_RH high
+        xor ax,ax
+        out dx,ax
+        mov dx,ENG_CUR_Y
+        out dx,ax
+        mov dx,ENG_MAJ
+        mov ax,EF_RW-1
+        out dx,ax
+        mov dx,ENG_MULTI
+        mov ax,EF_RH-1
+        out dx,ax
+        mov dword [efel],0              ; the time starts at the command
+        call rdcnt
+        mov [eflast],ax
+        mov dx,ENG_CMD
+        mov ax,0x40B1
+        out dx,ax
+.idle:  mov ax,0x0200                   ; idle (GP_STAT bit 9 = 0)
         call efwait
 .r:     mov eax,[efel]
         jc .late
@@ -1301,8 +1322,9 @@ efwait: push bx
         pop bx
         ret
 
-; efline: DX = the line text, SI = the three PIT counts of a run kind. Prints the line with the
-; MCLKs a pixel and the time of the shortest run and the MCLK, or 'engine did not finish', INFO.
+; efline: DX = the line text, SI = the three PIT counts of a run kind, EBX = its EF_DEN. Prints
+; the line with the MCLKs a pixel and the time of the shortest run and the MCLK, or 'engine did not
+; finish', INFO.
 efline: call puts
         cmp byte [efok],1
         je .m
@@ -1317,8 +1339,7 @@ efline: call puts
         mov eax,[si+8]
 .b:     push eax
         mul dword [efmk]                ; tenths of an MCLK a pixel
-        mov ecx,EF_DEN
-        div ecx
+        div ebx
         call pdec10
         PS ' MCLK/px, '
         pop eax
@@ -5504,7 +5525,7 @@ s_mrs   db 'reserved$'
 s_pl6a  db 'S3   Planar scroll S3 6Ah AH=06h/07h .... $'
 s_tinfo db '  INFO',13,10,'$'
 s_efcol db 'S3   Engine fill: column, 4 KB apart ..... $'
-s_efrow db 'S3   Engine fill: row, one run ........... $'
+s_efrow db 'S3   Engine fill: row, 128 KB in one ..... $'
 
 s_badarg db 'S3TESTS ',VERSION,': bad argument. S3TESTS /H for help.',13,10,'$'
 s_start db 'S3TESTS ',VERSION,': the test takes about 1 minute. The screen will change modes',13,10

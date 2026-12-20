@@ -514,7 +514,9 @@ and leaves the cycle as long as it was (db018 7.3, CR58, CR68, MM81EC; T32/64 Ta
   | VIDSPEED, largest change in any video mode | 0.6 % | 0.9 % |
 
   The engine fill times were equal to the tenth of a microsecond. VIDSPEED changed only in its last
-  digits, up or down.
+  digits, up or down. The row figure is the CPU's command loop, not the engine (issue #493: the old
+  `row, one run` line read about 182 us on every board at any MCLK), so it says nothing about
+  CR58 bit 7. S3TESTS's `row, 128 KB in one` line replaces it.
 
 ## Benchmark
 

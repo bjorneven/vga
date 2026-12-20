@@ -228,10 +228,14 @@ tried. CR36, SRA, CR31 and CR6A are put back, the pages zeroed and mode 03h set.
 leaves CR36 at 1 MB after POST, or doubles the model's memory behind a 1 MB POST.
 
 Graphics engine fill speed (issue #157): two INFO lines in the `core` group, `Engine fill: column,
-4 KB apart` and `Engine fill: row, one run`, each with the MCLKs a pixel, the time of the best of
-three runs and the MCLK. In mode 101h with the screen off, the engine fills 8192 pixels of 2 bytes as
-32 one-pixel columns of 256 lines 4 KB apart, so every pixel opens a new DRAM page (an entry cycle,
-6 to 9 MCLKs, T32/64 7.4), and as 32 runs of 256 pixels (page mode cycles). This is the measurement
+4 KB apart` and `Engine fill: row, 128 KB in one`, each with the MCLKs a pixel, the time of the best
+of three runs and the MCLK. In mode 101h with the screen off, the engine fills 8192 pixels of 2 bytes
+as 32 one-pixel columns of 256 lines 4 KB apart, so every pixel opens a new DRAM page (an entry
+cycle, 6 to 9 MCLKs, T32/64 7.4), and 65536 pixels (128 KB in a row) as one fill of 2048 by 32
+(page mode cycles). The row is one command, timed from that command, so the CPU is not in its time.
+Before issue #493 the row line was `Engine fill: row, one run`: 32 fills of 256 pixels, each shorter
+for the engine than the loop that gave it, so it timed the CPU (about 182 us on every board at
+normal speed, 795 us on the slowed machine of 764p_036). This is the measurement
 #157 plans for the POST to choose the display FIFO M from; the card runs set its speed classes, so
 nothing is judged. An engine that does not finish within about 27 ms gives `engine did not finish`.
 Routine block of `t_efill` in [src/tools/s3tests/s3tests.asm](src/tools/s3tests/s3tests.asm).
@@ -241,7 +245,8 @@ a board whose pins float, and 4 of the 17 Trio64 BIOSes the dirty side ran write
 whatever the strapping (spec A POST-18's black-box observation). Our ROM writes none of CR68 today
 (#420). CR58 bit 7 and CR6B are BIOS-programmed, not straps (spec A open question 22, decision
 STRAP-OBS): S3TESTS only compares them with their values at the start of the run.
-In the emulator (`tool.s3tests.engine_fill`) both lines read the same: the model has no memory timing.
+In the emulator (`tool.s3tests.engine_fill`) the values mean nothing: the model has no memory timing
+(every fill takes its bytes / 128 PIT counts).
 
 Display FIFO M (issue #293): groups `764` (on the Trio64) and `765` (on the Trio64V+), one line
 `FIFO M mmmm` for every packed and direct colour VESA mode, after a 4F02h of that mode, and one

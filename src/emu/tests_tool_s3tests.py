@@ -169,7 +169,7 @@ def build_s3tests_efill(tmp: str) -> bytes:
     return build_validate_cut(tmp, 's3efill', cuts, 's3tests')
 
 
-EFILL_RE = re.compile(r'^Engine fill: (column, 4 KB apart|row, one run) \.+ (.*)  INFO$')
+EFILL_RE = re.compile(r'^Engine fill: (column, 4 KB apart|row, 128 KB in one) \.+ (.*)  INFO$')
 
 
 def efill_lines(out: str, what: str) -> dict[str, str]:
