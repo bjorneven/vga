@@ -23,6 +23,11 @@
 @rem copy back, named by NEXTNAME.COM before the tests: the chip code read from the card and one
 @rem more than the highest number already there for it (RESULTS\764P_001.ZIP, then 764P_002.ZIP),
 @rem so an earlier run's archive is never overwritten. NEXTNAME writes the name to ZIPNAME.BAT.
+@rem The names go to ZIPLIST.TXT first and one ZIP call packs them all (-@ reads the names from
+@rem its input): Info-ZIP Zip 3.0 (FreeDOS's ZIP package) stops with "Zip file structure invalid"
+@rem when a second call adds to the archive the first made (test machine run 764P_038 and DOSBox-X,
+@rem 20 December 2026; Zip 2.32, used before, gave Invalid Opcode under FreeDOS),
+@rem and the names of all files do not fit in one command line (127 characters).
 @rem RUNTESTS label: the words after RUNTESTS name the card (for example RUNTESTS DSP-3364P 2MB 70MHz)
 @rem and go to CARD.TXT, which is packed too. The label is optional: without it CARD.TXT says
 @rem "no label" and the run goes on (the chip code in the archive's name and the logs still say
@@ -97,11 +102,31 @@ vgalog /M /XL
 vgaregs after tests
 vgalog /D
 vgalog /U
-zip -q %ZIPNAME% validate.log s3tests.log vbeshow.log vgashow.log egashow.log cgashow.log
-zip -q %ZIPNAME% validate.dbg s3tests.dbg vbeshow.dbg vgashow.dbg egashow.dbg cgashow.dbg
-zip -q %ZIPNAME% vgaregs.txt vgalog.bin vgalog1.bin vgalog2.bin vgalog3.bin vgalog4.bin vgalog5.bin
-zip -q %ZIPNAME% vgalog6.bin ddcread.log s3_mclk.log profile.txt
-zip -q %ZIPNAME% card.txt
+@echo validate.log> ziplist.txt
+@echo s3tests.log>> ziplist.txt
+@echo vbeshow.log>> ziplist.txt
+@echo vgashow.log>> ziplist.txt
+@echo egashow.log>> ziplist.txt
+@echo cgashow.log>> ziplist.txt
+@echo validate.dbg>> ziplist.txt
+@echo s3tests.dbg>> ziplist.txt
+@echo vbeshow.dbg>> ziplist.txt
+@echo vgashow.dbg>> ziplist.txt
+@echo egashow.dbg>> ziplist.txt
+@echo cgashow.dbg>> ziplist.txt
+@echo vgaregs.txt>> ziplist.txt
+@echo vgalog.bin>> ziplist.txt
+@echo vgalog1.bin>> ziplist.txt
+@echo vgalog2.bin>> ziplist.txt
+@echo vgalog3.bin>> ziplist.txt
+@echo vgalog4.bin>> ziplist.txt
+@echo vgalog5.bin>> ziplist.txt
+@echo vgalog6.bin>> ziplist.txt
+@echo ddcread.log>> ziplist.txt
+@echo s3_mclk.log>> ziplist.txt
+@echo profile.txt>> ziplist.txt
+@echo card.txt>> ziplist.txt
+zip -q -@ %ZIPNAME% < ziplist.txt
 @echo RUNTESTS: the results are in %ZIPNAME%
 @echo 
 @goto end

@@ -32,7 +32,8 @@ in `cleanroom/`) and [fact-base/s3/](fact-base/s3/) (`chip-rules.md` and the S3 
 - `WRSOAK.COM`: a soak test of CPU writes to video memory (13h, Mode X, 12h), each byte checked;
 - `RUNTESTS.BAT`: runs `PROFILER /N` and the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and
   CGASHOW /R under VGALOG, with VGAREGS snapshots, then DDCREAD, and packs the logs into a new archive in `RESULTS`, named by NEXTNAME;
-- `ZIP.EXE`: Info-ZIP for DOS, which `RUNTESTS.BAT` packs the results with;
+- `ZIP.EXE`: Info-ZIP Zip 3.0 for DOS (the 32-bit `BIN/ZIP.EXE` of FreeDOS's ZIP package), which
+  `RUNTESTS.BAT` packs the results with;
 - `TOOLS.ZIP`: all of the above in one flat archive, to copy to the DOS machine.
 
 The .COM programs are 16-bit DOS programs for a 386 or later. `make tools` builds the programs
@@ -787,8 +788,11 @@ The test run for a real card. It runs `PROFILER /N` with the label into `PROFILE
 (the report: the chip, the memory and the memory clock POST left), both before VGALOG is loaded, then VALIDATE, S3TESTS, `VBESHOW /R`, `VGASHOW /R`, `EGASHOW /R`
 and `CGASHOW /R`, each with `/V /S` and under `VGALOG /M /XL`, then DDCREAD (no BIOS call, so not
 under VGALOG), takes a VGAREGS snapshot before each tool and at the end,
-and packs the logs with `ZIP.EXE` (Info-ZIP for DOS) into a new archive in the `RESULTS` folder,
-which it makes if needed. Copy `TOOLS.ZIP`'s files to one folder on the DOS machine and run it there,
+and packs the logs with `ZIP.EXE` (Info-ZIP Zip 3.0 for DOS) into a new archive in the `RESULTS` folder,
+which it makes if needed. It writes the names of the files to `ZIPLIST.TXT` and packs them with one
+`zip -q -@` call: Zip 3.0 stops with "Zip file structure invalid" when a second call adds to an
+archive (run 764p_038 kept only the first six logs). Zip 2.32, used before 20 December 2026, stopped
+with Invalid Opcode under FreeDOS. Copy `TOOLS.ZIP`'s files to one folder on the DOS machine and run it there,
 optionally with a label naming the card (up to nine words):
 
 ```

@@ -28,7 +28,7 @@ Available from the [cleanroom-export repo](https://github.com/reinvga/cleanroom-
   VGA register model, and the DOS tools run on top of it. `tests.py --list` lists the tests.
 - The specifications and the cleared rules (`fact-base/`: the general ones in `common/`, those
   of the S3 Trio64 family in `s3/`), and the public sources (`standards/`, `datasheets/`).
-- Info-ZIP zip 2.32 for DOS (`src/tools/ZIP.EXE`, unchanged, its licence in
+- Info-ZIP Zip 3.0 for DOS (`src/tools/ZIP.EXE`, FreeDOS's build, unchanged, its licence in
   `ZIP-LICENSE.txt` next to it), to pack the card logs for the return export
   ([fact-base/common/cleanroom/return-export.md](fact-base/common/cleanroom/return-export.md)).
 

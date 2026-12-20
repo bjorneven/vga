@@ -41,8 +41,8 @@ Tests
       questions, the card name from the command line. A ROM without our build line: bios=vendor,
       rom.ours=0; no AA55: bios=none, rom.ours=0. No chip: exit 1, chip=NONE. /H, /X
   tool.runtests_bat
-      RUNTESTS.BAT read as text: every file it writes zipped and nothing else, the header
-      names them, every DOS tool runs (RUNTESTS_NOT_RUN apart), VGALOG /M, /D, /U in turn,
+      RUNTESTS.BAT read as text: every file it writes zipped (named in ZIPLIST.TXT, one ZIP -@
+      call) and nothing else, the header names them, every DOS tool runs (RUNTESTS_NOT_RUN apart), VGALOG /M, /D, /U in turn,
       S3_MCLK with no switch (the report, which changes nothing) before the first VGALOG /M,
       PROFILER /N with the label into PROFILE.TXT before it too (issue #431)
   tool.common.summary
@@ -473,8 +473,9 @@ MAKEFILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 
 
 def t_runtests_bat(c: Ctx) -> str:
     """RUNTESTS.BAT, read as text (issue #331; the emulator runs no COMMAND.COM): every file the run
-    writes is packed by a ZIP line (the redirections, the REN targets, the .DBG of each tool run with
-    /V, VGAREGS.TXT, VGALOG.BIN, CARD.TXT) and nothing else is, the header names the same files, every DOS tool of the
+    writes is named in ZIPLIST.TXT, which one ZIP -@ call packs (Zip 3.0 cannot add to an archive):
+    the redirections, the REN targets, the .DBG of each tool run with /V, VGAREGS.TXT, VGALOG.BIN,
+    CARD.TXT, and nothing else is; the header names the same files, every DOS tool of the
     Makefile's TOOLS runs (RUNTESTS_NOT_RUN apart), every VGALOG /M is followed by /D and /U, and S3_MCLK
     runs as a report only (no /S or /T: the memory clock stays the one POST loaded for every test after
     it) before the first VGALOG /M, so its 4F00h call is in no VGALOG file; PROFILER runs once, as
@@ -482,7 +483,11 @@ def t_runtests_bat(c: Ctx) -> str:
     lines = [l.strip() for l in open(RUNTESTS, encoding='latin1') if l.strip()]
     head = ' '.join(l[4:] for l in lines if l.lower().startswith('@rem'))
     body = [l.lstrip('@') for l in lines if not l.lower().startswith('@rem')]
-    zipped = {w.upper() for l in body if l.lower().startswith('zip ') for w in l.split()[3:]}
+    zips = [l for l in body if l.lower().startswith('zip ')]
+    check(zips == ['zip -q -@ %ZIPNAME% < ziplist.txt'],
+          'RUNTESTS.BAT packs not with one "zip -q -@ %%ZIPNAME%% < ziplist.txt" (Zip 3.0 cannot add to an archive): %s'
+          % zips)
+    zipped = {mm.group(1).upper() for l in body for mm in [re.fullmatch(r'echo ([^\s>]+)>>? ziplist\.txt', l, re.I)] if mm}
     written = {l.split('>')[-1].strip().upper() for l in body if '>' in l and not l.lower().startswith('echo')}
     written |= {mm.group(1).upper() for l in body for mm in [re.search(r'\bren \S+ (\S+)$', l, re.I)] if mm}
     written |= {l.split()[0].upper() + '.DBG' for l in body if ' /V' in l.upper()}
