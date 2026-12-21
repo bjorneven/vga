@@ -1082,6 +1082,9 @@ plst6a: dw 0x0601, 0x0E00, 0x0000, 0x2463, 0,  99, 0,  36, 1
 ; slots free, 9AE8h bit 3 = 0, T32/64 18 GP_STAT), so only the first one's and the last idle read
 ; are not hidden. The row time starts at its one command, with the other registers written before.
 ; Both end at the first idle read, one GP_STAT and PIT read (a few us) after the engine finishes.
+; Idle is GP_STAT bits 10-9 = 10b: bit 9 (busy) 0 and bit 10 (every FIFO slot empty) 1. A command
+; written but not yet started reads 00b, so bit 9 alone could end a run before its fill (ENG-5,
+; issue #530).
 ; The run is in mode 101h with the screen off (SR01 bit 5, T32/64 SR1), so no display fetch takes
 ; memory cycles (#157 step 1), and interrupts off.
 ; Engine programming as the ROM's engine_clear: CR40 bit 0 = 1, 4AE8h = 0001h (the engine draws in
@@ -1175,7 +1178,7 @@ t_efill:
         out dx,ax
         add si,4
         jmp .rg
-.rgd:   mov ax,0x0200                   ; idle again: 10 writes, the Trio32 FIFO has 8 slots
+.rgd:   mov ax,0x0600                   ; idle again: 10 writes, the Trio32 FIFO has 8 slots
         call efwait                     ;   (T32/64 9AE8h)
         jc .nidle
         popf
@@ -1285,7 +1288,7 @@ efrun:  mov bl,al
         mov dx,ENG_CMD
         mov ax,0x40B1
         out dx,ax
-.idle:  mov ax,0x0200                   ; idle (GP_STAT bit 9 = 0)
+.idle:  mov ax,0x0600                   ; idle (GP_STAT bits 10-9 = 10b, ENG-5)
         call efwait
 .r:     mov eax,[efel]
         jc .late
@@ -1296,14 +1299,16 @@ efrun:  mov bl,al
         stc
         ret
 
-; efwait: read GP_STAT until the bits in AX read 0, adding the PIT counts to [efel] ([eflast] =
-; the last count). CF = 1 when [efel] reaches EF_BOUND or DI (the reads left, 0 = 65536) runs out.
+; efwait: read GP_STAT until the bits in AX read 0, bit 10 (AE, every FIFO slot empty) inverted
+; so that it counts as 0 when set (ENG-5), adding the PIT counts to [efel] ([eflast] = the last
+; count). CF = 1 when [efel] reaches EF_BOUND or DI (the reads left, 0 = 65536) runs out.
 ; Clobbers: AX, DX.
 efwait: push bx
         push cx
         mov bx,ax
 .p:     mov dx,ENG_CMD
         in ax,dx
+        xor ax,0x0400                   ; bit 10 = 1: the FIFO empty, read as 0
         mov cx,ax
         call rdcnt
         mov dx,[eflast]

@@ -254,6 +254,9 @@ of three runs and the MCLK. In mode 101h with the screen off, the engine fills 8
 as 32 one-pixel columns of 256 lines 4 KB apart, so every pixel opens a new DRAM page (an entry
 cycle, 6 to 9 MCLKs, T32/64 7.4), and 65536 pixels (128 KB in a row) as one fill of 2048 by 32
 (page mode cycles). The row is one command, timed from that command, so the CPU is not in its time.
+A run ends when GP_STAT (9AE8h) reads bits 10-9 = 10b: bit 9 (busy) 0 and bit 10 1 (every FIFO slot
+empty). A command written but not yet started reads 00b, so before issue #530 a wait on bit 9 alone
+could end a run before its fill had run (ENG-5).
 Before issue #493 the row line was `Engine fill: row, one run`: 32 fills of 256 pixels, each shorter
 for the engine than the loop that gave it, so it timed the CPU (about 182 us on every board at
 normal speed, 795 us on the slowed machine of 764p_036). This is the measurement

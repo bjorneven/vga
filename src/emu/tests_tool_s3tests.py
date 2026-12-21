@@ -20,7 +20,9 @@ Tests
       S3TESTS's engine fill speed lines (#157) alone: two S3 INFO lines with MCLKs a
       pixel, the time and the MCLK, and a D:EFL record with ok=1; with the engine stuck
       from the first fill both say 'engine did not finish' (D:EFL ok=0) and S3TESTS ends
-      cleanly; with 4F02h 101h a no-op one SKIP line. The values are not judged (the model
+      cleanly; with 4F02h 101h a no-op one SKIP line; with the first GP_STAT read after
+      each command 0000h (queued, ENG-5) the row runs take as long and no column run less
+      (the idle wait ends on bits 10-9 = 10b, #530). The values are not judged (the model
       has no memory timing)
   tool.s3tests.mclk_board
       S3TESTS's POST and phase-2 MCLK lines on a Trio64 with CR2F 20h (86C764X): 70 MHz
@@ -189,12 +191,23 @@ def efill_lines(out: str, what: str) -> dict[str, str]:
     return got
 
 
+def efl_counts(efl: list[str]) -> tuple[list[int], list[int]] | None:
+    """The PIT counts of the column and the row runs of the one D:EFL record, None without one."""
+    m = re.search(r' col=([\d,]+) row=([\d,]+) ', efl[0]) if len(efl) == 1 else None
+    if m is None:
+        return None
+    return [int(n) for n in m.group(1).split(',')], [int(n) for n in m.group(2).split(',')]
+
+
 def t_s3tests_engine_fill(c: Ctx) -> str:
     """S3TESTS's engine fill speed lines (t_efill, issue #157): INFO only, never a verdict. On the
     model both lines give MCLKs a pixel, the time and the MCLK, the /V record D:EFL has the three
     runs of each kind and ok=1; with the engine stuck from the test's first fill both lines say it
     did not finish and S3TESTS ends cleanly (the 42E8h reset); with 4F02h refused there is one SKIP
-    line and no engine fill line. The model has no memory timing (every fill takes its bytes / 128
+    line and no engine fill line. With the first GP_STAT read after each command reading 0000h (a
+    command queued, not started; Engine.queue_read) the row runs take the same PIT counts and no
+    column run fewer (one more GP_STAT read a command there): the idle wait ends on 9AE8h bits 10-9 =
+    10b, not on bit 9 alone (ENG-5, issue #530). The model has no memory timing (every fill takes its bytes / 128
     PIT counts), so the values are not checked: the card runs give them."""
     with tempfile.TemporaryDirectory() as tmp:
         com = build_s3tests_efill(tmp)
@@ -212,6 +225,16 @@ def t_s3tests_engine_fill(c: Ctx) -> str:
     check(len(efl) == 1 and re.match(r'D:EFL mclk=\d+ col=\d+,\d+,\d+ row=\d+,\d+,\d+ ok=1 cr31=[0-9A-F]{2} '
                                       r'cr50=[0-9A-F]{2} sr01=[0-9A-F]{2} cr68=[0-9A-F]{2}$', efl[0]) is not None,
           'D:EFL records: %s' % efl)
+    m = c.machine()
+    m.engine.queue_read = True
+    r = m.run_com(com, '/S /V /G core')
+    c.save('S3EFILL-QUEUED', r)
+    efq = [l for l in check_dbg(r.files.get('S3TESTS.DBG'), 'S3TESTS.DBG (queued)') if l.startswith('D:EFL ')]
+    clean, queued = efl_counts(efl), efl_counts(efq)
+    check(clean is not None and queued is not None and queued[1] == clean[1]
+          and all(q >= n for q, n in zip(queued[0], clean[0])),
+          'the first GP_STAT read after each command 0000h (queued, ENG-5, #530): D:EFL %s, without it %s'
+          % (efq, efl))
     m = c.machine()
     write = m.engine.write
     stuck_once: list[int] = []
