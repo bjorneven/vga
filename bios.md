@@ -322,6 +322,16 @@ pixels through one 64 KB window per plane. A pitch of 108 bytes takes 64800 byte
 AX = 014Fh and leaves the previous pitch in place. This limit applies only to 102h
 ([issue #498](https://github.com/reinvga/vga/issues/498), emulator test `bios.vbe.planar_output`).
 
+4F07h counts the display start in 4-byte units in the packed and direct colour modes, with 1 MB
+and 2 MB alike (VBE-64). The data book points that way: CR69 makes the start 20 bits, "allowing
+addressing of up to 4 MBytes" (T32/64 CR69). It says nothing per memory size, so spec B open
+question MQ-10 asked whether a 2 MB card's 64-bit bus counts in 8-byte units. Checked on the cards
+on 21 December 2026 with ROM 1.0.13 ([issue #511](https://github.com/reinvga/vga/issues/511)):
+`VBESHOW 101 /O CR0C=4B` (start 4B00h) moved the picture up 120 lines, a quarter of the screen,
+with the bottom quarter black. 8-byte units would have moved it 240 lines. Seen on the VI-940
+(Trio64, 1 MB, `764p_041`), the DSP-3364P (Trio64, 2 MB, `764x_014`) and the STB (Trio64V+, 1 MB,
+`765_042`).
+
 Every mode is checked in the emulator (`bios.vbe.modes` in [src/emu/tests_bios_vbe.py](src/emu/tests_bios_vbe.py), with
 1, 2 and 4 MB, and VALIDATE's line per mode), and on the test cards by VALIDATE, S3TESTS and
 `VBESHOW /R` in RUNTESTS.BAT ([tools.md](tools.md)).
