@@ -304,6 +304,12 @@ Choices the specification settled, or left to the project, through the questions
   moves the lines with the graphics engine at 1 byte a pixel (one BitBLT where a scan line is one
   engine line, else one a line and piece) and fills the new lines with the CPU.
 
+In 102h, 4F06h accepts a logical line up to 864 pixels wide. The BIOS draws text and
+pixels through one 64 KB window per plane. A pitch of 108 bytes takes 64800 bytes for
+600 lines. A request for 865 pixels rounds up to 110 bytes per line, so the BIOS returns
+AX = 014Fh and leaves the previous pitch in place. This limit applies only to 102h
+([issue #498](https://github.com/reinvga/vga/issues/498), emulator test `bios.vbe.planar_output`).
+
 Every mode is checked in the emulator (`bios.vbe.modes` in [src/emu/tests_bios_vbe.py](src/emu/tests_bios_vbe.py), with
 1, 2 and 4 MB, and VALIDATE's line per mode), and on the test cards by VALIDATE, S3TESTS and
 `VBESHOW /R` in RUNTESTS.BAT ([tools.md](tools.md)).

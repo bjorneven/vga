@@ -297,9 +297,10 @@ window_ctl:
 ; line whose YResolution lines do not fit the memory (of one plane in a planar mode): 014Fh with
 ; nothing changed (VBE-62), so DX >= YResolution after every set. Until 0.9.24 a CX below the
 ; screen width was refused and a line too long for the memory was set (issue #390).
-; The display start stays where it was (VBE-61). In
-; 102h, whose text and pixel calls step from line to line by 0040:004Ah (vga/gfx/planar.inc), a set
-; writes the new bytes per line there too.
+; In 102h the BIOS text and pixel calls (VBE-31) address a single 64 KB window per plane.
+; All 600 lines must fit after rounding (VBE-62, owner decision #498): 108 bytes at most,
+; since the next offset gives 110. A set writes the pitch to 0040:004Ah for these calls.
+; DX still counts the lines of installed memory. The display start stays as it was (VBE-61).
 ; ---------------------------------------------------------------------------
 vbe_line_len:
         call vbe_geometry       ; CL, CH, DI, SI
@@ -337,7 +338,11 @@ vbe_line_len:
         cmp ebx, eax
         pop eax
         ja .no                  ; the lines do not fit the memory (VBE-62)
-        call chip_line_set      ; EAX = the bytes of the line; CF = 1: past the chip's offset
+        test byte [cs:di+TM_FLAGS], TM_OUTPUT
+        jz .set
+        cmp ebx, 0x10000        ; 102h: the rounded pitch times YResolution must fit one window
+        ja .no
+.set:   call chip_line_set      ; EAX = the bytes of the line; CF = 1: past the chip's offset
         jc .no
         test byte [cs:di+TM_FLAGS], TM_OUTPUT
         jz .put

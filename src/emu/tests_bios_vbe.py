@@ -29,9 +29,13 @@ Tests
       (4 CR6A pages a bank in a planar mode), the text calls where D2 = 1 and none
       elsewhere, refusals of the 2 MB modes on 1 MB, a fresh mode 03h after (MODE-144),
       4F01h into a buffer that wraps at FFFFh; 4F06h (get, a wider line and its CRTC
-      offset, refusals, 0040:004Ah in 102h, back to the default at 4F02h) and 4F07h (the
+      offset, refusals, back to the default at 4F02h where a wider line fits) and 4F07h (the
       start in CR0C/CR0D/CR69, the get, refusals) in the graphics modes, both refused in
       the text modes
+  bios.vbe.planar_output
+      102h: 4F06h accepts 864 pixels, refuses 865 and larger without changing state.
+      Check the bottom pixel and text row directly in all four planes, and check that
+      4F02h restores the default line length and 0040:004Ah (issue #498).
   bios.vbe.s3_mode_numbers
       The S3 mode numbers (spec C "S3 mode numbers through INT 10h AH=00h", issue #280), one check
       each: every listed mode has its own AH=0Fh number in 14h-7Fh outside the numbers t_errors
@@ -659,11 +663,13 @@ def vbe_line_start_check(m: Machine, mode: int, mb: int, chk: Callable[[object, 
     mode); a set of 2 x width + 1 pixels takes the next offset (CR13, CR51 bits 5-4; 8 bytes a unit,
     2 in a planar mode) or, past 10 bits or past the memory for YResolution lines, refuses (VBE-62);
     the largest offset is set only when its lines fit, with DX >= YResolution; BL = 02h refuses; a
-    width below the screen gives the screen's line (VBE-61, issue #390); in 102h 0040:004Ah follows. 4F07h at pixel 13 of line 3: CR0D, CR0C and CR69 bits 3-0 hold the start
+    width below the screen gives the screen's line (VBE-61, issue #390). The fit check in 102h uses
+    one window; see bios.vbe.planar_output for the 102h pitch and 0040:004Ah checks. 4F07h at pixel
+    13 of line 3: CR0D, CR0C and CR69 bits 3-0 hold the start
     in 4-byte units (bytes of a plane in a planar mode), the old fields are cleared, the get gives the
     pixel at or before 13; a start inside the 20 bits is set and read back, past the memory too (the
     last line inside them and the first line past the memory; VBE-65, issue #278), while the first line above them, DX = FFFFh and BX = 0080h refuse. Then the mode's own line
-    and start come back, and the next 4F02h of the mode gives the default line again."""
+    and start come back; where a wider line fits, 4F02h sets the default line again."""
     x, y, model, bpp, _, _ = VBE12_MODES[mode]
     if model == 0:
         before = vga_state(m)
@@ -688,7 +694,8 @@ def vbe_line_start_check(m: Machine, mode: int, mb: int, chk: Callable[[object, 
     chk(line_get() == want(pitch), '4F06h get %s, expected %s' % (line_get(), want(pitch)))
     def fits(units: int) -> bool:
         # VBE-62: the 10-bit offset, and YResolution lines of it in the memory (of a plane)
-        return units <= 0x3FF and units * unit * y <= plane
+        limit = 65536 if mode == 0x102 else plane   # single window for BIOS output (#498)
+        return units <= 0x3FF and units * unit * y <= limit
 
     units = -(-(2 * x + 1) * bits // (8 * unit))
     r = m.int10(0x4F06, bx=0x0000, cx=2 * x + 1)
@@ -700,7 +707,6 @@ def vbe_line_start_check(m: Machine, mode: int, mb: int, chk: Callable[[object, 
         reg = cr.get(0x13, 0) | (cr.get(0x51, 0) >> 4 & 3) << 8
         chk(got == want(wide) and line_get() == want(wide) and reg == units and not cr.get(0x43, 0) & 4,
             '4F06h set %d pixels: %s, offset %d, expected %s, offset %d' % (2 * x + 1, got, reg, want(wide), units))
-        chk(mode != 0x102 or bda(m, 0x4A, 2) == wide, '4F06h set in 102h: 0040:004Ah %d, expected %d' % (bda(m, 0x4A, 2), wide))
         pitch = wide
     before = vga_state(m)
     top = 0x3FF * unit * 8 // bits                  # the pixels of the largest offset
@@ -881,6 +887,57 @@ def vbe_mode_check(m: Machine, mode: int, mb: int, fresh: dict[str, int], err: l
     now = vga_fresh(m)
     chk(now == fresh, 'mode 03h after it is not a fresh mode 03h (MODE-144): %s' % ', '.join(
         '%s %s (%s)' % (k, now[k], fresh.get(k)) for k in sorted(now) if now[k] != fresh.get(k))[:200])
+
+
+def t_planar_output(c: Ctx) -> str:
+    """VBE-31, VBE-61 and VBE-62 (#498): all 600 lines of 102h must fit one 64 KB
+    window per plane. Check the bytes directly so a wrapped read cannot hide a wrapped write."""
+    m = c.machine()
+    check(m.int10(0x4F02, bx=0x102)['ax'] == 0x004F, '4F02h 102h refused')
+    # 108 x 600 = 64800. A request for 865 pixels rounds up to 110 bytes (66000).
+    lines = len(m.vram) // 4 // 108    # DX still counts all of one plane (VBE-60)
+    for width in (863, 864):
+        r = m.int10(0x4F06, cx=width)
+        check((r['ax'], r['bx'], r['cx'], r['dx']) == (0x004F, 108, 864, lines) and bda(m, 0x4A, 2) == 108,
+              '102h: 4F06h %d did not set 108 bytes per line' % width)
+    before = vga_state(m)
+    for width in (1024, 865, 2048):
+        r = m.int10(0x4F06, cx=width)
+        check(r['ax'] == 0x014F and vga_state(m) == before, '102h: 4F06h %d accepted or state changed' % width)
+        g = m.int10(0x4F06, bx=1)
+        check((g['ax'], g['bx'], g['cx']) == (0x004F, 108, 864), '102h: pitch changed after %d' % width)
+
+    # Last visible pixel, bit 0 of byte 99. The same column on the first line keeps colour 3.
+    m.int10(0x0C03, cx=799, dx=0)
+    m.int10(0x0C0C, cx=799, dx=599)
+    for y, colour in ((0, 3), (599, 12)):
+        a = 4 * (108 * y + 99)
+        got = sum((m.vram[a + p] & 1) << p for p in range(4))
+        check(got == colour, '102h: pixel (799,%d) colour %d, expected %d' % (y, got, colour))
+    # DBh fills all 16 scan lines of a cell. Check the last full row and the first separately.
+    for row, colour in ((0, 3), (36, 5)):
+        m.int10(0x0200, dx=row << 8)
+        m.int10(0x09DB, bx=colour, cx=1)
+    for row, planes in ((0, b'\xff\xff\0\0'), (36, b'\xff\0\xff\0')):
+        for y in range(row * 16, (row + 1) * 16):
+            a = 4 * 108 * y
+            check(m.vram[a:a + 4] == planes, '102h: wrong glyph planes on scan line %d' % y)
+    # Exercise gfx_cell's word read independently of the 4F06h limit. Simulate a program
+    # writing a 256-byte pitch to the BDA. Row 1 still fits in bank 0 and must leave row 0 alone.
+    m.mu.mem_write(0x44A, struct.pack('<H', 256))
+    m.int10(0x0200, dx=0x0100)
+    m.int10(0x09DB, bx=15, cx=1)
+    a = 4 * 16 * 256
+    check(m.vram[:4] == b'\xff\xff\0\0' and m.vram[a:a + 4] == b'\xff' * 4,
+          '102h: AH=09h did not use the full word at 0040:004Ah')
+
+    # Restore the pitch set by 4F06h after the synthetic BDA test, then set 102h again.
+    m.mu.mem_write(0x44A, struct.pack('<H', 108))
+    check(m.int10(0x4F02, bx=0x102)['ax'] == 0x004F, '4F02h 102h refused on reset')
+    g = m.int10(0x4F06, bx=1)
+    check((g['ax'], g['bx'], g['cx']) == (0x004F, 100, 800) and bda(m, 0x4A, 2) == 100,
+          '102h: 4F02h did not restore the default line and BDA after 4F06h')
+    return '102h up to 864 pixels, bottom pixel and text row, default pitch restored on mode set'
 
 
 def t_vbe_modes(c: Ctx) -> str:
@@ -1890,6 +1947,7 @@ def t_vbe_pm(c: Ctx) -> str:
 TESTS: list[tuple[str, TestFn, str]] = [
     ('bios.vbe.functions', t_vbe, 'vbe emu vram cleanroom clean'),
     ('bios.vbe.modes', t_vbe_modes, 'vbe emu vram cleanroom clean'),
+    ('bios.vbe.planar_output', t_planar_output, 'vbe emu vram cleanroom clean'),
     ('bios.vbe.s3_mode_numbers', t_vbe_s3_numbers, 'vbe emu vram cleanroom clean'),
     ('bios.vbe.window_function', t_vbe_winfunc, 'vbe emu vram cleanroom clean'),
     ('bios.vbe.state', t_vbe_state, 'vbe s3 emu cleanroom clean'),

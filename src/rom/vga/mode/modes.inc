@@ -58,9 +58,9 @@ TM_VESA     equ 0x40            ; TM_FLAGS: a VESA mode (vga/vbe/vbe.inc, vga/vb
                                 ;   (gfx_mode)
 TM_OUTPUT   equ 0x80            ; TM_FLAGS: a VESA graphics mode the text and pixel calls draw in, as
                                 ;   in a standard mode (gfx_mode; ModeAttributes D2 = 1, VBE12 6.3):
-                                ;   102h, VESA's mode 6Ah (VBE12 4), whose 60000 bytes a plane lie in
-                                ;   the window's first 64 KB. They draw through the window at A0000h
-                                ;   as it is, bank 0 after the mode set (project choice)
+                                ;   102h, VESA's mode 6Ah (VBE12 4), one 64 KB window per plane,
+                                ;   bank 0 after the mode set. 4F06h keeps the whole screen in
+                                ;   that window even with a wider line (VBE-62, issue #498)
 TM_GRAPHICS equ TM_PLANAR | TM_256 | TM_CGA
 CGA_LINE    equ 80              ; the CGA modes: the bytes of a scan line (Ferraro 7.4.3, 7.4.6)
 CGA_ODD     equ 0x2000          ; the CGA modes: the odd scan lines from B800:2000h (Ferraro 7.4.3)
@@ -349,8 +349,8 @@ gfx_cell:
         push cx
         call gfx_cw
         mov cx, ax              ; CX = the bytes a cell is wide
-        mov al, [BDA_COLUMNS]
-        mul byte [BDA_CHAR_HEIGHT]
+        movzx ax, byte [BDA_CHAR_HEIGHT]
+        imul ax, [BDA_COLUMNS]  ; full column count (BDA-3), bytes per line in 102h
         imul ax, cx             ; AX = the bytes of one text row
         push ax
         call gfx_model
