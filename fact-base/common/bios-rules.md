@@ -169,7 +169,7 @@ fields consistent or set the mode again.
 | ID | Rule | Source | Strength | Checked by |
 | --- | --- | --- | --- | --- |
 | BDA-1 | 0040:0010h (equipment word) bits 5-4, initial video mode: 00b adapter with its own BIOS, 01b 40x25 colour, 10b 80x25 colour, 11b 80x25 monochrome. A VGA mode set makes them 11b for 07h and 0Fh and 10b for every colour mode, so that programs that read the equipment word find the active display | RBIL MEM 0040:0010h (#M0006); VGADOC VGABIOS.TXT (0:410h) | should | emu t_mono (30h after 07h and 0Fh, 20h after 01h, 03h, 12h, 13h, whatever the word held before) |
-| BDA-2 | 0040:0049h (byte): current mode, 00h-13h, without the no-clear bit. Written only by AH=00h | RBIL MEM 0040:0049h; Ferraro 11.2.1, Table 9.8; VGADOC VGABIOS.TXT | must | VALIDATE 'Mode nnh' fail 2 (state block 04h); emu t_mono, t_windows (03h after AL=83h) |
+| BDA-2 | 0040:0049h (byte): current mode, without the no-clear bit. After a standard mode set (AH=00h with 00h-13h) it holds 00h-13h. After a VESA or OEM mode set, by 4F02h or by AH=00h with the mode's 7-bit number, it holds that number in 14h-7Fh (spec C VBE-45, S3M-1; 40h for 101h). Written only by a mode set (AH=00h, 4F02h) | RBIL MEM 0040:0049h; Ferraro 11.2.1, Table 9.8; VGADOC VGABIOS.TXT; spec C VBE-45, S3M-1 (the VESA and OEM numbers, which this file's scope leaves to spec C) | must | VALIDATE 'Mode nnh' fail 2 (state block 04h); emu t_mono, t_windows (03h after AL=83h) |
 | BDA-3 | 0040:004Ah (word): number of character columns (MODE-3, MODE-5). Written by AH=00h | RBIL MEM 0040:004Ah; Ferraro 11.2.1, 9.5.3 | must | VALIDATE 'Mode nnh' fail 2 (state block 05h) |
 | BDA-4 | 0040:004Ch (word): length of one page in bytes (MODE-8). Written by AH=00h; in text modes also by the font functions that recalculate (AX=1110h-1114h) | RBIL MEM 0040:004Ch; Ferraro 11.2.1; RBIL INT 10/AX=1110h | must | VALIDATE 'Mode nnh' fail 2 (state block 07h) |
 | BDA-5 | 0040:004Eh (word): offset of the active page in the video buffer, in bytes. 0 after AH=00h; AH=05h sets it to page x 0040:004Ch | RBIL MEM 0040:004Eh; Ferraro 9.5.3, 11.2.1 | must | VALIDATE 'Mode nnh' fail 2 (state block 09h); VALIDATE 'AH=05 pages (mode 03 p3, mode 0D p7)' |
@@ -1268,4 +1268,4 @@ for the clean specification must state its source and pass leak review.
   for CR00-CR18 (25 bytes, the next field at 23h); both name offset 09h "sequencer register 0" (open
   question 26). Ferraro gives no layout. B1C-2 and B1C-3 read the CRTC field as CR00-CR18.
 - AH=1Ch BIOS data class: RBIL says "the 96 bytes from 0040h:0049h-00A8h"; no other source gives its
-  contents. B1C-4 states only what the tests can check; open question 28.
+  contents. B1C-4 states only what the tests can check (open question 28, answered by B1C-4).

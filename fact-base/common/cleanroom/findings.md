@@ -116,9 +116,23 @@ both images meet POST-23 as changed and the row is taken out; and decided that a
 leaves 0040:0065h and 0040:0066h as they were (decision B0B-KEEP, B0B-8). Both images write them in
 those modes: one finding added.
 
+Checked on 20 December 2026 on the reinVGA 1.0.5 ROM `86c765_m50.vbi` (sign-on `reinVGA-1.0.5-3966934e`,
+SHA-256 `84d580c837cba97a59e27a60363083aa8f1683d3d964fcf59236b83f3219287b`), model Trio64V+ with CR2F =
+54h, 1 and 2 MB, against POST-63, added the same day for ENG-6 (the data book update ER010-B item 4:
+BEE8h index D and E reach the engine only with a command issued after the write), which crosses with it;
+and on a Trio64V+ board reading CR2F = 54h with the same ROM (#490). One finding added.
+
+Checked on 20 December 2026 on the two ROMs of the return export of clean commit
+`8384db8d54a3b54b73ba31fccf76526a150c767c`: `86c764_m50.vbi` (SHA-256
+`fde9eb9d83a311646cd83acee9a40a45d57d0e958941d97d14c6e08f144e8ab9`, model 86C764-P) and `86c765_m50.vbi`
+(the image above, model Trio64V+), 1 and 2 MB. Both meet B0B-8: with 5Ah put in 0040:0065h and
+0040:0066h, AH=00h with AL = 0Dh, 0Eh, 0Fh, 10h, 11h, 12h or 13h leaves 5Ah in both bytes, and 00h, 03h and 07h
+give the values B0B-8 and BDA-10 ask; the row is taken out. `86c765_m50.vbi` still fails POST-63, with
+CR2F = 54h and 41h, 1 and 2 MB, in all 20 calls: the row stands, restated for that image.
+
 | Rule | Call and inputs | The clean ROM returned | A program must see |
 | --- | --- | --- | --- |
-| B0B-8 | Both images, models 86C764-P and Trio64V+, 1 and 2 MB; 0040:0065h = 5Ah and 0040:0066h = 5Ah put in, then AH=00h with AL = 0Dh, 0Eh, 0Fh, 10h, 11h, 12h or 13h; read 0040:0065h and 0040:0066h (or the AH=1Bh state block at 20h and 21h) | 0Dh, 0Eh, 10h-13h: 0040:0065h = 1Eh, 0040:0066h = 3Fh; 0Fh: 29h and 30h. 00h-07h give the values B0B-8 and BDA-10 ask | 5Ah in both bytes: a mode set of 0Dh-13h leaves 0040:0065h and 0040:0066h as they were (B0B-8, BDA-10, BDA-11, B00-19) |
+| POST-63 | `86c765_m50.vbi`, model Trio64V+ with CR2F = 54h and 41h, 1 and 2 MB: POST, then 4F02h with BX = 8101h, 8114h, 8111h and 8103h (memory not cleared, as the Windows 98 S3 display driver calls it); count the graphics engine commands (9AE8h, by OUT or through the Trio64-type MMIO window, CR53 bit 4; the model has no linear address space, so it does not see the new MMIO) after the last engine reset (42E8h bits 15-14 = 10b) and the last BEE8h index D or E write. Also 4F02h 0101h and 0111h (memory cleared) and AH=00h 03h. On the boards: POST, then Windows 98 SE with its S3 display driver, on the one reading CR2F = 54h (Hercules Terminator 64) and the one reading 41h (STB Powergraph 64) | No engine command at all at POST, so none after the engine reset and the BEE8h index D and E writes; none in those mode sets either (each returns AX = 004Fh), and none resets the engine again. 4F02h 0101h and 0111h, which clear memory, each issue one engine command after the reset and the D/E writes; AH=00h 03h issues none. On the CR2F = 54h board the driver's fills and screen-to-screen blits did not land while its CPU writes did, on most boots. Each of these, done in DOS before Windows started, made them land on every boot tried: one engine command by OUT 9AE8h or through the Trio64-type MMIO window, with draw on or off; 4F02h 0101h with the clear, then mode 03h. An engine reset by CR66 without a command did not. The CR2F = 41h board does not show the fault (owner, 20 December 2026). Card runs on the CR2F = 54h board, WRENCH with GDI and DirectDraw, 3 passes ([results/490-WRENCH](../../s3/results/490-WRENCH/)): the clean ROM ERRORS 35 (`765-HERC-REIN`); each fill, blit and frame test that fails there passes with the board's own BIOS in a run of the same EXE, and the video memory check fails with both (`765-HERC-STOCK/STOCK.txt`, which also gives that BIOS's scores and step rates); the clean ROM with one engine command in DOS before Windows ERRORS 0 (`765-HERC-REIN-CMD`) | After the engine reset and the BEE8h D/E writes, POST issues one graphics engine command and waits until the engine is idle (POST-63, POST-33, ENG-6) |
 
 Written 23 November 2026; emptied with the export of 8d8adeb3 on 25 November 2026; five findings added
 on 26 November 2026; checked again with the export of 81c6ea15 on 28 November 2026; nine findings added on 28 November 2026
@@ -133,4 +147,4 @@ changed and MODE-153 added with the export of cefce1d8 on 8 December 2026; the M
 same day for the decision VP-FIFO-2; checked on the cards with bench run #441 on 12 December 2026, and
 with the export of ab80517f the same day; MODE-150 and VBE-135 added the same day for the rules of the
 decisions VBE-PM, PM-STATES, PM-LASTS and PM-SYNC, which cross with them; MODE-137 (all modes), MODE-153, MODE-150 and VBE-135
-taken out and POST-23 added with the export of f4155473 on 15 December 2026; POST-23 taken out and B0B-8 added the same day for the decisions MCLK-50 and B0B-KEEP, which cross with them.
+taken out and POST-23 added with the export of f4155473 on 15 December 2026; POST-23 taken out and B0B-8 added the same day for the decisions MCLK-50 and B0B-KEEP, which cross with them; POST-63 added on 20 December 2026 for the rule of that day for ENG-6 (the update ER010-B item 4), which crosses with it; B0B-8 taken out with the export of 8384db8d the same day.

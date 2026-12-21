@@ -9,3 +9,9 @@ The card runs the dirty side makes on the project's boards, as the cleanroom exp
   to Q-2026-12-15-3). One folder a board: `RUN.txt` (card, memory, BIOS, PC) and the `.SPD` output.
   The memory clock each board's BIOS left is in spec A open question 4,
   [spec-a-post.md](../cleanroom/spec-a-post.md). The baseline for our ROM's speed (issue #423).
+- [490-WRENCH/](490-WRENCH/): WRENCH (the dirty side's GDI and DirectDraw test for Windows 98 SE,
+  src/w9xbench in the export) on the Hercules Terminator 64 (CR2F 54h), received 21 December 2026
+  (cleanroom export 9e824e4, with the findings.md row POST-63): `765-HERC-REIN` the clean ROM 1.0.5,
+  `765-HERC-REIN-CMD` the same ROM with one graphics engine command issued in DOS before Windows,
+  `765-HERC-STOCK/STOCK.txt` the board's own BIOS (what decision WR-2 lets cross). Each folder's
+  `RUN.txt` names the card, the ROM and the PC.

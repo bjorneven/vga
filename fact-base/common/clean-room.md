@@ -226,12 +226,13 @@ how the decision was reached (`docs/clean-room-archive.md`, "Scope, base and lic
 - **Distribution:** the project distributes only ROM images built from the clean sources in
   [reinvga/bios](https://github.com/reinvga/bios); no reference ROM and no patched ROM image is
   distributed.
-- **Scope: milestones 1-4 and 6-11; milestone 5 is dropped** (the
+- **Scope: milestones 1-4 and 6-13; milestone 5 is dropped** (the
   first four decided in #145, answering the review's F5; the monitor sense inserted as milestone 5 and dropped on
   24 November 2026; the DDC milestone 7 added in #117 as an idea and opened on 24 November 2026 together with
   milestones 8, 9 and 10; the decisions of that day are M5-DROP, M6-PASS, M7-DDC, M8-GAMES, M9-SAFE
-  and M10-S3DRV; milestone 11 opened on 29 November 2026, M11-WINDOW, in
-  `docs/cleanroom/decisions-milestones-1-4.md`). All but milestone 7 are judged on the DSP-3364P,
+  and M10-S3DRV; milestone 11 opened on 29 November 2026, M11-WINDOW; milestones 12 and 13 opened on
+  18 December 2026, M12-CHIPS and M13-AURORA, in
+  `docs/cleanroom/decisions-milestones-1-4.md`). All but milestones 7, 12 and 13 are judged on the DSP-3364P,
   in a host from an Intel Pentium 75 to an AMD K6-400 (the project's target machines, recorded
   8 November 2026; performance reasoning for the ROMs assumes that range, not the 80486 of the
   VIDSPEED run), in order:
@@ -306,6 +307,17 @@ how the decision was reached (`docs/clean-room-archive.md`, "Scope, base and lic
      card checks the tick count. The evidence is a dated checklist (the card, the ROM and its
      version, the host, the monitor, each check passed or failed) and the log of the program that ran
      the checks. Windows acceptance stays out of scope.
+
+     Milestone 7 is in three parts (18 December 2026, M7-SPLIT; 7a and 7b as the clean side split it,
+     7c added by the owner):
+     - **7a: DDC on the Trio64V+.** The checks above with the DDC2B monitor on one of the project's
+       Trio64V+ cards instead of the GW503A. Passed by the clean side's account.
+     - **7b: DDC on the Trio64V2/DX.** The checks above as written, on the GW503A. Not passed yet.
+     - **7c: DDC on the Trio64.** The checks above with the DDC2B monitor on a Trio64 card. The
+       Trio64 has no DDC pins of its own: the board wires the lines to the General Output Port, so
+       7c needs a board whose wiring is known (chip-rules T64-DDC-2). None of the project's three
+       Trio64 boards wires the lines to the chip (S3 part C open question 24, answered 3 December
+       2026), so 7c waits for another Trio64 board. Not recorded as passed.
   8. **Milestone 8: DOS games** (opened 24 November 2026, M8-GAMES). Under MS-DOS 6.22, booted as
      milestone 2 boots (M2-BOOT) plus only what a game's own documentation requires, each of these
      games runs without error: SimCity (the first, 1989), Commander Keen 1, Commander Keen 4,
@@ -363,19 +375,69 @@ how the decision was reached (`docs/clean-room-archive.md`, "Scope, base and lic
      modes with packed or direct colour pixels, never in the standard modes 00h-13h and never while
      Windows runs in enhanced mode (part C VBE-85 to VBE-90). The window changes the PCI Base
      Address 0 register while it is in use (VBE-90); how the ROM handles that is the clean side's
-     project decision (M11-BAR0). On the DSP-3364P with 2 MB, one host of the target range, the
-     milestone passes when all of these hold:
+     project decision (M11-BAR0). On the DSP-3364P with 2 MB, on the K6-2 (the host of the VIDSPEED
+     baseline of 15 December 2026), the milestone passes when all of these hold:
      - under MS-DOS 6.22, booted as milestone 2 boots, 32-bit writes through the banked window in
-       101h and in every other banked VESA mode the ROM lists are at least three times as fast as
-       with the same ROM built without the window, measured with the same program on the same host
-       (the program is named with the milestone's evidence);
+       101h and in every other banked VESA mode the ROM lists are at least 1.25 times as fast as (25 % more than)
+       with the same ROM built without the window, measured with VIDSPEED on the same host
+       (M11-VIDSPEED; the measurement is described below);
+     - the window is on under plain MS-DOS only, never while Windows runs (VBE-88): under Windows
+       98 SE as milestone 10 sets it up, VIDSPEED run in a full-screen MS-DOS box gives, in every
+       judged mode, a 32-bit write figure less than 1.1 times the figure of the image without the
+       window under plain MS-DOS;
      - milestones 4, 8 and 10 still pass with this ROM (milestone 8 includes the games that program
        mode 13h unchained, which must keep the VGA path);
      - under Windows 98 SE as milestone 10 sets it up, a full-screen MS-DOS box that shows VESA 101h
        is left with Alt+Tab and brought back three times, and shows its picture each time.
 
+     **The comparison build** (M11-VIDSPEED). The clean side provides a build input that leaves the
+     window out: the image built with it is the same ROM, same version, same memory clock and same
+     modes, but every banked VESA mode uses the banked window alone, and
+     nothing touches the PCI Base Address 0 register. Both images, with and without the window, go
+     to the dirty side in the same return export, named so that each says which it is.
+
+     **The measurement.** The owner runs VIDSPEED (`VIDSPEED > file`) on the card under MS-DOS 6.22,
+     once with each image, cold boot each time. VIDSPEED prints a block of three lines per mode; the
+     third line gives the 32-bit figures, writes first, in bytes per millisecond (the number before
+     `W`). For each mode VIDSPEED labels `(S-VGA)` with 256 colours or 15-, 16- or 24-bit colour (for
+     example `640x480x256 (S-VGA)`, `1024x768x16bit (S-VGA)`), the 32-bit write figure with the window
+     must be at least 1.25 times the figure without it (M11-PASS-25). The other blocks are not judged: the text,
+     CGA, EGA and `(VGA/MCGA)` modes (mode 13h among them) and the planar 2- and 16-colour `(S-VGA)`
+     modes. A mode VIDSPEED skips (more memory than the card has) is not judged. For the Windows
+     check above, the owner runs VIDSPEED the same way in a full-screen MS-DOS box under Windows 98 SE,
+     with the image with the window.
+
      The evidence is a dated checklist (the card, the ROM and its version, the host, each check passed
-     or failed) and the logs of the throughput program.
+     or failed) and the three VIDSPEED logs (plain MS-DOS with and without the window, the MS-DOS box
+     under Windows with it), which go back to the clean side as card logs after a leak
+     review.
+  12. **Milestone 12: the Trio64UV+** (opened 18 December 2026, M12-CHIPS). The clean ROM is brought to the Trio64UV+ (86C767, PCI
+     5333:8814, unified memory taken from system memory, UV+ book). The board available to the project
+     has a socketed video ROM (M12-ROM), so the image goes into that socket as on the other cards, not
+     into a system BIOS; it is named here when it is at hand. On that board, with a colour CRT monitor
+     (M12-CRT), the milestone passes when milestones 1 to 4 pass on it as they are written for the
+     DSP-3364P (M12-PASS): the card posts with the POST text legible (1); MS-DOS 6.22 boots and EDIT,
+     `DIR /P`, `DIR /W`, MORE and CTMOUSE work as milestone 2 asks (2); Superscape 3D Bench 1.0c runs
+     (3); Chris's 3D Benchmark runs in its 320x200 and its 640x480 VESA mode (4). If the board is a
+     main board, as a Trio64UV+ with unified memory is, it is the host, and the target range of the
+     other milestones does not apply to it.
+
+     The image's PCI data structure carries device ID 8814h, as the Trio64V2/DX's carries its own
+     (part A ROM-11); whether it shares its source with the other chips' images is the clean side's
+     choice. The chip rules the ROM needs (UV+ unified memory and its registers) are written and
+     reviewed for this milestone. What else the chip adds to or removes from the Trio64V+ is open (S3
+     part A open question 23). The evidence is a dated checklist (the board, the ROM and its version,
+     each check of milestones 1 to 4 passed or failed) and the VGALOG recordings the checks make.
+  13. **Milestone 13: the Aurora64V+** (opened 18 December 2026, M13-AURORA). The clean ROM is brought
+     to the Aurora64V+ (86CM65, PCI 5333:8812, a Trio64V+-class part with a flat panel interface and
+     dual display, AV book). The board available to the project has a socketed video ROM (M12-ROM).
+     On that board, with a colour CRT monitor on its CRT output, the milestone passes when milestones 1
+     to 4 pass on it as milestone 12 asks of the Trio64UV+ (M12-PASS), with the host as there. The display is the CRT
+     (M12-CRT): driving the flat panel, alone or with the CRT, is optional and not judged, because
+     notebooks with that chip are uncommon and hard to find. The image carries device ID 8812h (chip-rules
+     AV-ID-1). The chip rules the ROM needs for the CRT output are written and reviewed for this
+     milestone; what else the chip adds to or removes from the Trio64V+ is open (S3 part A open
+     question 24). The evidence as in milestone 12.
 
   Milestone 3 needs only standard VGA: mode 13h and the DAC block load AX=1012h. Milestone 4 is the
   first that needs VBE: VESA mode 101h (640x480 in 256 colours, banked; recorded on a card on
@@ -401,11 +463,11 @@ how the decision was reached (`docs/clean-room-archive.md`, "Scope, base and lic
   with the clean ROM under the conditions of "Group B" below (VGALOG inside the virtual machine, or
   an emulator trace). Those traces are the clean side's own records and need no review. The pass
   conditions above are the requirement, and the pass runs are made on the card.
-- **Scope of the leak review:** a clean-room implementation of milestones 1-4 and 6-11 (milestone 5 is
+- **Scope of the leak review:** a clean-room implementation of milestones 1-4 and 6-13 (milestone 5 is
   dropped). What has crossed so far covers milestones 1-4, the first milestone set for the clean side
   (decision of 15 November 2026, #200). The rules of milestone 6 are written but not reviewed, and
   cross when a review clears them ([`fact-base/common/cleanroom/allowlist.md`](cleanroom/allowlist.md) "Not
-  cleared"); milestones 7 to 10 cross first as the pass conditions above, and their rules and
+  cleared"); milestones 7 to 10, 12 and 13 cross first as the pass conditions above, and their rules and
   contracts are written and reviewed as they are recorded (`docs/cleanroom/LEAK-REVIEW.md` "Scope of
   this review").
 

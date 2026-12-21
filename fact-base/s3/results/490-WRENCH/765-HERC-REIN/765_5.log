@@ -1,0 +1,1421 @@
+WRENCH, GDI and DirectDraw function, workload and score tests
+Log         [held]
+WRENCH.EXE    version 0.7.0-d351a358a
+WRENCH.EXE    307289 bytes, CRC-32 6a4b295a, built Dec 19 2026 21:18:56
+Repeat rule: median of 3 passes per repeatable timed step (default 3, /P 1..10); spread (max-min)/median logged
+Switches    GDI on, DirectDraw on, visual off, baseline off, passes 3
+Windows     4.10.2222  A 
+msvcrt.dll  6.00.9782.0
+Video ROM   32 KB at C0000h, checksum OK, CRC-32 46bbb03e
+  034c  Build reinVGA-1.0.5-3966934e          
+  0375   Video BIOS. Version 1.0.5         
+Display     [held]
+    ID           PCI\VEN_5333&DEV_8811&SUBSYS_00000000&REV_54\BUS_00&DEV_09&FUNC_00
+    key          [held]
+Desktop     800x600x8, refresh setting 0 (the driver's default)
+Driver      [held]
+    [held]
+    [held]
+    [held]
+    [held]
+    [held]
+    [held]
+    [held]
+    [held]
+    [held]
+    [held]
+    [held]
+PCI         VEN_5333&DEV_8811&SUBSYS_00000000&REV_54\BUS_00&DEV_09&FUNC_00
+    DeviceDesc   [held]
+    Mfg          [held]
+    Driver       [held]
+Timer       1193180 Hz
+Baseline   [held]
+Desktop modes (EnumDisplaySettings, 10 entries; refresh 0 or 1 = default):
+   640x480 x4  refresh 0
+   640x480 x8  refresh 0
+   800x600 x8  refresh 0
+  1024x768 x8  refresh 0
+  1280x1024x8  refresh 0
+   640x480 x16 refresh 0
+   800x600 x16 refresh 0
+  1024x768 x16 refresh 0
+   640x480 x32 refresh 0
+   800x600 x32 refresh 0
+  MODE SET: GDI 640x480x8 refresh 0, 34.319 ms, result 0
+
+GDI function check 640x480x8 (one call per step)
+  COLORRES     18 bits (6 per colour; 18 = a 6-bit DAC, meaningful in 8-bit modes)
+  palette      palette 256 entries, 20 reserved, NUMCOLORS 20, VREFRESH 0, BLTALIGNMENT 0
+  RASTERCAPS   BITBLT BITMAP64 GDI20_OUTPUT DI_BITMAP PALETTE DIBTODEV BIGFONT STRETCHBLT
+               STRETCHDIB OP_DX_OUTPUT DEVBITS other bits ffff0020
+  PIXELS: PatBlt solid fill: exact match
+  PIXELS: FillRect: exact match
+  PIXELS: BitBlt memory to screen: exact match
+  REPORT: 640x480x8 BitBlt overlap down-right: 246228 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 640x480x8 BitBlt overlap down-right: pixel 31,27: got 54 want 03
+  REPORT: 640x480x8 BitBlt overlap down-right: pixel 32,27: got 62 want 10
+  REPORT: 640x480x8 BitBlt overlap down-right: pixel 33,27: got 6f want 1d
+  REPORT: 640x480x8 BitBlt overlap down-right: pixel 34,27: got 7c want 2a
+  REPORT: 640x480x8 BitBlt overlap down-right: pixel 35,27: got 89 want 37
+  REPORT: BitBlt overlap down-right: confirming with a synced re-read
+  REPORT: BitBlt overlap down-right: 246228 mismatching pixel(s) confirmed on re-read
+  ERROR: 640x480x8 BitBlt overlap down-right: 246228 mismatching pixel(s)
+  ERROR: 640x480x8 BitBlt overlap down-right: pixel 31,27: got 54 want 03
+  ERROR: 640x480x8 BitBlt overlap down-right: pixel 32,27: got 62 want 10
+  ERROR: 640x480x8 BitBlt overlap down-right: pixel 33,27: got 6f want 1d
+  ERROR: 640x480x8 BitBlt overlap down-right: pixel 34,27: got 7c want 2a
+  ERROR: 640x480x8 BitBlt overlap down-right: pixel 35,27: got 89 want 37
+  REPORT: overlap probe: dest 31,27 screen 54 ref 03; source 0,0 screen 03 ref 03 (source agrees, blit changed the pixel)
+  REPORT: 640x480x8 BitBlt overlap up-left: 27975 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 640x480x8 BitBlt overlap up-left: pixel 578,27: got 3e want ca
+  REPORT: 640x480x8 BitBlt overlap up-left: pixel 579,27: got 4b want d7
+  REPORT: 640x480x8 BitBlt overlap up-left: pixel 580,27: got 58 want e4
+  REPORT: 640x480x8 BitBlt overlap up-left: pixel 581,27: got 65 want f1
+  REPORT: 640x480x8 BitBlt overlap up-left: pixel 582,27: got 72 want fe
+  REPORT: BitBlt overlap up-left: confirming with a synced re-read
+  REPORT: BitBlt overlap up-left: 27975 mismatching pixel(s) confirmed on re-read
+  ERROR: 640x480x8 BitBlt overlap up-left: 27975 mismatching pixel(s)
+  ERROR: 640x480x8 BitBlt overlap up-left: pixel 578,27: got 3e want ca
+  ERROR: 640x480x8 BitBlt overlap up-left: pixel 579,27: got 4b want d7
+  ERROR: 640x480x8 BitBlt overlap up-left: pixel 580,27: got 58 want e4
+  ERROR: 640x480x8 BitBlt overlap up-left: pixel 581,27: got 65 want f1
+  ERROR: 640x480x8 BitBlt overlap up-left: pixel 582,27: got 72 want fe
+  REPORT: overlap probe: dest 578,27 screen 3e ref ca; source 609,54 screen dc ref dc (source agrees, blit changed the pixel)
+  REPORT: 640x480x8 BitBlt screen to memory pixels: 27975 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 640x480x8 BitBlt screen to memory pixels: pixel 578,27: got 3e want ca
+  REPORT: 640x480x8 BitBlt screen to memory pixels: pixel 579,27: got 4b want d7
+  REPORT: 640x480x8 BitBlt screen to memory pixels: pixel 580,27: got 58 want e4
+  REPORT: 640x480x8 BitBlt screen to memory pixels: pixel 581,27: got 65 want f1
+  REPORT: 640x480x8 BitBlt screen to memory pixels: pixel 582,27: got 72 want fe
+  REPORT: BitBlt screen to memory pixels: confirming with a synced re-read
+  REPORT: BitBlt screen to memory pixels: 27975 mismatching pixel(s) confirmed on re-read
+  ERROR: 640x480x8 BitBlt screen to memory pixels: 27975 mismatching pixel(s)
+  ERROR: 640x480x8 BitBlt screen to memory pixels: pixel 578,27: got 3e want ca
+  ERROR: 640x480x8 BitBlt screen to memory pixels: pixel 579,27: got 4b want d7
+  ERROR: 640x480x8 BitBlt screen to memory pixels: pixel 580,27: got 58 want e4
+  ERROR: 640x480x8 BitBlt screen to memory pixels: pixel 581,27: got 65 want f1
+  ERROR: 640x480x8 BitBlt screen to memory pixels: pixel 582,27: got 72 want fe
+  PIXELS: BitBlt ROP 00cc0020: exact match
+  PIXELS: BitBlt ROP 00660046: exact match
+  PIXELS: BitBlt ROP 008800c6: exact match
+  PIXELS: BitBlt ROP 00ee0086: exact match
+  PIXELS: BitBlt ROP 005a0049: exact match
+  PIXELS: BitBlt ROP 00550009: exact match
+  PIXELS: BitBlt ROP 00000042: exact match
+  PIXELS: BitBlt ROP 00ff0062: exact match
+  PIXELS: SetPixel/GetPixel exact match
+  PIXELS: horizontal and vertical lines: match (report-only test)
+  REPORT: 640x480x8 lines in eight octants: 80 mismatching pixel(s) (not counted)
+  REPORT: 640x480x8 lines in eight octants: pixel 127,131: got 00 want c9
+  REPORT: 640x480x8 lines in eight octants: pixel 129,131: got c9 want 00
+  REPORT: 640x480x8 lines in eight octants: pixel 125,132: got 00 want c9
+  REPORT: 640x480x8 lines in eight octants: pixel 127,132: got c9 want 00
+  REPORT: 640x480x8 lines in eight octants: pixel 123,133: got 00 want c9
+  PIXELS: Rectangle: exact match
+  REPORT: 640x480x8 Ellipse: 120 mismatching pixel(s) (not counted)
+  REPORT: 640x480x8 Ellipse: pixel 284,74: got 2d want 00
+  REPORT: 640x480x8 Ellipse: pixel 345,74: got 2d want 00
+  REPORT: 640x480x8 Ellipse: pixel 284,75: got 2c want 2d
+  REPORT: 640x480x8 Ellipse: pixel 345,75: got 2c want 2d
+  REPORT: 640x480x8 Ellipse: pixel 274,78: got 2d want 00
+  REPORT: 640x480x8 TextOut: 120 mismatching pixel(s) (not counted)
+  REPORT: 640x480x8 TextOut: pixel 284,74: got 2d want 00
+  REPORT: 640x480x8 TextOut: pixel 345,74: got 2d want 00
+  REPORT: 640x480x8 TextOut: pixel 284,75: got 2c want 2d
+  REPORT: 640x480x8 TextOut: pixel 345,75: got 2c want 2d
+  REPORT: 640x480x8 TextOut: pixel 274,78: got 2d want 00
+  REPORT: 640x480x8 ExtTextOut: 120 mismatching pixel(s) (not counted)
+  REPORT: 640x480x8 ExtTextOut: pixel 284,74: got 2d want 00
+  REPORT: 640x480x8 ExtTextOut: pixel 345,74: got 2d want 00
+  REPORT: 640x480x8 ExtTextOut: pixel 284,75: got 2c want 2d
+  REPORT: 640x480x8 ExtTextOut: pixel 345,75: got 2c want 2d
+  REPORT: 640x480x8 ExtTextOut: pixel 274,78: got 2d want 00
+  PIXELS: StretchBlt: exact match
+  PIXELS: SetDIBitsToDevice: exact match
+  PIXELS: StretchDIBits: exact match
+  PIXELS: GetDIBits pixels: exact match
+
+GDI game workloads 640x480x8 (median of 3 for repeatable steps)
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  GDI   640x480x8    GG1                              5.774 ms      173.176 frames/s (median of 3, spread 2.4%; passes 5.774/5.865/5.727 ms)
+  PIXELS: GG2 last frame: exact match
+  PIXELS: GG2 last frame: exact match
+  PIXELS: GG2 last frame: exact match
+  GDI   640x480x8    GG2                              5.698 ms      175.493 frames/s (median of 3, spread 1.5%; passes 5.698/5.619/5.706 ms)
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  GDI   640x480x8    GG3                              7.816 ms      127.941 frames/s (median of 3, spread 5.6%; passes 7.692/7.816/8.144 ms)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  GDI   640x480x8    GG5                              0.219 ms     4571.571 frames/s (median of 3, spread 1.5%; passes 0.220/0.219/0.217 ms)
+  GG4: SetSystemPaletteUse previous mode 2
+  REPORT: GG4 DAC pixels are report-only; no port reads in this build
+  GDI   640x480x8    GG4                              0.735 ms     1360.525 frames/s (single sample, spread n/a)
+  MODE SET: GDI 800x600x8 refresh 0, 54.040 ms, result 0
+
+GDI function check 800x600x8 (one call per step)
+  COLORRES     18 bits (6 per colour; 18 = a 6-bit DAC, meaningful in 8-bit modes)
+  palette      palette 256 entries, 20 reserved, NUMCOLORS 20, VREFRESH 0, BLTALIGNMENT 0
+  RASTERCAPS   BITBLT BITMAP64 GDI20_OUTPUT DI_BITMAP PALETTE DIBTODEV BIGFONT STRETCHBLT
+               STRETCHDIB OP_DX_OUTPUT DEVBITS other bits ffff0020
+  PIXELS: PatBlt solid fill: exact match
+  PIXELS: FillRect: exact match
+  PIXELS: BitBlt memory to screen: exact match
+  REPORT: 800x600x8 BitBlt overlap down-right: 402948 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x8 BitBlt overlap down-right: pixel 31,27: got 54 want 03
+  REPORT: 800x600x8 BitBlt overlap down-right: pixel 32,27: got 62 want 10
+  REPORT: 800x600x8 BitBlt overlap down-right: pixel 33,27: got 6f want 1d
+  REPORT: 800x600x8 BitBlt overlap down-right: pixel 34,27: got 7c want 2a
+  REPORT: 800x600x8 BitBlt overlap down-right: pixel 35,27: got 89 want 37
+  REPORT: BitBlt overlap down-right: confirming with a synced re-read
+  REPORT: BitBlt overlap down-right: 402948 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x8 BitBlt overlap down-right: 402948 mismatching pixel(s)
+  ERROR: 800x600x8 BitBlt overlap down-right: pixel 31,27: got 54 want 03
+  ERROR: 800x600x8 BitBlt overlap down-right: pixel 32,27: got 62 want 10
+  ERROR: 800x600x8 BitBlt overlap down-right: pixel 33,27: got 6f want 1d
+  ERROR: 800x600x8 BitBlt overlap down-right: pixel 34,27: got 7c want 2a
+  ERROR: 800x600x8 BitBlt overlap down-right: pixel 35,27: got 89 want 37
+  REPORT: overlap probe: dest 31,27 screen 54 ref 03; source 0,0 screen 03 ref 03 (source agrees, blit changed the pixel)
+  REPORT: 800x600x8 BitBlt overlap up-left: 36015 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x8 BitBlt overlap up-left: pixel 738,27: got 68 want ea
+  REPORT: 800x600x8 BitBlt overlap up-left: pixel 739,27: got 75 want f7
+  REPORT: 800x600x8 BitBlt overlap up-left: pixel 740,27: got 82 want 04
+  REPORT: 800x600x8 BitBlt overlap up-left: pixel 741,27: got 8f want 11
+  REPORT: 800x600x8 BitBlt overlap up-left: pixel 742,27: got 9c want 1e
+  REPORT: BitBlt overlap up-left: confirming with a synced re-read
+  REPORT: BitBlt overlap up-left: 36015 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x8 BitBlt overlap up-left: 36015 mismatching pixel(s)
+  ERROR: 800x600x8 BitBlt overlap up-left: pixel 738,27: got 68 want ea
+  ERROR: 800x600x8 BitBlt overlap up-left: pixel 739,27: got 75 want f7
+  ERROR: 800x600x8 BitBlt overlap up-left: pixel 740,27: got 82 want 04
+  ERROR: 800x600x8 BitBlt overlap up-left: pixel 741,27: got 8f want 11
+  ERROR: 800x600x8 BitBlt overlap up-left: pixel 742,27: got 9c want 1e
+  REPORT: overlap probe: dest 738,27 screen 68 ref ea; source 769,54 screen 1a ref 1a (source agrees, blit changed the pixel)
+  REPORT: 800x600x8 BitBlt screen to memory pixels: 36015 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x8 BitBlt screen to memory pixels: pixel 738,27: got 68 want ea
+  REPORT: 800x600x8 BitBlt screen to memory pixels: pixel 739,27: got 75 want f7
+  REPORT: 800x600x8 BitBlt screen to memory pixels: pixel 740,27: got 82 want 04
+  REPORT: 800x600x8 BitBlt screen to memory pixels: pixel 741,27: got 8f want 11
+  REPORT: 800x600x8 BitBlt screen to memory pixels: pixel 742,27: got 9c want 1e
+  REPORT: BitBlt screen to memory pixels: confirming with a synced re-read
+  REPORT: BitBlt screen to memory pixels: 36015 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x8 BitBlt screen to memory pixels: 36015 mismatching pixel(s)
+  ERROR: 800x600x8 BitBlt screen to memory pixels: pixel 738,27: got 68 want ea
+  ERROR: 800x600x8 BitBlt screen to memory pixels: pixel 739,27: got 75 want f7
+  ERROR: 800x600x8 BitBlt screen to memory pixels: pixel 740,27: got 82 want 04
+  ERROR: 800x600x8 BitBlt screen to memory pixels: pixel 741,27: got 8f want 11
+  ERROR: 800x600x8 BitBlt screen to memory pixels: pixel 742,27: got 9c want 1e
+  PIXELS: BitBlt ROP 00cc0020: exact match
+  PIXELS: BitBlt ROP 00660046: exact match
+  PIXELS: BitBlt ROP 008800c6: exact match
+  PIXELS: BitBlt ROP 00ee0086: exact match
+  PIXELS: BitBlt ROP 005a0049: exact match
+  PIXELS: BitBlt ROP 00550009: exact match
+  PIXELS: BitBlt ROP 00000042: exact match
+  PIXELS: BitBlt ROP 00ff0062: exact match
+  PIXELS: SetPixel/GetPixel exact match
+  PIXELS: horizontal and vertical lines: match (report-only test)
+  REPORT: 800x600x8 lines in eight octants: 80 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 lines in eight octants: pixel 127,131: got 00 want c9
+  REPORT: 800x600x8 lines in eight octants: pixel 129,131: got c9 want 00
+  REPORT: 800x600x8 lines in eight octants: pixel 125,132: got 00 want c9
+  REPORT: 800x600x8 lines in eight octants: pixel 127,132: got c9 want 00
+  REPORT: 800x600x8 lines in eight octants: pixel 123,133: got 00 want c9
+  PIXELS: Rectangle: exact match
+  REPORT: 800x600x8 Ellipse: 120 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 Ellipse: pixel 284,74: got 2d want 00
+  REPORT: 800x600x8 Ellipse: pixel 345,74: got 2d want 00
+  REPORT: 800x600x8 Ellipse: pixel 284,75: got 2c want 2d
+  REPORT: 800x600x8 Ellipse: pixel 345,75: got 2c want 2d
+  REPORT: 800x600x8 Ellipse: pixel 274,78: got 2d want 00
+  REPORT: 800x600x8 TextOut: 120 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 TextOut: pixel 284,74: got 2d want 00
+  REPORT: 800x600x8 TextOut: pixel 345,74: got 2d want 00
+  REPORT: 800x600x8 TextOut: pixel 284,75: got 2c want 2d
+  REPORT: 800x600x8 TextOut: pixel 345,75: got 2c want 2d
+  REPORT: 800x600x8 TextOut: pixel 274,78: got 2d want 00
+  REPORT: 800x600x8 ExtTextOut: 120 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 ExtTextOut: pixel 284,74: got 2d want 00
+  REPORT: 800x600x8 ExtTextOut: pixel 345,74: got 2d want 00
+  REPORT: 800x600x8 ExtTextOut: pixel 284,75: got 2c want 2d
+  REPORT: 800x600x8 ExtTextOut: pixel 345,75: got 2c want 2d
+  REPORT: 800x600x8 ExtTextOut: pixel 274,78: got 2d want 00
+  PIXELS: StretchBlt: exact match
+  PIXELS: SetDIBitsToDevice: exact match
+  PIXELS: StretchDIBits: exact match
+  PIXELS: GetDIBits pixels: exact match
+
+GDI game workloads 800x600x8 (median of 3 for repeatable steps)
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  GDI   800x600x8    GG1                              8.711 ms      114.795 frames/s (median of 3, spread 3.1%; passes 8.933/8.660/8.711 ms)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  GDI   800x600x8    GG2                              8.402 ms      119.020 frames/s (median of 3, spread 0.9%; passes 8.468/8.396/8.402 ms)
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  GDI   800x600x8    GG3                              8.602 ms      116.249 frames/s (median of 3, spread 0.7%; passes 8.570/8.602/8.627 ms)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  GDI   800x600x8    GG5                              0.217 ms     4606.873 frames/s (median of 3, spread 1.5%; passes 0.219/0.215/0.217 ms)
+  GG4: SetSystemPaletteUse previous mode 2
+  REPORT: GG4 DAC pixels are report-only; no port reads in this build
+  GDI   800x600x8    GG4                              0.727 ms     1374.631 frames/s (single sample, spread n/a)
+  MODE SET: GDI 800x600x16 refresh 0, 93.227 ms, result 0
+
+GDI function check 800x600x16 (one call per step)
+  COLORRES     0 bits (0 per colour; 18 = a 6-bit DAC, meaningful in 8-bit modes)
+  palette      palette 0 entries, 0 reserved, NUMCOLORS -1, VREFRESH 0, BLTALIGNMENT 0
+  RASTERCAPS   BITBLT BITMAP64 GDI20_OUTPUT DI_BITMAP DIBTODEV BIGFONT STRETCHBLT STRETCHDIB
+               OP_DX_OUTPUT DEVBITS other bits ffff0020
+  REPORT: 800x600x16 PatBlt solid fill: 76800 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 PatBlt solid fill: pixel 13,17: got 0000 want 71e8
+  REPORT: 800x600x16 PatBlt solid fill: pixel 14,17: got 0000 want 70e8
+  REPORT: 800x600x16 PatBlt solid fill: pixel 15,17: got 0000 want 71e8
+  REPORT: 800x600x16 PatBlt solid fill: pixel 16,17: got 0000 want 70e8
+  REPORT: 800x600x16 PatBlt solid fill: pixel 17,17: got 0000 want 71e8
+  REPORT: PatBlt solid fill: confirming with a synced re-read
+  REPORT: PatBlt solid fill: 76800 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 PatBlt solid fill: 76800 mismatching pixel(s)
+  ERROR: 800x600x16 PatBlt solid fill: pixel 13,17: got 0000 want 71e8
+  ERROR: 800x600x16 PatBlt solid fill: pixel 14,17: got 0000 want 70e8
+  ERROR: 800x600x16 PatBlt solid fill: pixel 15,17: got 0000 want 71e8
+  ERROR: 800x600x16 PatBlt solid fill: pixel 16,17: got 0000 want 70e8
+  ERROR: 800x600x16 PatBlt solid fill: pixel 17,17: got 0000 want 71e8
+  REPORT: 800x600x16 FillRect: 76800 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 FillRect: pixel 13,17: got 0000 want 71e8
+  REPORT: 800x600x16 FillRect: pixel 14,17: got 0000 want 70e8
+  REPORT: 800x600x16 FillRect: pixel 15,17: got 0000 want 71e8
+  REPORT: 800x600x16 FillRect: pixel 16,17: got 0000 want 70e8
+  REPORT: 800x600x16 FillRect: pixel 17,17: got 0000 want 71e8
+  REPORT: FillRect: confirming with a synced re-read
+  REPORT: FillRect: 76800 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 FillRect: 76800 mismatching pixel(s)
+  ERROR: 800x600x16 FillRect: pixel 13,17: got 0000 want 71e8
+  ERROR: 800x600x16 FillRect: pixel 14,17: got 0000 want 70e8
+  ERROR: 800x600x16 FillRect: pixel 15,17: got 0000 want 71e8
+  ERROR: 800x600x16 FillRect: pixel 16,17: got 0000 want 70e8
+  ERROR: 800x600x16 FillRect: pixel 17,17: got 0000 want 71e8
+  PIXELS: BitBlt memory to screen: exact match
+  REPORT: 800x600x16 BitBlt overlap down-right: 402603 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 BitBlt overlap down-right: pixel 31,27: got e9f6 want 0310
+  REPORT: 800x600x16 BitBlt overlap down-right: pixel 32,27: got 0411 want 1d2a
+  REPORT: 800x600x16 BitBlt overlap down-right: pixel 33,27: got 1e2b want 3744
+  REPORT: 800x600x16 BitBlt overlap down-right: pixel 34,27: got 3845 want 515e
+  REPORT: 800x600x16 BitBlt overlap down-right: pixel 35,27: got 525f want 6b78
+  REPORT: BitBlt overlap down-right: confirming with a synced re-read
+  REPORT: BitBlt overlap down-right: 402603 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 BitBlt overlap down-right: 402603 mismatching pixel(s)
+  ERROR: 800x600x16 BitBlt overlap down-right: pixel 31,27: got e9f6 want 0310
+  ERROR: 800x600x16 BitBlt overlap down-right: pixel 32,27: got 0411 want 1d2a
+  ERROR: 800x600x16 BitBlt overlap down-right: pixel 33,27: got 1e2b want 3744
+  ERROR: 800x600x16 BitBlt overlap down-right: pixel 34,27: got 3845 want 515e
+  ERROR: 800x600x16 BitBlt overlap down-right: pixel 35,27: got 525f want 6b78
+  REPORT: overlap probe: dest 31,27 screen e9f6 ref 0310; source 0,0 screen 0310 ref 0310 (source agrees, blit changed the pixel)
+  REPORT: 800x600x16 BitBlt overlap up-left: 36004 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 BitBlt overlap up-left: pixel 738,27: got 101d want d1de
+  REPORT: 800x600x16 BitBlt overlap up-left: pixel 739,27: got 2a37 want ebf8
+  REPORT: 800x600x16 BitBlt overlap up-left: pixel 740,27: got 4451 want 0512
+  REPORT: 800x600x16 BitBlt overlap up-left: pixel 741,27: got 5e6b want 1f2c
+  REPORT: 800x600x16 BitBlt overlap up-left: pixel 742,27: got 7885 want 3946
+  REPORT: BitBlt overlap up-left: confirming with a synced re-read
+  REPORT: BitBlt overlap up-left: 36004 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 BitBlt overlap up-left: 36004 mismatching pixel(s)
+  ERROR: 800x600x16 BitBlt overlap up-left: pixel 738,27: got 101d want d1de
+  ERROR: 800x600x16 BitBlt overlap up-left: pixel 739,27: got 2a37 want ebf8
+  ERROR: 800x600x16 BitBlt overlap up-left: pixel 740,27: got 4451 want 0512
+  ERROR: 800x600x16 BitBlt overlap up-left: pixel 741,27: got 5e6b want 1f2c
+  ERROR: 800x600x16 BitBlt overlap up-left: pixel 742,27: got 7885 want 3946
+  REPORT: overlap probe: dest 738,27 screen 101d ref d1de; source 769,54 screen b7c4 ref b7c4 (source agrees, blit changed the pixel)
+  REPORT: 800x600x16 BitBlt screen to memory pixels: 36004 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 BitBlt screen to memory pixels: pixel 738,27: got 101d want d1de
+  REPORT: 800x600x16 BitBlt screen to memory pixels: pixel 739,27: got 2a37 want ebf8
+  REPORT: 800x600x16 BitBlt screen to memory pixels: pixel 740,27: got 4451 want 0512
+  REPORT: 800x600x16 BitBlt screen to memory pixels: pixel 741,27: got 5e6b want 1f2c
+  REPORT: 800x600x16 BitBlt screen to memory pixels: pixel 742,27: got 7885 want 3946
+  REPORT: BitBlt screen to memory pixels: confirming with a synced re-read
+  REPORT: BitBlt screen to memory pixels: 36004 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 BitBlt screen to memory pixels: 36004 mismatching pixel(s)
+  ERROR: 800x600x16 BitBlt screen to memory pixels: pixel 738,27: got 101d want d1de
+  ERROR: 800x600x16 BitBlt screen to memory pixels: pixel 739,27: got 2a37 want ebf8
+  ERROR: 800x600x16 BitBlt screen to memory pixels: pixel 740,27: got 4451 want 0512
+  ERROR: 800x600x16 BitBlt screen to memory pixels: pixel 741,27: got 5e6b want 1f2c
+  ERROR: 800x600x16 BitBlt screen to memory pixels: pixel 742,27: got 7885 want 3946
+  REPORT: 800x600x16 BitBlt ROP 00cc0020: 414464 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 BitBlt ROP 00cc0020: pixel 256,0: got 0310 want cc4a
+  REPORT: 800x600x16 BitBlt ROP 00cc0020: pixel 257,0: got 1d2a want ab4a
+  REPORT: 800x600x16 BitBlt ROP 00cc0020: pixel 258,0: got 3744 want cc4a
+  REPORT: 800x600x16 BitBlt ROP 00cc0020: pixel 259,0: got 515e want ab4a
+  REPORT: 800x600x16 BitBlt ROP 00cc0020: pixel 260,0: got 6b78 want cc4a
+  REPORT: BitBlt ROP 00cc0020: confirming with a synced re-read
+  REPORT: BitBlt ROP 00cc0020: 414464 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 BitBlt ROP 00cc0020: 414464 mismatching pixel(s)
+  ERROR: 800x600x16 BitBlt ROP 00cc0020: pixel 256,0: got 0310 want cc4a
+  ERROR: 800x600x16 BitBlt ROP 00cc0020: pixel 257,0: got 1d2a want ab4a
+  ERROR: 800x600x16 BitBlt ROP 00cc0020: pixel 258,0: got 3744 want cc4a
+  ERROR: 800x600x16 BitBlt ROP 00cc0020: pixel 259,0: got 515e want ab4a
+  ERROR: 800x600x16 BitBlt ROP 00cc0020: pixel 260,0: got 6b78 want cc4a
+  REPORT: 800x600x16 BitBlt ROP 00660046: 480000 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 BitBlt ROP 00660046: pixel 0,0: got 0701 want c053
+  REPORT: 800x600x16 BitBlt ROP 00660046: pixel 1,0: got 0301 want 8d79
+  REPORT: 800x600x16 BitBlt ROP 00660046: pixel 2,0: got 7f01 want 8c07
+  REPORT: 800x600x16 BitBlt ROP 00660046: pixel 3,0: got 0301 want f12d
+  REPORT: 800x600x16 BitBlt ROP 00660046: pixel 4,0: got 0701 want b8cb
+  REPORT: BitBlt ROP 00660046: confirming with a synced re-read
+  REPORT: BitBlt ROP 00660046: 480000 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 BitBlt ROP 00660046: 480000 mismatching pixel(s)
+  ERROR: 800x600x16 BitBlt ROP 00660046: pixel 0,0: got 0701 want c053
+  ERROR: 800x600x16 BitBlt ROP 00660046: pixel 1,0: got 0301 want 8d79
+  ERROR: 800x600x16 BitBlt ROP 00660046: pixel 2,0: got 7f01 want 8c07
+  ERROR: 800x600x16 BitBlt ROP 00660046: pixel 3,0: got 0301 want f12d
+  ERROR: 800x600x16 BitBlt ROP 00660046: pixel 4,0: got 0701 want b8cb
+  REPORT: 800x600x16 BitBlt ROP 008800c6: 479470 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 BitBlt ROP 008800c6: pixel 0,0: got 0500 want 0c0a
+  REPORT: 800x600x16 BitBlt ROP 008800c6: pixel 1,0: got 0300 want 2300
+  REPORT: 800x600x16 BitBlt ROP 008800c6: pixel 2,0: got 4100 want 404a
+  REPORT: 800x600x16 BitBlt ROP 008800c6: pixel 3,0: got 0300 want 0b48
+  REPORT: 800x600x16 BitBlt ROP 008800c6: pixel 4,0: got 0500 want 4402
+  REPORT: BitBlt ROP 008800c6: confirming with a synced re-read
+  REPORT: BitBlt ROP 008800c6: 479470 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 BitBlt ROP 008800c6: 479470 mismatching pixel(s)
+  ERROR: 800x600x16 BitBlt ROP 008800c6: pixel 0,0: got 0500 want 0c0a
+  ERROR: 800x600x16 BitBlt ROP 008800c6: pixel 1,0: got 0300 want 2300
+  ERROR: 800x600x16 BitBlt ROP 008800c6: pixel 2,0: got 4100 want 404a
+  ERROR: 800x600x16 BitBlt ROP 008800c6: pixel 3,0: got 0300 want 0b48
+  ERROR: 800x600x16 BitBlt ROP 008800c6: pixel 4,0: got 0500 want 4402
+  REPORT: 800x600x16 BitBlt ROP 00ee0086: 479727 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 BitBlt ROP 00ee0086: pixel 0,0: got 0f1b want ce5b
+  REPORT: 800x600x16 BitBlt ROP 00ee0086: pixel 1,0: got 2b35 want ab7f
+  REPORT: 800x600x16 BitBlt ROP 00ee0086: pixel 2,0: got 434f want ce4f
+  REPORT: 800x600x16 BitBlt ROP 00ee0086: pixel 3,0: got 5f69 want ff6b
+  REPORT: 800x600x16 BitBlt ROP 00ee0086: pixel 4,0: got 7783 want fecb
+  REPORT: BitBlt ROP 00ee0086: confirming with a synced re-read
+  REPORT: BitBlt ROP 00ee0086: 479727 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 BitBlt ROP 00ee0086: 479727 mismatching pixel(s)
+  ERROR: 800x600x16 BitBlt ROP 00ee0086: pixel 0,0: got 0f1b want ce5b
+  ERROR: 800x600x16 BitBlt ROP 00ee0086: pixel 1,0: got 2b35 want ab7f
+  ERROR: 800x600x16 BitBlt ROP 00ee0086: pixel 2,0: got 434f want ce4f
+  ERROR: 800x600x16 BitBlt ROP 00ee0086: pixel 3,0: got 5f69 want ff6b
+  ERROR: 800x600x16 BitBlt ROP 00ee0086: pixel 4,0: got 7783 want fecb
+  REPORT: 800x600x16 BitBlt ROP 005a0049: 480000 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 BitBlt ROP 005a0049: pixel 0,0: got f0e4 want 33b5
+  REPORT: 800x600x16 BitBlt ROP 005a0049: pixel 1,0: got d4ca want 54b5
+  REPORT: 800x600x16 BitBlt ROP 005a0049: pixel 2,0: got bcb0 want 33b5
+  REPORT: 800x600x16 BitBlt ROP 005a0049: pixel 3,0: got a096 want 54b5
+  REPORT: 800x600x16 BitBlt ROP 005a0049: pixel 4,0: got 887c want 33b5
+  REPORT: BitBlt ROP 005a0049: confirming with a synced re-read
+  REPORT: BitBlt ROP 005a0049: 480000 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 BitBlt ROP 005a0049: 480000 mismatching pixel(s)
+  ERROR: 800x600x16 BitBlt ROP 005a0049: pixel 0,0: got f0e4 want 33b5
+  ERROR: 800x600x16 BitBlt ROP 005a0049: pixel 1,0: got d4ca want 54b5
+  ERROR: 800x600x16 BitBlt ROP 005a0049: pixel 2,0: got bcb0 want 33b5
+  ERROR: 800x600x16 BitBlt ROP 005a0049: pixel 3,0: got a096 want 54b5
+  ERROR: 800x600x16 BitBlt ROP 005a0049: pixel 4,0: got 887c want 33b5
+  REPORT: 800x600x16 BitBlt ROP 00550009: 480000 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 BitBlt ROP 00550009: pixel 0,0: got 0f1b want 33b5
+  REPORT: 800x600x16 BitBlt ROP 00550009: pixel 1,0: got 2b35 want 54b5
+  REPORT: 800x600x16 BitBlt ROP 00550009: pixel 2,0: got 434f want 33b5
+  REPORT: 800x600x16 BitBlt ROP 00550009: pixel 3,0: got 5f69 want 54b5
+  REPORT: 800x600x16 BitBlt ROP 00550009: pixel 4,0: got 7783 want 33b5
+  REPORT: BitBlt ROP 00550009: confirming with a synced re-read
+  REPORT: BitBlt ROP 00550009: 480000 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 BitBlt ROP 00550009: 480000 mismatching pixel(s)
+  ERROR: 800x600x16 BitBlt ROP 00550009: pixel 0,0: got 0f1b want 33b5
+  ERROR: 800x600x16 BitBlt ROP 00550009: pixel 1,0: got 2b35 want 54b5
+  ERROR: 800x600x16 BitBlt ROP 00550009: pixel 2,0: got 434f want 33b5
+  ERROR: 800x600x16 BitBlt ROP 00550009: pixel 3,0: got 5f69 want 54b5
+  ERROR: 800x600x16 BitBlt ROP 00550009: pixel 4,0: got 7783 want 33b5
+  REPORT: 800x600x16 BitBlt ROP 00000042: 414464 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 BitBlt ROP 00000042: pixel 256,0: got 0310 want cc4a
+  REPORT: 800x600x16 BitBlt ROP 00000042: pixel 257,0: got 1d2a want ab4a
+  REPORT: 800x600x16 BitBlt ROP 00000042: pixel 258,0: got 3744 want cc4a
+  REPORT: 800x600x16 BitBlt ROP 00000042: pixel 259,0: got 515e want ab4a
+  REPORT: 800x600x16 BitBlt ROP 00000042: pixel 260,0: got 6b78 want cc4a
+  REPORT: BitBlt ROP 00000042: confirming with a synced re-read
+  REPORT: BitBlt ROP 00000042: 414464 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 BitBlt ROP 00000042: 414464 mismatching pixel(s)
+  ERROR: 800x600x16 BitBlt ROP 00000042: pixel 256,0: got 0310 want cc4a
+  ERROR: 800x600x16 BitBlt ROP 00000042: pixel 257,0: got 1d2a want ab4a
+  ERROR: 800x600x16 BitBlt ROP 00000042: pixel 258,0: got 3744 want cc4a
+  ERROR: 800x600x16 BitBlt ROP 00000042: pixel 259,0: got 515e want ab4a
+  ERROR: 800x600x16 BitBlt ROP 00000042: pixel 260,0: got 6b78 want cc4a
+  REPORT: 800x600x16 BitBlt ROP 00ff0062: 414464 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 BitBlt ROP 00ff0062: pixel 256,0: got 0310 want cc4a
+  REPORT: 800x600x16 BitBlt ROP 00ff0062: pixel 257,0: got 1d2a want ab4a
+  REPORT: 800x600x16 BitBlt ROP 00ff0062: pixel 258,0: got 3744 want cc4a
+  REPORT: 800x600x16 BitBlt ROP 00ff0062: pixel 259,0: got 515e want ab4a
+  REPORT: 800x600x16 BitBlt ROP 00ff0062: pixel 260,0: got 6b78 want cc4a
+  REPORT: BitBlt ROP 00ff0062: confirming with a synced re-read
+  REPORT: BitBlt ROP 00ff0062: 414464 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 BitBlt ROP 00ff0062: 414464 mismatching pixel(s)
+  ERROR: 800x600x16 BitBlt ROP 00ff0062: pixel 256,0: got 0310 want cc4a
+  ERROR: 800x600x16 BitBlt ROP 00ff0062: pixel 257,0: got 1d2a want ab4a
+  ERROR: 800x600x16 BitBlt ROP 00ff0062: pixel 258,0: got 3744 want cc4a
+  ERROR: 800x600x16 BitBlt ROP 00ff0062: pixel 259,0: got 515e want ab4a
+  ERROR: 800x600x16 BitBlt ROP 00ff0062: pixel 260,0: got 6b78 want cc4a
+  PIXELS: SetPixel/GetPixel exact match
+  PIXELS: horizontal and vertical lines: match (report-only test)
+  REPORT: 800x600x16 lines in eight octants: 80 mismatching pixel(s) (not counted)
+  REPORT: 800x600x16 lines in eight octants: pixel 127,131: got 0000 want ffff
+  REPORT: 800x600x16 lines in eight octants: pixel 129,131: got ffff want 0000
+  REPORT: 800x600x16 lines in eight octants: pixel 125,132: got 0000 want ffff
+  REPORT: 800x600x16 lines in eight octants: pixel 127,132: got ffff want 0000
+  REPORT: 800x600x16 lines in eight octants: pixel 123,133: got 0000 want ffff
+  REPORT: 800x600x16 Rectangle: 15984 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 Rectangle: pixel 71,71: got 0000 want 830d
+  REPORT: 800x600x16 Rectangle: pixel 72,71: got 0000 want 830d
+  REPORT: 800x600x16 Rectangle: pixel 73,71: got 0000 want 830d
+  REPORT: 800x600x16 Rectangle: pixel 74,71: got 0000 want 830d
+  REPORT: 800x600x16 Rectangle: pixel 75,71: got 0000 want 830d
+  REPORT: Rectangle: confirming with a synced re-read
+  REPORT: Rectangle: 15984 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 Rectangle: 15984 mismatching pixel(s)
+  ERROR: 800x600x16 Rectangle: pixel 71,71: got 0000 want 830d
+  ERROR: 800x600x16 Rectangle: pixel 72,71: got 0000 want 830d
+  ERROR: 800x600x16 Rectangle: pixel 73,71: got 0000 want 830d
+  ERROR: 800x600x16 Rectangle: pixel 74,71: got 0000 want 830d
+  ERROR: 800x600x16 Rectangle: pixel 75,71: got 0000 want 830d
+  REPORT: 800x600x16 Ellipse: 28736 mismatching pixel(s) (not counted)
+  REPORT: 800x600x16 Ellipse: pixel 71,71: got 0000 want 830d
+  REPORT: 800x600x16 Ellipse: pixel 72,71: got 0000 want 830d
+  REPORT: 800x600x16 Ellipse: pixel 73,71: got 0000 want 830d
+  REPORT: 800x600x16 Ellipse: pixel 74,71: got 0000 want 830d
+  REPORT: 800x600x16 Ellipse: pixel 75,71: got 0000 want 830d
+  REPORT: 800x600x16 TextOut: 28736 mismatching pixel(s) (not counted)
+  REPORT: 800x600x16 TextOut: pixel 71,71: got 0000 want 830d
+  REPORT: 800x600x16 TextOut: pixel 72,71: got 0000 want 830d
+  REPORT: 800x600x16 TextOut: pixel 73,71: got 0000 want 830d
+  REPORT: 800x600x16 TextOut: pixel 74,71: got 0000 want 830d
+  REPORT: 800x600x16 TextOut: pixel 75,71: got 0000 want 830d
+  REPORT: 800x600x16 ExtTextOut: 28736 mismatching pixel(s) (not counted)
+  REPORT: 800x600x16 ExtTextOut: pixel 71,71: got 0000 want 830d
+  REPORT: 800x600x16 ExtTextOut: pixel 72,71: got 0000 want 830d
+  REPORT: 800x600x16 ExtTextOut: pixel 73,71: got 0000 want 830d
+  REPORT: 800x600x16 ExtTextOut: pixel 74,71: got 0000 want 830d
+  REPORT: 800x600x16 ExtTextOut: pixel 75,71: got 0000 want 830d
+  PIXELS: StretchBlt: exact match
+  PIXELS: SetDIBitsToDevice: exact match
+  PIXELS: StretchDIBits: exact match
+  PIXELS: GetDIBits pixels: exact match
+  SKIP: GDI palette animation: not an 8-bit mode
+
+GDI game workloads 800x600x16 (median of 3 for repeatable steps)
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  GDI   800x600x16   GG1                             20.470 ms       48.853 frames/s (median of 3, spread 0.4%; passes 20.470/20.403/20.484 ms)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  GDI   800x600x16   GG2                             17.292 ms       57.829 frames/s (median of 3, spread 0.7%; passes 17.292/17.290/17.416 ms)
+  REPORT: 800x600x16 GG3 last frame: 473828 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 GG3 last frame: pixel 1,0: got 0000 want ca11
+  REPORT: 800x600x16 GG3 last frame: pixel 2,0: got 0000 want cb11
+  REPORT: 800x600x16 GG3 last frame: pixel 3,0: got 0000 want ca11
+  REPORT: 800x600x16 GG3 last frame: pixel 4,0: got 0000 want cb19
+  REPORT: 800x600x16 GG3 last frame: pixel 5,0: got 0000 want ca11
+  REPORT: GG3 last frame: confirming with a synced re-read
+  REPORT: GG3 last frame: 473828 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 GG3 last frame: 473828 mismatching pixel(s)
+  ERROR: 800x600x16 GG3 last frame: pixel 1,0: got 0000 want ca11
+  ERROR: 800x600x16 GG3 last frame: pixel 2,0: got 0000 want cb11
+  ERROR: 800x600x16 GG3 last frame: pixel 3,0: got 0000 want ca11
+  ERROR: 800x600x16 GG3 last frame: pixel 4,0: got 0000 want cb19
+  ERROR: 800x600x16 GG3 last frame: pixel 5,0: got 0000 want ca11
+  REPORT: 800x600x16 GG3 last frame: 473828 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 GG3 last frame: pixel 1,0: got 0000 want ca11
+  REPORT: 800x600x16 GG3 last frame: pixel 2,0: got 0000 want cb11
+  REPORT: 800x600x16 GG3 last frame: pixel 3,0: got 0000 want ca11
+  REPORT: 800x600x16 GG3 last frame: pixel 4,0: got 0000 want cb19
+  REPORT: 800x600x16 GG3 last frame: pixel 5,0: got 0000 want ca11
+  REPORT: GG3 last frame: confirming with a synced re-read
+  REPORT: GG3 last frame: 473828 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 GG3 last frame: 473828 mismatching pixel(s)
+  ERROR: 800x600x16 GG3 last frame: pixel 1,0: got 0000 want ca11
+  ERROR: 800x600x16 GG3 last frame: pixel 2,0: got 0000 want cb11
+  ERROR: 800x600x16 GG3 last frame: pixel 3,0: got 0000 want ca11
+  ERROR: 800x600x16 GG3 last frame: pixel 4,0: got 0000 want cb19
+  ERROR: 800x600x16 GG3 last frame: pixel 5,0: got 0000 want ca11
+  REPORT: 800x600x16 GG3 last frame: 473828 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 GG3 last frame: pixel 1,0: got 0000 want ca11
+  REPORT: 800x600x16 GG3 last frame: pixel 2,0: got 0000 want cb11
+  REPORT: 800x600x16 GG3 last frame: pixel 3,0: got 0000 want ca11
+  REPORT: 800x600x16 GG3 last frame: pixel 4,0: got 0000 want cb19
+  REPORT: 800x600x16 GG3 last frame: pixel 5,0: got 0000 want ca11
+  REPORT: GG3 last frame: confirming with a synced re-read
+  REPORT: GG3 last frame: 473828 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 GG3 last frame: 473828 mismatching pixel(s)
+  ERROR: 800x600x16 GG3 last frame: pixel 1,0: got 0000 want ca11
+  ERROR: 800x600x16 GG3 last frame: pixel 2,0: got 0000 want cb11
+  ERROR: 800x600x16 GG3 last frame: pixel 3,0: got 0000 want ca11
+  ERROR: 800x600x16 GG3 last frame: pixel 4,0: got 0000 want cb19
+  ERROR: 800x600x16 GG3 last frame: pixel 5,0: got 0000 want ca11
+  GDI   800x600x16   GG3                             14.410 ms       69.395 frames/s (median of 3, spread 0.8%; passes 14.410*/14.511*/14.398* ms, * = failed pass excluded)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  GDI   800x600x16   GG5                              0.265 ms     3775.886 frames/s (median of 3, spread 1.3%; passes 0.265/0.266/0.262 ms)
+  SKIP: GG4: palette animation is 8-bit only
+  MODE SET: GDI 1024x768x8 refresh 0, 83.636 ms, result 0
+
+GDI function check 1024x768x8 (one call per step)
+  COLORRES     18 bits (6 per colour; 18 = a 6-bit DAC, meaningful in 8-bit modes)
+  palette      palette 256 entries, 20 reserved, NUMCOLORS 20, VREFRESH 0, BLTALIGNMENT 0
+  RASTERCAPS   BITBLT BITMAP64 GDI20_OUTPUT DI_BITMAP PALETTE DIBTODEV BIGFONT STRETCHBLT
+               STRETCHDIB OP_DX_OUTPUT DEVBITS other bits ffff0020
+  PIXELS: PatBlt solid fill: exact match
+  PIXELS: FillRect: exact match
+  PIXELS: BitBlt memory to screen: exact match
+  REPORT: 1024x768x8 BitBlt overlap down-right: 683977 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 1024x768x8 BitBlt overlap down-right: pixel 31,27: got 54 want 03
+  REPORT: 1024x768x8 BitBlt overlap down-right: pixel 32,27: got 62 want 10
+  REPORT: 1024x768x8 BitBlt overlap down-right: pixel 33,27: got 6f want 1d
+  REPORT: 1024x768x8 BitBlt overlap down-right: pixel 34,27: got 7c want 2a
+  REPORT: 1024x768x8 BitBlt overlap down-right: pixel 35,27: got 89 want 37
+  REPORT: BitBlt overlap down-right: confirming with a synced re-read
+  REPORT: BitBlt overlap down-right: 683977 mismatching pixel(s) confirmed on re-read
+  ERROR: 1024x768x8 BitBlt overlap down-right: 683977 mismatching pixel(s)
+  ERROR: 1024x768x8 BitBlt overlap down-right: pixel 31,27: got 54 want 03
+  ERROR: 1024x768x8 BitBlt overlap down-right: pixel 32,27: got 62 want 10
+  ERROR: 1024x768x8 BitBlt overlap down-right: pixel 33,27: got 6f want 1d
+  ERROR: 1024x768x8 BitBlt overlap down-right: pixel 34,27: got 7c want 2a
+  ERROR: 1024x768x8 BitBlt overlap down-right: pixel 35,27: got 89 want 37
+  REPORT: overlap probe: dest 31,27 screen 54 ref 03; source 0,0 screen 03 ref 03 (source agrees, blit changed the pixel)
+  REPORT: 1024x768x8 BitBlt overlap up-left: 46697 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 1024x768x8 BitBlt overlap up-left: pixel 962,27: got d6 want 4a
+  REPORT: 1024x768x8 BitBlt overlap up-left: pixel 963,27: got e3 want 57
+  REPORT: 1024x768x8 BitBlt overlap up-left: pixel 964,27: got f0 want 64
+  REPORT: 1024x768x8 BitBlt overlap up-left: pixel 965,27: got fd want 71
+  REPORT: 1024x768x8 BitBlt overlap up-left: pixel 966,27: got 0a want 7e
+  REPORT: BitBlt overlap up-left: confirming with a synced re-read
+  REPORT: BitBlt overlap up-left: 46697 mismatching pixel(s) confirmed on re-read
+  ERROR: 1024x768x8 BitBlt overlap up-left: 46697 mismatching pixel(s)
+  ERROR: 1024x768x8 BitBlt overlap up-left: pixel 962,27: got d6 want 4a
+  ERROR: 1024x768x8 BitBlt overlap up-left: pixel 963,27: got e3 want 57
+  ERROR: 1024x768x8 BitBlt overlap up-left: pixel 964,27: got f0 want 64
+  ERROR: 1024x768x8 BitBlt overlap up-left: pixel 965,27: got fd want 71
+  ERROR: 1024x768x8 BitBlt overlap up-left: pixel 966,27: got 0a want 7e
+  REPORT: overlap probe: dest 962,27 screen d6 ref 4a; source 993,54 screen a4 ref a4 (source agrees, blit changed the pixel)
+  REPORT: 1024x768x8 BitBlt screen to memory pixels: 46697 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 1024x768x8 BitBlt screen to memory pixels: pixel 962,27: got d6 want 4a
+  REPORT: 1024x768x8 BitBlt screen to memory pixels: pixel 963,27: got e3 want 57
+  REPORT: 1024x768x8 BitBlt screen to memory pixels: pixel 964,27: got f0 want 64
+  REPORT: 1024x768x8 BitBlt screen to memory pixels: pixel 965,27: got fd want 71
+  REPORT: 1024x768x8 BitBlt screen to memory pixels: pixel 966,27: got 0a want 7e
+  REPORT: BitBlt screen to memory pixels: confirming with a synced re-read
+  REPORT: BitBlt screen to memory pixels: 46697 mismatching pixel(s) confirmed on re-read
+  ERROR: 1024x768x8 BitBlt screen to memory pixels: 46697 mismatching pixel(s)
+  ERROR: 1024x768x8 BitBlt screen to memory pixels: pixel 962,27: got d6 want 4a
+  ERROR: 1024x768x8 BitBlt screen to memory pixels: pixel 963,27: got e3 want 57
+  ERROR: 1024x768x8 BitBlt screen to memory pixels: pixel 964,27: got f0 want 64
+  ERROR: 1024x768x8 BitBlt screen to memory pixels: pixel 965,27: got fd want 71
+  ERROR: 1024x768x8 BitBlt screen to memory pixels: pixel 966,27: got 0a want 7e
+  PIXELS: BitBlt ROP 00cc0020: exact match
+  PIXELS: BitBlt ROP 00660046: exact match
+  PIXELS: BitBlt ROP 008800c6: exact match
+  PIXELS: BitBlt ROP 00ee0086: exact match
+  PIXELS: BitBlt ROP 005a0049: exact match
+  PIXELS: BitBlt ROP 00550009: exact match
+  PIXELS: BitBlt ROP 00000042: exact match
+  PIXELS: BitBlt ROP 00ff0062: exact match
+  PIXELS: SetPixel/GetPixel exact match
+  PIXELS: horizontal and vertical lines: match (report-only test)
+  REPORT: 1024x768x8 lines in eight octants: 80 mismatching pixel(s) (not counted)
+  REPORT: 1024x768x8 lines in eight octants: pixel 127,131: got 00 want c9
+  REPORT: 1024x768x8 lines in eight octants: pixel 129,131: got c9 want 00
+  REPORT: 1024x768x8 lines in eight octants: pixel 125,132: got 00 want c9
+  REPORT: 1024x768x8 lines in eight octants: pixel 127,132: got c9 want 00
+  REPORT: 1024x768x8 lines in eight octants: pixel 123,133: got 00 want c9
+  PIXELS: Rectangle: exact match
+  REPORT: 1024x768x8 Ellipse: 120 mismatching pixel(s) (not counted)
+  REPORT: 1024x768x8 Ellipse: pixel 284,74: got 2d want 00
+  REPORT: 1024x768x8 Ellipse: pixel 345,74: got 2d want 00
+  REPORT: 1024x768x8 Ellipse: pixel 284,75: got 2c want 2d
+  REPORT: 1024x768x8 Ellipse: pixel 345,75: got 2c want 2d
+  REPORT: 1024x768x8 Ellipse: pixel 274,78: got 2d want 00
+  REPORT: 1024x768x8 TextOut: 120 mismatching pixel(s) (not counted)
+  REPORT: 1024x768x8 TextOut: pixel 284,74: got 2d want 00
+  REPORT: 1024x768x8 TextOut: pixel 345,74: got 2d want 00
+  REPORT: 1024x768x8 TextOut: pixel 284,75: got 2c want 2d
+  REPORT: 1024x768x8 TextOut: pixel 345,75: got 2c want 2d
+  REPORT: 1024x768x8 TextOut: pixel 274,78: got 2d want 00
+  REPORT: 1024x768x8 ExtTextOut: 120 mismatching pixel(s) (not counted)
+  REPORT: 1024x768x8 ExtTextOut: pixel 284,74: got 2d want 00
+  REPORT: 1024x768x8 ExtTextOut: pixel 345,74: got 2d want 00
+  REPORT: 1024x768x8 ExtTextOut: pixel 284,75: got 2c want 2d
+  REPORT: 1024x768x8 ExtTextOut: pixel 345,75: got 2c want 2d
+  REPORT: 1024x768x8 ExtTextOut: pixel 274,78: got 2d want 00
+  PIXELS: StretchBlt: exact match
+  PIXELS: SetDIBitsToDevice: exact match
+  PIXELS: StretchDIBits: exact match
+  PIXELS: GetDIBits pixels: exact match
+
+GDI game workloads 1024x768x8 (median of 3 for repeatable steps)
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  GDI   1024x768x8   GG1                             17.089 ms       58.518 frames/s (median of 3, spread 0.5%; passes 17.143/17.089/17.057 ms)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  GDI   1024x768x8   GG2                             13.683 ms       73.085 frames/s (median of 3, spread 1.5%; passes 13.683/13.665/13.878 ms)
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  GDI   1024x768x8   GG3                              8.769 ms      114.038 frames/s (median of 3, spread 2.0%; passes 8.871/8.769/8.694 ms)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  GDI   1024x768x8   GG5                              0.232 ms     4307.509 frames/s (median of 3, spread 2.2%; passes 0.235/0.230/0.232 ms)
+  GG4: SetSystemPaletteUse previous mode 2
+  REPORT: GG4 DAC pixels are report-only; no port reads in this build
+  GDI   1024x768x8   GG4                              0.719 ms     1390.653 frames/s (single sample, spread n/a)
+  MODE SET: GDI 640x480x8 refresh 0, 210.613 ms, result 0
+  DG7 back buffer                    video memory
+  REPORT: 640x480x8 DG7 last frame: 307072 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 640x480x8 DG7 last frame: pixel 0,0: got 00 want 77
+  REPORT: 640x480x8 DG7 last frame: pixel 1,0: got 00 want 77
+  REPORT: 640x480x8 DG7 last frame: pixel 2,0: got 00 want 77
+  REPORT: 640x480x8 DG7 last frame: pixel 3,0: got 00 want 77
+  REPORT: 640x480x8 DG7 last frame: pixel 4,0: got 00 want 77
+  REPORT: DG7 last frame: confirming with a re-read
+  REPORT: DG7 last frame: 307072 mismatching pixel(s) confirmed on re-read
+  ERROR: 640x480x8 DG7 last frame: 307072 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 640x480x8 DG7 last frame: pixel 0,0: got 00 want 77
+  ERROR: 640x480x8 DG7 last frame: pixel 1,0: got 00 want 77
+  ERROR: 640x480x8 DG7 last frame: pixel 2,0: got 00 want 77
+  ERROR: 640x480x8 DG7 last frame: pixel 3,0: got 00 want 77
+  ERROR: 640x480x8 DG7 last frame: pixel 4,0: got 00 want 77
+  MODE SET: GDI 640x480x8 refresh 0, 1.532 ms, result 0
+  DG7 back buffer                    video memory
+  REPORT: 640x480x8 DG7 last frame: 307072 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 640x480x8 DG7 last frame: pixel 0,0: got 00 want 77
+  REPORT: 640x480x8 DG7 last frame: pixel 1,0: got 00 want 77
+  REPORT: 640x480x8 DG7 last frame: pixel 2,0: got 00 want 77
+  REPORT: 640x480x8 DG7 last frame: pixel 3,0: got 00 want 77
+  REPORT: 640x480x8 DG7 last frame: pixel 4,0: got 00 want 77
+  REPORT: DG7 last frame: confirming with a re-read
+  REPORT: DG7 last frame: 307072 mismatching pixel(s) confirmed on re-read
+  ERROR: 640x480x8 DG7 last frame: 307072 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 640x480x8 DG7 last frame: pixel 0,0: got 00 want 77
+  ERROR: 640x480x8 DG7 last frame: pixel 1,0: got 00 want 77
+  ERROR: 640x480x8 DG7 last frame: pixel 2,0: got 00 want 77
+  ERROR: 640x480x8 DG7 last frame: pixel 3,0: got 00 want 77
+  ERROR: 640x480x8 DG7 last frame: pixel 4,0: got 00 want 77
+  MODE SET: GDI 640x480x8 refresh 0, 1.427 ms, result 0
+  DG7 back buffer                    video memory
+  REPORT: 640x480x8 DG7 last frame: 307072 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 640x480x8 DG7 last frame: pixel 0,0: got 00 want 77
+  REPORT: 640x480x8 DG7 last frame: pixel 1,0: got 00 want 77
+  REPORT: 640x480x8 DG7 last frame: pixel 2,0: got 00 want 77
+  REPORT: 640x480x8 DG7 last frame: pixel 3,0: got 00 want 77
+  REPORT: 640x480x8 DG7 last frame: pixel 4,0: got 00 want 77
+  REPORT: DG7 last frame: confirming with a re-read
+  REPORT: DG7 last frame: 307072 mismatching pixel(s) confirmed on re-read
+  ERROR: 640x480x8 DG7 last frame: 307072 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 640x480x8 DG7 last frame: pixel 0,0: got 00 want 77
+  ERROR: 640x480x8 DG7 last frame: pixel 1,0: got 00 want 77
+  ERROR: 640x480x8 DG7 last frame: pixel 2,0: got 00 want 77
+  ERROR: 640x480x8 DG7 last frame: pixel 3,0: got 00 want 77
+  ERROR: 640x480x8 DG7 last frame: pixel 4,0: got 00 want 77
+  DD    640x480x8    DG7                              4.408 ms      226.883 frames/s (median of 3, spread 43.1%; passes 7.721*/4.408*/4.398* ms, * = failed pass excluded)
+  MODE SET: GDI 800x600x8 refresh 0, 149.001 ms, result 0
+  DG7 back buffer                    video memory
+  REPORT: 800x600x8 DG7 last frame: 477632 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x8 DG7 last frame: pixel 0,0: got 00 want 77
+  REPORT: 800x600x8 DG7 last frame: pixel 1,0: got 00 want 77
+  REPORT: 800x600x8 DG7 last frame: pixel 2,0: got 00 want 77
+  REPORT: 800x600x8 DG7 last frame: pixel 3,0: got 00 want 77
+  REPORT: 800x600x8 DG7 last frame: pixel 4,0: got 00 want 77
+  REPORT: DG7 last frame: confirming with a re-read
+  REPORT: DG7 last frame: 477632 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x8 DG7 last frame: 477632 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 800x600x8 DG7 last frame: pixel 0,0: got 00 want 77
+  ERROR: 800x600x8 DG7 last frame: pixel 1,0: got 00 want 77
+  ERROR: 800x600x8 DG7 last frame: pixel 2,0: got 00 want 77
+  ERROR: 800x600x8 DG7 last frame: pixel 3,0: got 00 want 77
+  ERROR: 800x600x8 DG7 last frame: pixel 4,0: got 00 want 77
+  MODE SET: GDI 800x600x8 refresh 0, 1.624 ms, result 0
+  DG7 back buffer                    video memory
+  REPORT: 800x600x8 DG7 last frame: 477632 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x8 DG7 last frame: pixel 0,0: got 00 want 77
+  REPORT: 800x600x8 DG7 last frame: pixel 1,0: got 00 want 77
+  REPORT: 800x600x8 DG7 last frame: pixel 2,0: got 00 want 77
+  REPORT: 800x600x8 DG7 last frame: pixel 3,0: got 00 want 77
+  REPORT: 800x600x8 DG7 last frame: pixel 4,0: got 00 want 77
+  REPORT: DG7 last frame: confirming with a re-read
+  REPORT: DG7 last frame: 477632 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x8 DG7 last frame: 477632 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 800x600x8 DG7 last frame: pixel 0,0: got 00 want 77
+  ERROR: 800x600x8 DG7 last frame: pixel 1,0: got 00 want 77
+  ERROR: 800x600x8 DG7 last frame: pixel 2,0: got 00 want 77
+  ERROR: 800x600x8 DG7 last frame: pixel 3,0: got 00 want 77
+  ERROR: 800x600x8 DG7 last frame: pixel 4,0: got 00 want 77
+  MODE SET: GDI 800x600x8 refresh 0, 1.587 ms, result 0
+  DG7 back buffer                    video memory
+  REPORT: 800x600x8 DG7 last frame: 477632 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x8 DG7 last frame: pixel 0,0: got 00 want 77
+  REPORT: 800x600x8 DG7 last frame: pixel 1,0: got 00 want 77
+  REPORT: 800x600x8 DG7 last frame: pixel 2,0: got 00 want 77
+  REPORT: 800x600x8 DG7 last frame: pixel 3,0: got 00 want 77
+  REPORT: 800x600x8 DG7 last frame: pixel 4,0: got 00 want 77
+  REPORT: DG7 last frame: confirming with a re-read
+  REPORT: DG7 last frame: 477632 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x8 DG7 last frame: 477632 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 800x600x8 DG7 last frame: pixel 0,0: got 00 want 77
+  ERROR: 800x600x8 DG7 last frame: pixel 1,0: got 00 want 77
+  ERROR: 800x600x8 DG7 last frame: pixel 2,0: got 00 want 77
+  ERROR: 800x600x8 DG7 last frame: pixel 3,0: got 00 want 77
+  ERROR: 800x600x8 DG7 last frame: pixel 4,0: got 00 want 77
+  DD    800x600x8    DG7                              6.386 ms      156.585 frames/s (median of 3, spread 6.6%; passes 6.822*/6.370*/6.386* ms, * = failed pass excluded)
+  MODE SET: GDI 800x600x16 refresh 0, 197.527 ms, result 0
+  DG7 back buffer                    video memory
+  REPORT: 800x600x16 DG7 last frame: 480000 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 DG7 last frame: pixel 0,0: got 0000 want 2873
+  REPORT: 800x600x16 DG7 last frame: pixel 1,0: got 0000 want 687b
+  REPORT: 800x600x16 DG7 last frame: pixel 2,0: got 0000 want 887b
+  REPORT: 800x600x16 DG7 last frame: pixel 3,0: got 0000 want c883
+  REPORT: 800x600x16 DG7 last frame: pixel 4,0: got 0000 want 0884
+  REPORT: DG7 last frame: confirming with a re-read
+  REPORT: DG7 last frame: 480000 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 DG7 last frame: 480000 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 800x600x16 DG7 last frame: pixel 0,0: got 0000 want 2873
+  ERROR: 800x600x16 DG7 last frame: pixel 1,0: got 0000 want 687b
+  ERROR: 800x600x16 DG7 last frame: pixel 2,0: got 0000 want 887b
+  ERROR: 800x600x16 DG7 last frame: pixel 3,0: got 0000 want c883
+  ERROR: 800x600x16 DG7 last frame: pixel 4,0: got 0000 want 0884
+  MODE SET: GDI 800x600x16 refresh 0, 1.560 ms, result 0
+  DG7 back buffer                    video memory
+  REPORT: 800x600x16 DG7 last frame: 480000 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 DG7 last frame: pixel 0,0: got 0000 want 2873
+  REPORT: 800x600x16 DG7 last frame: pixel 1,0: got 0000 want 687b
+  REPORT: 800x600x16 DG7 last frame: pixel 2,0: got 0000 want 887b
+  REPORT: 800x600x16 DG7 last frame: pixel 3,0: got 0000 want c883
+  REPORT: 800x600x16 DG7 last frame: pixel 4,0: got 0000 want 0884
+  REPORT: DG7 last frame: confirming with a re-read
+  REPORT: DG7 last frame: 480000 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 DG7 last frame: 480000 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 800x600x16 DG7 last frame: pixel 0,0: got 0000 want 2873
+  ERROR: 800x600x16 DG7 last frame: pixel 1,0: got 0000 want 687b
+  ERROR: 800x600x16 DG7 last frame: pixel 2,0: got 0000 want 887b
+  ERROR: 800x600x16 DG7 last frame: pixel 3,0: got 0000 want c883
+  ERROR: 800x600x16 DG7 last frame: pixel 4,0: got 0000 want 0884
+  MODE SET: GDI 800x600x16 refresh 0, 1.654 ms, result 0
+  DG7 back buffer                    video memory
+  REPORT: 800x600x16 DG7 last frame: 480000 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 DG7 last frame: pixel 0,0: got 0000 want 2873
+  REPORT: 800x600x16 DG7 last frame: pixel 1,0: got 0000 want 687b
+  REPORT: 800x600x16 DG7 last frame: pixel 2,0: got 0000 want 887b
+  REPORT: 800x600x16 DG7 last frame: pixel 3,0: got 0000 want c883
+  REPORT: 800x600x16 DG7 last frame: pixel 4,0: got 0000 want 0884
+  REPORT: DG7 last frame: confirming with a re-read
+  REPORT: DG7 last frame: 480000 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 DG7 last frame: 480000 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 800x600x16 DG7 last frame: pixel 0,0: got 0000 want 2873
+  ERROR: 800x600x16 DG7 last frame: pixel 1,0: got 0000 want 687b
+  ERROR: 800x600x16 DG7 last frame: pixel 2,0: got 0000 want 887b
+  ERROR: 800x600x16 DG7 last frame: pixel 3,0: got 0000 want c883
+  ERROR: 800x600x16 DG7 last frame: pixel 4,0: got 0000 want 0884
+  DD    800x600x16   DG7                             15.030 ms       66.532 frames/s (median of 3, spread 0.8%; passes 15.030*/15.028*/15.150* ms, * = failed pass excluded)
+  MODE SET: GDI 1024x768x8 refresh 0, 191.395 ms, result 0
+  DG7 back buffer                    video memory
+  REPORT: 1024x768x8 DG7 last frame: 780928 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 1024x768x8 DG7 last frame: pixel 0,0: got 00 want 77
+  REPORT: 1024x768x8 DG7 last frame: pixel 1,0: got 00 want 77
+  REPORT: 1024x768x8 DG7 last frame: pixel 2,0: got 00 want 77
+  REPORT: 1024x768x8 DG7 last frame: pixel 3,0: got 00 want 77
+  REPORT: 1024x768x8 DG7 last frame: pixel 4,0: got 00 want 77
+  REPORT: DG7 last frame: confirming with a re-read
+  REPORT: DG7 last frame: 780928 mismatching pixel(s) confirmed on re-read
+  ERROR: 1024x768x8 DG7 last frame: 780928 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 1024x768x8 DG7 last frame: pixel 0,0: got 00 want 77
+  ERROR: 1024x768x8 DG7 last frame: pixel 1,0: got 00 want 77
+  ERROR: 1024x768x8 DG7 last frame: pixel 2,0: got 00 want 77
+  ERROR: 1024x768x8 DG7 last frame: pixel 3,0: got 00 want 77
+  ERROR: 1024x768x8 DG7 last frame: pixel 4,0: got 00 want 77
+  MODE SET: GDI 1024x768x8 refresh 0, 1.663 ms, result 0
+  DG7 back buffer                    video memory
+  REPORT: 1024x768x8 DG7 last frame: 780928 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 1024x768x8 DG7 last frame: pixel 0,0: got 00 want 77
+  REPORT: 1024x768x8 DG7 last frame: pixel 1,0: got 00 want 77
+  REPORT: 1024x768x8 DG7 last frame: pixel 2,0: got 00 want 77
+  REPORT: 1024x768x8 DG7 last frame: pixel 3,0: got 00 want 77
+  REPORT: 1024x768x8 DG7 last frame: pixel 4,0: got 00 want 77
+  REPORT: DG7 last frame: confirming with a re-read
+  REPORT: DG7 last frame: 780928 mismatching pixel(s) confirmed on re-read
+  ERROR: 1024x768x8 DG7 last frame: 780928 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 1024x768x8 DG7 last frame: pixel 0,0: got 00 want 77
+  ERROR: 1024x768x8 DG7 last frame: pixel 1,0: got 00 want 77
+  ERROR: 1024x768x8 DG7 last frame: pixel 2,0: got 00 want 77
+  ERROR: 1024x768x8 DG7 last frame: pixel 3,0: got 00 want 77
+  ERROR: 1024x768x8 DG7 last frame: pixel 4,0: got 00 want 77
+  MODE SET: GDI 1024x768x8 refresh 0, 1.666 ms, result 0
+  DG7 back buffer                    video memory
+  REPORT: 1024x768x8 DG7 last frame: 780928 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 1024x768x8 DG7 last frame: pixel 0,0: got 00 want 77
+  REPORT: 1024x768x8 DG7 last frame: pixel 1,0: got 00 want 77
+  REPORT: 1024x768x8 DG7 last frame: pixel 2,0: got 00 want 77
+  REPORT: 1024x768x8 DG7 last frame: pixel 3,0: got 00 want 77
+  REPORT: 1024x768x8 DG7 last frame: pixel 4,0: got 00 want 77
+  REPORT: DG7 last frame: confirming with a re-read
+  REPORT: DG7 last frame: 780928 mismatching pixel(s) confirmed on re-read
+  ERROR: 1024x768x8 DG7 last frame: 780928 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 1024x768x8 DG7 last frame: pixel 0,0: got 00 want 77
+  ERROR: 1024x768x8 DG7 last frame: pixel 1,0: got 00 want 77
+  ERROR: 1024x768x8 DG7 last frame: pixel 2,0: got 00 want 77
+  ERROR: 1024x768x8 DG7 last frame: pixel 3,0: got 00 want 77
+  ERROR: 1024x768x8 DG7 last frame: pixel 4,0: got 00 want 77
+  DD    1024x768x8   DG7                             12.386 ms       80.735 frames/s (median of 3, spread 3.0%; passes 12.441*/12.386*/12.079* ms, * = failed pass excluded)
+ddraw.dll   4.06.3.518
+  ERROR: probed video memory 1532 KB differs from the ground truth 2 MB of the Hercules Terminator 64, 2 MB ([held]) (PCI 5333:8811:54, DeviceID PCI\VEN_5333&DEV_8811&SUBSYS_00000000&REV_54\BUS_00&DEV_09&FUNC_00)
+DirectDraw driver capabilities (HAL):
+  caps         BLT GDI OVERLAY OVERLAYCANTCLIP OVERLAYFOURCC OVERLAYSTRETCH COLORKEY ALPHA
+               BLTCOLORFILL
+  caps2        CERTIFIED VIDEOPORT AUTOFLIPOVERLAY CANBOBINTERLEAVED CANBOBNONINTERLEAVED
+               COPYFOURCC CANRENDERWINDOWED
+  colour keys  DESTOVERLAY DESTOVERLAYCLRSPACEYUV DESTOVERLAYONEACTIVE DESTOVERLAYYUV SRCBLT
+               SRCOVERLAY SRCOVERLAYCLRSPACEYUV SRCOVERLAYONEACTIVE SRCOVERLAYYUV
+  effects      OVERLAYSTRETCHX OVERLAYSTRETCHY
+  palette      none
+  surfaces     ALPHA FLIP OFFSCREENPLAIN OVERLAY PRIMARYSURFACE MODEX STANDARDVGAMODE
+  video memory total 1532 KB, free 1532 KB
+  alignment    source boundary 0 size 0, destination boundary 0 size 0, stride 0
+  overlays     1 visible at most, stretch 1000 to 9999 (1000 = 1x), 2 FourCC codes
+DirectDraw emulation (HEL): caps f4c08241, colour keys 00000200, effects 0003fce3
+  FourCC       YUY2 Y211
+DirectDraw display modes (24):
+   320x200  8 16 32 bits per pixel
+   320x240  8 16 32 bits per pixel
+   400x300  8 16 32 bits per pixel
+   512x384  8 16 32 bits per pixel
+   640x400  8 16 32 bits per pixel
+   640x480  8 16 32 bits per pixel
+   800x600  8 16 32 bits per pixel
+  1024x768  8 16 bits per pixel
+  1280x1024 8 bits per pixel
+Mode sweep collected 9 GDI and 24 DirectDraw entries
+
+DirectDraw mode 640x480x8
+  MODE SET: 640x480x8 225.324 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       640x480x8, pitch 640, masks R 000000 G 000000 B 000000, 8-bit palette
+  REFRESH: 3 interval(s), median 16.753 ms, 59.69 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1703 KB, free 1703 KB
+  REPORT: GetAvailableVidMem total 1744640 differs from GetCaps total 1568800; memory pools can differ (the exact ground-truth check runs on the GetCaps total at DirectDraw init)
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  REPORT: 640x480x8 BltFast video pixels: 65408 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 640x480x8 BltFast video pixels: pixel 17,19: got 09 want 00
+  REPORT: 640x480x8 BltFast video pixels: pixel 18,19: got 09 want 00
+  REPORT: 640x480x8 BltFast video pixels: pixel 19,19: got 09 want 00
+  REPORT: 640x480x8 BltFast video pixels: pixel 20,19: got 09 want 00
+  REPORT: 640x480x8 BltFast video pixels: pixel 21,19: got 09 want 00
+  REPORT: BltFast video pixels: confirming with a re-read
+  REPORT: BltFast video pixels: 65408 mismatching pixel(s) confirmed on re-read
+  ERROR: 640x480x8 BltFast video pixels: 65408 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 640x480x8 BltFast video pixels: pixel 17,19: got 09 want 00
+  ERROR: 640x480x8 BltFast video pixels: pixel 18,19: got 09 want 00
+  ERROR: 640x480x8 BltFast video pixels: pixel 19,19: got 09 want 00
+  ERROR: 640x480x8 BltFast video pixels: pixel 20,19: got 09 want 00
+  ERROR: 640x480x8 BltFast video pixels: pixel 21,19: got 09 want 00
+  PIXELS: BltFast colour-key pixels: exact match
+  REPORT: 640x480x8 Blt copy pixels: 65536 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 640x480x8 Blt copy pixels: pixel 17,19: got 03 want 00
+  REPORT: 640x480x8 Blt copy pixels: pixel 18,19: got 03 want 00
+  REPORT: 640x480x8 Blt copy pixels: pixel 19,19: got 03 want 00
+  REPORT: 640x480x8 Blt copy pixels: pixel 20,19: got 03 want 00
+  REPORT: 640x480x8 Blt copy pixels: pixel 21,19: got 03 want 00
+  REPORT: Blt copy pixels: confirming with a re-read
+  REPORT: Blt copy pixels: 65536 mismatching pixel(s) confirmed on re-read
+  ERROR: 640x480x8 Blt copy pixels: 65536 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 640x480x8 Blt copy pixels: pixel 17,19: got 03 want 00
+  ERROR: 640x480x8 Blt copy pixels: pixel 18,19: got 03 want 00
+  ERROR: 640x480x8 Blt copy pixels: pixel 19,19: got 03 want 00
+  ERROR: 640x480x8 Blt copy pixels: pixel 20,19: got 03 want 00
+  ERROR: 640x480x8 Blt copy pixels: pixel 21,19: got 03 want 00
+  PIXELS: Blt stretch 2x pixels: exact match
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  PIXELS: Flip frame pixels: exact match
+  PIXELS: YUY2 overlay packed frame exact match before Show
+  DD    640x480x8    YUY2 overlay                    16.047 ms       62.317 frames/s (single sample, spread n/a)
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  DD    640x480x8    DG1                              6.060 ms      165.009 frames/s (median of 3, spread 0.7%; passes 6.060/6.049/6.093 ms)
+  SKIP: DG2: driver caps lack DDCAPS_CANBLTSYSMEM
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  DD    640x480x8    DG3                              2.446 ms      408.903 frames/s (median of 3, spread 0.1%; passes 2.443/2.446/2.446 ms)
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  DD    640x480x8    DG4                             12.373 ms       80.822 frames/s (median of 3, spread 151.1%; passes 17.546/5.583/12.373 ms)
+  SKIP: DG6: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: 640x480x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  REPORT: 640x480x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  REPORT: 640x480x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  DD    640x480x8    DG8                              0.658 ms     1519.975 frames/s (median of 3, spread 5.7%; passes 0.627/0.658/0.663 ms)
+
+DirectDraw mode 800x600x8
+  MODE SET: 800x600x8 203.139 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       800x600x8, pitch 800, masks R 000000 G 000000 B 000000, 8-bit palette
+  REFRESH: 3 interval(s), median 16.536 ms, 60.48 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1532 KB, free 1532 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  REPORT: 800x600x8 BltFast video pixels: 65408 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x8 BltFast video pixels: pixel 17,19: got 09 want 00
+  REPORT: 800x600x8 BltFast video pixels: pixel 18,19: got 09 want 00
+  REPORT: 800x600x8 BltFast video pixels: pixel 19,19: got 09 want 00
+  REPORT: 800x600x8 BltFast video pixels: pixel 20,19: got 09 want 00
+  REPORT: 800x600x8 BltFast video pixels: pixel 21,19: got 09 want 00
+  REPORT: BltFast video pixels: confirming with a re-read
+  REPORT: BltFast video pixels: 65408 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x8 BltFast video pixels: 65408 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 800x600x8 BltFast video pixels: pixel 17,19: got 09 want 00
+  ERROR: 800x600x8 BltFast video pixels: pixel 18,19: got 09 want 00
+  ERROR: 800x600x8 BltFast video pixels: pixel 19,19: got 09 want 00
+  ERROR: 800x600x8 BltFast video pixels: pixel 20,19: got 09 want 00
+  ERROR: 800x600x8 BltFast video pixels: pixel 21,19: got 09 want 00
+  PIXELS: BltFast colour-key pixels: exact match
+  REPORT: 800x600x8 Blt copy pixels: 65536 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x8 Blt copy pixels: pixel 17,19: got 03 want 00
+  REPORT: 800x600x8 Blt copy pixels: pixel 18,19: got 03 want 00
+  REPORT: 800x600x8 Blt copy pixels: pixel 19,19: got 03 want 00
+  REPORT: 800x600x8 Blt copy pixels: pixel 20,19: got 03 want 00
+  REPORT: 800x600x8 Blt copy pixels: pixel 21,19: got 03 want 00
+  REPORT: Blt copy pixels: confirming with a re-read
+  REPORT: Blt copy pixels: 65536 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x8 Blt copy pixels: 65536 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 800x600x8 Blt copy pixels: pixel 17,19: got 03 want 00
+  ERROR: 800x600x8 Blt copy pixels: pixel 18,19: got 03 want 00
+  ERROR: 800x600x8 Blt copy pixels: pixel 19,19: got 03 want 00
+  ERROR: 800x600x8 Blt copy pixels: pixel 20,19: got 03 want 00
+  ERROR: 800x600x8 Blt copy pixels: pixel 21,19: got 03 want 00
+  PIXELS: Blt stretch 2x pixels: exact match
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  PIXELS: Flip frame pixels: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  DD    800x600x8    DG1                             10.017 ms       99.831 frames/s (median of 3, spread 0.7%; passes 10.077/10.017/10.009 ms)
+  SKIP: DG2: driver caps lack DDCAPS_CANBLTSYSMEM
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  DD    800x600x8    DG3                              3.412 ms      293.093 frames/s (median of 3, spread 1.6%; passes 3.413/3.358/3.412 ms)
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  DD    800x600x8    DG4                             11.867 ms       84.264 frames/s (median of 3, spread 234.9%; passes 12.834/3.625/11.867 ms)
+  SKIP: DG6: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: 800x600x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  REPORT: 800x600x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  REPORT: 800x600x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  DD    800x600x8    DG8                              0.723 ms     1382.596 frames/s (median of 3, spread 10.0%; passes 0.662/0.729/0.723 ms)
+
+DirectDraw mode 800x600x16
+  MODE SET: 800x600x16 202.084 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       800x600x16, pitch 1600, masks R 00f800 G 0007e0 B 00001f, 5-6-5
+  REFRESH: 3 interval(s), median 16.532 ms, 60.49 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1050 KB, free 1050 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  SKIP: video-memory offscreen surface unavailable
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast: no video-memory offscreen surface
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  DD    800x600x16   DG1                             20.159 ms       49.606 frames/s (median of 3, spread 1.5%; passes 20.159/20.111/20.419 ms)
+  SKIP: DG2: driver caps lack DDCAPS_CANBLTSYSMEM
+  SKIP: DG3: no video-memory sprite surface
+  SKIP: DG4: palette fade is 8-bit only
+  SKIP: DG6: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: 800x600x16 DG8 last frame (text report-only): 864 mismatching pixel(s) (not counted)
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 13,15: got ffff want 8df0
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 14,15: got ffff want cdf8
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 15,15: got ffff want 0d01
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 16,15: got ffff want 2d01
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 17,15: got ffff want 6d09
+  REPORT: 800x600x16 DG8 last frame (text report-only): 864 mismatching pixel(s) (not counted)
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 13,15: got ffff want 8df0
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 14,15: got ffff want cdf8
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 15,15: got ffff want 0d01
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 16,15: got ffff want 2d01
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 17,15: got ffff want 6d09
+  REPORT: 800x600x16 DG8 last frame (text report-only): 864 mismatching pixel(s) (not counted)
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 13,15: got ffff want 8df0
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 14,15: got ffff want cdf8
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 15,15: got ffff want 0d01
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 16,15: got ffff want 2d01
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 17,15: got ffff want 6d09
+  DD    800x600x16   DG8                              0.429 ms     2330.430 frames/s (median of 3, spread 5.1%; passes 0.446/0.423/0.429 ms)
+
+DirectDraw mode 1024x768x8
+  MODE SET: 1024x768x8 227.614 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       1024x768x8, pitch 1024, masks R 000000 G 000000 B 000000, 8-bit palette
+  REFRESH: 3 interval(s), median 16.619 ms, 60.17 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1231 KB, free 1231 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  REPORT: 1024x768x8 BltFast video pixels: 65408 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 1024x768x8 BltFast video pixels: pixel 17,19: got 09 want 00
+  REPORT: 1024x768x8 BltFast video pixels: pixel 18,19: got 09 want 00
+  REPORT: 1024x768x8 BltFast video pixels: pixel 19,19: got 09 want 00
+  REPORT: 1024x768x8 BltFast video pixels: pixel 20,19: got 09 want 00
+  REPORT: 1024x768x8 BltFast video pixels: pixel 21,19: got 09 want 00
+  REPORT: BltFast video pixels: confirming with a re-read
+  REPORT: BltFast video pixels: 65408 mismatching pixel(s) confirmed on re-read
+  ERROR: 1024x768x8 BltFast video pixels: 65408 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 1024x768x8 BltFast video pixels: pixel 17,19: got 09 want 00
+  ERROR: 1024x768x8 BltFast video pixels: pixel 18,19: got 09 want 00
+  ERROR: 1024x768x8 BltFast video pixels: pixel 19,19: got 09 want 00
+  ERROR: 1024x768x8 BltFast video pixels: pixel 20,19: got 09 want 00
+  ERROR: 1024x768x8 BltFast video pixels: pixel 21,19: got 09 want 00
+  PIXELS: BltFast colour-key pixels: exact match
+  REPORT: 1024x768x8 Blt copy pixels: 65536 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 1024x768x8 Blt copy pixels: pixel 17,19: got 03 want 00
+  REPORT: 1024x768x8 Blt copy pixels: pixel 18,19: got 03 want 00
+  REPORT: 1024x768x8 Blt copy pixels: pixel 19,19: got 03 want 00
+  REPORT: 1024x768x8 Blt copy pixels: pixel 20,19: got 03 want 00
+  REPORT: 1024x768x8 Blt copy pixels: pixel 21,19: got 03 want 00
+  REPORT: Blt copy pixels: confirming with a re-read
+  REPORT: Blt copy pixels: 65536 mismatching pixel(s) confirmed on re-read
+  ERROR: 1024x768x8 Blt copy pixels: 65536 mismatching pixel(s) (confirmed on re-read)
+  ERROR: 1024x768x8 Blt copy pixels: pixel 17,19: got 03 want 00
+  ERROR: 1024x768x8 Blt copy pixels: pixel 18,19: got 03 want 00
+  ERROR: 1024x768x8 Blt copy pixels: pixel 19,19: got 03 want 00
+  ERROR: 1024x768x8 Blt copy pixels: pixel 20,19: got 03 want 00
+  ERROR: 1024x768x8 Blt copy pixels: pixel 21,19: got 03 want 00
+  PIXELS: Blt stretch 2x pixels: exact match
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  PIXELS: Flip frame pixels: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  DD    1024x768x8   DG1                             16.396 ms       60.992 frames/s (median of 3, spread 3.4%; passes 16.396/15.977/16.526 ms)
+  SKIP: DG2: driver caps lack DDCAPS_CANBLTSYSMEM
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  DD    1024x768x8   DG3                              6.078 ms      164.531 frames/s (median of 3, spread 5.5%; passes 6.078/6.235/5.904 ms)
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  DD    1024x768x8   DG4                              4.872 ms      205.261 frames/s (median of 3, spread 66.7%; passes 4.872/4.535/11.965 ms)
+  SKIP: DG6: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: 1024x768x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  REPORT: 1024x768x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  REPORT: 1024x768x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  DD    1024x768x8   DG8                              0.738 ms     1355.886 frames/s (median of 3, spread 7.2%; passes 0.709/0.738/0.762 ms)
+  MODE SET: 320x200x8 128.807 ms
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  DD    320x200x8    DG1                              1.286 ms      777.316 frames/s (median of 3, spread 99.6%; passes 300.270/1.286/1.286 ms)
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  DD    320x200x8    DG3                              0.810 ms     1235.176 frames/s (median of 3, spread 2.5%; passes 0.828/0.810/0.807 ms)
+  SKIP: DG5 320x240x8 Mode X: driver did not enumerate 320x240x8 DDSCAPS_MODEX
+  MODE SET: 640x480x8 185.850 ms
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  DG9: one hide/show activation cycle, then desktop/test mode switch
+  DG9: surface loss seen; one Restore on the primary (including implicit back buffers)
+  PIXELS: DG9 frame after Restore: exact match
+  DD    640x480x8    DG9                              0.320 ms     3123.508 frames/s (single sample, spread n/a)
+  SWEEP: DirectDraw sweep 320x200x8 already covered by DG5
+
+DirectDraw mode sweep entry 2/24: 320x200x16
+
+DirectDraw mode 320x200x16
+  MODE SET: 320x200x16 123.504 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       320x200x16, pitch 1280, masks R 00f800 G 0007e0 B 00001f, 5-6-5
+  REFRESH: 3 interval(s), median 14.326 ms, 69.81 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1868 KB, free 1868 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast at 17,19: mode is smaller than 273x275
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 3/24: 320x200x32
+
+DirectDraw mode 320x200x32
+  MODE SET: 320x200x32 119.598 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       320x200x32, pitch 2560, masks R ff0000 G 00ff00 B 0000ff
+  REFRESH: 3 interval(s), median 14.327 ms, 69.80 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1722 KB, free 1722 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast at 17,19: mode is smaller than 273x275
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 4/24: 320x240x8
+
+DirectDraw mode 320x240x8
+  MODE SET: 320x240x8 125.615 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       320x240x8, pitch 640, masks R 000000 G 000000 B 000000, 8-bit palette
+  REFRESH: 3 interval(s), median 16.816 ms, 59.47 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1930 KB, free 1930 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast at 17,19: mode is smaller than 273x275
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 5/24: 320x240x16
+
+DirectDraw mode 320x240x16
+  MODE SET: 320x240x16 124.231 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       320x240x16, pitch 1280, masks R 00f800 G 0007e0 B 00001f, 5-6-5
+  REFRESH: 3 interval(s), median 16.817 ms, 59.46 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1845 KB, free 1845 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast at 17,19: mode is smaller than 273x275
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 6/24: 320x240x32
+
+DirectDraw mode 320x240x32
+  MODE SET: 320x240x32 118.644 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       320x240x32, pitch 2560, masks R ff0000 G 00ff00 B 0000ff
+  REFRESH: 3 interval(s), median 16.818 ms, 59.46 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1675 KB, free 1675 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast at 17,19: mode is smaller than 273x275
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 7/24: 400x300x8
+
+DirectDraw mode 400x300x8
+  MODE SET: 400x300x8 172.807 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       400x300x8, pitch 640, masks R 000000 G 000000 B 000000, 8-bit palette
+  REFRESH: 3 interval(s), median 16.582 ms, 60.31 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1887 KB, free 1887 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  SKIP: Blt stretch 2x 384x384: mode is smaller than the destination rectangle
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 8/24: 400x300x16
+
+DirectDraw mode 400x300x16
+  MODE SET: 400x300x16 120.046 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       400x300x16, pitch 1280, masks R 00f800 G 0007e0 B 00001f, 5-6-5
+  REFRESH: 3 interval(s), median 16.583 ms, 60.30 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1760 KB, free 1760 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  SKIP: Blt stretch 2x 384x384: mode is smaller than the destination rectangle
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 9/24: 400x300x32
+
+DirectDraw mode 400x300x32
+  MODE SET: 400x300x32 124.288 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       400x300x32, pitch 2560, masks R ff0000 G 00ff00 B 0000ff
+  REFRESH: 3 interval(s), median 16.582 ms, 60.31 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1506 KB, free 1506 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  SKIP: video-memory offscreen surface unavailable
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast: no video-memory offscreen surface
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+Run time: 199.9 s charged to the budget, 0.0 s owner visual time excluded
+Unstable readbacks (clean on re-read, not counted in ERRORS): 0
+
+Score (raw frames/s, no baseline geometric mean): GDI 353.89  DDRAW 266.52  ERRORS 35

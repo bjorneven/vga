@@ -1,0 +1,7 @@
+Date: 20 December 2026
+Card: Hercules Terminator 64 (86C765, PCI 5333:8811, revision 54h)
+Memory: 2 MB 1-cycle EDO
+BIOS: the clean ROM reinVGA-1.0.5-3966934e, 86c765_m50.vbi (32 KB at C0000h, CRC-32 46bbb03e; the 64 KB image SHA-256 84d580c837cba97a59e27a60363083aa8f1683d3d964fcf59236b83f3219287b)
+Monitor: not recorded
+PC: AMD K6-2 400 MHz, VIA MVP3, Windows 98 SE 4.10.2222 A, desktop 800x600x8
+Command: boot (cold or warm not recorded), Windows started, then WRENCH.EXE 0.7.0-d351a358a with no switches (GDI and DirectDraw, 3 passes); the log as WRENCH wrote it, with the driver and path lines held (decision WR-1)

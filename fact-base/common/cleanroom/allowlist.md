@@ -257,6 +257,17 @@ the unimplemented 4F04h); questions 3, 5, 7 and 9 cross. The later-milestone IDs
   memory and mode the same as after the matching 4F02h call); it SKIPs in the distribution until
   S3ALIAS.COM is built there. Awaiting its first leak review (`commit: unreviewed` in
   export-control.md).
+- **W9XBENCH** (src/w9xbench/: WRENCH.EXE's C source, resource script and
+  icon, the two build gates, the toolchain installer, its README, and the export lists of the import
+  gate, names only; not its to-do list, which stays behind by decision WR-3) - owner decision of 17
+  December 2026 that it crosses, so the clean side can measure GDI and DirectDraw speed under
+  Windows 98 and compare ROMs (issue #455); by WR-3 the clean side runs it on its own ROM only.
+  WRENCH.EXE reads the video
+  ROM at run time and logs its size, checksum, CRC-32 and sign-on; the source holds no ROM text. On
+  the same condition as VALIDATE: nothing in it may come from a reference or patched ROM or from a
+  vendor driver. Awaiting its first leak review (`commit: unreviewed` in
+  export-control.md); the generated Makefile builds it only once that review
+  clears a rule for it.
 
 ### The tool crossing copies (make cleanroom-export, #301)
 

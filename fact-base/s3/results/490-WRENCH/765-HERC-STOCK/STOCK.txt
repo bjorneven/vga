@@ -1,0 +1,411 @@
+WRENCH: the stock-ROM results that cross (decision WR-2, 20 December 2026)
+Card        Hercules Terminator 64 (86C765, PCI 5333:8811, revision 54h, 2 MB 1-cycle EDO), the board's own BIOS; PC AMD K6-2 400 MHz, VIA MVP3, Windows 98 SE 4.10.2222 A, desktop 800x600x8
+Written by the dirty side's tool; the stock-ROM logs themselves are held.
+
+Stock-ROM scores (raw frames/s, no baseline, geometric mean):
+  stock run 1: WRENCH.EXE 0.7.0-d351a358a; GDI on, DirectDraw on, visual off, baseline off, passes 3; GDI 323.40  DDRAW 249.84
+  stock run 2: WRENCHQ.EXE 0.7.5-d97c01ae1; GDI on, DirectDraw off, visual off, baseline off, passes 1; GDI 319.42  DDRAW 0.00
+
+Stock run 1: the median rate of each timed step (the performance baseline)
+  GDI  640x480x8    GG1                            174.799 frames/s
+  GDI  640x480x8    GG2                            179.858 frames/s
+  GDI  640x480x8    GG3                            120.353 frames/s
+  GDI  640x480x8    GG5                           4571.571 frames/s
+  GDI  640x480x8    GG4                           1358.975 frames/s
+  GDI  800x600x8    GG1                            113.571 frames/s
+  GDI  800x600x8    GG2                            119.569 frames/s
+  GDI  800x600x8    GG3                            120.341 frames/s
+  GDI  800x600x8    GG5                           4468.839 frames/s
+  GDI  800x600x8    GG4                           1398.804 frames/s
+  GDI  800x600x16   GG1                             46.823 frames/s
+  GDI  800x600x16   GG2                             57.323 frames/s
+  GDI  800x600x16   GG3                             67.305 frames/s
+  GDI  800x600x16   GG5                           3873.961 frames/s
+  GDI  1024x768x8   GG1                             57.041 frames/s
+  GDI  1024x768x8   GG2                             73.156 frames/s
+  GDI  1024x768x8   GG3                            115.072 frames/s
+  GDI  1024x768x8   GG5                           4354.672 frames/s
+  GDI  1024x768x8   GG4                           1377.806 frames/s
+  DD   640x480x8    DG7                            295.854 frames/s
+  DD   800x600x8    DG7                            181.859 frames/s
+  DD   800x600x16   DG7                             75.029 frames/s
+  DD   1024x768x8   DG7                            106.287 frames/s
+  DD   640x480x8    YUY2 overlay                    75.313 frames/s
+  DD   640x480x8    DG1                            170.845 frames/s
+  DD   640x480x8    DG3                            659.580 frames/s
+  DD   640x480x8    DG4                             82.056 frames/s
+  DD   640x480x8    DG8                           1487.756 frames/s
+  DD   800x600x8    DG1                            108.718 frames/s
+  DD   800x600x8    DG3                            499.030 frames/s
+  DD   800x600x8    DG4                            121.357 frames/s
+  DD   800x600x8    DG8                           1339.147 frames/s
+  DD   800x600x16   DG1                             50.800 frames/s
+  DD   800x600x16   DG8                           2177.336 frames/s
+  DD   1024x768x8   DG1                             62.938 frames/s
+  DD   1024x768x8   DG3                            274.863 frames/s
+  DD   1024x768x8   DG4                            111.847 frames/s
+  DD   1024x768x8   DG8                           1291.320 frames/s
+  DD   320x200x8    DG1                            740.186 frames/s
+  DD   320x200x8    DG3                           1535.624 frames/s
+  DD   640x480x8    DG9                          18078.485 frames/s
+  DD   640x480x8    primary Lock CPU write         164.531 ops/s
+  DD   640x480x8    primary Lock CPU read           18.355 ops/s
+  DD   640x480x8    D1 tile fill                   225.128 ops/s
+  DD   640x480x8    D2 stretch 64x64               176.245 ops/s
+  DD   640x480x8    D2 stretch 128x128              51.975 ops/s
+  DD   640x480x8    D2 stretch 256x256             569.265 ops/s
+  DD   640x480x8    D2 stretch 640x480              17.867 ops/s
+  DD   640x480x8    D3 vsync COLORFILL             138.710 ops/s
+  DD   640x480x8    D5 marker write               9249.457 ops/s
+  DD   640x480x8    Flip two back buffers          164.781 ops/s
+  DD   800x600x8    primary Lock CPU write         103.395 ops/s
+  DD   800x600x8    primary Lock CPU read           11.728 ops/s
+  DD   800x600x8    D1 tile fill                   143.515 ops/s
+  DD   800x600x8    D2 stretch 64x64               160.352 ops/s
+  DD   800x600x8    D2 stretch 128x128              49.491 ops/s
+  DD   800x600x8    D2 stretch 256x256             449.917 ops/s
+  DD   800x600x8    D2 stretch 800x600              17.041 ops/s
+  DD   800x600x8    D3 vsync COLORFILL             270.378 ops/s
+  DD   800x600x8    D5 marker write               8228.828 ops/s
+  DD   800x600x8    Flip two back buffers          102.798 ops/s
+  DD   800x600x16   primary Lock CPU write          47.632 ops/s
+  DD   800x600x16   primary Lock CPU read            5.796 ops/s
+  DD   800x600x16   D3 vsync COLORFILL             100.656 ops/s
+  DD   800x600x16   D5 marker write               2749.263 ops/s
+  DD   800x600x16   Flip two back buffers           13.984 ops/s
+  DD   1024x768x8   primary Lock CPU write          61.495 ops/s
+  DD   1024x768x8   primary Lock CPU read            6.906 ops/s
+  DD   1024x768x8   D1 tile fill                    83.445 ops/s
+  DD   1024x768x8   D2 stretch 64x64               129.426 ops/s
+  DD   1024x768x8   D2 stretch 128x128              45.899 ops/s
+  DD   1024x768x8   D2 stretch 256x256             273.728 ops/s
+  DD   1024x768x8   D2 stretch 1024x768             14.974 ops/s
+  DD   1024x768x8   D3 vsync COLORFILL             123.072 ops/s
+  DD   1024x768x8   D5 marker write               6313.122 ops/s
+  DD   1024x768x8   Flip two back buffers           27.825 ops/s
+  GDI  640x480x8    G1 mem->screen 1x1            3977.267 ops/s
+  GDI  640x480x8    G1 screen->screen 1x1        10466.491 ops/s
+  GDI  640x480x8    G1 mem->screen 2x2            4811.210 ops/s
+  GDI  640x480x8    G1 screen->screen 2x2        10286.034 ops/s
+  GDI  640x480x8    G1 mem->screen 4x4            8584.029 ops/s
+  GDI  640x480x8    G1 screen->screen 4x4        10286.034 ops/s
+  GDI  640x480x8    G1 mem->screen 8x8            8646.232 ops/s
+  GDI  640x480x8    G1 screen->screen 8x8        10198.120 ops/s
+  GDI  640x480x8    G1 mem->screen 16x16          8402.676 ops/s
+  GDI  640x480x8    G1 screen->screen 16x16      10198.120 ops/s
+  GDI  640x480x8    G1 mem->screen 32x32          7551.772 ops/s
+  GDI  640x480x8    G1 screen->screen 32x32      10111.695 ops/s
+  GDI  640x480x8    G1 mem->screen 64x64          5399.005 ops/s
+  GDI  640x480x8    G1 screen->screen 64x64       7504.277 ops/s
+  GDI  640x480x8    G1 mem->screen 128x128        2475.477 ops/s
+  GDI  640x480x8    G1 screen->screen 128x128     3351.629 ops/s
+  GDI  640x480x8    G1 mem->screen 256x256         742.489 ops/s
+  GDI  640x480x8    G1 screen->screen 256x256     1135.281 ops/s
+  GDI  640x480x8    G1 mem->screen 640x480         164.941 ops/s
+  GDI  640x480x8    G1 screen->screen 640x480      288.696 ops/s
+  GDI  640x480x8    G2 PatBlt 64x64              10749.369 ops/s
+  GDI  640x480x8    G2 BitBlt 64x64               5498.525 ops/s
+  GDI  640x480x8    G2 PatBlt 256x256             3637.744 ops/s
+  GDI  640x480x8    G2 BitBlt 256x256              757.575 ops/s
+  GDI  640x480x8    G2 PatBlt 640x480             1011.169 ops/s
+  GDI  640x480x8    G2 BitBlt 640x480              164.827 ops/s
+  GDI  640x480x8    G3 SetPixel new colour       12175.306 ops/s
+  GDI  640x480x8    G4 Rectangle new brush        6520.109 ops/s
+  GDI  640x480x8    G4 FillRect new brush         7320.123 ops/s
+  GDI  640x480x8    G5 filled ellipse             1915.217 ops/s
+  GDI  640x480x8    G6 random line new pen       12175.306 ops/s
+  GDI  640x480x8    G7 copy round trip             158.310 ops/s
+  GDI  640x480x8    8x8 pattern brush              959.148 ops/s
+  GDI  800x600x8    G1 mem->screen 1x1            4734.841 ops/s
+  GDI  800x600x8    G1 screen->screen 1x1         9108.244 ops/s
+  GDI  800x600x8    G1 mem->screen 2x2            7275.488 ops/s
+  GDI  800x600x8    G1 screen->screen 2x2         8646.232 ops/s
+  GDI  800x600x8    G1 mem->screen 4x4            7365.309 ops/s
+  GDI  800x600x8    G1 screen->screen 4x4         9249.457 ops/s
+  GDI  800x600x8    G1 mem->screen 8x8            7457.375 ops/s
+  GDI  800x600x8    G1 screen->screen 8x8         9249.457 ops/s
+  GDI  800x600x8    G1 mem->screen 16x16          6592.155 ops/s
+  GDI  800x600x8    G1 screen->screen 16x16       9321.719 ops/s
+  GDI  800x600x8    G1 mem->screen 32x32          6313.122 ops/s
+  GDI  800x600x8    G1 screen->screen 32x32       9108.244 ops/s
+  GDI  800x600x8    G1 mem->screen 64x64          4642.724 ops/s
+  GDI  800x600x8    G1 screen->screen 64x64       6896.994 ops/s
+  GDI  800x600x8    G1 mem->screen 128x128        2209.593 ops/s
+  GDI  800x600x8    G1 screen->screen 128x128     3173.351 ops/s
+  GDI  800x600x8    G1 mem->screen 256x256         714.479 ops/s
+  GDI  800x600x8    G1 screen->screen 256x256     1044.816 ops/s
+  GDI  800x600x8    G1 mem->screen 800x600         101.894 ops/s
+  GDI  800x600x8    G1 screen->screen 800x600      173.352 ops/s
+  GDI  800x600x8    G2 PatBlt 64x64               9321.719 ops/s
+  GDI  800x600x8    G2 BitBlt 64x64               4910.206 ops/s
+  GDI  800x600x8    G2 PatBlt 256x256             3314.389 ops/s
+  GDI  800x600x8    G2 BitBlt 256x256              733.813 ops/s
+  GDI  800x600x8    G2 PatBlt 800x600              615.041 ops/s
+  GDI  800x600x8    G2 BitBlt 800x600              105.647 ops/s
+  GDI  800x600x8    G3 SetPixel new colour       11151.215 ops/s
+  GDI  800x600x8    G4 Rectangle new brush        5936.219 ops/s
+  GDI  800x600x8    G4 FillRect new brush         6346.702 ops/s
+  GDI  800x600x8    G5 filled ellipse             1906.038 ops/s
+  GDI  800x600x8    G6 random line new pen       10653.393 ops/s
+  GDI  800x600x8    G7 copy round trip              91.544 ops/s
+  GDI  800x600x8    8x8 pattern brush              609.699 ops/s
+  GDI  800x600x16   G1 mem->screen 1x1            8646.232 ops/s
+  GDI  800x600x16   G1 screen->screen 1x1        13874.186 ops/s
+  GDI  800x600x16   G1 mem->screen 2x2            8904.328 ops/s
+  GDI  800x600x16   G1 screen->screen 2x2        13257.556 ops/s
+  GDI  800x600x16   G1 mem->screen 4x4            8773.382 ops/s
+  GDI  800x600x16   G1 screen->screen 4x4        13714.713 ops/s
+  GDI  800x600x16   G1 mem->screen 8x8            8838.370 ops/s
+  GDI  800x600x16   G1 screen->screen 8x8        13257.556 ops/s
+  GDI  800x600x16   G1 mem->screen 16x16          8116.871 ops/s
+  GDI  800x600x16   G1 screen->screen 16x16      12969.348 ops/s
+  GDI  800x600x16   G1 mem->screen 32x32          6520.109 ops/s
+  GDI  800x600x16   G1 screen->screen 32x32      10111.695 ops/s
+  GDI  800x600x16   G1 mem->screen 64x64          3937.888 ops/s
+  GDI  800x600x16   G1 screen->screen 64x64       4830.688 ops/s
+  GDI  800x600x16   G1 mem->screen 128x128        1374.631 ops/s
+  GDI  800x600x16   G1 screen->screen 128x128     1661.811 ops/s
+  GDI  800x600x16   G1 mem->screen 256x256         378.067 ops/s
+  GDI  800x600x16   G1 screen->screen 256x256      490.415 ops/s
+  GDI  800x600x16   G1 mem->screen 800x600          46.127 ops/s
+  GDI  800x600x16   G1 screen->screen 800x600       81.641 ops/s
+  GDI  800x600x16   G2 PatBlt 64x64               8228.828 ops/s
+  GDI  800x600x16   G2 BitBlt 64x64               4031.014 ops/s
+  GDI  800x600x16   G2 PatBlt 256x256             1434.111 ops/s
+  GDI  800x600x16   G2 BitBlt 256x256              393.789 ops/s
+  GDI  800x600x16   G2 PatBlt 800x600              237.307 ops/s
+  GDI  800x600x16   G2 BitBlt 800x600               46.527 ops/s
+  GDI  800x600x16   G3 SetPixel new colour       16344.932 ops/s
+  GDI  800x600x16   G4 Rectangle new brush        3036.081 ops/s
+  GDI  800x600x16   G4 FillRect new brush         3181.813 ops/s
+  GDI  800x600x16   G5 filled ellipse             1533.650 ops/s
+  GDI  800x600x16   G6 random line new pen       11813.663 ops/s
+  GDI  800x600x16   G7 copy round trip              45.576 ops/s
+  GDI  800x600x16   8x8 pattern brush              248.527 ops/s
+  GDI  1024x768x8   G1 mem->screen 1x1            4100.275 ops/s
+  GDI  1024x768x8   G1 screen->screen 1x1         8838.370 ops/s
+  GDI  1024x768x8   G1 mem->screen 2x2            6741.130 ops/s
+  GDI  1024x768x8   G1 screen->screen 2x2         8584.029 ops/s
+  GDI  1024x768x8   G1 mem->screen 4x4            6779.432 ops/s
+  GDI  1024x768x8   G1 screen->screen 4x4         8904.328 ops/s
+  GDI  1024x768x8   G1 mem->screen 8x8            6665.810 ops/s
+  GDI  1024x768x8   G1 screen->screen 8x8         8904.328 ops/s
+  GDI  1024x768x8   G1 mem->screen 16x16          6449.622 ops/s
+  GDI  1024x768x8   G1 screen->screen 16x16       8646.232 ops/s
+  GDI  1024x768x8   G1 mem->screen 32x32          5877.734 ops/s
+  GDI  1024x768x8   G1 screen->screen 32x32       8709.343 ops/s
+  GDI  1024x768x8   G1 mem->screen 64x64          4452.164 ops/s
+  GDI  1024x768x8   G1 screen->screen 64x64       6313.122 ops/s
+  GDI  1024x768x8   G1 mem->screen 128x128        2217.807 ops/s
+  GDI  1024x768x8   G1 screen->screen 128x128     2875.133 ops/s
+  GDI  1024x768x8   G1 mem->screen 256x256         688.903 ops/s
+  GDI  1024x768x8   G1 screen->screen 256x256      922.087 ops/s
+  GDI  1024x768x8   G1 mem->screen 1024x768         58.335 ops/s
+  GDI  1024x768x8   G1 screen->screen 1024x768      95.401 ops/s
+  GDI  1024x768x8   G2 PatBlt 64x64               8343.916 ops/s
+  GDI  1024x768x8   G2 BitBlt 64x64               4811.210 ops/s
+  GDI  1024x768x8   G2 PatBlt 256x256             2982.950 ops/s
+  GDI  1024x768x8   G2 BitBlt 256x256              722.264 ops/s
+  GDI  1024x768x8   G2 PatBlt 1024x768             335.069 ops/s
+  GDI  1024x768x8   G2 BitBlt 1024x768              56.946 ops/s
+  GDI  1024x768x8   G3 SetPixel new colour       10559.115 ops/s
+  GDI  1024x768x8   G4 Rectangle new brush        5399.005 ops/s
+  GDI  1024x768x8   G4 FillRect new brush         6026.162 ops/s
+  GDI  1024x768x8   G5 filled ellipse             1881.987 ops/s
+  GDI  1024x768x8   G6 random line new pen        8773.382 ops/s
+  GDI  1024x768x8   G7 copy round trip              55.263 ops/s
+  GDI  1024x768x8   8x8 pattern brush              334.881 ops/s
+
+Stock run 2: the median rate of each timed step (the performance baseline)
+  GDI  640x480x8    GG1                            167.935 frames/s
+  GDI  640x480x8    GG2                            183.594 frames/s
+  GDI  640x480x8    GG3                            117.926 frames/s
+  GDI  640x480x8    GG5                           4950.954 frames/s
+  GDI  640x480x8    GG4                           1382.596 frames/s
+  GDI  800x600x8    GG1                            103.899 frames/s
+  GDI  800x600x8    GG2                            115.072 frames/s
+  GDI  800x600x8    GG3                            115.674 frames/s
+  GDI  800x600x8    GG5                           3912.066 frames/s
+  GDI  800x600x8    GG4                           1390.653 frames/s
+  GDI  800x600x16   GG1                             48.190 frames/s
+  GDI  800x600x16   GG2                             55.918 frames/s
+  GDI  800x600x16   GG3                             68.475 frames/s
+  GDI  800x600x16   GG5                           3886.580 frames/s
+  GDI  1024x768x8   GG1                             56.394 frames/s
+  GDI  1024x768x8   GG2                             74.147 frames/s
+  GDI  1024x768x8   GG3                            114.038 frames/s
+  GDI  1024x768x8   GG5                           4292.014 frames/s
+  GDI  1024x768x8   GG4                           1392.275 frames/s
+  GDI  640x480x8    G1 mem->screen 1x1            4142.986 ops/s
+  GDI  640x480x8    G1 screen->screen 1x1         9178.308 ops/s
+  GDI  640x480x8    G1 mem->screen 2x2            4950.954 ops/s
+  GDI  640x480x8    G1 screen->screen 2x2         9943.167 ops/s
+  GDI  640x480x8    G1 mem->screen 4x4            8709.343 ops/s
+  GDI  640x480x8    G1 screen->screen 4x4         9943.167 ops/s
+  GDI  640x480x8    G1 mem->screen 8x8            8709.343 ops/s
+  GDI  640x480x8    G1 screen->screen 8x8         9780.164 ops/s
+  GDI  640x480x8    G1 mem->screen 16x16          8172.466 ops/s
+  GDI  640x480x8    G1 screen->screen 16x16       9943.167 ops/s
+  GDI  640x480x8    G1 mem->screen 32x32          7411.056 ops/s
+  GDI  640x480x8    G1 screen->screen 32x32       9545.440 ops/s
+  GDI  640x480x8    G1 mem->screen 64x64          5448.311 ops/s
+  GDI  640x480x8    G1 screen->screen 64x64       7457.375 ops/s
+  GDI  640x480x8    G1 mem->screen 128x128        2565.978 ops/s
+  GDI  640x480x8    G1 screen->screen 128x128     3499.062 ops/s
+  GDI  640x480x8    G1 mem->screen 256x256         771.785 ops/s
+  GDI  640x480x8    G1 screen->screen 256x256     1206.451 ops/s
+  GDI  640x480x8    G1 mem->screen 640x480         169.872 ops/s
+  GDI  640x480x8    G1 screen->screen 640x480      311.861 ops/s
+  GDI  640x480x8    G2 PatBlt 64x64               9943.167 ops/s
+  GDI  640x480x8    G2 BitBlt 64x64               5326.696 ops/s
+  GDI  640x480x8    G2 PatBlt 256x256             3593.916 ops/s
+  GDI  640x480x8    G2 BitBlt 256x256              768.802 ops/s
+  GDI  640x480x8    G2 PatBlt 640x480             1020.684 ops/s
+  GDI  640x480x8    G2 BitBlt 640x480              164.486 ops/s
+  GDI  640x480x8    G3 SetPixel new colour       11813.663 ops/s
+  GDI  640x480x8    G4 Rectangle new brush        6484.674 ops/s
+  GDI  640x480x8    G4 FillRect new brush         7365.309 ops/s
+  GDI  640x480x8    G5 filled ellipse             1673.464 ops/s
+  GDI  640x480x8    G6 random line new pen       11472.885 ops/s
+  GDI  640x480x8    G7 copy round trip             161.656 ops/s
+  GDI  640x480x8    8x8 pattern brush              978.016 ops/s
+  GDI  800x600x8    G1 mem->screen 1x1            3740.376 ops/s
+  GDI  800x600x8    G1 screen->screen 1x1         9395.118 ops/s
+  GDI  800x600x8    G1 mem->screen 2x2            4142.986 ops/s
+  GDI  800x600x8    G1 screen->screen 2x2         9700.650 ops/s
+  GDI  800x600x8    G1 mem->screen 4x4            7144.790 ops/s
+  GDI  800x600x8    G1 screen->screen 4x4         9545.440 ops/s
+  GDI  800x600x8    G1 mem->screen 8x8            7018.706 ops/s
+  GDI  800x600x8    G1 screen->screen 8x8         9622.419 ops/s
+  GDI  800x600x8    G1 mem->screen 16x16          7187.831 ops/s
+  GDI  800x600x8    G1 screen->screen 16x16       9622.419 ops/s
+  GDI  800x600x8    G1 mem->screen 32x32          6247.016 ops/s
+  GDI  800x600x8    G1 screen->screen 32x32       9395.118 ops/s
+  GDI  800x600x8    G1 mem->screen 64x64          4485.639 ops/s
+  GDI  800x600x8    G1 screen->screen 64x64       7320.123 ops/s
+  GDI  800x600x8    G1 mem->screen 128x128        2119.325 ops/s
+  GDI  800x600x8    G1 screen->screen 128x128     3418.854 ops/s
+  GDI  800x600x8    G1 mem->screen 256x256         717.055 ops/s
+  GDI  800x600x8    G1 screen->screen 256x256     1118.257 ops/s
+  GDI  800x600x8    G1 mem->screen 800x600          93.664 ops/s
+  GDI  800x600x8    G1 screen->screen 800x600      183.877 ops/s
+  GDI  800x600x8    G2 PatBlt 64x64               9108.244 ops/s
+  GDI  800x600x8    G2 BitBlt 64x64               4850.325 ops/s
+  GDI  800x600x8    G2 PatBlt 256x256             3370.565 ops/s
+  GDI  800x600x8    G2 BitBlt 256x256              747.138 ops/s
+  GDI  800x600x8    G2 PatBlt 800x600              603.531 ops/s
+  GDI  800x600x8    G2 BitBlt 800x600               99.110 ops/s
+  GDI  800x600x8    G3 SetPixel new colour       10749.369 ops/s
+  GDI  800x600x8    G4 Rectangle new brush        6118.872 ops/s
+  GDI  800x600x8    G4 FillRect new brush         6857.356 ops/s
+  GDI  800x600x8    G5 filled ellipse             1912.147 ops/s
+  GDI  800x600x8    G6 random line new pen       10847.091 ops/s
+  GDI  800x600x8    G7 copy round trip              86.001 ops/s
+  GDI  800x600x8    8x8 pattern brush              626.013 ops/s
+  GDI  800x600x16   G1 mem->screen 1x1            7102.262 ops/s
+  GDI  800x600x16   G1 screen->screen 1x1        13558.864 ops/s
+  GDI  800x600x16   G1 mem->screen 2x2            8838.370 ops/s
+  GDI  800x600x16   G1 screen->screen 2x2        13714.713 ops/s
+  GDI  800x600x16   G1 mem->screen 4x4            8709.343 ops/s
+  GDI  800x600x16   G1 screen->screen 4x4        13558.864 ops/s
+  GDI  800x600x16   G1 mem->screen 8x8            8709.343 ops/s
+  GDI  800x600x16   G1 screen->screen 8x8        13406.517 ops/s
+  GDI  800x600x16   G1 mem->screen 16x16          8172.466 ops/s
+  GDI  800x600x16   G1 screen->screen 16x16      13257.556 ops/s
+  GDI  800x600x16   G1 mem->screen 32x32          6937.093 ops/s
+  GDI  800x600x16   G1 screen->screen 32x32      10653.393 ops/s
+  GDI  800x600x16   G1 mem->screen 64x64          4017.441 ops/s
+  GDI  800x600x16   G1 screen->screen 64x64       5256.300 ops/s
+  GDI  800x600x16   G1 mem->screen 128x128        1382.596 ops/s
+  GDI  800x600x16   G1 screen->screen 128x128     1813.343 ops/s
+  GDI  800x600x16   G1 mem->screen 256x256         385.145 ops/s
+  GDI  800x600x16   G1 screen->screen 256x256      529.831 ops/s
+  GDI  800x600x16   G1 mem->screen 800x600          47.092 ops/s
+  GDI  800x600x16   G1 screen->screen 800x600       88.778 ops/s
+  GDI  800x600x16   G2 PatBlt 64x64               8343.916 ops/s
+  GDI  800x600x16   G2 BitBlt 64x64               4216.184 ops/s
+  GDI  800x600x16   G2 PatBlt 256x256             1559.712 ops/s
+  GDI  800x600x16   G2 BitBlt 256x256              413.151 ops/s
+  GDI  800x600x16   G2 PatBlt 800x600              263.570 ops/s
+  GDI  800x600x16   G2 BitBlt 800x600               47.365 ops/s
+  GDI  800x600x16   G3 SetPixel new colour       15699.737 ops/s
+  GDI  800x600x16   G4 Rectangle new brush        3190.321 ops/s
+  GDI  800x600x16   G4 FillRect new brush         3139.947 ops/s
+  GDI  800x600x16   G5 filled ellipse             1584.568 ops/s
+  GDI  800x600x16   G6 random line new pen       12052.323 ops/s
+  GDI  800x600x16   G7 copy round trip              44.819 ops/s
+  GDI  800x600x16   8x8 pattern brush              262.757 ops/s
+  GDI  1024x768x8   G1 mem->screen 1x1            4186.596 ops/s
+  GDI  1024x768x8   G1 screen->screen 1x1         8773.382 ops/s
+  GDI  1024x768x8   G1 mem->screen 2x2            7144.790 ops/s
+  GDI  1024x768x8   G1 screen->screen 2x2         9108.244 ops/s
+  GDI  1024x768x8   G1 mem->screen 4x4            7187.831 ops/s
+  GDI  1024x768x8   G1 screen->screen 4x4         9321.719 ops/s
+  GDI  1024x768x8   G1 mem->screen 8x8            7187.831 ops/s
+  GDI  1024x768x8   G1 screen->screen 8x8         9249.457 ops/s
+  GDI  1024x768x8   G1 mem->screen 16x16          6857.356 ops/s
+  GDI  1024x768x8   G1 screen->screen 16x16       9108.244 ops/s
+  GDI  1024x768x8   G1 mem->screen 32x32          6118.872 ops/s
+  GDI  1024x768x8   G1 screen->screen 32x32       8838.370 ops/s
+  GDI  1024x768x8   G1 mem->screen 64x64          4589.154 ops/s
+  GDI  1024x768x8   G1 screen->screen 64x64       6741.130 ops/s
+  GDI  1024x768x8   G1 mem->screen 128x128        2201.439 ops/s
+  GDI  1024x768x8   G1 screen->screen 128x128     3107.240 ops/s
+  GDI  1024x768x8   G1 mem->screen 256x256         729.328 ops/s
+  GDI  1024x768x8   G1 screen->screen 256x256     1017.204 ops/s
+  GDI  1024x768x8   G1 mem->screen 1024x768         58.717 ops/s
+  GDI  1024x768x8   G1 screen->screen 1024x768     101.929 ops/s
+  GDI  1024x768x8   G2 PatBlt 64x64               8646.232 ops/s
+  GDI  1024x768x8   G2 BitBlt 64x64               4870.122 ops/s
+  GDI  1024x768x8   G2 PatBlt 256x256             3091.140 ops/s
+  GDI  1024x768x8   G2 BitBlt 256x256              754.700 ops/s
+  GDI  1024x768x8   G2 PatBlt 1024x768             347.360 ops/s
+  GDI  1024x768x8   G2 BitBlt 1024x768              54.693 ops/s
+  GDI  1024x768x8   G3 SetPixel new colour       10286.034 ops/s
+  GDI  1024x768x8   G4 Rectangle new brush        5736.442 ops/s
+  GDI  1024x768x8   G4 FillRect new brush         6118.872 ops/s
+  GDI  1024x768x8   G5 filled ellipse             1861.435 ops/s
+  GDI  1024x768x8   G6 random line new pen        9039.242 ops/s
+  GDI  1024x768x8   G7 copy round trip              53.856 ops/s
+  GDI  1024x768x8   8x8 pattern brush              347.866 ops/s
+
+Clean-ROM run 765-HERC-REIN/765_5.log (WRENCH.EXE 0.7.0-d351a358a; GDI on, DirectDraw on, visual off, baseline off, passes 3)
+  Each test with an error in this run, and its result in stock run 1:
+    1024x768x8 BitBlt overlap down-right        stock PASS
+    1024x768x8 BitBlt overlap up-left           stock PASS
+    1024x768x8 BitBlt screen to memory pixels   stock PASS
+    1024x768x8 Blt copy pixels                  stock PASS
+    1024x768x8 BltFast video pixels             stock PASS
+    1024x768x8 DG7 last frame                   stock PASS
+    640x480x8 BitBlt overlap down-right         stock PASS
+    640x480x8 BitBlt overlap up-left            stock PASS
+    640x480x8 BitBlt screen to memory pixels    stock PASS
+    640x480x8 Blt copy pixels                   stock PASS
+    640x480x8 BltFast video pixels              stock PASS
+    640x480x8 DG7 last frame                    stock PASS
+    800x600x16 BitBlt ROP 00000042              stock PASS
+    800x600x16 BitBlt ROP 00550009              stock PASS
+    800x600x16 BitBlt ROP 005a0049              stock PASS
+    800x600x16 BitBlt ROP 00660046              stock PASS
+    800x600x16 BitBlt ROP 008800c6              stock PASS
+    800x600x16 BitBlt ROP 00cc0020              stock PASS
+    800x600x16 BitBlt ROP 00ee0086              stock PASS
+    800x600x16 BitBlt ROP 00ff0062              stock PASS
+    800x600x16 BitBlt overlap down-right        stock PASS
+    800x600x16 BitBlt overlap up-left           stock PASS
+    800x600x16 BitBlt screen to memory pixels   stock PASS
+    800x600x16 DG7 last frame                   stock PASS
+    800x600x16 FillRect                         stock PASS
+    800x600x16 GG3 last frame                   stock PASS
+    800x600x16 PatBlt solid fill                stock PASS
+    800x600x16 Rectangle                        stock PASS
+    800x600x8 BitBlt overlap down-right         stock PASS
+    800x600x8 BitBlt overlap up-left            stock PASS
+    800x600x8 BitBlt screen to memory pixels    stock PASS
+    800x600x8 Blt copy pixels                   stock PASS
+    800x600x8 BltFast video pixels              stock PASS
+    800x600x8 DG7 last frame                    stock PASS
+    video memory size against the ground truth  stock FAIL
+
+Clean-ROM run 765-HERC-REIN-CMD/765_18.log (WRENCH.EXE 0.7.5-980211ed2; GDI on, DirectDraw on, visual off, baseline off, passes 3)
+  No test with an error.

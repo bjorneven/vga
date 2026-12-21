@@ -107,6 +107,7 @@ by the data book procedure and the rates it gives.
 | MODE-130 | For mode 101h, CR3A = 14h + n: bit 4 = 1 (attribute controller shift registers for 8/16/32-bit modes), bit 2 = 1 with bits 1-0 = n, the memory refresh cycles per scan line, the smallest n in 1..3 such that n x (horizontal frequency) x 0.008 >= 512 (the documented 512-refresh-cycles-in-8-ms DRAM requirement). Use the horizontal rate produced by the programmed PLL. For MODE-119, 25.056815 MHz/800 = 31.32101875 kHz; n = 2 gives 501.1363 cycles in 8 ms and n = 3 gives 751.70445, so n = 3 and CR3A = 17h. Bit 3 = 0, bit 5 = 0, bit 7 = 0 as elsewhere in this part. This derivation uses T32/64 section 7.2 and CR3A: refresh is performed per horizontal line during horizontal blanking. Retention and the fitted part revision remain hardware acceptance questions. | T32/64 section 7.2/CR3A and V53C16256H Rev 2.3 June 1998 pages 1, 7 ([`primary-extracts/v53c16256h-power-up-and-refresh.md`](../../common/cleanroom/primary-extracts/v53c16256h-power-up-and-refresh.md)) | must (101h) | not checked: CR3A after 4F02h 101h |
 | MODE-131 | Banked access (VBE 1.2): linear addressing off, CR58 bit 4 = 0 (and 4AE8h bit 4 = 0, which is ORed with it); the CPU reaches the frame buffer through the 64 KB window at A0000h with CR31 bit 0 and CR6A. CR58 bits 1-0 (window size) do not act while bit 4 = 0; they are left as POST set them and must never name more than the installed memory. CR58 bits 7 (RAS precharge adjust) and 3 (VL-Bus latch delay) are board settings, kept as found. Milestone 11 allows one exception after the mode set: the 64 KB linear window at A0000h of part C VBE-85 to VBE-90 (CR58 bit 4 = 1, bits 1-0 = 00b) | T32/64 CR58, 13.1, 4AE8h bit 4; VGADOC S3.TXT CR58 ("Must be less than or equal to video memory size"); VBE 1.2 banked-window scope; milestone 1-4 owner decision | must (bit 4), should (bits 1-0) | S3ROM 'VBE Mode nnnn' (CR58 column); VALIDATE 'VBE VESA nnnn' fail 800 |
 | MODE-132 | Enhanced functions for the packed modes: CR40 bit 0 = 1 (enhanced register access, read-modify-write), then 4AE8h bit 0 = 1 (enhanced, non-planar modes) and bit 2 = 0 (8 or more bits per pixel; CR50 bits 5-4 tell 8, 16 and 32 apart), bits 4 and 5 = 0 (no linear addressing, no MMIO), reserved bits 0. In a VGA mode 4AE8h bits 0 and 2 = 0. Whether CR40 bit 0 stays 1 after the call is MQ-7 | T32/64 11.4.2, 4AE8h register description (bit 2: 0 = 8 or more bits/pixel), CR40 | must | not checked (the emulator does not model 4AE8h; a write log of port 4AE8h in src/emu/tests.py) |
+| MODE-163 | On the Trio64V+, a VGA mode set leaves CR66 bit 0 = 0 as well as 4AE8h bit 0 = 0 (MODE-132): on a Trio64V+ board the two did not act as one bit, and a CR66 bit 0 left at 1 kept acting in a VGA mode (VP-REG-1). Written by read-modify-write, the other CR66 bits kept. Added 20 December 2026 | V+ CR66, 4AE8h; VP-REG-1; MODE-132 | should | not checked |
 | MODE-133 | Sequencer, graphics controller and attribute controller in the packed modes, the 256-colour VGA mode (derived functionally from the allowlisted public sources — the IBM PS/2 and PC BIOS Interface Technical Reference of April 1987, DMT, Ferraro and the T32/64 register descriptions, decision B-4; any equality with IBM's mode 13h is a derived result, not a source; the identity palette AR00-AR0F = 00h-0Fh and the black overscan AR11 = 00h are explicitly attributed project defaults): SR01 = 01h (8-dot clock, screen on at the end), SR02 = 0Fh, SR03 = 00h, SR04 = 0Eh (chain 4, extended memory, no odd/even); GR00-GR04 = 00h, GR05 = 40h (256-colour shift), GR06 = 05h (graphics; the map is fixed by CR31 bit 3), GR07 = 0Fh, GR08 = FFh; AR00-AR0F = 00h-0Fh, AR10 = 41h, AR11 = 00h, AR12 = 0Fh, AR13 = 00h, AR14 = 00h. With CR3A bit 4 = 1 AR10 bit 6 does not halve VCLK | Functional derivation from allowlisted public sources (IBM PS/2 and PC BIOS Interface Technical Reference, April 1987; DMT; Ferraro); T32/64 9.3 (the halving needs CR3A bit 4 = 0), CR31 bit 3; project defaults as attributed in the rule | should | VALIDATE 'VBE VESA nnnn' fail 20; not checked register by register |
 
 ## Display FIFO
@@ -169,6 +170,10 @@ included; with 1 MB and 2 MB only (part A POST-55).
 
 ## Open questions
 
+1. **[Answered - card/bench on the V1-940, 15 November 2026]** (#200 A4) [Later milestones; not in the milestone 1-4 crossing] **MQ-1** 15/16 bpp: the data book does not say that the CRTC counts 4 pixels per character clock in
+   colour modes 9 and 10 (MODE-109). VGADOC's CR46 note and the card's measured refresh (VALIDATE fail
+   400 passes on the DSP-3364P with that rule) support it. Does CR43 bit 7 (horizontal counter double
+   mode) offer the same with 8-pixel values, and should it be used instead? Answered on the V1-940: CR43 bit 7 halves the line rate in 101h/110h/111h (31.2->15.6, 31.4->15.7 kHz) and the picture goes black, so the 4-pixel counting with CR43 = 00h is confirmed and bit 7 is not an alternative; with bit 7 set, halving the 8-pixel CR00-05 values changes nothing (line rate unchanged, picture still black) - bit 7 cannot replace the doubling. CR43 = 00h with per-mode values stands.
 2. **[Answered by MODE-113 (all modes): the bits stay 0, so no mode needs their unit; the unit itself stays an open observation in #293]** (#200 A5; Q-2026-11-24-2) [Later milestones; not in the milestone 1-4 crossing] **MQ-2** CR5D bits 3 and 5 extend BLANK and HSYNC by 64 and 32 "DCLKs": in 15/16 bpp, is that 16 and
    8 character clocks (DCLK = pixel clock, 4 per character clock)? MODE-113 (all modes) keeps both
    bits at 0, so its rule does not depend on the answer.
@@ -210,23 +215,20 @@ included; with 1 MB and 2 MB only (part A POST-55).
    which 9.3 documents for colour mode 0001 (clock doubling, bit 4 or bit 6) and the 4-bit modes (AR10 bit 6 / CR3A bit 4 with CR33 bit 3 = 0); on a V+ card the pixel path also
    follows SR15 bit 4 in the high-colour modes (black-box observation, #247). So 10Dh-10Fh (320x200 direct colour, VESA modes, 70 Hz timing) are possible with a 25.175 MHz DCLK
    halved by SR15 bit 4; whether the first version offers them stays with MODE-102's scope. 10Fh (colour mode 13) was not offered on the Trio64 by M10F-1 (Q-2026-11-27-2); M10F-2 withdraws that (Q-2026-11-28-3), with the fetch start bound of MODE-134.
-
-<!-- -->
-
+10. **[Open observation - card/bench]** [Later milestones; not in the milestone 1-4 crossing] **MQ-10** Display start units for 4F07 (VBE part): does CR0C/CR0D/CR69 count 4-byte or 8-byte units in
+    the enhanced modes with 2 MB (64-bit bus) and with 1 MB?
 11. **[Answered for 101h by data-book arithmetic and on a real 1 MB card by card/bench, 15 November 2026]** (#200 C2) **MQ-11** Answered for mode 101h by MODE-136. The 1 MB FIFO is 64 bytes, and M = 31 drains about
     36 bytes at the default 50.11 MHz (30 at 59.96 MHz), which fits. No 1 MB card has been run, so that fit is the data book's
     arithmetic only. The V1-940 is a real 1 MB card (64-byte FIFO): no streaks at M = 31 in 101h at 50.11 MHz - the same run as C1, identical timing and picture with CR54 = F8 and without. Superseded on 28 November 2026 (Q-2026-11-26-2, FIFO-9): that picture was static; under Windows 98 SE with the mouse pointer moving the same card streaks at M = 31 in 101h, and MODE-136 now takes M from MODE-137's bound.
 12. **[Answered - card/bench on the V1-940, 15 November 2026]** (#200 C1) **MQ-12** The 5-MCLK and 6-MCLK models are not the rule for 101h. At 60 MHz the DSP-3364P showed
     white dots in windowed video with the 5-MCLK model (#82). MODE-136 uses M = 31 instead. Whether
     101h streaks at that M on the card is still the acceptance check. Answered on the V1-940: no streaks - `VBESHOW /O CR54=F8 101` vs the control gives identical timing (59.6 Hz, 31.2 kHz, 525 lines) and an identical clean picture at 50.11 MHz; the acceptance check passes and MODE-136's M = 31 stands. Superseded on 28 November 2026 (Q-2026-11-26-2, FIFO-9): under Windows 98 SE M = 31 streaks in 101h on the same card, and MODE-136 and MODE-137 now use the 9-MCLK bound.
-
-<!-- -->
-
+13. **[Project choice, informed by the data book]** [Later milestones; not in the milestone 1-4 crossing] **MQ-13** CR67 bit 0 (VCLK phase) in clock-doubled mode 8: the data book's example (CR67 = 00h) is a
+    mode 0 setting; is bit 0 = 0 right for mode 8 too?
 14. **[Answered - card/bench on the V1-940, 15 November 2026]** (#200 A7) **MQ-14** SR01 bit 5: on the Trio64V2 the screen off takes effect up to 3 HSYNCs later (V2-REG-6);
     must a Trio64 mode set wait before it writes CR54/CR60? The Trio64 book is silent. Answered on the V1-940: no wait is needed - `VBESHOW /O SR01=20 /O CR54=F8 /O CR60=FF 101` blanks the screen at once (the writes confirmed in a register dump) with timing identical to the control (59.6 Hz / 31.2 kHz / 525 lines), so CR54/CR60 written right after the mode set take effect immediately.
-
-<!-- -->
-
+15. **[Answered by part C]** [Later milestones; not in the milestone 1-4 crossing] **MQ-15** Answered by part C: 4F01 BitsPerPixel of 112h and 115h is 32 with an 8-bit reserved
+    field (the 4-byte memory format; the Trio64 has no packed 24-bit mode).
 16. **[Project choice - the border/blanking decision; the second-pass review's B-9 rewrite makes it one]** **MQ-16** The DMT border of 640x480 at 60 Hz (checked against DMT 1.0 Rev. 10 ([VESA-DMT-1.13.pdf](https://glenwing.github.io/docs/VESA-DMT-1.13.pdf) (public copy); 640x480@60 extract [`primary-extracts/dmt-640x480-60hz.md`](../../common/cleanroom/primary-extracts/dmt-640x480-60hz.md)), 2 November 2026).
     DMT gives this timing an 8-pixel right and left border and an 8-line bottom and top border inside
     the totals: horizontal blanking from pixel 648 for 144 pixels (to 791), vertical blanking from line
@@ -281,6 +283,17 @@ included; with 1 MB and 2 MB only (part A POST-55).
     Q-2026-12-06-1 from this evidence: MODE-162 for the mode set, part A POST-49, POST-61 and open
     question 16 for POST and a warm boot.
 Classified by the owner: every question below is labelled [Answered], [Project choice], [Open decision (owner)] or [Open observation - card/bench], or [Deferred by scope]. None blocks the clean side: it may write correct code with each question so labelled.
+
+21. **[Open - owner decision; black-box observations, 20 December 2026]** **MQ-20** **CR66 bits 7 and 3 after a packed mode set on
+    the Trio64V+.** On a Trio64V+ board reading CR2F = 54h on PCI, the board's own BIOS leaves CR66 = 89h after a
+    VESA 256-colour or direct-colour mode set (PCI disconnect enabled, bit 7; disconnect on a write with the
+    Command FIFO full or a read with it not empty, bit 3; enhanced functions, bit 0) and 00h after POST and after a
+    VGA mode set (chip-rules VP-REG-2). The rows here leave bits 7 and 3 = 0 in every mode (part A POST-36x). On
+    that board the bits, set from DOS, made no difference to the fault of chip-rules ENG-6; no other effect was looked for.
+    Should a packed or direct-colour mode set on the Trio64V+ on PCI set bit 7 and then bit 3 (REG-2: never bit 3
+    without bit 7), and clear bit 3 before bit 7 in a VGA mode set? On which revisions (CR2F)? A test that would
+    tell: PCI bus behaviour with the Command FIFO full (a long series of engine commands without FIFO checks) with
+    the bits set and clear, on that board and on one reading CR2F = 41h.
 
 ## Sources disagree
 

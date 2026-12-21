@@ -1,8 +1,8 @@
 clean-room distribution, assembled by src/cleanroom/cleanroom_export.py from
 docs/cleanroom/export-control.md (the control tables on the dirty side)
-source: commit ed42d9e0ded891cde83de9cda1cc425765e7b1a7, working tree unmodified (the export is that commit)
+source: commit db8089145571d9f242e5fdcff45dc5650e9a6d3c, working tree unmodified (the export is that commit)
 
-314 files:
+334 files:
   src/tools/validate/validate.asm
   src/tools/validate/vgaref.inc
   src/tools/validate/vgaref.py
@@ -14,6 +14,7 @@ source: commit ed42d9e0ded891cde83de9cda1cc425765e7b1a7, working tree unmodified
   src/tools/vgaregs/vgaregsw.asm
   src/tools/runtests.bat
   src/tools/ddcread/ddcread.asm
+  src/tools/s3alias/s3alias.asm
   src/tools/mclk/mclk.asm
   src/tools/common/toolbox.inc
   src/tools/common/vdebug.inc
@@ -59,6 +60,7 @@ source: commit ed42d9e0ded891cde83de9cda1cc425765e7b1a7, working tree unmodified
   docs-s3/cleanroom/primary-extracts/trio64vplus-15.2-engine-access.md
   docs-s3/cleanroom/primary-extracts/trio64vplus-16.2-sr8-lock.md
   docs-s3/cleanroom/primary-extracts/trio64vplus-serial-port-and-mmio-window.md
+  docs-s3/cleanroom/primary-extracts/trio64uvplus-er010b-update.md
   docs-s3/cleanroom/primary-extracts/vision964-sense-input-utilization.md
   results/456-M1-STOCK/764X-DSP3364P/S_DSP.SPD
   results/456-M1-STOCK/764X-DSP3364P/RUN.txt
@@ -74,6 +76,24 @@ source: commit ed42d9e0ded891cde83de9cda1cc425765e7b1a7, working tree unmodified
   results/456-M1-STOCK/775-GW503A/RUN.txt
   results/456-M1-STOCK/775-ST775C/S_ST765.SPD
   results/456-M1-STOCK/775-ST775C/RUN.txt
+  results/490-WRENCH/765-HERC-STOCK/STOCK.txt
+  results/490-WRENCH/765-HERC-REIN/765_5.log
+  results/490-WRENCH/765-HERC-REIN/RUN.txt
+  results/490-WRENCH/765-HERC-REIN-CMD/765_18.log
+  results/490-WRENCH/765-HERC-REIN-CMD/RUN.txt
+  src/w9xbench/bench.c
+  src/w9xbench/gates.sh
+  src/w9xbench/toolchain.sh
+  src/w9xbench/README.md
+  src/w9xbench/exports/ddraw-exports.txt
+  src/w9xbench/exports/gdi32-exports.txt
+  src/w9xbench/exports/kernel32-exports.txt
+  src/w9xbench/exports/msvcrt-exports.txt
+  src/w9xbench/exports/user32-exports.txt
+  src/w9xbench/exports/advapi32-exports.txt
+  src/w9xbench/exports/version-exports.txt
+  src/w9xbench/wrench.rc
+  src/w9xbench/wrench.ico
   standards/README.md
   standards/VGATEST2.ZIP
   standards/pci/pci23.pdf
@@ -331,28 +351,29 @@ HEAD where they differ only in the paths of moved files, export-control.md "Move
   7e2b04f609fe  src/tools/vgaregs/vgaregsw.asm
   7e2b04f609fe  src/tools/runtests.bat
   88cdd9411297  src/tools/ddcread/ddcread.asm
+  7100cf3c81d1  src/tools/s3alias/s3alias.asm
   18b977725e8c  src/tools/mclk/mclk.asm
   31833d7a8065  src/tools/common/toolbox.inc
   b942f77a4251  src/tools/common/vdebug.inc
   7e2b04f609fe  src/tools/common/vdebug.mac
-  8f556512b66a  src/tools/common/version.inc
+  7100cf3c81d1  src/tools/common/version.inc
   2b876391c178  src/tools/common/chip.inc
   f3aea3a272bd  src/tools/common/pll.inc
   7e2b04f609fe  src/poc-pci-rom/hello.asm
   7e2b04f609fe  src/poc-pci-rom/build.py
-  88cdd9411297  src/emu/tests.py
-  b942f77a4251  src/emu/vgaemu.py
+  7100cf3c81d1  src/emu/tests.py
+  7100cf3c81d1  src/emu/vgaemu.py
   31833d7a8065  src/emu/codemap.py
   31833d7a8065  src/emu/poc_test.py
   7e2b04f609fe  docs/poc-rom.md
-  2b876391c178  docs/clean-room.md
-  88cdd9411297  docs/cleanroom/allowlist.md
+  7100cf3c81d1  docs/clean-room.md
+  7100cf3c81d1  docs/cleanroom/allowlist.md
   2b876391c178  docs/cleanroom/readings.md
   be8848f5f260  docs/cleanroom/clean-room-process.md
-  f3aea3a272bd  docs/cleanroom/return-export.md
-  2b876391c178  docs/cleanroom/findings.md
+  7100cf3c81d1  docs/cleanroom/return-export.md
+  7100cf3c81d1  docs/cleanroom/findings.md
   be8848f5f260  docs/cleanroom/freedos-1.4.md
-  2b876391c178  docs/cleanroom/primary-extracts/README.md
+  7100cf3c81d1  docs/cleanroom/primary-extracts/README.md
   7e2b04f609fe  docs/cleanroom/primary-extracts/dmt-640x480-60hz.md
   b942f77a4251  docs/cleanroom/primary-extracts/dmt-800x600-60hz.md
   b942f77a4251  docs/cleanroom/primary-extracts/dmt-1024x768-60hz.md
@@ -376,6 +397,7 @@ HEAD where they differ only in the paths of moved files, export-control.md "Move
   36f2a6f797ec  docs-s3/cleanroom/primary-extracts/trio64vplus-15.2-engine-access.md
   36f2a6f797ec  docs-s3/cleanroom/primary-extracts/trio64vplus-16.2-sr8-lock.md
   2b876391c178  docs-s3/cleanroom/primary-extracts/trio64vplus-serial-port-and-mmio-window.md
+  7100cf3c81d1  docs-s3/cleanroom/primary-extracts/trio64uvplus-er010b-update.md
   2b876391c178  docs-s3/cleanroom/primary-extracts/vision964-sense-input-utilization.md
   2b876391c178  results/456-M1-STOCK/764X-DSP3364P/S_DSP.SPD
   2b876391c178  results/456-M1-STOCK/764X-DSP3364P/RUN.txt
@@ -391,9 +413,28 @@ HEAD where they differ only in the paths of moved files, export-control.md "Move
   2b876391c178  results/456-M1-STOCK/775-GW503A/RUN.txt
   2b876391c178  results/456-M1-STOCK/775-ST775C/S_ST765.SPD
   2b876391c178  results/456-M1-STOCK/775-ST775C/RUN.txt
-pending a delta review (HEAD differs from the pin; the pinned text is exported): 0
-awaiting a first leak review (allowed to cross; not in this export): 1
-  src/tools/s3alias/s3alias.asm
+  7100cf3c81d1  results/490-WRENCH/765-HERC-STOCK/STOCK.txt
+  7100cf3c81d1  results/490-WRENCH/765-HERC-REIN/765_5.log
+  7100cf3c81d1  results/490-WRENCH/765-HERC-REIN/RUN.txt
+  7100cf3c81d1  results/490-WRENCH/765-HERC-REIN-CMD/765_18.log
+  7100cf3c81d1  results/490-WRENCH/765-HERC-REIN-CMD/RUN.txt
+  ac596f310169  src/w9xbench/bench.c
+  7100cf3c81d1  src/w9xbench/gates.sh
+  7100cf3c81d1  src/w9xbench/toolchain.sh
+  ac596f310169  src/w9xbench/README.md
+  7100cf3c81d1  src/w9xbench/exports/ddraw-exports.txt
+  7100cf3c81d1  src/w9xbench/exports/gdi32-exports.txt
+  7100cf3c81d1  src/w9xbench/exports/kernel32-exports.txt
+  7100cf3c81d1  src/w9xbench/exports/msvcrt-exports.txt
+  7100cf3c81d1  src/w9xbench/exports/user32-exports.txt
+  7100cf3c81d1  src/w9xbench/exports/advapi32-exports.txt
+  7100cf3c81d1  src/w9xbench/exports/version-exports.txt
+  7100cf3c81d1  src/w9xbench/wrench.rc
+  7100cf3c81d1  src/w9xbench/wrench.ico
+pending a delta review (HEAD differs from the pin; the pinned text is exported): 2
+  results/456-M1-STOCK/764P-VI941B/S_940.SPD (pinned at 2b876391c178)
+  results/456-M1-STOCK/764P-VI941B/RUN.txt (pinned at 2b876391c178)
+awaiting a first leak review (allowed to cross; not in this export): 0
 held by a leak review (not in this export): 0
 tool sources in this export not built by its Makefile (a file they need is held): none
 primary extracts in the folder but not named (explicit membership; not exported): none
@@ -402,37 +443,24 @@ generated: Makefile (tools + check with -t clean), pyproject.toml (the emulator'
 dependencies), README.md (install, build and test)
 
 rule files, cleared units only (export-control.md, the clearance table):
-  docs-s3/chip-rules.md: crosses: 83 rule IDs, 16 prose blocks
-    IDs: T64-ID-1 VP-ID-1 VP-SYS-1 V2-ID-1 T64-PCI-1 V2-PCI-1 PLL-1 PLL-2 V2-PLL-1 V2-PLL-2 V2-PLL-3 V2-CLK-1 V2-CLK-2 CLK-1 CLK-2 CLK-3 CLK-4 CLK-7 T64-PLL-1 T64-CLK-1 T64-CLK-2 VP-CLK-1 VP-CLK-2 CLK-5 CLK-6 MEM-1 VP-MEM-1 VP-MEM-2 VP-MEM-3 VP-MEM-4 VP-MEM-5 VP-MEM-6 MEM-2 T64-MEM-1 T64-MEM-2 VP-MEM-7 T64-MEM-3 T64-MEM-5 T64-MEM-6 T64-MEM-7 T64-MEM-4 T64-MEM-8 V2-MEM-1 V2-MEM-2 V2-MEM-3 V2-MEM-4 REG-1 REG-2 REG-3 REG-4 T64-REG-1 T64-REG-2 T64-ENG-1 ENG-1 ENG-2 ENG-3 ENG-4 V2-REG-1 V2-REG-2 V2-REG-3 V2-REG-4 V2-REG-5 V2-REG-6 V2-REG-7 T64-DDC-1 VP-DDC-1 V2-DDC-1 VP-DDC-2 VP-DDC-3 T64-GOP-1 T64-GIP-1 T64-DDC-2 VP-GOP-1 V2-GOP-1 UV-GOP-1 UV-DDC-1 UV-MEM-1 OEM-1 OEM-2 OEM-3 OEM-4 OEM-5 OEM-6
+  docs-s3/chip-rules.md: crosses: 89 rule IDs, 19 prose blocks
+    IDs: T64-ID-1 VP-ID-1 VP-SYS-1 VP-REG-1 VP-REG-2 VP-MEM-8 AV-ID-1 V2-ID-1 T64-PCI-1 V2-PCI-1 PLL-1 PLL-2 V2-PLL-1 V2-PLL-2 V2-PLL-3 V2-CLK-1 V2-CLK-2 CLK-1 CLK-2 CLK-3 CLK-4 CLK-7 T64-PLL-1 T64-CLK-1 T64-CLK-2 VP-CLK-1 VP-CLK-2 CLK-5 CLK-6 MEM-1 VP-MEM-1 VP-MEM-2 VP-MEM-3 VP-MEM-4 VP-MEM-5 VP-MEM-6 MEM-2 T64-MEM-1 T64-MEM-2 VP-MEM-7 T64-MEM-3 T64-MEM-5 T64-MEM-6 T64-MEM-7 T64-MEM-4 T64-MEM-8 V2-MEM-1 V2-MEM-2 V2-MEM-3 V2-MEM-4 REG-1 REG-2 REG-3 REG-4 T64-REG-1 T64-REG-2 T64-ENG-1 ENG-1 ENG-2 ENG-3 ENG-5 ENG-6 ENG-4 V2-REG-1 V2-REG-2 V2-REG-3 V2-REG-4 V2-REG-5 V2-REG-6 V2-REG-7 T64-DDC-1 VP-DDC-1 V2-DDC-1 VP-DDC-2 VP-DDC-3 T64-GOP-1 T64-GIP-1 T64-DDC-2 VP-GOP-1 V2-GOP-1 UV-GOP-1 UV-DDC-1 UV-MEM-1 OEM-1 OEM-2 OEM-3 OEM-4 OEM-5 OEM-6
   docs/bios-rules.md: crosses: 354 rule IDs, 219 prose blocks
     IDs: MODE-1 MODE-2 MODE-3 MODE-4 MODE-5 MODE-6 MODE-7 MODE-8 MODE-9 MODE-10 MODE-11 MODE-12 MODE-13 MODE-14 MODE-15 MODE-16 B00-1 B00-2 B00-3 B00-4 B00-5 B00-6 B00-7 B00-8 B00-9 B00-10 B00-11 B00-12 B00-13 B00-14 B00-15 B00-16 B00-17 B00-18 B00-19 B00-20 B00-21 B00-22 B00-23 MODE-17 MODE-18 MODE-19 MODE-20 MODE-21 MODE-22 MODE-23 MODE-24 MODE-25 MODE-26 MODE-27 MODE-28 B0F-1 B0F-2 B0F-3 B0F-4 B0F-5 B0F-6 BDA-1 BDA-2 BDA-3 BDA-4 BDA-5 BDA-6 BDA-7 BDA-8 BDA-9 BDA-10 BDA-11 BDA-12 BDA-13 BDA-14 BDA-15 BDA-16 BDA-17 BDA-18 BDA-19 BDA-20 TAB-13 TAB-14 TAB-15 TAB-16 TAB-17 TAB-18 TAB-19 TAB-20 TAB-21 TAB-22 TAB-23 TAB-24 TAB-25 TAB-26 TAB-27 TAB-28 TAB-29 TAB-30 TAB-31 TAB-32 TAB-33 B01-1 B01-2 B01-3 B01-4 B01-5 B01-6 B01-7 B01-8 B01-9 B01-10 B02-1 B02-2 B02-3 B02-4 B02-5 B03-1 B03-2 B03-3 B03-4 B04-1 B04-2 B05-1 B05-2 B05-3 B05-4 B05-5 B05-6 B06-1 B06-2 B06-3 B06-4 B06-5 B06-6 B06-7 B06-8 B06-9 B08-1 B08-2 B08-3 B08-4 B08-5 B08-6 B08-7 B09-1 B09-2 B09-3 B09-4 B09-5 B09-6 B09-7 B09-8 B09-9 B09-10 B09-11 B09-12 B09-13 B0A-1 B0A-2 B0C-1 B0C-2 B0C-3 B0C-4 B0C-5 B0C-6 B0C-7 B0D-1 B0D-2 B0D-3 B0E-1 B0E-2 B0E-3 B0E-4 B0E-5 B0E-6 B0E-7 B0E-8 B0E-9 B0E-10 B0E-11 B0E-12 B0E-13 B13-1 B13-2 B13-3 B13-4 B13-5 B13-6 B13-7 B13-8 B13-9 B13-10 B0B-1 B0B-2 B0B-3 B0B-4 B0B-5 B0B-6 B0B-7 B0B-8 B0B-9 B0B-10 B0B-11 B0B-12 B0B-13 B10-1 B10-2 B10-3 B10-4 B10-5 B10-6 B10-7 B10-8 B10-9 B10-10 B10-11 B10-12 B10-13 B10-14 B10-15 B1000-1 B1000-2 B1000-3 B1001-1 B1002-1 B1002-2 B1003-1 B1003-2 B1003-3 B1003-4 B1007-1 B1008-1 B1009-1 B1010-1 B1012-1 B1012-2 B1013-1 B1013-2 B1013-3 B1013-4 B1015-1 B1015-2 B1017-1 B1017-2 B1018-1 B1018-2 B1019-1 B101A-1 B101A-2 B101B-1 B101B-2 B101B-3 B1100-1 B1100-2 B1100-3 B1100-4 B1100-5 B1100-6 B1100-7 B1103-1 B1103-2 B1110-1 B1110-2 B1110-3 B1110-4 B1110-5 B1110-6 B1110-7 B1110-8 B1110-9 B1120-1 B1120-2 B1121-1 B1121-2 B1121-3 B1121-4 B1130-1 B1130-2 B1130-3 B1130-4 B1130-5 B11-1 B12.10-1 B12.10-2 B12.10-3 B12.10-4 B12.20-1 B12.20-2 B12.20-3 B12.30-1 B12.30-2 B12.30-3 B12.30-4 B12.31-1 B12.31-2 B12.32-1 B12.32-2 B12.33-1 B12.33-2 B12.34-1 B12.35-1 B12.35-2 B12.35-3 B12.35-4 B12.36-1 B12.36-2 B12-1 B1A00-1 B1A00-2 B1A00-3 B1A01-1 B1A-1 B1A-2 B1B-1 B1B-2 B1B-3 B1B-4 B1B-5 B1B-6 B1B-7 B1B-8 B1B-9 B1B-10 B1B-11 B1B-12 B1B-13 B1B-14 B1C-1 B1C00-1 B1C00-2 B1C01-1 B1C02-1 B1C-2 B1C-3 B1C-4 B1C-5 B1C-6 B1C-7 B1C-8 B1C-9 BF4-1 BF5-1 BF4-2 BF5-2 BFA-1 TAB-1 TAB-2 TAB-3 TAB-4 TAB-5 TAB-6 TAB-7 TAB-8 TAB-9 TAB-10 TAB-11 TAB-12
     left out: B0Dh-1 (not in the file)
     left out: B101Bh-1 (not in the file)
   docs/cleanroom/spec-a-post.md: crosses: 18 rule IDs, 9 prose blocks
     IDs: POST-42 POST-34 POST-37 POST-38 CONV-4 CONV-5 CONV-6 CONV-7 CONV-9 CONV-14 ROM-1 ROM-3 ROM-5 ROM-6 ROM-7 ROM-8 ROM-9 ROM-10
-  docs-s3/cleanroom/spec-a-post.md: crosses: 100 rule IDs, 43 prose blocks
-    IDs: POST-1 POST-2 POST-3 POST-4 POST-5 POST-6 POST-7 POST-8 POST-9 POST-10 POST-11 POST-12 POST-13 POST-14 POST-15 POST-16 POST-17 POST-62 POST-18 POST-19 POST-41 POST-20 POST-21 POST-22 POST-23 POST-24 POST-25 POST-26 POST-27 POST-28 POST-29 POST-30 POST-31 POST-32 POST-33 POST-35 POST-36 POST-36a POST-36b POST-36c POST-36d POST-36e POST-36f POST-36g POST-36h POST-36i POST-36j POST-36k POST-36l POST-36m POST-36n POST-36o POST-36p POST-36q POST-36r POST-36s POST-36t POST-36u POST-36v POST-36w POST-36x POST-36y POST-36z POST-39 POST-40 POST-43 POST-44 POST-45 POST-46 POST-47 POST-48 POST-49 POST-50 POST-61 POST-51 POST-52 POST-53 POST-54 POST-55 POST-56 POST-57 POST-58 POST-59 POST-60 CONV-1 CONV-2 CONV-3 CONV-15 CONV-16 CONV-8 CONV-10 CONV-11 CONV-12 CONV-13 ROM-2 ROM-4 ROM-11 ROM-12 ROM-13 ROM-14
-    left out: Open questions: 1. **[Deferred by scope - other chips]** **Other c (held)
-    left out: Open questions: 2. **[Deferred by scope - VL-Bus]** **VL-Bus strap (held)
+  docs-s3/cleanroom/spec-a-post.md: crosses: 102 rule IDs, 47 prose blocks
+    IDs: POST-1 POST-2 POST-3 POST-4 POST-5 POST-6 POST-7 POST-8 POST-9 POST-10 POST-11 POST-12 POST-13 POST-14 POST-15 POST-16 POST-17 POST-62 POST-18 POST-19 POST-41 POST-20 POST-21 POST-22 POST-23 POST-24 POST-25 POST-26 POST-27 POST-28 POST-29 POST-30 POST-31 POST-32 POST-33 POST-63 POST-64 POST-35 POST-36 POST-36a POST-36b POST-36c POST-36d POST-36e POST-36f POST-36g POST-36h POST-36i POST-36j POST-36k POST-36l POST-36m POST-36n POST-36o POST-36p POST-36q POST-36r POST-36s POST-36t POST-36u POST-36v POST-36w POST-36x POST-36y POST-36z POST-39 POST-40 POST-43 POST-44 POST-45 POST-46 POST-47 POST-48 POST-49 POST-50 POST-61 POST-51 POST-52 POST-53 POST-54 POST-55 POST-56 POST-57 POST-58 POST-59 POST-60 CONV-1 CONV-2 CONV-3 CONV-15 CONV-16 CONV-8 CONV-10 CONV-11 CONV-12 CONV-13 ROM-2 ROM-4 ROM-11 ROM-12 ROM-13 ROM-14
   docs/cleanroom/spec-b-modeset.md: crosses: 5 rule IDs, 13 prose blocks
     IDs: MODE-101 MODE-104 MODE-143 MODE-144 MODE-104 (all modes)
-  docs-s3/cleanroom/spec-b-modeset.md: crosses: 61 rule IDs, 42 prose blocks
-    IDs: MODE-103 MODE-105 MODE-106 MODE-107 MODE-108 MODE-109 MODE-110 MODE-111 MODE-112 MODE-113 MODE-114 MODE-115 MODE-116 MODE-117 MODE-118 MODE-119 MODE-120 MODE-121 MODE-122 MODE-123 MODE-124 MODE-125 MODE-126 MODE-127 MODE-128 MODE-129 MODE-130 MODE-131 MODE-132 MODE-133 MODE-134 MODE-135 MODE-136 MODE-138 MODE-153 MODE-139 MODE-140 MODE-141 MODE-142 MODE-151 MODE-145 MODE-146 MODE-147 MODE-148 MODE-149 MODE-152 MODE-162 MODE-150 MODE-154 MODE-155 MODE-156 MODE-157 MODE-158 MODE-159 MODE-160 MODE-161 MODE-102 (all modes) MODE-137 (all modes) MODE-106 (all modes) MODE-109 (all modes) MODE-113 (all modes)
-    left out: Open questions: 1. **[Answered - card/bench on the V1-940, 15 Nove (held)
-    left out: Open questions: 10. **[Open observation - card/bench]** [Later mil (held)
-    left out: Open questions: 13. **[Project choice, informed by the data book]* (held)
-    left out: Open questions: 15. **[Answered by part C]** [Later milestones; no (held)
-  docs/cleanroom/spec-c-vbe.md: crosses: 52 rule IDs, 25 prose blocks
+  docs-s3/cleanroom/spec-b-modeset.md: crosses: 62 rule IDs, 47 prose blocks
+    IDs: MODE-103 MODE-105 MODE-106 MODE-107 MODE-108 MODE-109 MODE-110 MODE-111 MODE-112 MODE-113 MODE-114 MODE-115 MODE-116 MODE-117 MODE-118 MODE-119 MODE-120 MODE-121 MODE-122 MODE-123 MODE-124 MODE-125 MODE-126 MODE-127 MODE-128 MODE-129 MODE-130 MODE-131 MODE-132 MODE-163 MODE-133 MODE-134 MODE-135 MODE-136 MODE-138 MODE-153 MODE-139 MODE-140 MODE-141 MODE-142 MODE-151 MODE-145 MODE-146 MODE-147 MODE-148 MODE-149 MODE-152 MODE-162 MODE-150 MODE-154 MODE-155 MODE-156 MODE-157 MODE-158 MODE-159 MODE-160 MODE-161 MODE-102 (all modes) MODE-137 (all modes) MODE-106 (all modes) MODE-109 (all modes) MODE-113 (all modes)
+  docs/cleanroom/spec-c-vbe.md: crosses: 52 rule IDs, 27 prose blocks
     IDs: VBE-1 VBE-2 VBE-3 VBE-4 VBE-5 VBE-6 VBE-10 VBE-11 VBE-12 VBE-20 VBE-21 VBE-22 VBE-23 VBE-25 VBE-26 VBE-27 VBE-28 VBE-30 VBE-31 VBE-33 VBE-34 VBE-35 VBE-37 VBE-40 VBE-41 VBE-43 VBE-45 VBE-47 VBE-56 VBE-57 VBE-91 VBE-136 VBE-42 VBE-46 VBE-48 VBE-60 VBE-63 VBE-66 VBE-68 VBE-70 VBE-71 VBE-72 VBE-73 VBE-82 VBE-83 VBE-100 VBE-101 VBE-102 VBE-103 VBE-104 VBE-105 VBE-106
-    left out: Open questions: 8. **[Project choice]** 4F04h with CX = 0 (no clas (held)
-    left out: Open questions: 12. [Later milestones; not in the milestone 1-4 cr (held)
-  docs-s3/cleanroom/spec-c-vbe.md: crosses: 69 rule IDs, 25 prose blocks
-    IDs: VBE-24 VBE-132 VBE-32 VBE-36 VBE-44 VBE-50 VBE-51 VBE-53 VBE-54 VBE-55 VBE-92 VBE-133 VBE-134 VBE-135 VBE-52 VBE-61 VBE-62 VBE-64 VBE-65 VBE-67 VBE-74 VBE-75 VBE-80 VBE-81 S3M-1 S3M-2 S3M-3 S3M-4 S3M-5 S3M-6 S3M-7 OEM-1 OEM-2 OEM-3 OEM-4 OEM-5 OEM-6 OEM-7 OEM-8 OEM-9 OEM-10 VBE-84 VBE-110 VBE-111 VBE-112 VBE-113 VBE-114 VBE-115 VBE-116 VBE-117 VBE-118 VBE-119 VBE-128 VBE-129 VBE-130 VBE-131 VBE-121 VBE-122 VBE-123 VBE-124 VBE-125 VBE-126 VBE-127 VBE-85 VBE-86 VBE-87 VBE-88 VBE-89 VBE-90
-    left out: Open questions: 4. [Later milestones; not in the milestone 1-4 cro (held)
-    left out: Open questions: 6. [Later milestones; not in the milestone 1-4 cro (held)
-    left out: Open questions: 10. [Later milestones; not in the milestone 1-4 cr (held)
-    left out: Open questions: 11. [Later milestones; not in the milestone 1-4 cr (held)
-    left out: Open questions: 15. [Later milestones; not in the milestone 1-4 cr (held)
+  docs-s3/cleanroom/spec-c-vbe.md: crosses: 79 rule IDs, 32 prose blocks
+    IDs: VBE-24 VBE-132 VBE-32 VBE-36 VBE-44 VBE-50 VBE-51 VBE-53 VBE-54 VBE-55 VBE-92 VBE-133 VBE-134 VBE-135 VBE-52 VBE-61 VBE-62 VBE-64 VBE-65 VBE-67 VBE-74 VBE-75 VBE-80 VBE-81 S3M-1 S3M-2 S3M-3 S3M-4 S3M-5 S3M-6 S3M-7 OEM-1 OEM-2 OEM-3 OEM-4 OEM-5 OEM-6 OEM-7 OEM-8 OEM-9 OEM-10 VBE-84 VBE-110 VBE-111 VBE-112 VBE-113 VBE-114 VBE-115 VBE-116 VBE-117 VBE-118 VBE-119 VBE-128 VBE-129 VBE-130 VBE-131 VBE-121 VBE-122 VBE-123 VBE-124 VBE-125 VBE-126 VBE-127 VBE-85 VBE-86 VBE-87 VBE-88 VBE-89 VBE-90 VBE-137 VBE-138 VBE-139 VBE-140 VBE-141 VBE-142 VBE-143 VBE-144 VBE-145 VBE-146
   docs/cleanroom/spec-e-vbe2.md: crosses: 36 rule IDs, 22 prose blocks
     IDs: V2E-1 V2E-2 V2E-10 V2E-11 V2E-13 V2E-14 V2E-15 V2E-16 V2E-20 V2E-24 V2E-25 V2E-26 V2E-30 V2E-32 V2E-34 V2E-36 V2E-37 V2E-40 V2E-41 V2E-42 V2E-45 V2E-47 V2E-48 V2E-50 V2E-52 V2E-53 V2E-54 V2E-55 V2E-60 V2E-61 V2E-62 V2E-63 V2E-64 V2E-65 V2E-80 V2E-81
   docs-s3/cleanroom/spec-e-vbe2.md: crosses: 16 rule IDs, 15 prose blocks
@@ -444,7 +472,6 @@ links made plain text (their target is not in this export): 69
   docs/765-rom.md (1)
   docs/cleanroom/LEAK-REVIEW.md (1)
   docs/cleanroom/decisions-milestones-1-4.md (42)
-  docs/cleanroom/export-control.md (2)
+  docs/cleanroom/export-control.md (3)
   src/tools/common/romver.inc (1)
-  src/tools/s3alias/s3alias.asm (1)
 leak gate: 0 unallowlisted hits

@@ -80,7 +80,7 @@ does not.
 | RX-25 | The dirty side uses the ROM image for the similarity check against the vendor BIOSes, the comparison with its records of how those BIOSes behave, and runs on the card with the project's tools | must |
 | RX-26 | Answers go back only through the clean-room export: as rule text in the specification (a new or changed rule, an answered open question) after a leak review, with the question's ID (Q-<date>-<n>) in the rule's source or the question's record. There is no direct reply: no message, issue comment or note to the clean side outside the export | must |
 | RX-27 | Findings of the similarity check or of that comparison go back as behaviour only: the failing rule ID, the call and its inputs, what the clean ROM returned, what a program must see. A finding never names a vendor BIOS's code, table, offset or bytes, and never suggests a code change | must |
-| RX-28 | Card runs the dirty side makes of the clean ROM go back as the unedited tool logs of those runs (the same layout as RX-8), through the clean-room export after the leak review; the dirty side adds no comment to them beyond RX-27 | should |
+| RX-28 | Card runs the dirty side makes of the clean ROM go back as the unedited tool logs of those runs (the same layout as RX-8), through the clean-room export after the leak review; the dirty side adds no comment to them beyond RX-27. A WRENCH log goes back with its driver and path lines held by the dirty side's tool (decision WR-1), never edited by hand; of a stock-ROM WRENCH run only what decision WR-2 names goes back | should |
 
 ## Tests of the exporter
 

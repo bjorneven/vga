@@ -34,7 +34,12 @@ in the other file.
   | AGENTS | the project's hard rules for the ROM (`AGENTS.md`) |
 
 - **IDs.** `VBE-n` the VBE functions and the mode list, `S3M-n` the S3 mode numbers through AH=00h,
-  `OEM-n` the S3 OEM function 4F14h. An ID is never reused for another rule.
+  `OEM-n` the S3 OEM function 4F14h. An ID is never reused for another rule. Numbers that were
+  never a row (skipped when the rows were written): VBE-7 to VBE-9, VBE-13 to VBE-19, VBE-29,
+  VBE-38, VBE-39, VBE-49, VBE-58, VBE-59, VBE-69, VBE-76 to VBE-79, VBE-98, VBE-99, VBE-107 to
+  VBE-109 and VBE-120. VBE-93 to VBE-97 were the Trio64V2/DX rows of 4F15h for one day and became
+  VBE-121 to VBE-127 (2 December 2026). A range such as VBE-3's "VBE-46 to VBE-83" means the rows
+  in it that exist.
 - **Strength.** *must*: the standard or the data book requires it, or a test of the project fails
   without it; a violation is a FAIL. *should*: the standard recommends it, or it is a decision of this
   specification that a public source supports; a WARN at most. *note*: information, never a FAIL.
@@ -152,6 +157,13 @@ monitor must see in each state, is not in hand; where a row goes beyond the inte
    the VGA registers? With
    support, the text mode units: 4F06h CX in pixels = columns x character width; 4F07h DX in pixel
    lines = rows x character height (the start address counts characters).
+8. **[Project choice]** 4F04h with CX = 0 (no class): 004Fh with BX = 0 (or the size of a header only), or 014Fh? VBE 1.2 does
+   not say.
+
+<!-- -->
+
+12. [Later milestones; not in the milestone 1-4 crossing] **[Project choice - this specification refuses (VBE-68)]** 4F07h BL = 80h (VBE 2.0: set during vertical retrace): refuse on this 1.2 BIOS (VBE-68), or accept as
+    BL = 00h with a wait for the retrace, for 2.0 programs that do not check the version?
 
 <!-- -->
 

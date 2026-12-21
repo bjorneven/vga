@@ -5,7 +5,8 @@ owner wants the ROM to become a minimal VBE 2.0 BIOS with a linear frame buffer 
 86C764-P, 86C765 and 86C775). The owner schedules the milestone; until then these rows are not
 reviewed and not cleared, and the VBE 1.2 rows of [`spec-c-vbe.md`](spec-c-vbe.md) stay the contract.
 When a ROM reports VbeVersion 0200h, this part applies on top of part C: a part C row named in "Rows
-of parts A, B and C that read differently" below reads as this part says, every other part C row is
+of parts A, B and C that read differently with part E" of the common part E
+([`fact-base/common/cleanroom/spec-e-vbe2.md`](../../common/cleanroom/spec-e-vbe2.md)) reads as this part says, every other part C row is
 unchanged. Behaviour only: what a program sees and may rely on, and the data book facts the clean
 side needs to choose its own design.
 

@@ -194,6 +194,46 @@ found` line, PR #440). So in the project's use nothing turns the LPB on, and POS
 broken by a warm boot; what the chip does after a warm boot with the LPB on stays unknown. The
 question is taken out.
 
+### Answers in the cleanroom export of 20 December 2026 (9e824e4)
+
+The export (dirty-side commit db80891) answered Q-2026-12-17-1, Q-2026-12-17-2, Q-2026-12-18-1,
+Q-2026-12-18-2, Q-2026-12-18-3, Q-2026-12-18-4, Q-2026-12-18-5, Q-2026-12-19-1, Q-2026-12-19-2,
+Q-2026-12-19-3 and Q-2026-12-19-4, and Q-2026-12-17-3 in part (points 1-4). Its
+[findings.md](../fact-base/common/cleanroom/findings.md) is the dirty side's check of the two ROMs of
+the return export of 8384db8d (ROM 1.0.5, `86c764_m50.vbi` and `86c765_m50.vbi`, 1 and 2 MB) in the
+emulator, and of `86c765_m50.vbi` on the Hercules Terminator 64 under Windows 98 SE with WRENCH (the
+logs in [fact-base/s3/results/490-WRENCH/](../fact-base/s3/results/490-WRENCH/)). The ROM column is
+the clean side's reading of src/rom at main 114078d (ROM 1.0.5). Ten questions whose rules the ROM
+meets are taken out of [dirty-side-questions.md](dirty-side-questions.md); their text stays in its
+history. Each answer has an issue of its own.
+
+| Question | Rule | ROM |
+| --- | --- | --- |
+| Q-2026-12-17-1 | POST-36e (decision SRD-LPB): SRD bits 1-0 may be 11b after POST on the Trio64V+ in LPB mode; spec A open question 21 | meets it (SRD = 00h at POST, VBE-131 in 4F15h); question taken out (issue #504) |
+| Q-2026-12-17-2 | POST-18 (decision CR68-BOARD): CR68 bits 3-0 as a per-board build input, bits 7-4 and CR37 never; T64-MEM-6 settled (CR68, the CR6B text an OCR error) | meets it; to change: the build input for bits 3-0 and the citations (issue #505); question taken out |
+| Q-2026-12-17-3 | spec A open question 17 (decision SRA-OBS), points 1-4 | meets POST-20; points 5 and 6 still open (issue #506) |
+| Q-2026-12-18-1 | POST-20, POST-36c (decisions SRA-OBS, SRA7-ALL): SRA bit 7 = 1 at every MCLK | meets it since 1.0.5; citations to update (issue #507); question taken out |
+| Q-2026-12-18-2 | VBE-137 to VBE-146, spec C open questions 27 and 28 (decision M11-RULES); milestone 11 judged with VIDSPEED, 1.25 times (M11-VIDSPEED) | to change: milestone 11 not implemented (issues #508, #487) |
+| Q-2026-12-18-3 | V2E-47: 3DAh | the ROM is VBE 1.2 (issue #509); question taken out |
+| Q-2026-12-18-4 | BDA-2: the 7-bit VESA and OEM numbers too | meets it (issue #510); question taken out |
+| Q-2026-12-18-5 | spec A open questions 1, 2; spec B MQ-1, MQ-10, MQ-13, MQ-15; spec C open questions 4, 6, 8, 10, 11, 12, 15 | meets the answered ones; MQ-10 a card observation we can make (issue #511); question taken out |
+| Q-2026-12-19-1 | chip-rules OEM-n and part C OEM-n, V2E-2 | no 4F14h (issue #512); question taken out |
+| Q-2026-12-19-2 | spec C "IDs.": the numbers never used | cites none (issue #513); question taken out |
+| Q-2026-12-19-3 | VBE-80: BH = 0 to 5 gets BH = 06h | meets it; a test of BH = 0 to 5 to add (issue #514); question taken out |
+| Q-2026-12-19-4 | spec E pointer, T64-DDC-2, POST-29, B1C, spec A question 11 | meets them (issue #515); question taken out |
+
+The findings row the ROM did not meet, POST-63 (with ENG-6: no graphics engine command after the
+BEE8h index D/E writes at POST; on the Hercules the Windows 98 driver's fills and blits did not land,
+the fault of #342), is issue #503. B0B-8 is taken out: both images meet it since #411.
+
+New rules the ROM does not meet besides the findings: POST-64 and ENG-5 (the engine waits end on
+9AE8h bit 9 alone, issue #499) and MODE-163 with VP-REG-1 (a VGA mode set on the Trio64V+ leaves
+CR66 bit 0, issue #500). Spec B MQ-20 (CR66 bits 7 and 3 in the packed modes, VP-REG-2) is an open
+owner decision (issue #501). Milestones 12 (Trio64UV+) and 13 (Aurora64V+, AV-ID-1) are opened
+(issues #516, #517), and milestone 7 is split into 7a, 7b and 7c. The export's tools now carry
+S3ALIAS and WRENCH (src/w9xbench), and its emulator counts engine commands through the MMIO window
+and takes the chip revision as an option: issue #502.
+
 ### 1. The full vgaref.inc, with the sequencer, attribute and graphics values (open, 22 November 2026)
 
 **Asked:** the version of VALIDATE's `vgaref.inc` that holds every register of the standard modes,
