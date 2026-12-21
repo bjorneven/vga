@@ -24,8 +24,8 @@ the dirty side (the WR-2 summaries, `fact-base/s3/results/490-WRENCH/765-HERC-ST
 
 ## Building
 
-    make                    # builds WRENCH.EXE with the other tools, into build/ and TOOLS.ZIP
-    make wrench             # build/WRENCH.EXE alone
+    make                    # builds WRENCH.EXE into build/bench/wrench/, the other tools into build/, all in TOOLS.ZIP
+    make wrench             # build/bench/wrench/WRENCH.EXE alone
     make wrench-toolchain   # the toolchain alone
 
 The first build installs the toolchain into `cache/mingw-lite-16.2.0-r1` from the download cache:

@@ -183,7 +183,7 @@ build/ZIP.EXE: src/tools/ZIP.EXE | build
 # has no good copy; WRENCH_TC=dir names another copy). The EXE must pass the CPU and import
 # gates of gates.sh, or it is not kept. Not in TOOLS: make check and make coverage need no toolchain;
 # make (all) and TOOLS.ZIP build it. Its version is the tools' (version.inc) with the same SHA.
-#   make wrench           build/WRENCH.EXE
+#   make wrench           build/bench/wrench/WRENCH.EXE
 #   make wrench-toolchain only the toolchain
 WRENCH_SRC = src/tools/wrench
 WRENCH_TC ?= cache/mingw-lite-16.2.0-r1
@@ -192,18 +192,22 @@ WRENCH_CROSS = $(abspath $(WRENCH_TC))/bin/i686-w64-mingw32-
 WRENCH_VERSION = $(shell sed -n "s/^%define VERSION '\(.*\)'.*/\1/p" $(COMMON)/version.inc)$(if $(TOOLSHA),-$(TOOLSHA))
 WRENCH_CFLAGS = -std=c11 -O2 -Wall -Wextra -pedantic -mwindows -DBENCH_VERSION=\"$(WRENCH_VERSION)\"
 WRENCH_LDLIBS = -lm -ladvapi32 -lversion
-WRENCH = build/WRENCH.EXE
+WRENCH_DIR = build/bench/wrench
+WRENCH = $(WRENCH_DIR)/WRENCH.EXE
 
 $(WRENCH_GCC): $(WRENCH_SRC)/toolchain.sh
 	@if [ -x "$@" ]; then touch "$@"; else bash $(WRENCH_SRC)/toolchain.sh "$(WRENCH_TC)" cache; fi
 
 wrench-toolchain: $(WRENCH_GCC)
 
-build/wrench-rc.o: $(WRENCH_SRC)/wrench.rc $(WRENCH_SRC)/wrench.ico | $(WRENCH_GCC) build
+$(WRENCH_DIR):
+	mkdir -p $@
+
+$(WRENCH_DIR)/wrench-rc.o: $(WRENCH_SRC)/wrench.rc $(WRENCH_SRC)/wrench.ico | $(WRENCH_GCC) $(WRENCH_DIR)
 	"$(WRENCH_CROSS)windres" -I $(WRENCH_SRC) -O coff -o $@ $<
 
-$(WRENCH): $(WRENCH_SRC)/bench.c build/wrench-rc.o $(WRENCH_SRC)/gates.sh $(wildcard $(WRENCH_SRC)/exports/*.txt) build/toolsha.txt | $(WRENCH_GCC) build
-	"$(WRENCH_CROSS)gcc" $(WRENCH_CFLAGS) -o $@.part $< build/wrench-rc.o $(WRENCH_LDLIBS)
+$(WRENCH): $(WRENCH_SRC)/bench.c $(WRENCH_DIR)/wrench-rc.o $(WRENCH_SRC)/gates.sh $(wildcard $(WRENCH_SRC)/exports/*.txt) build/toolsha.txt | $(WRENCH_GCC) $(WRENCH_DIR)
+	"$(WRENCH_CROSS)gcc" $(WRENCH_CFLAGS) -o $@.part $< $(WRENCH_DIR)/wrench-rc.o $(WRENCH_LDLIBS)
 	bash $(WRENCH_SRC)/gates.sh "$(WRENCH_CROSS)objdump" $@.part $(WRENCH_SRC)/exports
 	mv $@.part $@
 
