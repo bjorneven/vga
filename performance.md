@@ -416,7 +416,7 @@ The other modes:
 Both ROMs run the card's memory clock at 59.96 MHz: the stock ROM does so itself (spec A open
 question 4), and ours is built for the board's own clock (`build.mclk=59.96` in
 [bench/boards/vi941b.prf](bench/boards/vi941b.prf), #422). The build also writes CR68 = 80h
-(`build.s3.trio64.hardcode_cr68=1`). Above 57 MHz the ROM leaves SRA bit 7 off (#467). Same card, same
+(`build.s3.trio64.hardcode_cr68=0000`, bits 3-0 = 0000). Above 57 MHz the ROM leaves SRA bit 7 off (#467). Same card, same
 machine (AMD K6-2, plain DOS after a cold boot), issue #423. Q-2026-12-17-3 (pixel errors under
 Windows at this clock) is still open.
 
