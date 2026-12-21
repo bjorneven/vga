@@ -1,0 +1,2123 @@
+WRENCH, GDI and DirectDraw function, workload and score tests
+Log         F:\WRENCH\wroutput\764_1.log
+WRENCH.EXE    version 1.3.0-743d5314
+WRENCH.EXE    312004 bytes, CRC-32 9faaa820, built Dec 21 2026 15:31:05
+Repeat rule: median of 3 passes per repeatable timed step (default 3, /P 1..10); spread (max-min)/median logged
+Switches    GDI on, DirectDraw on, visual off, baseline off, passes 3
+Windows     4.10.2222  A 
+msvcrt.dll  6.00.9782.0
+Started     2026-12-21 17:52:47 local, Windows up 0:00:46
+Video ROM   32 KB at C0000h, checksum OK, CRC-32 8860216b
+  034c  Build reinVGA-1.0.13-84eb2f5d         
+  0375   Video BIOS. Version 1.0.13        
+Display     S3 Trio32/64 PCI (732/764) (\\.\Display1), primary
+    ID           PCI\VEN_5333&DEV_8811&SUBSYS_00000000&REV_00\BUS_00&DEV_0A&FUNC_00
+    key          System\CurrentControlSet\Services\Class\Display\0002
+Desktop     640x480x16, refresh setting 0 (the driver's default)
+Driver      Display\0000: S3 Trio64V+ PCI (765)
+    ProviderName Microsoft
+    DriverDate    4-23-1999
+    Ver          4.0
+    InfPath      DXS3.INF
+    InfSection   S3MM
+    drv          s3mm.drv
+    file         C:\WINDOWS\SYSTEM\s3mm.drv, version 4.10.0.1715
+    minivdd      s3.vxd
+    file         C:\WINDOWS\SYSTEM\s3.vxd, version 4.10.0.1695
+    RefreshRate  0
+    Mode         8,640,480
+Driver      Display\0001: S3 Trio64V+ PCI (765)
+    ProviderName Microsoft
+    DriverDate    4-23-1999
+    Ver          4.0
+    InfPath      DXS3.INF
+    InfSection   S3MM
+    drv          s3mm.drv
+    file         C:\WINDOWS\SYSTEM\s3mm.drv, version 4.10.0.1715
+    minivdd      s3.vxd
+    file         C:\WINDOWS\SYSTEM\s3.vxd, version 4.10.0.1695
+    RefreshRate  0
+    Mode         8,640,480
+Driver      Display\0002: S3 Trio32/64 PCI (732/764)
+    ProviderName Microsoft
+    DriverDate    4-23-1999
+    Ver          4.0
+    InfPath      DXS3.INF
+    InfSection   S3
+    drv          s3.drv
+    file         C:\WINDOWS\SYSTEM\s3.drv, version 4.10.0.1686
+    minivdd      s3.vxd
+    file         C:\WINDOWS\SYSTEM\s3.vxd, version 4.10.0.1695
+    RefreshRate  0
+    Mode         8,640,480
+PCI         VEN_5333&DEV_8811&SUBSYS_00000000&REV_54\BUS_00&DEV_0A&FUNC_00
+    DeviceDesc   S3 Trio64V+ PCI (765)
+    Mfg          S3
+    Driver       Display\0000
+PCI         VEN_5333&DEV_8811&SUBSYS_00000000&REV_40\BUS_00&DEV_0A&FUNC_00
+    DeviceDesc   S3 Trio64V+ PCI (765)
+    Mfg          S3
+    Driver       Display\0001
+PCI         VEN_5333&DEV_8811&SUBSYS_00000000&REV_00\BUS_00&DEV_0A&FUNC_00
+    DeviceDesc   S3 Trio32/64 PCI (732/764)
+    Mfg          S3
+    Driver       Display\0002
+Timer       1193180 Hz
+Quit keys   Esc or Alt+F4 stops the run at once; the log keeps every finished test
+Baseline   F:\WRENCH\BASE.TXT not found; raw median-of-3 rates will be logged
+Desktop modes (EnumDisplaySettings, 10 entries; refresh 0 or 1 = default):
+   640x480 x4  refresh 0
+   640x480 x8  refresh 0
+   800x600 x8  refresh 0
+  1024x768 x8  refresh 0
+  1280x1024x8  refresh 0
+   640x480 x16 refresh 0
+   800x600 x16 refresh 0
+  1024x768 x16 refresh 0
+   640x480 x32 refresh 0
+   800x600 x32 refresh 0
+  MODE SET: GDI 640x480x8 refresh 0, 64.492 ms, result 0
+
+GDI function check 640x480x8 (one call per step)
+  COLORRES     18 bits (6 per colour; 18 = a 6-bit DAC, meaningful in 8-bit modes)
+  palette      palette 256 entries, 20 reserved, NUMCOLORS 20, VREFRESH 0, BLTALIGNMENT 0
+  RASTERCAPS   BITBLT BITMAP64 GDI20_OUTPUT DI_BITMAP PALETTE DIBTODEV BIGFONT STRETCHBLT
+               STRETCHDIB OP_DX_OUTPUT DEVBITS other bits ffff0020
+  PIXELS: PatBlt solid fill: exact match
+  PIXELS: FillRect: exact match
+  PIXELS: BitBlt memory to screen: exact match
+  PIXELS: BitBlt overlap down-right: exact match
+  PIXELS: BitBlt overlap up-left: exact match
+  PIXELS: BitBlt screen to memory pixels: exact match
+  PIXELS: BitBlt ROP 00cc0020: exact match
+  PIXELS: BitBlt ROP 00660046: exact match
+  PIXELS: BitBlt ROP 008800c6: exact match
+  PIXELS: BitBlt ROP 00ee0086: exact match
+  PIXELS: BitBlt ROP 005a0049: exact match
+  PIXELS: BitBlt ROP 00550009: exact match
+  PIXELS: BitBlt ROP 00000042: exact match
+  PIXELS: BitBlt ROP 00ff0062: exact match
+  PIXELS: SetPixel/GetPixel exact match
+  PIXELS: horizontal and vertical lines: match (report-only test)
+  REPORT: 640x480x8 lines in eight octants: 80 mismatching pixel(s) (not counted)
+  REPORT: 640x480x8 lines in eight octants: pixel 60,130: got 00 want c9
+  REPORT: 640x480x8 lines in eight octants: pixel 127,131: got 00 want c9
+  REPORT: 640x480x8 lines in eight octants: pixel 129,131: got c9 want 00
+  REPORT: 640x480x8 lines in eight octants: pixel 125,132: got 00 want c9
+  REPORT: 640x480x8 lines in eight octants: pixel 127,132: got c9 want 00
+  PIXELS: Rectangle: exact match
+  PIXELS: Ellipse: match (report-only test)
+  PIXELS: TextOut: match (report-only test)
+  PIXELS: ExtTextOut: match (report-only test)
+  PIXELS: StretchBlt: exact match
+  PIXELS: SetDIBitsToDevice: exact match
+  PIXELS: StretchDIBits: exact match
+  PIXELS: GetDIBits pixels: exact match
+
+GDI game workloads 640x480x8 (median of 3 for repeatable steps)
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  GDI   640x480x8    GG1                              5.838 ms      171.286 frames/s (median of 3, spread 1.8%; passes 5.932/5.838/5.828 ms)
+  PIXELS: GG2 last frame: exact match
+  PIXELS: GG2 last frame: exact match
+  PIXELS: GG2 last frame: exact match
+  GDI   640x480x8    GG2                              5.896 ms      169.606 frames/s (median of 3, spread 1.7%; passes 5.822/5.896/5.921 ms)
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  GDI   640x480x8    GG3                              8.149 ms      122.717 frames/s (median of 3, spread 5.2%; passes 8.083/8.519/8.149 ms)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  GDI   640x480x8    GG5                              0.390 ms     2565.978 frames/s (median of 3, spread 1.5%; passes 0.386/0.390/0.392 ms)
+  GG4: SetSystemPaletteUse previous mode 2
+  REPORT: GG4 DAC pixels are report-only; no port reads in this build
+  GDI   640x480x8    GG4                              2.480 ms      403.238 frames/s (single sample, spread n/a)
+  MODE SET: GDI 800x600x8 refresh 0, 63.113 ms, result 0
+
+GDI function check 800x600x8 (one call per step)
+  COLORRES     18 bits (6 per colour; 18 = a 6-bit DAC, meaningful in 8-bit modes)
+  palette      palette 256 entries, 20 reserved, NUMCOLORS 20, VREFRESH 0, BLTALIGNMENT 0
+  RASTERCAPS   BITBLT BITMAP64 GDI20_OUTPUT DI_BITMAP PALETTE DIBTODEV BIGFONT STRETCHBLT
+               STRETCHDIB OP_DX_OUTPUT DEVBITS other bits ffff0020
+  PIXELS: PatBlt solid fill: exact match
+  PIXELS: FillRect: exact match
+  PIXELS: BitBlt memory to screen: exact match
+  PIXELS: BitBlt overlap down-right: exact match
+  PIXELS: BitBlt overlap up-left: exact match
+  PIXELS: BitBlt screen to memory pixels: exact match
+  PIXELS: BitBlt ROP 00cc0020: exact match
+  PIXELS: BitBlt ROP 00660046: exact match
+  PIXELS: BitBlt ROP 008800c6: exact match
+  PIXELS: BitBlt ROP 00ee0086: exact match
+  PIXELS: BitBlt ROP 005a0049: exact match
+  PIXELS: BitBlt ROP 00550009: exact match
+  PIXELS: BitBlt ROP 00000042: exact match
+  PIXELS: BitBlt ROP 00ff0062: exact match
+  PIXELS: SetPixel/GetPixel exact match
+  PIXELS: horizontal and vertical lines: match (report-only test)
+  REPORT: 800x600x8 lines in eight octants: 80 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 lines in eight octants: pixel 60,130: got 00 want c9
+  REPORT: 800x600x8 lines in eight octants: pixel 127,131: got 00 want c9
+  REPORT: 800x600x8 lines in eight octants: pixel 129,131: got c9 want 00
+  REPORT: 800x600x8 lines in eight octants: pixel 125,132: got 00 want c9
+  REPORT: 800x600x8 lines in eight octants: pixel 127,132: got c9 want 00
+  PIXELS: Rectangle: exact match
+  PIXELS: Ellipse: match (report-only test)
+  PIXELS: TextOut: match (report-only test)
+  PIXELS: ExtTextOut: match (report-only test)
+  PIXELS: StretchBlt: exact match
+  PIXELS: SetDIBitsToDevice: exact match
+  PIXELS: StretchDIBits: exact match
+  PIXELS: GetDIBits pixels: exact match
+
+GDI game workloads 800x600x8 (median of 3 for repeatable steps)
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  GDI   800x600x8    GG1                              9.081 ms      110.123 frames/s (median of 3, spread 1.7%; passes 9.081/9.085/8.934 ms)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  GDI   800x600x8    GG2                              8.748 ms      114.311 frames/s (median of 3, spread 3.2%; passes 8.642/8.922/8.748 ms)
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  GDI   800x600x8    GG3                              8.547 ms      117.001 frames/s (median of 3, spread 4.1%; passes 8.547/8.696/8.345 ms)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  GDI   800x600x8    GG5                              0.430 ms     2325.887 frames/s (median of 3, spread 2.8%; passes 0.443/0.430/0.430 ms)
+  GG4: SetSystemPaletteUse previous mode 2
+  REPORT: GG4 DAC pixels are report-only; no port reads in this build
+  GDI   800x600x8    GG4                              0.810 ms     1235.176 frames/s (single sample, spread n/a)
+  MODE SET: GDI 800x600x16 refresh 0, 63.803 ms, result 0
+
+GDI function check 800x600x16 (one call per step)
+  COLORRES     0 bits (0 per colour; 18 = a 6-bit DAC, meaningful in 8-bit modes)
+  palette      palette 0 entries, 0 reserved, NUMCOLORS -1, VREFRESH 0, BLTALIGNMENT 0
+  RASTERCAPS   BITBLT BITMAP64 GDI20_OUTPUT DI_BITMAP DIBTODEV BIGFONT STRETCHBLT STRETCHDIB
+               OP_DX_OUTPUT DEVBITS other bits ffff0020
+  PIXELS: PatBlt solid fill: exact match
+  PIXELS: FillRect: exact match
+  PIXELS: BitBlt memory to screen: exact match
+  PIXELS: BitBlt overlap down-right: exact match
+  PIXELS: BitBlt overlap up-left: exact match
+  PIXELS: BitBlt screen to memory pixels: exact match
+  PIXELS: BitBlt ROP 00cc0020: exact match
+  PIXELS: BitBlt ROP 00660046: exact match
+  PIXELS: BitBlt ROP 008800c6: exact match
+  PIXELS: BitBlt ROP 00ee0086: exact match
+  PIXELS: BitBlt ROP 005a0049: exact match
+  PIXELS: BitBlt ROP 00550009: exact match
+  PIXELS: BitBlt ROP 00000042: exact match
+  PIXELS: BitBlt ROP 00ff0062: exact match
+  PIXELS: SetPixel/GetPixel exact match
+  PIXELS: horizontal and vertical lines: match (report-only test)
+  REPORT: 800x600x16 lines in eight octants: 80 mismatching pixel(s) (not counted)
+  REPORT: 800x600x16 lines in eight octants: pixel 60,130: got 0000 want ffff
+  REPORT: 800x600x16 lines in eight octants: pixel 127,131: got 0000 want ffff
+  REPORT: 800x600x16 lines in eight octants: pixel 129,131: got ffff want 0000
+  REPORT: 800x600x16 lines in eight octants: pixel 125,132: got 0000 want ffff
+  REPORT: 800x600x16 lines in eight octants: pixel 127,132: got ffff want 0000
+  PIXELS: Rectangle: exact match
+  PIXELS: Ellipse: match (report-only test)
+  PIXELS: TextOut: match (report-only test)
+  PIXELS: ExtTextOut: match (report-only test)
+  PIXELS: StretchBlt: exact match
+  PIXELS: SetDIBitsToDevice: exact match
+  PIXELS: StretchDIBits: exact match
+  PIXELS: GetDIBits pixels: exact match
+  SKIP: GDI palette animation: not an 8-bit mode
+
+GDI game workloads 800x600x16 (median of 3 for repeatable steps)
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  GDI   800x600x16   GG1                             23.971 ms       41.717 frames/s (median of 3, spread 1.2%; passes 23.818/24.100/23.971 ms)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  GDI   800x600x16   GG2                             23.246 ms       43.018 frames/s (median of 3, spread 1.0%; passes 23.075/23.246/23.317 ms)
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  GDI   800x600x16   GG3                             15.996 ms       62.516 frames/s (median of 3, spread 3.0%; passes 16.360/15.996/15.879 ms)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  GDI   800x600x16   GG5                              0.417 ms     2395.944 frames/s (median of 3, spread 2.9%; passes 0.419/0.407/0.417 ms)
+  SKIP: GG4: palette animation is 8-bit only
+  MODE SET: GDI 1024x768x8 refresh 0, 107.894 ms, result 0
+
+GDI function check 1024x768x8 (one call per step)
+  COLORRES     18 bits (6 per colour; 18 = a 6-bit DAC, meaningful in 8-bit modes)
+  palette      palette 256 entries, 20 reserved, NUMCOLORS 20, VREFRESH 0, BLTALIGNMENT 0
+  RASTERCAPS   BITBLT BITMAP64 GDI20_OUTPUT DI_BITMAP PALETTE DIBTODEV BIGFONT STRETCHBLT
+               STRETCHDIB OP_DX_OUTPUT DEVBITS other bits ffff0020
+  PIXELS: PatBlt solid fill: exact match
+  PIXELS: FillRect: exact match
+  PIXELS: BitBlt memory to screen: exact match
+  PIXELS: BitBlt overlap down-right: exact match
+  PIXELS: BitBlt overlap up-left: exact match
+  PIXELS: BitBlt screen to memory pixels: exact match
+  PIXELS: BitBlt ROP 00cc0020: exact match
+  PIXELS: BitBlt ROP 00660046: exact match
+  PIXELS: BitBlt ROP 008800c6: exact match
+  PIXELS: BitBlt ROP 00ee0086: exact match
+  PIXELS: BitBlt ROP 005a0049: exact match
+  PIXELS: BitBlt ROP 00550009: exact match
+  PIXELS: BitBlt ROP 00000042: exact match
+  PIXELS: BitBlt ROP 00ff0062: exact match
+  PIXELS: SetPixel/GetPixel exact match
+  PIXELS: horizontal and vertical lines: match (report-only test)
+  REPORT: 1024x768x8 lines in eight octants: 80 mismatching pixel(s) (not counted)
+  REPORT: 1024x768x8 lines in eight octants: pixel 60,130: got 00 want c9
+  REPORT: 1024x768x8 lines in eight octants: pixel 127,131: got 00 want c9
+  REPORT: 1024x768x8 lines in eight octants: pixel 129,131: got c9 want 00
+  REPORT: 1024x768x8 lines in eight octants: pixel 125,132: got 00 want c9
+  REPORT: 1024x768x8 lines in eight octants: pixel 127,132: got c9 want 00
+  PIXELS: Rectangle: exact match
+  PIXELS: Ellipse: match (report-only test)
+  PIXELS: TextOut: match (report-only test)
+  PIXELS: ExtTextOut: match (report-only test)
+  PIXELS: StretchBlt: exact match
+  PIXELS: SetDIBitsToDevice: exact match
+  PIXELS: StretchDIBits: exact match
+  PIXELS: GetDIBits pixels: exact match
+
+GDI game workloads 1024x768x8 (median of 3 for repeatable steps)
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  PIXELS: GG1 last frame: exact match
+  GDI   1024x768x8   GG1                             18.146 ms       55.110 frames/s (median of 3, spread 1.5%; passes 18.146/18.332/18.053 ms)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  REPORT: GG2 uses a non-integer stretch ratio; pixel differences are not counted
+  PIXELS: GG2 last frame: match (report-only test)
+  GDI   1024x768x8   GG2                             16.759 ms       59.668 frames/s (median of 3, spread 3.6%; passes 16.759/17.299/16.676 ms)
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  PIXELS: GG3 last frame: exact match
+  GDI   1024x768x8   GG3                              9.219 ms      108.471 frames/s (median of 3, spread 0.8%; passes 9.184/9.219/9.258 ms)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  PIXELS: GG5 last frame (text report-only): match (report-only test)
+  GDI   1024x768x8   GG5                              0.457 ms     2189.321 frames/s (median of 3, spread 3.5%; passes 0.448/0.457/0.463 ms)
+  GG4: SetSystemPaletteUse previous mode 2
+  REPORT: GG4 DAC pixels are report-only; no port reads in this build
+  GDI   1024x768x8   GG4                              0.835 ms     1197.972 frames/s (single sample, spread n/a)
+  MODE SET: GDI 640x480x8 refresh 0, 44.934 ms, result 0
+  DG7 back buffer                    video memory
+  PIXELS: DG7 last frame: exact match
+  MODE SET: GDI 640x480x8 refresh 0, 1.373 ms, result 0
+  DG7 back buffer                    video memory
+  PIXELS: DG7 last frame: exact match
+  MODE SET: GDI 640x480x8 refresh 0, 1.348 ms, result 0
+  DG7 back buffer                    video memory
+  PIXELS: DG7 last frame: exact match
+  DD    640x480x8    DG7                              5.025 ms      198.996 frames/s (median of 3, spread 47.3%; passes 9.516/5.025/5.021 ms)
+  MODE SET: GDI 800x600x8 refresh 0, 52.641 ms, result 0
+  DG7 back buffer                    video memory
+  PIXELS: DG7 last frame: exact match
+  MODE SET: GDI 800x600x8 refresh 0, 1.578 ms, result 0
+  DG7 back buffer                    video memory
+  PIXELS: DG7 last frame: exact match
+  MODE SET: GDI 800x600x8 refresh 0, 1.545 ms, result 0
+  DG7 back buffer                    video memory
+  PIXELS: DG7 last frame: exact match
+  DD    800x600x8    DG7                              8.679 ms      115.216 frames/s (median of 3, spread 0.8%; passes 8.744/8.679/8.676 ms)
+  MODE SET: GDI 800x600x16 refresh 0, 78.533 ms, result 0
+  DG7 back buffer                    video memory
+  PIXELS: DG7 last frame: exact match
+  MODE SET: GDI 800x600x16 refresh 0, 1.489 ms, result 0
+  DG7 back buffer                    video memory
+  PIXELS: DG7 last frame: exact match
+  MODE SET: GDI 800x600x16 refresh 0, 1.445 ms, result 0
+  DG7 back buffer                    video memory
+  PIXELS: DG7 last frame: exact match
+  DD    800x600x16   DG7                             23.333 ms       42.857 frames/s (median of 3, spread 3.8%; passes 24.036/23.333/23.126 ms)
+  MODE SET: GDI 1024x768x8 refresh 0, 78.587 ms, result 0
+  DG7 back buffer                    video memory
+  PIXELS: DG7 last frame: exact match
+  MODE SET: GDI 1024x768x8 refresh 0, 1.493 ms, result 0
+  DG7 back buffer                    video memory
+  PIXELS: DG7 last frame: exact match
+  MODE SET: GDI 1024x768x8 refresh 0, 1.418 ms, result 0
+  DG7 back buffer                    video memory
+  PIXELS: DG7 last frame: exact match
+  DD    1024x768x8   DG7                             18.407 ms       54.327 frames/s (median of 3, spread 1.1%; passes 18.592/18.407/18.397 ms)
+ddraw.dll   4.06.3.518
+  MEMORY: PCI 5333:8811:00 is shared by cards with different fitted memory (VI-940 (1 MB), VI-941B (2 MB) and DSP-3364P (2 MB) all read PCI 8811 rev 00h); probed total 1393 KB, no ground-truth check possible
+DirectDraw driver capabilities (HAL):
+  caps         BLT GDI COLORKEY BLTCOLORFILL
+  caps2        CERTIFIED CANRENDERWINDOWED
+  colour keys  SRCBLT
+  effects      none
+  palette      none
+  surfaces     FLIP OFFSCREENPLAIN PRIMARYSURFACE MODEX STANDARDVGAMODE
+  video memory total 1393 KB, free 1393 KB
+  alignment    source boundary 0 size 0, destination boundary 0 size 0, stride 0
+  overlays     0 visible at most, stretch 0 to 0 (1000 = 1x), 0 FourCC codes
+DirectDraw emulation (HEL): caps f4c08241, colour keys 00000200, effects 0003fce3
+  FourCC       none
+DirectDraw display modes (24):
+   320x200  8 16 32 bits per pixel
+   320x240  8 16 32 bits per pixel
+   400x300  8 16 32 bits per pixel
+   512x384  8 16 32 bits per pixel
+   640x400  8 16 32 bits per pixel
+   640x480  8 16 32 bits per pixel
+   800x600  8 16 32 bits per pixel
+  1024x768  8 16 bits per pixel
+  1280x1024 8 bits per pixel
+Mode sweep collected 9 GDI and 24 DirectDraw entries
+
+DirectDraw mode 640x480x8
+  MODE SET: 640x480x8 72.888 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       640x480x8, pitch 640, masks R 000000 G 000000 B 000000, 8-bit palette
+  REFRESH: 3 interval(s), median 16.800 ms, 59.52 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1703 KB, free 1703 KB
+  REPORT: GetAvailableVidMem total 1744640 differs from GetCaps total 1427200; memory pools can differ (the ground-truth comparison runs on the GetCaps total at DirectDraw init)
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  PIXELS: Blt stretch 2x pixels: exact match
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  PIXELS: Flip frame pixels: exact match
+  SKIP: YUY2 overlay: GetCaps reports no DDCAPS_OVERLAY support
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  DD    640x480x8    DG1                              5.549 ms      180.211 frames/s (median of 3, spread 1.2%; passes 5.549/5.548/5.615 ms)
+  SKIP: DG2: driver caps lack DDCAPS_CANBLTSYSMEM
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  DD    640x480x8    DG3                              2.535 ms      394.440 frames/s (median of 3, spread 1.1%; passes 2.535/2.516/2.543 ms)
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  DD    640x480x8    DG4                             10.589 ms       94.442 frames/s (median of 3, spread 145.4%; passes 16.260/5.029/10.589 ms)
+  SKIP: DG6: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: 640x480x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  REPORT: 640x480x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  REPORT: 640x480x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 640x480x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  DD    640x480x8    DG8                              0.702 ms     1423.842 frames/s (median of 3, spread 9.5%; passes 0.643/0.702/0.704 ms)
+
+DirectDraw mode 800x600x8
+  MODE SET: 800x600x8 55.112 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       800x600x8, pitch 800, masks R 000000 G 000000 B 000000, 8-bit palette
+  REFRESH: 3 interval(s), median 16.535 ms, 60.48 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1532 KB, free 1532 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  PIXELS: Blt stretch 2x pixels: exact match
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  PIXELS: Flip frame pixels: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  DD    800x600x8    DG1                              9.087 ms      110.052 frames/s (median of 3, spread 2.2%; passes 8.901/9.098/9.087 ms)
+  SKIP: DG2: driver caps lack DDCAPS_CANBLTSYSMEM
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  DD    800x600x8    DG3                              4.132 ms      242.024 frames/s (median of 3, spread 6.8%; passes 3.882/4.132/4.148 ms)
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  DD    800x600x8    DG4                              4.256 ms      234.970 frames/s (median of 3, spread 303.1%; passes 1.250/4.256/11.413 ms)
+  SKIP: DG6: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: 800x600x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  REPORT: 800x600x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  REPORT: 800x600x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 800x600x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  DD    800x600x8    DG8                              0.719 ms     1390.653 frames/s (median of 3, spread 14.1%; passes 0.650/0.744/0.719 ms)
+
+DirectDraw mode 800x600x16
+  MODE SET: 800x600x16 81.078 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       800x600x16, pitch 1600, masks R 00f800 G 0007e0 B 00001f, 5-6-5
+  REFRESH: 3 interval(s), median 16.474 ms, 60.70 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1050 KB, free 1050 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  SKIP: video-memory offscreen surface unavailable
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast: no video-memory offscreen surface
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  DD    800x600x16   DG1                             23.552 ms       42.459 frames/s (median of 3, spread 1.4%; passes 23.552/23.712/23.372 ms)
+  SKIP: DG2: driver caps lack DDCAPS_CANBLTSYSMEM
+  SKIP: DG3: no video-memory sprite surface
+  SKIP: DG4: palette fade is 8-bit only
+  SKIP: DG6: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: 800x600x16 DG8 last frame (text report-only): 864 mismatching pixel(s) (not counted)
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 13,15: got ffff want 8df0
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 14,15: got ffff want cdf8
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 15,15: got ffff want 0d01
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 16,15: got ffff want 2d01
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 17,15: got ffff want 6d09
+  REPORT: 800x600x16 DG8 last frame (text report-only): 864 mismatching pixel(s) (not counted)
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 13,15: got ffff want 8df0
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 14,15: got ffff want cdf8
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 15,15: got ffff want 0d01
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 16,15: got ffff want 2d01
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 17,15: got ffff want 6d09
+  REPORT: 800x600x16 DG8 last frame (text report-only): 864 mismatching pixel(s) (not counted)
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 13,15: got ffff want 8df0
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 14,15: got ffff want cdf8
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 15,15: got ffff want 0d01
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 16,15: got ffff want 2d01
+  REPORT: 800x600x16 DG8 last frame (text report-only): pixel 17,15: got ffff want 6d09
+  DD    800x600x16   DG8                              0.455 ms     2197.385 frames/s (median of 3, spread 9.1%; passes 0.468/0.455/0.428 ms)
+
+DirectDraw mode 1024x768x8
+  MODE SET: 1024x768x8 122.945 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       1024x768x8, pitch 1024, masks R 000000 G 000000 B 000000, 8-bit palette
+  REFRESH: 3 interval(s), median 16.616 ms, 60.18 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1231 KB, free 1231 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  PIXELS: Blt stretch 2x pixels: exact match
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  PIXELS: Flip frame pixels: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  DD    1024x768x8   DG1                             16.978 ms       58.899 frames/s (median of 3, spread 1.0%; passes 16.832/16.998/16.978 ms)
+  SKIP: DG2: driver caps lack DDCAPS_CANBLTSYSMEM
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  DD    1024x768x8   DG3                              8.083 ms      123.710 frames/s (median of 3, spread 5.5%; passes 8.083/8.132/7.708 ms)
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  REPORT: DG4 DAC pixels are report-only; port readback awaits leak review
+  DD    1024x768x8   DG4                             12.457 ms       80.279 frames/s (median of 3, spread 16.7%; passes 13.884/11.702/12.457 ms)
+  SKIP: DG6: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: 1024x768x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  REPORT: 1024x768x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  REPORT: 1024x768x8 DG8 last frame (text report-only): 835 mismatching pixel(s) (not counted)
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 13,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 14,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 15,15: got a3 want 8a
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 16,15: got a3 want 8b
+  REPORT: 1024x768x8 DG8 last frame (text report-only): pixel 17,15: got a3 want 8b
+  DD    1024x768x8   DG8                              0.834 ms     1199.176 frames/s (median of 3, spread 35.4%; passes 0.746/0.834/1.091 ms)
+  MODE SET: 320x200x8 39.257 ms
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  PIXELS: DG1 last frame: exact match
+  DD    320x200x8    DG1                              1.292 ms      773.787 frames/s (median of 3, spread 99.9%; passes 296.395/1.288/1.292 ms)
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  PIXELS: DG3 last frame: exact match
+  DD    320x200x8    DG3                              0.886 ms     1128.836 frames/s (median of 3, spread 12.4%; passes 0.886/0.996/0.874 ms)
+  SKIP: DG5 320x240x8 Mode X: driver did not enumerate 320x240x8 DDSCAPS_MODEX
+  MODE SET: 640x480x8 77.552 ms
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  DG9: one hide/show activation cycle, then desktop/test mode switch
+  DG9: surface loss seen; one Restore on the primary (including implicit back buffers)
+  PIXELS: DG9 frame after Restore: exact match
+  DD    640x480x8    DG9                              0.069 ms    14550.976 frames/s (single sample, spread n/a)
+  SWEEP: DirectDraw sweep 320x200x8 already covered by DG5
+
+DirectDraw mode sweep entry 2/24: 320x200x16
+
+DirectDraw mode 320x200x16
+  MODE SET: 320x200x16 45.530 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       320x200x16, pitch 1280, masks R 00f800 G 0007e0 B 00001f, 5-6-5
+  REFRESH: 3 interval(s), median 14.326 ms, 69.81 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1868 KB, free 1868 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast at 17,19: mode is smaller than 273x275
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 3/24: 320x200x32
+
+DirectDraw mode 320x200x32
+  MODE SET: 320x200x32 58.018 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       320x200x32, pitch 2560, masks R ff0000 G 00ff00 B 0000ff
+  REFRESH: 3 interval(s), median 14.330 ms, 69.78 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1722 KB, free 1722 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast at 17,19: mode is smaller than 273x275
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 4/24: 320x240x8
+
+DirectDraw mode 320x240x8
+  MODE SET: 320x240x8 70.999 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       320x240x8, pitch 640, masks R 000000 G 000000 B 000000, 8-bit palette
+  REFRESH: 3 interval(s), median 16.866 ms, 59.29 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1930 KB, free 1930 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast at 17,19: mode is smaller than 273x275
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 5/24: 320x240x16
+
+DirectDraw mode 320x240x16
+  MODE SET: 320x240x16 46.250 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       320x240x16, pitch 1280, masks R 00f800 G 0007e0 B 00001f, 5-6-5
+  REFRESH: 3 interval(s), median 16.817 ms, 59.46 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1845 KB, free 1845 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast at 17,19: mode is smaller than 273x275
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 6/24: 320x240x32
+
+DirectDraw mode 320x240x32
+  MODE SET: 320x240x32 55.816 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       320x240x32, pitch 2560, masks R ff0000 G 00ff00 B 0000ff
+  REFRESH: 3 interval(s), median 16.862 ms, 59.31 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1675 KB, free 1675 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast at 17,19: mode is smaller than 273x275
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 7/24: 400x300x8
+
+DirectDraw mode 400x300x8
+  MODE SET: 400x300x8 106.090 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       400x300x8, pitch 640, masks R 000000 G 000000 B 000000, 8-bit palette
+  REFRESH: 3 interval(s), median 16.578 ms, 60.32 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1887 KB, free 1887 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  SKIP: Blt stretch 2x 384x384: mode is smaller than the destination rectangle
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 8/24: 400x300x16
+
+DirectDraw mode 400x300x16
+  MODE SET: 400x300x16 48.273 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       400x300x16, pitch 1280, masks R 00f800 G 0007e0 B 00001f, 5-6-5
+  REFRESH: 3 interval(s), median 16.583 ms, 60.30 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1760 KB, free 1760 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  SKIP: Blt stretch 2x 384x384: mode is smaller than the destination rectangle
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 9/24: 400x300x32
+
+DirectDraw mode 400x300x32
+  MODE SET: 400x300x32 60.829 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       400x300x32, pitch 2560, masks R ff0000 G 00ff00 B 0000ff
+  REFRESH: 3 interval(s), median 16.583 ms, 60.30 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1506 KB, free 1506 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  SKIP: video-memory offscreen surface unavailable
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast: no video-memory offscreen surface
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 10/24: 512x384x8
+
+DirectDraw mode 512x384x8
+  MODE SET: 512x384x8 82.176 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       512x384x8, pitch 640, masks R 000000 G 000000 B 000000, 8-bit palette
+  REFRESH: 3 interval(s), median 13.318 ms, 75.09 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1813 KB, free 1813 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  SKIP: Blt stretch 2x 384x384: mode is smaller than the destination rectangle
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 11/24: 512x384x16
+
+DirectDraw mode 512x384x16
+  MODE SET: 512x384x16 52.865 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       512x384x16, pitch 1280, masks R 00f800 G 0007e0 B 00001f, 5-6-5
+  REFRESH: 3 interval(s), median 13.553 ms, 73.79 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1609 KB, free 1609 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  SKIP: Blt stretch 2x 384x384: mode is smaller than the destination rectangle
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 12/24: 512x384x32
+
+DirectDraw mode 512x384x32
+  MODE SET: 512x384x32 73.084 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       512x384x32, pitch 2560, masks R ff0000 G 00ff00 B 0000ff
+  REFRESH: 3 interval(s), median 13.318 ms, 75.09 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1207 KB, free 1207 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  SKIP: video-memory offscreen surface unavailable
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast: no video-memory offscreen surface
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 13/24: 640x400x8
+
+DirectDraw mode 640x400x8
+  MODE SET: 640x400x8 125.413 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       640x400x8, pitch 640, masks R 000000 G 000000 B 000000, 8-bit palette
+  REFRESH: 3 interval(s), median 14.325 ms, 69.81 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1753 KB, free 1753 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  SKIP: Blt stretch 2x 384x384: mode is smaller than the destination rectangle
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 14/24: 640x400x16
+
+DirectDraw mode 640x400x16
+  MODE SET: 640x400x16 65.931 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       640x400x16, pitch 1280, masks R 00f800 G 0007e0 B 00001f, 5-6-5
+  REFRESH: 3 interval(s), median 13.524 ms, 73.95 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1492 KB, free 1492 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  SKIP: Blt stretch 2x 384x384: mode is smaller than the destination rectangle
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 15/24: 640x400x32
+
+DirectDraw mode 640x400x32
+  MODE SET: 640x400x32 90.416 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       640x400x32, pitch 2560, masks R ff0000 G 00ff00 B 0000ff
+  REFRESH: 3 interval(s), median 13.524 ms, 73.95 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 970 KB, free 970 KB
+  SP primary                         system memory
+  SP back buffer                     system memory
+  PLACEMENT: back buffer system memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  SKIP: Blt stretch 2x 384x384: mode is smaller than the destination rectangle
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 17/24: 640x480x16
+
+DirectDraw mode 640x480x16
+  MODE SET: 640x480x16 103.858 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       640x480x16, pitch 1280, masks R 00f800 G 0007e0 B 00001f, 5-6-5
+  REFRESH: 3 interval(s), median 16.760 ms, 59.66 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 1393 KB, free 1393 KB
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  PIXELS: Blt stretch 2x pixels: exact match
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 18/24: 640x480x32
+
+DirectDraw mode 640x480x32
+  MODE SET: 640x480x32 97.269 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       640x480x32, pitch 2560, masks R ff0000 G 00ff00 B 0000ff
+  REFRESH: 3 interval(s), median 16.797 ms, 59.53 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 770 KB, free 770 KB
+  SP primary                         system memory
+  SP back buffer                     system memory
+  PLACEMENT: back buffer system memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  PIXELS: Blt stretch 2x pixels: exact match
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 21/24: 800x600x32
+
+DirectDraw mode 800x600x32
+  MODE SET: 800x600x32 143.655 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       800x600x32, pitch 3200, masks R ff0000 G 00ff00 B 0000ff
+  REFRESH: 3 interval(s), median 16.562 ms, 60.38 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 84 KB, free 84 KB
+  SP primary                         system memory
+  SP back buffer                     system memory
+  PLACEMENT: back buffer system memory
+  SKIP: video-memory offscreen surface unavailable
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast: no video-memory offscreen surface
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 23/24: 1024x768x16
+
+DirectDraw mode 1024x768x16
+  MODE SET: 1024x768x16 177.114 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       1024x768x16, pitch 2048, masks R 00f800 G 0007e0 B 00001f, 5-6-5
+  REFRESH: 3 interval(s), median 16.658 ms, 60.03 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 446 KB, free 446 KB
+  SP primary                         system memory
+  SP back buffer                     system memory
+  PLACEMENT: back buffer system memory
+  SKIP: video-memory offscreen surface unavailable
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  SKIP: DD video Blt/BltFast: no video-memory offscreen surface
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  SKIP: DirectDraw palette: not an 8-bit mode
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw mode sweep entry 24/24: 1280x1024x8
+
+DirectDraw mode 1280x1024x8
+  MODE SET: 1280x1024x8 143.170 ms
+  REFRESH: driver frequency unavailable (0x80004001)
+  Display mode                       1280x1024x8, pitch 1280, masks R 000000 G 000000 B 000000, 8-bit palette
+  REFRESH: 3 interval(s), median 16.588 ms, 60.29 Hz
+  SCANLINE: not available in this sample (0x80004001)
+  VBLANK: GetVerticalBlankStatus reports in active display (one sample)
+  MEMORY: total 713 KB, free 713 KB
+  SP primary                         system memory
+  SP back buffer                     system memory
+  PLACEMENT: back buffer system memory
+  PIXELS: Lock/Unlock CPU frame readback: exact match
+  PIXELS: COLORFILL pixels: exact match
+  PIXELS: BltFast video pixels: exact match
+  PIXELS: BltFast colour-key pixels: exact match
+  PIXELS: Blt copy pixels: exact match
+  PIXELS: Blt stretch 2x pixels: exact match
+  SKIP: BltFast system to video: driver caps lack DDCAPS_CANBLTSYSMEM
+  REPORT: surface text pixels are report-only (font rounding)
+  SURFACE: IsLost reports not lost
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  PIXELS: Flip frame pixels: exact match
+
+DirectDraw detail tests 640x480x8 (median of 3 for repeatable steps)
+  MODE SET: 640x480x8 46.545 ms
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: primary Lock CPU write readback: exact match
+  PIXELS: primary Lock CPU read pixels: exact match
+  PRIMARY LOCK: write 0.9 MB/s, read 5.3 MB/s (this pass; the median follows in the result lines)
+  PIXELS: primary Lock CPU write readback: exact match
+  PIXELS: primary Lock CPU read pixels: exact match
+  PRIMARY LOCK: write 54.0 MB/s, read 5.3 MB/s (this pass; the median follows in the result lines)
+  PIXELS: primary Lock CPU write readback: exact match
+  PIXELS: primary Lock CPU read pixels: exact match
+  PRIMARY LOCK: write 54.0 MB/s, read 5.3 MB/s (this pass; the median follows in the result lines)
+  DD    640x480x8    primary Lock CPU write           5.689 ms      175.778 ops/s (median of 3, spread 98.4%; passes 343.340/5.689/5.686 ms)
+  DD    640x480x8    primary Lock CPU read           58.051 ms       17.226 ops/s (median of 3, spread 0.9%; passes 58.170/57.664/58.051 ms)
+  PIXELS: D1 last frame: exact match
+  PIXELS: D1 last frame: exact match
+  PIXELS: D1 last frame: exact match
+  DD    640x480x8    D1 tile fill                     7.226 ms      138.388 ops/s (median of 3, spread 3.4%; passes 7.207/7.226/7.457 ms)
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  REPORT: D2 640x480 has a non-integer sampling ratio; differences are not counted
+  PIXELS: D2 stretch pixels: match (report-only test)
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  REPORT: D2 640x480 has a non-integer sampling ratio; differences are not counted
+  PIXELS: D2 stretch pixels: match (report-only test)
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  REPORT: D2 640x480 has a non-integer sampling ratio; differences are not counted
+  PIXELS: D2 stretch pixels: match (report-only test)
+  DD    640x480x8    D2 stretch 64x64                 6.857 ms      145.830 ops/s (median of 3, spread 6.1%; passes 6.513/6.916/6.857 ms)
+  DD    640x480x8    D2 stretch 128x128              21.606 ms       46.283 ops/s (median of 3, spread 1.0%; passes 21.472/21.694/21.606 ms)
+  DD    640x480x8    D2 stretch 256x256               2.772 ms      360.695 ops/s (median of 3, spread 4.1%; passes 2.861/2.744/2.772 ms)
+  DD    640x480x8    D2 stretch 640x480              58.582 ms       17.070 ops/s (median of 3, spread 0.4%; passes 58.692/58.455/58.582 ms)
+  PIXELS: D3 fill pixels: exact match
+  PIXELS: D3 fill pixels: exact match
+  PIXELS: D3 fill pixels: exact match
+  DD    640x480x8    D3 vsync COLORFILL              11.156 ms       89.639 ops/s (median of 3, spread 30.2%; passes 14.753/10.545/11.156 ms)
+  SKIP: D4: driver caps lack DDCAPS_CANBLTSYSMEM
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  D5: primary lPitch 640, row bytes 640, masks R 000000 G 000000 B 000000
+  PIXELS: D5 all 480 line markers agree with GDI GetPixel
+  D5: GDI verification took 13.386 ms (outside marker-write timing)
+  DD    640x480x8    D5 marker write                  0.106 ms     9469.683 ops/s (single sample, spread n/a)
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: two-back-buffer Flip frame: exact match
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: two-back-buffer Flip frame: exact match
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: two-back-buffer Flip frame: exact match
+  DD    640x480x8    Flip two back buffers            5.766 ms      173.427 ops/s (median of 3, spread 0.9%; passes 5.737/5.766/5.791 ms)
+
+DirectDraw detail tests 800x600x8 (median of 3 for repeatable steps)
+  MODE SET: 800x600x8 88.611 ms
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: primary Lock CPU write readback: exact match
+  PIXELS: primary Lock CPU read pixels: exact match
+  PRIMARY LOCK: write 1.4 MB/s, read 5.3 MB/s (this pass; the median follows in the result lines)
+  PIXELS: primary Lock CPU write readback: exact match
+  PIXELS: primary Lock CPU read pixels: exact match
+  PRIMARY LOCK: write 51.3 MB/s, read 5.2 MB/s (this pass; the median follows in the result lines)
+  PIXELS: primary Lock CPU write readback: exact match
+  PIXELS: primary Lock CPU read pixels: exact match
+  PRIMARY LOCK: write 52.4 MB/s, read 5.3 MB/s (this pass; the median follows in the result lines)
+  DD    800x600x8    primary Lock CPU write           9.362 ms      106.810 ops/s (median of 3, spread 99.5%; passes 341.036/9.362/9.158 ms)
+  DD    800x600x8    primary Lock CPU read           91.156 ms       10.970 ops/s (median of 3, spread 1.6%; passes 91.156/92.058/90.550 ms)
+  PIXELS: D1 last frame: exact match
+  PIXELS: D1 last frame: exact match
+  PIXELS: D1 last frame: exact match
+  DD    800x600x8    D1 tile fill                    12.902 ms       77.504 ops/s (median of 3, spread 2.1%; passes 13.172/12.899/12.902 ms)
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  REPORT: D2 800x600 has a non-integer sampling ratio; differences are not counted
+  REPORT: 800x600x8 D2 stretch pixels: 9600 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 D2 stretch pixels: pixel 0,37: got 54 want 00
+  REPORT: 800x600x8 D2 stretch pixels: pixel 1,37: got 54 want 00
+  REPORT: 800x600x8 D2 stretch pixels: pixel 2,37: got 54 want 00
+  REPORT: 800x600x8 D2 stretch pixels: pixel 3,37: got 54 want 00
+  REPORT: 800x600x8 D2 stretch pixels: pixel 4,37: got 54 want 00
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  REPORT: D2 800x600 has a non-integer sampling ratio; differences are not counted
+  REPORT: 800x600x8 D2 stretch pixels: 9600 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 D2 stretch pixels: pixel 0,37: got 54 want 00
+  REPORT: 800x600x8 D2 stretch pixels: pixel 1,37: got 54 want 00
+  REPORT: 800x600x8 D2 stretch pixels: pixel 2,37: got 54 want 00
+  REPORT: 800x600x8 D2 stretch pixels: pixel 3,37: got 54 want 00
+  REPORT: 800x600x8 D2 stretch pixels: pixel 4,37: got 54 want 00
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  REPORT: D2 800x600 has a non-integer sampling ratio; differences are not counted
+  REPORT: 800x600x8 D2 stretch pixels: 9600 mismatching pixel(s) (not counted)
+  REPORT: 800x600x8 D2 stretch pixels: pixel 0,37: got 54 want 00
+  REPORT: 800x600x8 D2 stretch pixels: pixel 1,37: got 54 want 00
+  REPORT: 800x600x8 D2 stretch pixels: pixel 2,37: got 54 want 00
+  REPORT: 800x600x8 D2 stretch pixels: pixel 3,37: got 54 want 00
+  REPORT: 800x600x8 D2 stretch pixels: pixel 4,37: got 54 want 00
+  DD    800x600x8    D2 stretch 64x64                 8.356 ms      119.677 ops/s (median of 3, spread 4.8%; passes 8.356/8.319/8.733 ms)
+  DD    800x600x8    D2 stretch 128x128              23.332 ms       42.860 ops/s (median of 3, spread 1.3%; passes 23.590/23.332/23.284 ms)
+  DD    800x600x8    D2 stretch 256x256               4.795 ms      208.561 ops/s (median of 3, spread 8.2%; passes 4.818/4.450/4.795 ms)
+  DD    800x600x8    D2 stretch 800x600              63.869 ms       15.657 ops/s (median of 3, spread 0.4%; passes 63.648/63.869/63.912 ms)
+  PIXELS: D3 fill pixels: exact match
+  PIXELS: D3 fill pixels: exact match
+  PIXELS: D3 fill pixels: exact match
+  DD    800x600x8    D3 vsync COLORFILL               7.589 ms      131.770 ops/s (median of 3, spread 75.8%; passes 19.399/7.589/6.606 ms)
+  SKIP: D4: driver caps lack DDCAPS_CANBLTSYSMEM
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  D5: primary lPitch 800, row bytes 800, masks R 000000 G 000000 B 000000
+  PIXELS: D5 all 600 line markers agree with GDI GetPixel
+  D5: GDI verification took 12.163 ms (outside marker-write timing)
+  DD    800x600x8    D5 marker write                  0.122 ms     8228.828 ops/s (single sample, spread n/a)
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: two-back-buffer Flip frame: exact match
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: two-back-buffer Flip frame: exact match
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: two-back-buffer Flip frame: exact match
+  DD    800x600x8    Flip two back buffers            9.297 ms      107.562 ops/s (median of 3, spread 2.0%; passes 9.155/9.297/9.343 ms)
+
+DirectDraw detail tests 800x600x16 (median of 3 for repeatable steps)
+  MODE SET: 800x600x16 80.760 ms
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  SKIP: video-memory offscreen surface unavailable
+  PIXELS: primary Lock CPU write readback: exact match
+  PIXELS: primary Lock CPU read pixels: exact match
+  PRIMARY LOCK: write 2.7 MB/s, read 5.3 MB/s (this pass; the median follows in the result lines)
+  PIXELS: primary Lock CPU write readback: exact match
+  PIXELS: primary Lock CPU read pixels: exact match
+  PRIMARY LOCK: write 40.2 MB/s, read 5.2 MB/s (this pass; the median follows in the result lines)
+  PIXELS: primary Lock CPU write readback: exact match
+  PIXELS: primary Lock CPU read pixels: exact match
+  PRIMARY LOCK: write 40.0 MB/s, read 5.1 MB/s (this pass; the median follows in the result lines)
+  DD    800x600x16   primary Lock CPU write          24.001 ms       41.666 ops/s (median of 3, spread 93.8%; passes 358.658/23.885/24.001 ms)
+  DD    800x600x16   primary Lock CPU read          183.930 ms        5.437 ops/s (median of 3, spread 2.8%; passes 182.187/183.930/187.341 ms)
+  SKIP: D1: no video-memory tile surface
+  SKIP: D2: no video-memory stretch source
+  PIXELS: D3 fill pixels: exact match
+  PIXELS: D3 fill pixels: exact match
+  PIXELS: D3 fill pixels: exact match
+  DD    800x600x16   D3 vsync COLORFILL              12.385 ms       80.746 ops/s (median of 3, spread 24.7%; passes 12.385/14.214/11.076 ms)
+  SKIP: D4: driver caps lack DDCAPS_CANBLTSYSMEM
+  D5: primary lPitch 1600, row bytes 1600, masks R 00f800 G 0007e0 B 00001f
+  PIXELS: D5 all 600 line markers agree with GDI GetPixel
+  D5: GDI verification took 20.596 ms (outside marker-write timing)
+  DD    800x600x16   D5 marker write                  0.351 ms     2847.685 ops/s (single sample, spread n/a)
+  SP primary                         system memory
+  SP back buffer                     system memory
+  PLACEMENT: back buffer system memory
+  PIXELS: two-back-buffer Flip frame: exact match
+  SP primary                         system memory
+  SP back buffer                     system memory
+  PLACEMENT: back buffer system memory
+  PIXELS: two-back-buffer Flip frame: exact match
+  SP primary                         system memory
+  SP back buffer                     system memory
+  PLACEMENT: back buffer system memory
+  PIXELS: two-back-buffer Flip frame: exact match
+  DD    800x600x16   Flip two back buffers           75.093 ms       13.317 ops/s (median of 3, spread 1.8%; passes 75.093/75.000/76.337 ms)
+
+DirectDraw detail tests 1024x768x8 (median of 3 for repeatable steps)
+  MODE SET: 1024x768x8 127.247 ms
+  SP primary                         video memory
+  SP back buffer                     video memory
+  PLACEMENT: back buffer video memory
+  PIXELS: primary Lock CPU write readback: exact match
+  PIXELS: primary Lock CPU read pixels: exact match
+  PRIMARY LOCK: write 2.2 MB/s, read 5.1 MB/s (this pass; the median follows in the result lines)
+  PIXELS: primary Lock CPU write readback: exact match
+  PIXELS: primary Lock CPU read pixels: exact match
+  PRIMARY LOCK: write 44.4 MB/s, read 5.1 MB/s (this pass; the median follows in the result lines)
+  PIXELS: primary Lock CPU write readback: exact match
+  PIXELS: primary Lock CPU read pixels: exact match
+  PRIMARY LOCK: write 45.4 MB/s, read 5.1 MB/s (this pass; the median follows in the result lines)
+  DD    1024x768x8   primary Lock CPU write          17.729 ms       56.404 ops/s (median of 3, spread 97.5%; passes 359.342/17.729/17.308 ms)
+  DD    1024x768x8   primary Lock CPU read          153.884 ms        6.498 ops/s (median of 3, spread 1.3%; passes 152.953/154.926/153.884 ms)
+  PIXELS: D1 last frame: exact match
+  PIXELS: D1 last frame: exact match
+  PIXELS: D1 last frame: exact match
+  DD    1024x768x8   D1 tile fill                    24.458 ms       40.886 ops/s (median of 3, spread 2.6%; passes 23.993/24.632/24.458 ms)
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  PIXELS: D2 stretch pixels: exact match
+  DD    1024x768x8   D2 stretch 64x64                12.607 ms       79.323 ops/s (median of 3, spread 5.7%; passes 12.067/12.758/12.607 ms)
+  DD    1024x768x8   D2 stretch 128x128              27.558 ms       36.287 ops/s (median of 3, spread 2.1%; passes 28.100/27.558/27.501 ms)
+  DD    1024x768x8   D2 stretch 256x256               9.010 ms      110.993 ops/s (median of 3, spread 6.1%; passes 9.013/8.496/9.010 ms)
+  DD    1024x768x8   D2 stretch 1024x768             78.415 ms       12.753 ops/s (median of 3, spread 0.8%; passes 78.364/78.415/78.972 ms)
+  PIXELS: D3 fill pixels: exact match
+  PIXELS: D3 fill pixels: exact match
+  PIXELS: D3 fill pixels: exact match
+  DD    1024x768x8   D3 vsync COLORFILL              19.513 ms       51.249 ops/s (median of 3, spread 24.9%; passes 20.357/16.163/19.513 ms)
+  SKIP: D4: driver caps lack DDCAPS_CANBLTSYSMEM
+  PIXELS: palette SetEntries/GetEntries exact RGB match
+  D5: primary lPitch 1024, row bytes 1024, masks R 000000 G 000000 B 000000
+  PIXELS: D5 all 768 line markers agree with GDI GetPixel
+  D5: GDI verification took 15.128 ms (outside marker-write timing)
+  DD    1024x768x8   D5 marker write                  0.157 ms     6380.642 ops/s (single sample, spread n/a)
+  SP primary                         system memory
+  SP back buffer                     system memory
+  PLACEMENT: back buffer system memory
+  PIXELS: two-back-buffer Flip frame: exact match
+  SP primary                         system memory
+  SP back buffer                     system memory
+  PLACEMENT: back buffer system memory
+  PIXELS: two-back-buffer Flip frame: exact match
+  SP primary                         system memory
+  SP back buffer                     system memory
+  PLACEMENT: back buffer system memory
+  PIXELS: two-back-buffer Flip frame: exact match
+  DD    1024x768x8   Flip two back buffers           37.917 ms       26.373 ops/s (median of 3, spread 4.9%; passes 37.321/39.221/37.917 ms)
+
+GDI mode sweep entry 4/9: 1280x1024x8 refresh 0
+  MODE SET: GDI 1280x1024x8 refresh 0, 139.908 ms, result 0
+
+GDI function check 1280x1024x8 (one call per step)
+  COLORRES     18 bits (6 per colour; 18 = a 6-bit DAC, meaningful in 8-bit modes)
+  palette      palette 256 entries, 20 reserved, NUMCOLORS 20, VREFRESH 0, BLTALIGNMENT 0
+  RASTERCAPS   BITBLT BITMAP64 GDI20_OUTPUT DI_BITMAP PALETTE DIBTODEV BIGFONT STRETCHBLT
+               STRETCHDIB OP_DX_OUTPUT DEVBITS other bits ffff0020
+  PIXELS: PatBlt solid fill: exact match
+  PIXELS: FillRect: exact match
+  PIXELS: BitBlt memory to screen: exact match
+  PIXELS: BitBlt overlap down-right: exact match
+  PIXELS: BitBlt overlap up-left: exact match
+  PIXELS: BitBlt screen to memory pixels: exact match
+  PIXELS: BitBlt ROP 00cc0020: exact match
+  PIXELS: BitBlt ROP 00660046: exact match
+  PIXELS: BitBlt ROP 008800c6: exact match
+  PIXELS: BitBlt ROP 00ee0086: exact match
+  PIXELS: BitBlt ROP 005a0049: exact match
+  PIXELS: BitBlt ROP 00550009: exact match
+  PIXELS: BitBlt ROP 00000042: exact match
+  PIXELS: BitBlt ROP 00ff0062: exact match
+  PIXELS: SetPixel/GetPixel exact match
+  PIXELS: horizontal and vertical lines: match (report-only test)
+  REPORT: 1280x1024x8 lines in eight octants: 80 mismatching pixel(s) (not counted)
+  REPORT: 1280x1024x8 lines in eight octants: pixel 60,130: got 00 want c9
+  REPORT: 1280x1024x8 lines in eight octants: pixel 127,131: got 00 want c9
+  REPORT: 1280x1024x8 lines in eight octants: pixel 129,131: got c9 want 00
+  REPORT: 1280x1024x8 lines in eight octants: pixel 125,132: got 00 want c9
+  REPORT: 1280x1024x8 lines in eight octants: pixel 127,132: got c9 want 00
+  PIXELS: Rectangle: exact match
+  PIXELS: Ellipse: match (report-only test)
+  PIXELS: TextOut: match (report-only test)
+  PIXELS: ExtTextOut: match (report-only test)
+  PIXELS: StretchBlt: exact match
+  PIXELS: SetDIBitsToDevice: exact match
+  PIXELS: StretchDIBits: exact match
+  PIXELS: GetDIBits pixels: exact match
+
+GDI mode sweep entry 5/9: 640x480x16 refresh 0
+  MODE SET: GDI 640x480x16 refresh 0, 66.061 ms, result 0
+
+GDI function check 640x480x16 (one call per step)
+  COLORRES     0 bits (0 per colour; 18 = a 6-bit DAC, meaningful in 8-bit modes)
+  palette      palette 0 entries, 0 reserved, NUMCOLORS -1, VREFRESH 0, BLTALIGNMENT 0
+  RASTERCAPS   BITBLT BITMAP64 GDI20_OUTPUT DI_BITMAP DIBTODEV BIGFONT STRETCHBLT STRETCHDIB
+               OP_DX_OUTPUT DEVBITS other bits ffff0020
+  PIXELS: PatBlt solid fill: exact match
+  PIXELS: FillRect: exact match
+  PIXELS: BitBlt memory to screen: exact match
+  PIXELS: BitBlt overlap down-right: exact match
+  PIXELS: BitBlt overlap up-left: exact match
+  PIXELS: BitBlt screen to memory pixels: exact match
+  PIXELS: BitBlt ROP 00cc0020: exact match
+  PIXELS: BitBlt ROP 00660046: exact match
+  PIXELS: BitBlt ROP 008800c6: exact match
+  PIXELS: BitBlt ROP 00ee0086: exact match
+  PIXELS: BitBlt ROP 005a0049: exact match
+  PIXELS: BitBlt ROP 00550009: exact match
+  PIXELS: BitBlt ROP 00000042: exact match
+  PIXELS: BitBlt ROP 00ff0062: exact match
+  PIXELS: SetPixel/GetPixel exact match
+  PIXELS: horizontal and vertical lines: match (report-only test)
+  REPORT: 640x480x16 lines in eight octants: 80 mismatching pixel(s) (not counted)
+  REPORT: 640x480x16 lines in eight octants: pixel 60,130: got 0000 want ffff
+  REPORT: 640x480x16 lines in eight octants: pixel 127,131: got 0000 want ffff
+  REPORT: 640x480x16 lines in eight octants: pixel 129,131: got ffff want 0000
+  REPORT: 640x480x16 lines in eight octants: pixel 125,132: got 0000 want ffff
+  REPORT: 640x480x16 lines in eight octants: pixel 127,132: got ffff want 0000
+  PIXELS: Rectangle: exact match
+  PIXELS: Ellipse: match (report-only test)
+  PIXELS: TextOut: match (report-only test)
+  PIXELS: ExtTextOut: match (report-only test)
+  PIXELS: StretchBlt: exact match
+  PIXELS: SetDIBitsToDevice: exact match
+  PIXELS: StretchDIBits: exact match
+  PIXELS: GetDIBits pixels: exact match
+  SKIP: GDI palette animation: not an 8-bit mode
+
+GDI mode sweep entry 7/9: 1024x768x16 refresh 0
+  MODE SET: GDI 1024x768x16 refresh 0, 112.191 ms, result 0
+
+GDI function check 1024x768x16 (one call per step)
+  COLORRES     0 bits (0 per colour; 18 = a 6-bit DAC, meaningful in 8-bit modes)
+  palette      palette 0 entries, 0 reserved, NUMCOLORS -1, VREFRESH 0, BLTALIGNMENT 0
+  RASTERCAPS   BITBLT BITMAP64 GDI20_OUTPUT DI_BITMAP DIBTODEV BIGFONT STRETCHBLT STRETCHDIB
+               OP_DX_OUTPUT DEVBITS other bits ffff0020
+  PIXELS: PatBlt solid fill: exact match
+  PIXELS: FillRect: exact match
+  PIXELS: BitBlt memory to screen: exact match
+  PIXELS: BitBlt overlap down-right: exact match
+  PIXELS: BitBlt overlap up-left: exact match
+  PIXELS: BitBlt screen to memory pixels: exact match
+  PIXELS: BitBlt ROP 00cc0020: exact match
+  PIXELS: BitBlt ROP 00660046: exact match
+  PIXELS: BitBlt ROP 008800c6: exact match
+  PIXELS: BitBlt ROP 00ee0086: exact match
+  PIXELS: BitBlt ROP 005a0049: exact match
+  PIXELS: BitBlt ROP 00550009: exact match
+  PIXELS: BitBlt ROP 00000042: exact match
+  PIXELS: BitBlt ROP 00ff0062: exact match
+  PIXELS: SetPixel/GetPixel exact match
+  PIXELS: horizontal and vertical lines: match (report-only test)
+  REPORT: 1024x768x16 lines in eight octants: 80 mismatching pixel(s) (not counted)
+  REPORT: 1024x768x16 lines in eight octants: pixel 60,130: got 0000 want ffff
+  REPORT: 1024x768x16 lines in eight octants: pixel 127,131: got 0000 want ffff
+  REPORT: 1024x768x16 lines in eight octants: pixel 129,131: got ffff want 0000
+  REPORT: 1024x768x16 lines in eight octants: pixel 125,132: got 0000 want ffff
+  REPORT: 1024x768x16 lines in eight octants: pixel 127,132: got ffff want 0000
+  PIXELS: Rectangle: exact match
+  PIXELS: Ellipse: match (report-only test)
+  PIXELS: TextOut: match (report-only test)
+  PIXELS: ExtTextOut: match (report-only test)
+  PIXELS: StretchBlt: exact match
+  PIXELS: SetDIBitsToDevice: exact match
+  PIXELS: StretchDIBits: exact match
+  PIXELS: GetDIBits pixels: exact match
+  SKIP: GDI palette animation: not an 8-bit mode
+
+GDI mode sweep entry 8/9: 640x480x32 refresh 0
+  MODE SET: GDI 640x480x32 refresh 0, 153.592 ms, result 0
+
+GDI function check 640x480x32 (one call per step)
+  COLORRES     0 bits (0 per colour; 18 = a 6-bit DAC, meaningful in 8-bit modes)
+  palette      palette 0 entries, 0 reserved, NUMCOLORS -1, VREFRESH 0, BLTALIGNMENT 0
+  RASTERCAPS   BITBLT BITMAP64 GDI20_OUTPUT DI_BITMAP DIBTODEV BIGFONT STRETCHBLT STRETCHDIB
+               OP_DX_OUTPUT DEVBITS other bits ffff0020
+  PIXELS: PatBlt solid fill: exact match
+  PIXELS: FillRect: exact match
+  PIXELS: BitBlt memory to screen: exact match
+  PIXELS: BitBlt overlap down-right: exact match
+  PIXELS: BitBlt overlap up-left: exact match
+  PIXELS: BitBlt screen to memory pixels: exact match
+  PIXELS: BitBlt ROP 00cc0020: exact match
+  PIXELS: BitBlt ROP 00660046: exact match
+  PIXELS: BitBlt ROP 008800c6: exact match
+  PIXELS: BitBlt ROP 00ee0086: exact match
+  PIXELS: BitBlt ROP 005a0049: exact match
+  PIXELS: BitBlt ROP 00550009: exact match
+  PIXELS: BitBlt ROP 00000042: exact match
+  PIXELS: BitBlt ROP 00ff0062: exact match
+  PIXELS: SetPixel/GetPixel exact match
+  PIXELS: horizontal and vertical lines: match (report-only test)
+  REPORT: 640x480x32 lines in eight octants: 80 mismatching pixel(s) (not counted)
+  REPORT: 640x480x32 lines in eight octants: pixel 60,130: got 00000000 want ffffff00
+  REPORT: 640x480x32 lines in eight octants: pixel 127,131: got 00000000 want ffffff00
+  REPORT: 640x480x32 lines in eight octants: pixel 129,131: got ffffff00 want 00000000
+  REPORT: 640x480x32 lines in eight octants: pixel 125,132: got 00000000 want ffffff00
+  REPORT: 640x480x32 lines in eight octants: pixel 127,132: got ffffff00 want 00000000
+  PIXELS: Rectangle: exact match
+  PIXELS: Ellipse: match (report-only test)
+  REPORT: 640x480x32 TextOut: 617 mismatching pixel(s) (not counted)
+  REPORT: 640x480x32 TextOut: pixel 23,223: got ffffff40 want ffffff00
+  REPORT: 640x480x32 TextOut: pixel 24,223: got ffffff40 want ffffff00
+  REPORT: 640x480x32 TextOut: pixel 25,223: got ffffff40 want ffffff00
+  REPORT: 640x480x32 TextOut: pixel 26,223: got ffffff40 want ffffff00
+  REPORT: 640x480x32 TextOut: pixel 27,223: got ffffff40 want ffffff00
+  REPORT: 640x480x32 ExtTextOut: 1145 mismatching pixel(s) (not counted)
+  REPORT: 640x480x32 ExtTextOut: pixel 23,223: got ffffff40 want ffffff00
+  REPORT: 640x480x32 ExtTextOut: pixel 24,223: got ffffff40 want ffffff00
+  REPORT: 640x480x32 ExtTextOut: pixel 25,223: got ffffff40 want ffffff00
+  REPORT: 640x480x32 ExtTextOut: pixel 26,223: got ffffff40 want ffffff00
+  REPORT: 640x480x32 ExtTextOut: pixel 27,223: got ffffff40 want ffffff00
+  PIXELS: StretchBlt: exact match
+  PIXELS: SetDIBitsToDevice: exact match
+  PIXELS: StretchDIBits: exact match
+  PIXELS: GetDIBits pixels: exact match
+  SKIP: GDI palette animation: not an 8-bit mode
+
+GDI mode sweep entry 9/9: 800x600x32 refresh 0
+  MODE SET: GDI 800x600x32 refresh 0, 148.125 ms, result 0
+
+GDI function check 800x600x32 (one call per step)
+  COLORRES     0 bits (0 per colour; 18 = a 6-bit DAC, meaningful in 8-bit modes)
+  palette      palette 0 entries, 0 reserved, NUMCOLORS -1, VREFRESH 0, BLTALIGNMENT 0
+  RASTERCAPS   BITBLT BITMAP64 GDI20_OUTPUT DI_BITMAP DIBTODEV BIGFONT STRETCHBLT STRETCHDIB
+               OP_DX_OUTPUT DEVBITS other bits ffff0020
+  PIXELS: PatBlt solid fill: exact match
+  PIXELS: FillRect: exact match
+  PIXELS: BitBlt memory to screen: exact match
+  PIXELS: BitBlt overlap down-right: exact match
+  PIXELS: BitBlt overlap up-left: exact match
+  PIXELS: BitBlt screen to memory pixels: exact match
+  PIXELS: BitBlt ROP 00cc0020: exact match
+  PIXELS: BitBlt ROP 00660046: exact match
+  PIXELS: BitBlt ROP 008800c6: exact match
+  PIXELS: BitBlt ROP 00ee0086: exact match
+  PIXELS: BitBlt ROP 005a0049: exact match
+  PIXELS: BitBlt ROP 00550009: exact match
+  PIXELS: BitBlt ROP 00000042: exact match
+  PIXELS: BitBlt ROP 00ff0062: exact match
+  PIXELS: SetPixel/GetPixel exact match
+  PIXELS: horizontal and vertical lines: match (report-only test)
+  REPORT: 800x600x32 lines in eight octants: 80 mismatching pixel(s) (not counted)
+  REPORT: 800x600x32 lines in eight octants: pixel 60,130: got 00000000 want ffffff00
+  REPORT: 800x600x32 lines in eight octants: pixel 127,131: got 00000000 want ffffff00
+  REPORT: 800x600x32 lines in eight octants: pixel 129,131: got ffffff00 want 00000000
+  REPORT: 800x600x32 lines in eight octants: pixel 125,132: got 00000000 want ffffff00
+  REPORT: 800x600x32 lines in eight octants: pixel 127,132: got ffffff00 want 00000000
+  PIXELS: Rectangle: exact match
+  PIXELS: Ellipse: match (report-only test)
+  REPORT: 800x600x32 TextOut: 617 mismatching pixel(s) (not counted)
+  REPORT: 800x600x32 TextOut: pixel 23,223: got ffffff40 want ffffff00
+  REPORT: 800x600x32 TextOut: pixel 24,223: got ffffff40 want ffffff00
+  REPORT: 800x600x32 TextOut: pixel 25,223: got ffffff40 want ffffff00
+  REPORT: 800x600x32 TextOut: pixel 26,223: got ffffff40 want ffffff00
+  REPORT: 800x600x32 TextOut: pixel 27,223: got ffffff40 want ffffff00
+  REPORT: 800x600x32 ExtTextOut: 1145 mismatching pixel(s) (not counted)
+  REPORT: 800x600x32 ExtTextOut: pixel 23,223: got ffffff40 want ffffff00
+  REPORT: 800x600x32 ExtTextOut: pixel 24,223: got ffffff40 want ffffff00
+  REPORT: 800x600x32 ExtTextOut: pixel 25,223: got ffffff40 want ffffff00
+  REPORT: 800x600x32 ExtTextOut: pixel 26,223: got ffffff40 want ffffff00
+  REPORT: 800x600x32 ExtTextOut: pixel 27,223: got ffffff40 want ffffff00
+  PIXELS: StretchBlt: exact match
+  PIXELS: SetDIBitsToDevice: exact match
+  PIXELS: StretchDIBits: exact match
+  PIXELS: GetDIBits pixels: exact match
+  SKIP: GDI palette animation: not an 8-bit mode
+  MODE SET: GDI 640x480x8 refresh 0, 87.237 ms, result 0
+
+GDI detail tests 640x480x8 (median of 3 calls per step)
+  PIXELS: G1 mem->screen 1x1: exact match
+  PIXELS: G1 screen->screen 1x1: exact match
+  PIXELS: G1 mem->screen 2x2: exact match
+  PIXELS: G1 screen->screen 2x2: exact match
+  PIXELS: G1 mem->screen 4x4: exact match
+  PIXELS: G1 screen->screen 4x4: exact match
+  PIXELS: G1 mem->screen 8x8: exact match
+  PIXELS: G1 screen->screen 8x8: exact match
+  PIXELS: G1 mem->screen 16x16: exact match
+  PIXELS: G1 screen->screen 16x16: exact match
+  PIXELS: G1 mem->screen 32x32: exact match
+  PIXELS: G1 screen->screen 32x32: exact match
+  PIXELS: G1 mem->screen 64x64: exact match
+  PIXELS: G1 screen->screen 64x64: exact match
+  PIXELS: G1 mem->screen 128x128: exact match
+  PIXELS: G1 screen->screen 128x128: exact match
+  PIXELS: G1 mem->screen 256x256: exact match
+  PIXELS: G1 screen->screen 256x256: exact match
+  PIXELS: G1 mem->screen 640x480: exact match
+  PIXELS: G1 screen->screen 640x480: exact match
+  PIXELS: G2 PatBlt 64x64: exact match
+  PIXELS: G2 BitBlt 64x64: exact match
+  PIXELS: G2 PatBlt 256x256: exact match
+  PIXELS: G2 BitBlt 256x256: exact match
+  PIXELS: G2 PatBlt 640x480: exact match
+  PIXELS: G2 BitBlt 640x480: exact match
+  PIXELS: G3 SetPixel/GetPixel: exact match
+  PIXELS: G4 Rectangle new brush: exact match
+  PIXELS: G4 FillRect new brush: exact match
+  PIXELS: G5 filled ellipse: match (report-only test)
+  PIXELS: G6 random line new pen: match (report-only test)
+  PIXELS: G7 screen-to-memory pixels: exact match
+  PIXELS: G7 copy round trip: exact match
+  PIXELS: 8x8 pattern brush: exact match
+
+GDI detail tests 640x480x8 (median of 3 calls per step)
+  PIXELS: G1 mem->screen 1x1: exact match
+  PIXELS: G1 screen->screen 1x1: exact match
+  PIXELS: G1 mem->screen 2x2: exact match
+  PIXELS: G1 screen->screen 2x2: exact match
+  PIXELS: G1 mem->screen 4x4: exact match
+  PIXELS: G1 screen->screen 4x4: exact match
+  PIXELS: G1 mem->screen 8x8: exact match
+  PIXELS: G1 screen->screen 8x8: exact match
+  PIXELS: G1 mem->screen 16x16: exact match
+  PIXELS: G1 screen->screen 16x16: exact match
+  PIXELS: G1 mem->screen 32x32: exact match
+  PIXELS: G1 screen->screen 32x32: exact match
+  PIXELS: G1 mem->screen 64x64: exact match
+  PIXELS: G1 screen->screen 64x64: exact match
+  PIXELS: G1 mem->screen 128x128: exact match
+  PIXELS: G1 screen->screen 128x128: exact match
+  PIXELS: G1 mem->screen 256x256: exact match
+  PIXELS: G1 screen->screen 256x256: exact match
+  PIXELS: G1 mem->screen 640x480: exact match
+  PIXELS: G1 screen->screen 640x480: exact match
+  PIXELS: G2 PatBlt 64x64: exact match
+  PIXELS: G2 BitBlt 64x64: exact match
+  PIXELS: G2 PatBlt 256x256: exact match
+  PIXELS: G2 BitBlt 256x256: exact match
+  PIXELS: G2 PatBlt 640x480: exact match
+  PIXELS: G2 BitBlt 640x480: exact match
+  PIXELS: G3 SetPixel/GetPixel: exact match
+  PIXELS: G4 Rectangle new brush: exact match
+  PIXELS: G4 FillRect new brush: exact match
+  PIXELS: G5 filled ellipse: match (report-only test)
+  PIXELS: G6 random line new pen: match (report-only test)
+  PIXELS: G7 screen-to-memory pixels: exact match
+  PIXELS: G7 copy round trip: exact match
+  PIXELS: 8x8 pattern brush: exact match
+
+GDI detail tests 640x480x8 (median of 3 calls per step)
+  PIXELS: G1 mem->screen 1x1: exact match
+  PIXELS: G1 screen->screen 1x1: exact match
+  PIXELS: G1 mem->screen 2x2: exact match
+  PIXELS: G1 screen->screen 2x2: exact match
+  PIXELS: G1 mem->screen 4x4: exact match
+  PIXELS: G1 screen->screen 4x4: exact match
+  PIXELS: G1 mem->screen 8x8: exact match
+  PIXELS: G1 screen->screen 8x8: exact match
+  PIXELS: G1 mem->screen 16x16: exact match
+  PIXELS: G1 screen->screen 16x16: exact match
+  PIXELS: G1 mem->screen 32x32: exact match
+  PIXELS: G1 screen->screen 32x32: exact match
+  PIXELS: G1 mem->screen 64x64: exact match
+  PIXELS: G1 screen->screen 64x64: exact match
+  PIXELS: G1 mem->screen 128x128: exact match
+  PIXELS: G1 screen->screen 128x128: exact match
+  PIXELS: G1 mem->screen 256x256: exact match
+  PIXELS: G1 screen->screen 256x256: exact match
+  PIXELS: G1 mem->screen 640x480: exact match
+  PIXELS: G1 screen->screen 640x480: exact match
+  PIXELS: G2 PatBlt 64x64: exact match
+  PIXELS: G2 BitBlt 64x64: exact match
+  PIXELS: G2 PatBlt 256x256: exact match
+  PIXELS: G2 BitBlt 256x256: exact match
+  PIXELS: G2 PatBlt 640x480: exact match
+  PIXELS: G2 BitBlt 640x480: exact match
+  PIXELS: G3 SetPixel/GetPixel: exact match
+  PIXELS: G4 Rectangle new brush: exact match
+  PIXELS: G4 FillRect new brush: exact match
+  PIXELS: G5 filled ellipse: match (report-only test)
+  PIXELS: G6 random line new pen: match (report-only test)
+  PIXELS: G7 screen-to-memory pixels: exact match
+  PIXELS: G7 copy round trip: exact match
+  PIXELS: 8x8 pattern brush: exact match
+  GDI   640x480x8    G1 mem->screen 1x1               0.220 ms     4536.806 ops/s (median of 3, spread 19.9%; passes 0.270/0.220/0.217 ms)
+  GDI   640x480x8    G1 screen->screen 1x1            0.102 ms     9780.164 ops/s (median of 3, spread 7.4%; passes 0.102/0.106/0.098 ms)
+  GDI   640x480x8    G1 mem->screen 2x2               0.122 ms     8228.828 ops/s (median of 3, spread 51.9%; passes 0.219/0.122/0.113 ms)
+  GDI   640x480x8    G1 screen->screen 2x2            0.101 ms     9943.167 ops/s (median of 3, spread 7.7%; passes 0.103/0.101/0.096 ms)
+  GDI   640x480x8    G1 mem->screen 4x4               0.120 ms     8343.916 ops/s (median of 3, spread 14.2%; passes 0.120/0.124/0.108 ms)
+  GDI   640x480x8    G1 screen->screen 4x4            0.101 ms     9860.992 ops/s (median of 3, spread 7.8%; passes 0.103/0.101/0.096 ms)
+  GDI   640x480x8    G1 mem->screen 8x8               0.122 ms     8228.828 ops/s (median of 3, spread 7.6%; passes 0.122/0.126/0.116 ms)
+  GDI   640x480x8    G1 screen->screen 8x8            0.100 ms    10026.723 ops/s (median of 3, spread 7.4%; passes 0.105/0.100/0.097 ms)
+  GDI   640x480x8    G1 mem->screen 16x16             0.127 ms     7901.854 ops/s (median of 3, spread 8.3%; passes 0.129/0.127/0.119 ms)
+  GDI   640x480x8    G1 screen->screen 16x16          0.100 ms    10026.723 ops/s (median of 3, spread 7.5%; passes 0.104/0.100/0.096 ms)
+  GDI   640x480x8    G1 mem->screen 32x32             0.140 ms     7144.790 ops/s (median of 3, spread 6.2%; passes 0.140/0.142/0.133 ms)
+  GDI   640x480x8    G1 screen->screen 32x32          0.102 ms     9780.164 ops/s (median of 3, spread 9.3%; passes 0.106/0.102/0.096 ms)
+  GDI   640x480x8    G1 mem->screen 64x64             0.189 ms     5279.558 ops/s (median of 3, spread 3.1%; passes 0.189/0.191/0.185 ms)
+  GDI   640x480x8    G1 screen->screen 64x64          0.167 ms     5995.879 ops/s (median of 3, spread 5.7%; passes 0.168/0.167/0.159 ms)
+  GDI   640x480x8    G1 mem->screen 128x128           0.406 ms     2460.165 ops/s (median of 3, spread 1.0%; passes 0.406/0.408/0.404 ms)
+  GDI   640x480x8    G1 screen->screen 128x128        0.411 ms     2435.061 ops/s (median of 3, spread 1.8%; passes 0.406/0.414/0.411 ms)
+  GDI   640x480x8    G1 mem->screen 256x256           1.326 ms      754.223 ops/s (median of 3, spread 5.5%; passes 1.394/1.317/1.326 ms)
+  GDI   640x480x8    G1 screen->screen 256x256        1.297 ms      770.788 ops/s (median of 3, spread 1.4%; passes 1.316/1.297/1.297 ms)
+  GDI   640x480x8    G1 mem->screen 640x480           6.045 ms      165.421 ops/s (median of 3, spread 5.5%; passes 6.045/6.194/5.865 ms)
+  GDI   640x480x8    G1 screen->screen 640x480        5.205 ms      192.138 ops/s (median of 3, spread 1.9%; passes 5.205/5.126/5.222 ms)
+  GDI   640x480x8    G2 PatBlt 64x64                  0.107 ms     9321.719 ops/s (median of 3, spread 6.1%; passes 0.112/0.107/0.106 ms)
+  GDI   640x480x8    G2 BitBlt 64x64                  0.177 ms     5654.882 ops/s (median of 3, spread 2.4%; passes 0.177/0.178/0.173 ms)
+  GDI   640x480x8    G2 PatBlt 256x256                0.525 ms     1902.998 ops/s (median of 3, spread 7.1%; passes 0.497/0.533/0.525 ms)
+  GDI   640x480x8    G2 BitBlt 256x256                1.299 ms      769.794 ops/s (median of 3, spread 5.8%; passes 1.299/1.280/1.358 ms)
+  GDI   640x480x8    G2 PatBlt 640x480                2.122 ms      471.240 ops/s (median of 3, spread 1.4%; passes 2.120/2.151/2.122 ms)
+  GDI   640x480x8    G2 BitBlt 640x480                6.033 ms      165.742 ops/s (median of 3, spread 2.5%; passes 6.017/6.173/6.033 ms)
+  GDI   640x480x8    G3 SetPixel new colour           0.088 ms    11363.619 ops/s (median of 3, spread 2.9%; passes 0.089/0.088/0.086 ms)
+  GDI   640x480x8    G4 Rectangle new brush           0.261 ms     3824.295 ops/s (median of 3, spread 3.2%; passes 0.266/0.261/0.257 ms)
+  GDI   640x480x8    G4 FillRect new brush            0.216 ms     4624.729 ops/s (median of 3, spread 18.0%; passes 0.227/0.191/0.216 ms)
+  GDI   640x480x8    G5 filled ellipse                1.212 ms      825.159 ops/s (median of 3, spread 3.1%; passes 1.180/1.217/1.212 ms)
+  GDI   640x480x8    G6 random line new pen           0.091 ms    11047.963 ops/s (median of 3, spread 2.9%; passes 0.091/0.091/0.088 ms)
+  GDI   640x480x8    G7 copy round trip               6.674 ms      149.841 ops/s (median of 3, spread 6.6%; passes 6.674/6.375/6.806 ms)
+  GDI   640x480x8    8x8 pattern brush                2.134 ms      468.649 ops/s (median of 3, spread 15.6%; passes 2.134/2.140/1.851 ms)
+  MODE SET: GDI 800x600x8 refresh 0, 72.626 ms, result 0
+
+GDI detail tests 800x600x8 (median of 3 calls per step)
+  PIXELS: G1 mem->screen 1x1: exact match
+  PIXELS: G1 screen->screen 1x1: exact match
+  PIXELS: G1 mem->screen 2x2: exact match
+  PIXELS: G1 screen->screen 2x2: exact match
+  PIXELS: G1 mem->screen 4x4: exact match
+  PIXELS: G1 screen->screen 4x4: exact match
+  PIXELS: G1 mem->screen 8x8: exact match
+  PIXELS: G1 screen->screen 8x8: exact match
+  PIXELS: G1 mem->screen 16x16: exact match
+  PIXELS: G1 screen->screen 16x16: exact match
+  PIXELS: G1 mem->screen 32x32: exact match
+  PIXELS: G1 screen->screen 32x32: exact match
+  PIXELS: G1 mem->screen 64x64: exact match
+  PIXELS: G1 screen->screen 64x64: exact match
+  PIXELS: G1 mem->screen 128x128: exact match
+  PIXELS: G1 screen->screen 128x128: exact match
+  PIXELS: G1 mem->screen 256x256: exact match
+  PIXELS: G1 screen->screen 256x256: exact match
+  PIXELS: G1 mem->screen 800x600: exact match
+  PIXELS: G1 screen->screen 800x600: exact match
+  PIXELS: G2 PatBlt 64x64: exact match
+  PIXELS: G2 BitBlt 64x64: exact match
+  PIXELS: G2 PatBlt 256x256: exact match
+  PIXELS: G2 BitBlt 256x256: exact match
+  PIXELS: G2 PatBlt 800x600: exact match
+  PIXELS: G2 BitBlt 800x600: exact match
+  PIXELS: G3 SetPixel/GetPixel: exact match
+  PIXELS: G4 Rectangle new brush: exact match
+  PIXELS: G4 FillRect new brush: exact match
+  PIXELS: G5 filled ellipse: match (report-only test)
+  PIXELS: G6 random line new pen: match (report-only test)
+  PIXELS: G7 screen-to-memory pixels: exact match
+  PIXELS: G7 copy round trip: exact match
+  PIXELS: 8x8 pattern brush: exact match
+
+GDI detail tests 800x600x8 (median of 3 calls per step)
+  PIXELS: G1 mem->screen 1x1: exact match
+  PIXELS: G1 screen->screen 1x1: exact match
+  PIXELS: G1 mem->screen 2x2: exact match
+  PIXELS: G1 screen->screen 2x2: exact match
+  PIXELS: G1 mem->screen 4x4: exact match
+  PIXELS: G1 screen->screen 4x4: exact match
+  PIXELS: G1 mem->screen 8x8: exact match
+  PIXELS: G1 screen->screen 8x8: exact match
+  PIXELS: G1 mem->screen 16x16: exact match
+  PIXELS: G1 screen->screen 16x16: exact match
+  PIXELS: G1 mem->screen 32x32: exact match
+  PIXELS: G1 screen->screen 32x32: exact match
+  PIXELS: G1 mem->screen 64x64: exact match
+  PIXELS: G1 screen->screen 64x64: exact match
+  PIXELS: G1 mem->screen 128x128: exact match
+  PIXELS: G1 screen->screen 128x128: exact match
+  PIXELS: G1 mem->screen 256x256: exact match
+  PIXELS: G1 screen->screen 256x256: exact match
+  PIXELS: G1 mem->screen 800x600: exact match
+  PIXELS: G1 screen->screen 800x600: exact match
+  PIXELS: G2 PatBlt 64x64: exact match
+  PIXELS: G2 BitBlt 64x64: exact match
+  PIXELS: G2 PatBlt 256x256: exact match
+  PIXELS: G2 BitBlt 256x256: exact match
+  PIXELS: G2 PatBlt 800x600: exact match
+  PIXELS: G2 BitBlt 800x600: exact match
+  PIXELS: G3 SetPixel/GetPixel: exact match
+  PIXELS: G4 Rectangle new brush: exact match
+  PIXELS: G4 FillRect new brush: exact match
+  PIXELS: G5 filled ellipse: match (report-only test)
+  PIXELS: G6 random line new pen: match (report-only test)
+  PIXELS: G7 screen-to-memory pixels: exact match
+  PIXELS: G7 copy round trip: exact match
+  PIXELS: 8x8 pattern brush: exact match
+
+GDI detail tests 800x600x8 (median of 3 calls per step)
+  PIXELS: G1 mem->screen 1x1: exact match
+  PIXELS: G1 screen->screen 1x1: exact match
+  PIXELS: G1 mem->screen 2x2: exact match
+  PIXELS: G1 screen->screen 2x2: exact match
+  PIXELS: G1 mem->screen 4x4: exact match
+  PIXELS: G1 screen->screen 4x4: exact match
+  PIXELS: G1 mem->screen 8x8: exact match
+  PIXELS: G1 screen->screen 8x8: exact match
+  PIXELS: G1 mem->screen 16x16: exact match
+  PIXELS: G1 screen->screen 16x16: exact match
+  PIXELS: G1 mem->screen 32x32: exact match
+  PIXELS: G1 screen->screen 32x32: exact match
+  PIXELS: G1 mem->screen 64x64: exact match
+  PIXELS: G1 screen->screen 64x64: exact match
+  PIXELS: G1 mem->screen 128x128: exact match
+  PIXELS: G1 screen->screen 128x128: exact match
+  PIXELS: G1 mem->screen 256x256: exact match
+  PIXELS: G1 screen->screen 256x256: exact match
+  PIXELS: G1 mem->screen 800x600: exact match
+  PIXELS: G1 screen->screen 800x600: exact match
+  PIXELS: G2 PatBlt 64x64: exact match
+  PIXELS: G2 BitBlt 64x64: exact match
+  PIXELS: G2 PatBlt 256x256: exact match
+  PIXELS: G2 BitBlt 256x256: exact match
+  PIXELS: G2 PatBlt 800x600: exact match
+  PIXELS: G2 BitBlt 800x600: exact match
+  PIXELS: G3 SetPixel/GetPixel: exact match
+  PIXELS: G4 Rectangle new brush: exact match
+  PIXELS: G4 FillRect new brush: exact match
+  PIXELS: G5 filled ellipse: match (report-only test)
+  PIXELS: G6 random line new pen: match (report-only test)
+  PIXELS: G7 screen-to-memory pixels: exact match
+  PIXELS: G7 copy round trip: exact match
+  PIXELS: 8x8 pattern brush: exact match
+  GDI   800x600x8    G1 mem->screen 1x1               0.230 ms     4338.836 ops/s (median of 3, spread 10.1%; passes 0.252/0.230/0.227 ms)
+  GDI   800x600x8    G1 screen->screen 1x1            0.108 ms     9249.457 ops/s (median of 3, spread 13.6%; passes 0.108/0.117/0.102 ms)
+  GDI   800x600x8    G1 mem->screen 2x2               0.129 ms     7747.922 ops/s (median of 3, spread 5.1%; passes 0.129/0.133/0.127 ms)
+  GDI   800x600x8    G1 screen->screen 2x2            0.106 ms     9469.683 ops/s (median of 3, spread 6.2%; passes 0.106/0.111/0.104 ms)
+  GDI   800x600x8    G1 mem->screen 4x4               0.132 ms     7599.873 ops/s (median of 3, spread 6.5%; passes 0.132/0.134/0.126 ms)
+  GDI   800x600x8    G1 screen->screen 4x4            0.109 ms     9178.308 ops/s (median of 3, spread 7.1%; passes 0.109/0.111/0.104 ms)
+  GDI   800x600x8    G1 mem->screen 8x8               0.127 ms     7901.854 ops/s (median of 3, spread 6.9%; passes 0.126/0.135/0.127 ms)
+  GDI   800x600x8    G1 screen->screen 8x8            0.108 ms     9249.457 ops/s (median of 3, spread 7.3%; passes 0.108/0.110/0.102 ms)
+  GDI   800x600x8    G1 mem->screen 16x16             0.143 ms     6977.661 ops/s (median of 3, spread 6.8%; passes 0.143/0.144/0.135 ms)
+  GDI   800x600x8    G1 screen->screen 16x16          0.110 ms     9108.244 ops/s (median of 3, spread 7.0%; passes 0.110/0.112/0.105 ms)
+  GDI   800x600x8    G1 mem->screen 32x32             0.153 ms     6555.934 ops/s (median of 3, spread 8.1%; passes 0.153/0.155/0.143 ms)
+  GDI   800x600x8    G1 screen->screen 32x32          0.110 ms     9108.244 ops/s (median of 3, spread 3.9%; passes 0.111/0.110/0.106 ms)
+  GDI   800x600x8    G1 mem->screen 64x64             0.210 ms     4772.720 ops/s (median of 3, spread 7.3%; passes 0.206/0.210/0.222 ms)
+  GDI   800x600x8    G1 screen->screen 64x64          0.174 ms     5736.442 ops/s (median of 3, spread 18.1%; passes 0.174/0.150/0.178 ms)
+  GDI   800x600x8    G1 mem->screen 128x128           0.443 ms     2255.539 ops/s (median of 3, spread 0.8%; passes 0.443/0.443/0.440 ms)
+  GDI   800x600x8    G1 screen->screen 128x128        0.427 ms     2339.569 ops/s (median of 3, spread 2.9%; passes 0.427/0.437/0.424 ms)
+  GDI   800x600x8    G1 mem->screen 256x256           1.365 ms      732.462 ops/s (median of 3, spread 2.7%; passes 1.365/1.350/1.388 ms)
+  GDI   800x600x8    G1 screen->screen 256x256        1.377 ms      726.220 ops/s (median of 3, spread 0.4%; passes 1.377/1.379/1.373 ms)
+  GDI   800x600x8    G1 mem->screen 800x600           9.955 ms      100.453 ops/s (median of 3, spread 5.0%; passes 9.745/10.250/9.955 ms)
+  GDI   800x600x8    G1 screen->screen 800x600        8.557 ms      116.864 ops/s (median of 3, spread 3.0%; passes 8.737/8.557/8.477 ms)
+  GDI   800x600x8    G2 PatBlt 64x64                  0.119 ms     8402.676 ops/s (median of 3, spread 5.7%; passes 0.119/0.122/0.115 ms)
+  GDI   800x600x8    G2 BitBlt 64x64                  0.195 ms     5120.944 ops/s (median of 3, spread 3.1%; passes 0.195/0.195/0.189 ms)
+  GDI   800x600x8    G2 PatBlt 256x256                0.586 ms     1706.981 ops/s (median of 3, spread 0.9%; passes 0.586/0.590/0.585 ms)
+  GDI   800x600x8    G2 BitBlt 256x256                1.309 ms      763.880 ops/s (median of 3, spread 0.8%; passes 1.314/1.303/1.309 ms)
+  GDI   800x600x8    G2 PatBlt 800x600                3.682 ms      271.609 ops/s (median of 3, spread 12.0%; passes 3.350/3.761/3.682 ms)
+  GDI   800x600x8    G2 BitBlt 800x600               10.081 ms       99.200 ops/s (median of 3, spread 3.5%; passes 10.020/10.380/10.081 ms)
+  GDI   800x600x8    G3 SetPixel new colour           0.093 ms    10749.369 ops/s (median of 3, spread 33.0%; passes 0.091/0.093/0.133 ms)
+  GDI   800x600x8    G4 Rectangle new brush           0.303 ms     3305.208 ops/s (median of 3, spread 2.3%; passes 0.303/0.303/0.297 ms)
+  GDI   800x600x8    G4 FillRect new brush            0.254 ms     3937.888 ops/s (median of 3, spread 29.8%; passes 0.196/0.255/0.254 ms)
+  GDI   800x600x8    G5 filled ellipse                1.193 ms      838.496 ops/s (median of 3, spread 1.1%; passes 1.191/1.193/1.204 ms)
+  GDI   800x600x8    G6 random line new pen           0.106 ms     9395.118 ops/s (median of 3, spread 0.0%; passes 0.106/0.106/0.106 ms)
+  GDI   800x600x8    G7 copy round trip              10.724 ms       93.246 ops/s (median of 3, spread 11.7%; passes 10.016/11.241/10.724 ms)
+  GDI   800x600x8    8x8 pattern brush                3.710 ms      269.523 ops/s (median of 3, spread 2.0%; passes 3.755/3.679/3.710 ms)
+  MODE SET: GDI 800x600x16 refresh 0, 72.062 ms, result 0
+
+GDI detail tests 800x600x16 (median of 3 calls per step)
+  PIXELS: G1 mem->screen 1x1: exact match
+  PIXELS: G1 screen->screen 1x1: exact match
+  PIXELS: G1 mem->screen 2x2: exact match
+  PIXELS: G1 screen->screen 2x2: exact match
+  PIXELS: G1 mem->screen 4x4: exact match
+  PIXELS: G1 screen->screen 4x4: exact match
+  PIXELS: G1 mem->screen 8x8: exact match
+  PIXELS: G1 screen->screen 8x8: exact match
+  PIXELS: G1 mem->screen 16x16: exact match
+  PIXELS: G1 screen->screen 16x16: exact match
+  PIXELS: G1 mem->screen 32x32: exact match
+  PIXELS: G1 screen->screen 32x32: exact match
+  PIXELS: G1 mem->screen 64x64: exact match
+  PIXELS: G1 screen->screen 64x64: exact match
+  PIXELS: G1 mem->screen 128x128: exact match
+  PIXELS: G1 screen->screen 128x128: exact match
+  PIXELS: G1 mem->screen 256x256: exact match
+  PIXELS: G1 screen->screen 256x256: exact match
+  PIXELS: G1 mem->screen 800x600: exact match
+  PIXELS: G1 screen->screen 800x600: exact match
+  PIXELS: G2 PatBlt 64x64: exact match
+  PIXELS: G2 BitBlt 64x64: exact match
+  PIXELS: G2 PatBlt 256x256: exact match
+  PIXELS: G2 BitBlt 256x256: exact match
+  PIXELS: G2 PatBlt 800x600: exact match
+  PIXELS: G2 BitBlt 800x600: exact match
+  PIXELS: G3 SetPixel/GetPixel: exact match
+  PIXELS: G4 Rectangle new brush: exact match
+  PIXELS: G4 FillRect new brush: exact match
+  PIXELS: G5 filled ellipse: match (report-only test)
+  PIXELS: G6 random line new pen: match (report-only test)
+  PIXELS: G7 screen-to-memory pixels: exact match
+  PIXELS: G7 copy round trip: exact match
+  PIXELS: 8x8 pattern brush: exact match
+
+GDI detail tests 800x600x16 (median of 3 calls per step)
+  PIXELS: G1 mem->screen 1x1: exact match
+  PIXELS: G1 screen->screen 1x1: exact match
+  PIXELS: G1 mem->screen 2x2: exact match
+  PIXELS: G1 screen->screen 2x2: exact match
+  PIXELS: G1 mem->screen 4x4: exact match
+  REPORT: 800x600x16 G1 screen->screen 4x4: 31 mismatching pixel(s) (first read, unconfirmed)
+  REPORT: 800x600x16 G1 screen->screen 4x4: pixel 1,0: got 0000 want 8b98
+  REPORT: 800x600x16 G1 screen->screen 4x4: pixel 2,0: got 0000 want a5b2
+  REPORT: 800x600x16 G1 screen->screen 4x4: pixel 3,0: got 0000 want bfcc
+  REPORT: 800x600x16 G1 screen->screen 4x4: pixel 0,1: got 0000 want 7885
+  REPORT: 800x600x16 G1 screen->screen 4x4: pixel 1,1: got 0000 want 929f
+  REPORT: G1 screen->screen 4x4: confirming with a synced re-read
+  REPORT: G1 screen->screen 4x4: 31 mismatching pixel(s) confirmed on re-read
+  ERROR: 800x600x16 G1 screen->screen 4x4: 31 mismatching pixel(s)
+  ERROR: 800x600x16 G1 screen->screen 4x4: pixel 1,0: got 0000 want 8b98
+  ERROR: 800x600x16 G1 screen->screen 4x4: pixel 2,0: got 0000 want a5b2
+  ERROR: 800x600x16 G1 screen->screen 4x4: pixel 3,0: got 0000 want bfcc
+  ERROR: 800x600x16 G1 screen->screen 4x4: pixel 0,1: got 0000 want 7885
+  ERROR: 800x600x16 G1 screen->screen 4x4: pixel 1,1: got 0000 want 929f
+  PIXELS: G1 mem->screen 8x8: exact match
+  PIXELS: G1 screen->screen 8x8: exact match
+  PIXELS: G1 mem->screen 16x16: exact match
+  PIXELS: G1 screen->screen 16x16: exact match
+  PIXELS: G1 mem->screen 32x32: exact match
+  PIXELS: G1 screen->screen 32x32: exact match
+  PIXELS: G1 mem->screen 64x64: exact match
+  PIXELS: G1 screen->screen 64x64: exact match
+  PIXELS: G1 mem->screen 128x128: exact match
+  PIXELS: G1 screen->screen 128x128: exact match
+  PIXELS: G1 mem->screen 256x256: exact match
+  PIXELS: G1 screen->screen 256x256: exact match
+  PIXELS: G1 mem->screen 800x600: exact match
+  PIXELS: G1 screen->screen 800x600: exact match
+  PIXELS: G2 PatBlt 64x64: exact match
+  PIXELS: G2 BitBlt 64x64: exact match
+  PIXELS: G2 PatBlt 256x256: exact match
+  PIXELS: G2 BitBlt 256x256: exact match
+  PIXELS: G2 PatBlt 800x600: exact match
+  PIXELS: G2 BitBlt 800x600: exact match
+  PIXELS: G3 SetPixel/GetPixel: exact match
+  PIXELS: G4 Rectangle new brush: exact match
+  PIXELS: G4 FillRect new brush: exact match
+  PIXELS: G5 filled ellipse: match (report-only test)
+  PIXELS: G6 random line new pen: match (report-only test)
+  PIXELS: G7 screen-to-memory pixels: exact match
+  PIXELS: G7 copy round trip: exact match
+  PIXELS: 8x8 pattern brush: exact match
+
+GDI detail tests 800x600x16 (median of 3 calls per step)
+  PIXELS: G1 mem->screen 1x1: exact match
+  PIXELS: G1 screen->screen 1x1: exact match
+  PIXELS: G1 mem->screen 2x2: exact match
+  PIXELS: G1 screen->screen 2x2: exact match
+  PIXELS: G1 mem->screen 4x4: exact match
+  PIXELS: G1 screen->screen 4x4: exact match
+  PIXELS: G1 mem->screen 8x8: exact match
+  PIXELS: G1 screen->screen 8x8: exact match
+  PIXELS: G1 mem->screen 16x16: exact match
+  PIXELS: G1 screen->screen 16x16: exact match
+  PIXELS: G1 mem->screen 32x32: exact match
+  PIXELS: G1 screen->screen 32x32: exact match
+  PIXELS: G1 mem->screen 64x64: exact match
+  PIXELS: G1 screen->screen 64x64: exact match
+  PIXELS: G1 mem->screen 128x128: exact match
+  PIXELS: G1 screen->screen 128x128: exact match
+  PIXELS: G1 mem->screen 256x256: exact match
+  PIXELS: G1 screen->screen 256x256: exact match
+  PIXELS: G1 mem->screen 800x600: exact match
+  PIXELS: G1 screen->screen 800x600: exact match
+  PIXELS: G2 PatBlt 64x64: exact match
+  PIXELS: G2 BitBlt 64x64: exact match
+  PIXELS: G2 PatBlt 256x256: exact match
+  PIXELS: G2 BitBlt 256x256: exact match
+  PIXELS: G2 PatBlt 800x600: exact match
+  PIXELS: G2 BitBlt 800x600: exact match
+  PIXELS: G3 SetPixel/GetPixel: exact match
+  PIXELS: G4 Rectangle new brush: exact match
+  PIXELS: G4 FillRect new brush: exact match
+  PIXELS: G5 filled ellipse: match (report-only test)
+  PIXELS: G6 random line new pen: match (report-only test)
+  PIXELS: G7 screen-to-memory pixels: exact match
+  PIXELS: G7 copy round trip: exact match
+  PIXELS: 8x8 pattern brush: exact match
+  GDI   800x600x16   G1 mem->screen 1x1               0.115 ms     8709.343 ops/s (median of 3, spread 2.2%; passes 0.114/0.115/0.116 ms)
+  GDI   800x600x16   G1 screen->screen 1x1            0.077 ms    12969.348 ops/s (median of 3, spread 7.4%; passes 0.081/0.075/0.077 ms)
+  GDI   800x600x16   G1 mem->screen 2x2               0.114 ms     8773.382 ops/s (median of 3, spread 13.5%; passes 0.121/0.106/0.114 ms)
+  GDI   800x600x16   G1 screen->screen 2x2            0.077 ms    12969.348 ops/s (median of 3, spread 3.2%; passes 0.079/0.077/0.076 ms)
+  GDI   800x600x16   G1 mem->screen 4x4               0.107 ms     9321.719 ops/s (median of 3, spread 13.7%; passes 0.123/0.106/0.107 ms)
+  GDI   800x600x16   G1 screen->screen 4x4            0.076 ms    13111.868 ops/s (median of 3, spread 5.3%; passes 0.080/0.076/0.075 ms)
+  GDI   800x600x16   G1 mem->screen 8x8               0.110 ms     9108.244 ops/s (median of 3, spread 8.1%; passes 0.116/0.107/0.110 ms)
+  GDI   800x600x16   G1 screen->screen 8x8            0.078 ms    12829.892 ops/s (median of 3, spread 1.1%; passes 0.078/0.077/0.078 ms)
+  GDI   800x600x16   G1 mem->screen 16x16             0.117 ms     8522.714 ops/s (median of 3, spread 12.1%; passes 0.132/0.116/0.117 ms)
+  GDI   800x600x16   G1 screen->screen 16x16          0.078 ms    12829.892 ops/s (median of 3, spread 6.3%; passes 0.081/0.076/0.078 ms)
+  GDI   800x600x16   G1 mem->screen 32x32             0.163 ms     6150.412 ops/s (median of 3, spread 6.4%; passes 0.165/0.163/0.155 ms)
+  GDI   800x600x16   G1 screen->screen 32x32          0.122 ms     8172.466 ops/s (median of 3, spread 8.5%; passes 0.122/0.120/0.131 ms)
+  GDI   800x600x16   G1 mem->screen 64x64             0.303 ms     3296.077 ops/s (median of 3, spread 1.9%; passes 0.308/0.302/0.303 ms)
+  GDI   800x600x16   G1 screen->screen 64x64          0.293 ms     3409.086 ops/s (median of 3, spread 1.4%; passes 0.294/0.290/0.293 ms)
+  GDI   800x600x16   G1 mem->screen 128x128           0.933 ms     1072.040 ops/s (median of 3, spread 3.6%; passes 0.945/0.933/0.911 ms)
+  GDI   800x600x16   G1 screen->screen 128x128        0.954 ms     1048.489 ops/s (median of 3, spread 0.6%; passes 0.954/0.950/0.955 ms)
+  GDI   800x600x16   G1 mem->screen 256x256           3.328 ms      300.473 ops/s (median of 3, spread 12.2%; passes 3.488/3.328/3.093 ms)
+  GDI   800x600x16   G1 screen->screen 256x256        3.481 ms      287.306 ops/s (median of 3, spread 0.8%; passes 3.503/3.474/3.481 ms)
+  GDI   800x600x16   G1 mem->screen 800x600          24.245 ms       41.245 ops/s (median of 3, spread 1.0%; passes 24.245/24.133/24.383 ms)
+  GDI   800x600x16   G1 screen->screen 800x600       23.260 ms       42.993 ops/s (median of 3, spread 1.8%; passes 23.112/23.260/23.541 ms)
+  GDI   800x600x16   G2 PatBlt 64x64                  0.211 ms     4734.841 ops/s (median of 3, spread 5.1%; passes 0.217/0.211/0.206 ms)
+  GDI   800x600x16   G2 BitBlt 64x64                  0.295 ms     3389.716 ops/s (median of 3, spread 2.9%; passes 0.298/0.295/0.290 ms)
+  GDI   800x600x16   G2 PatBlt 256x256                1.623 ms      616.312 ops/s (median of 3, spread 3.2%; passes 1.623/1.588/1.639 ms)
+  GDI   800x600x16   G2 BitBlt 256x256                3.289 ms      304.072 ops/s (median of 3, spread 4.1%; passes 3.289/3.250/3.386 ms)
+  GDI   800x600x16   G2 PatBlt 800x600                9.905 ms      100.963 ops/s (median of 3, spread 7.5%; passes 9.905/9.517/10.257 ms)
+  GDI   800x600x16   G2 BitBlt 800x600               24.595 ms       40.659 ops/s (median of 3, spread 1.1%; passes 24.595/24.405/24.674 ms)
+  GDI   800x600x16   G3 SetPixel new colour           0.059 ms    17045.429 ops/s (median of 3, spread 4.3%; passes 0.059/0.060/0.057 ms)
+  GDI   800x600x16   G4 Rectangle new brush           0.578 ms     1729.246 ops/s (median of 3, spread 32.6%; passes 0.617/0.578/0.458 ms)
+  GDI   800x600x16   G4 FillRect new brush            0.580 ms     1724.249 ops/s (median of 3, spread 1.1%; passes 0.585/0.580/0.578 ms)
+  GDI   800x600x16   G5 filled ellipse                1.869 ms      535.058 ops/s (median of 3, spread 18.6%; passes 1.869/1.851/2.270 ms)
+  GDI   800x600x16   G6 random line new pen           0.104 ms     9622.419 ops/s (median of 3, spread 4.8%; passes 0.107/0.102/0.104 ms)
+  GDI   800x600x16   G7 copy round trip              24.877 ms       40.197 ops/s (median of 3, spread 0.7%; passes 24.877/25.027/24.859 ms)
+  GDI   800x600x16   8x8 pattern brush                9.583 ms      104.354 ops/s (median of 3, spread 7.7%; passes 10.273/9.493/9.583 ms)
+  MODE SET: GDI 1024x768x8 refresh 0, 101.616 ms, result 0
+
+GDI detail tests 1024x768x8 (median of 3 calls per step)
+  PIXELS: G1 mem->screen 1x1: exact match
+  PIXELS: G1 screen->screen 1x1: exact match
+  PIXELS: G1 mem->screen 2x2: exact match
+  PIXELS: G1 screen->screen 2x2: exact match
+  PIXELS: G1 mem->screen 4x4: exact match
+  PIXELS: G1 screen->screen 4x4: exact match
+  PIXELS: G1 mem->screen 8x8: exact match
+  PIXELS: G1 screen->screen 8x8: exact match
+  PIXELS: G1 mem->screen 16x16: exact match
+  PIXELS: G1 screen->screen 16x16: exact match
+  PIXELS: G1 mem->screen 32x32: exact match
+  PIXELS: G1 screen->screen 32x32: exact match
+  PIXELS: G1 mem->screen 64x64: exact match
+  PIXELS: G1 screen->screen 64x64: exact match
+  PIXELS: G1 mem->screen 128x128: exact match
+  PIXELS: G1 screen->screen 128x128: exact match
+  PIXELS: G1 mem->screen 256x256: exact match
+  PIXELS: G1 screen->screen 256x256: exact match
+  PIXELS: G1 mem->screen 1024x768: exact match
+  PIXELS: G1 screen->screen 1024x768: exact match
+  PIXELS: G2 PatBlt 64x64: exact match
+  PIXELS: G2 BitBlt 64x64: exact match
+  PIXELS: G2 PatBlt 256x256: exact match
+  PIXELS: G2 BitBlt 256x256: exact match
+  PIXELS: G2 PatBlt 1024x768: exact match
+  PIXELS: G2 BitBlt 1024x768: exact match
+  PIXELS: G3 SetPixel/GetPixel: exact match
+  PIXELS: G4 Rectangle new brush: exact match
+  PIXELS: G4 FillRect new brush: exact match
+  PIXELS: G5 filled ellipse: match (report-only test)
+  PIXELS: G6 random line new pen: match (report-only test)
+  PIXELS: G7 screen-to-memory pixels: exact match
+  PIXELS: G7 copy round trip: exact match
+  PIXELS: 8x8 pattern brush: exact match
+
+GDI detail tests 1024x768x8 (median of 3 calls per step)
+  PIXELS: G1 mem->screen 1x1: exact match
+  PIXELS: G1 screen->screen 1x1: exact match
+  PIXELS: G1 mem->screen 2x2: exact match
+  PIXELS: G1 screen->screen 2x2: exact match
+  PIXELS: G1 mem->screen 4x4: exact match
+  PIXELS: G1 screen->screen 4x4: exact match
+  PIXELS: G1 mem->screen 8x8: exact match
+  PIXELS: G1 screen->screen 8x8: exact match
+  PIXELS: G1 mem->screen 16x16: exact match
+  PIXELS: G1 screen->screen 16x16: exact match
+  PIXELS: G1 mem->screen 32x32: exact match
+  PIXELS: G1 screen->screen 32x32: exact match
+  PIXELS: G1 mem->screen 64x64: exact match
+  PIXELS: G1 screen->screen 64x64: exact match
+  PIXELS: G1 mem->screen 128x128: exact match
+  PIXELS: G1 screen->screen 128x128: exact match
+  PIXELS: G1 mem->screen 256x256: exact match
+  PIXELS: G1 screen->screen 256x256: exact match
+  PIXELS: G1 mem->screen 1024x768: exact match
+  PIXELS: G1 screen->screen 1024x768: exact match
+  PIXELS: G2 PatBlt 64x64: exact match
+  PIXELS: G2 BitBlt 64x64: exact match
+  PIXELS: G2 PatBlt 256x256: exact match
+  PIXELS: G2 BitBlt 256x256: exact match
+  PIXELS: G2 PatBlt 1024x768: exact match
+  PIXELS: G2 BitBlt 1024x768: exact match
+  PIXELS: G3 SetPixel/GetPixel: exact match
+  PIXELS: G4 Rectangle new brush: exact match
+  PIXELS: G4 FillRect new brush: exact match
+  PIXELS: G5 filled ellipse: match (report-only test)
+  PIXELS: G6 random line new pen: match (report-only test)
+  PIXELS: G7 screen-to-memory pixels: exact match
+  PIXELS: G7 copy round trip: exact match
+  PIXELS: 8x8 pattern brush: exact match
+
+GDI detail tests 1024x768x8 (median of 3 calls per step)
+  PIXELS: G1 mem->screen 1x1: exact match
+  PIXELS: G1 screen->screen 1x1: exact match
+  PIXELS: G1 mem->screen 2x2: exact match
+  PIXELS: G1 screen->screen 2x2: exact match
+  PIXELS: G1 mem->screen 4x4: exact match
+  PIXELS: G1 screen->screen 4x4: exact match
+  PIXELS: G1 mem->screen 8x8: exact match
+  PIXELS: G1 screen->screen 8x8: exact match
+  PIXELS: G1 mem->screen 16x16: exact match
+  PIXELS: G1 screen->screen 16x16: exact match
+  PIXELS: G1 mem->screen 32x32: exact match
+  PIXELS: G1 screen->screen 32x32: exact match
+  PIXELS: G1 mem->screen 64x64: exact match
+  PIXELS: G1 screen->screen 64x64: exact match
+  PIXELS: G1 mem->screen 128x128: exact match
+  PIXELS: G1 screen->screen 128x128: exact match
+  PIXELS: G1 mem->screen 256x256: exact match
+  PIXELS: G1 screen->screen 256x256: exact match
+  PIXELS: G1 mem->screen 1024x768: exact match
+  PIXELS: G1 screen->screen 1024x768: exact match
+  PIXELS: G2 PatBlt 64x64: exact match
+  PIXELS: G2 BitBlt 64x64: exact match
+  PIXELS: G2 PatBlt 256x256: exact match
+  PIXELS: G2 BitBlt 256x256: exact match
+  PIXELS: G2 PatBlt 1024x768: exact match
+  PIXELS: G2 BitBlt 1024x768: exact match
+  PIXELS: G3 SetPixel/GetPixel: exact match
+  PIXELS: G4 Rectangle new brush: exact match
+  PIXELS: G4 FillRect new brush: exact match
+  PIXELS: G5 filled ellipse: match (report-only test)
+  PIXELS: G6 random line new pen: match (report-only test)
+  PIXELS: G7 screen-to-memory pixels: exact match
+  PIXELS: G7 copy round trip: exact match
+  PIXELS: 8x8 pattern brush: exact match
+  GDI   1024x768x8   G1 mem->screen 1x1               0.245 ms     4086.233 ops/s (median of 3, spread 2.7%; passes 0.251/0.245/0.244 ms)
+  GDI   1024x768x8   G1 screen->screen 1x1            0.116 ms     8584.029 ops/s (median of 3, spread 9.3%; passes 0.117/0.107/0.116 ms)
+  GDI   1024x768x8   G1 mem->screen 2x2               0.151 ms     6628.778 ops/s (median of 3, spread 48.0%; passes 0.151/0.252/0.140 ms)
+  GDI   1024x768x8   G1 screen->screen 2x2            0.117 ms     8522.714 ops/s (median of 3, spread 15.9%; passes 0.132/0.112/0.117 ms)
+  GDI   1024x768x8   G1 mem->screen 4x4               0.144 ms     6937.093 ops/s (median of 3, spread 4.0%; passes 0.142/0.148/0.144 ms)
+  GDI   1024x768x8   G1 screen->screen 4x4            0.116 ms     8584.029 ops/s (median of 3, spread 5.1%; passes 0.119/0.113/0.116 ms)
+  GDI   1024x768x8   G1 mem->screen 8x8               0.150 ms     6665.810 ops/s (median of 3, spread 3.9%; passes 0.153/0.147/0.150 ms)
+  GDI   1024x768x8   G1 screen->screen 8x8            0.117 ms     8522.714 ops/s (median of 3, spread 17.2%; passes 0.133/0.111/0.117 ms)
+  GDI   1024x768x8   G1 mem->screen 16x16             0.155 ms     6449.622 ops/s (median of 3, spread 18.5%; passes 0.190/0.155/0.155 ms)
+  GDI   1024x768x8   G1 screen->screen 16x16          0.116 ms     8584.029 ops/s (median of 3, spread 7.0%; passes 0.122/0.114/0.116 ms)
+  GDI   1024x768x8   G1 mem->screen 32x32             0.172 ms     5820.390 ops/s (median of 3, spread 2.9%; passes 0.176/0.172/0.171 ms)
+  GDI   1024x768x8   G1 screen->screen 32x32          0.119 ms     8402.676 ops/s (median of 3, spread 7.1%; passes 0.123/0.115/0.119 ms)
+  GDI   1024x768x8   G1 mem->screen 64x64             0.238 ms     4201.338 ops/s (median of 3, spread 3.1%; passes 0.243/0.236/0.238 ms)
+  GDI   1024x768x8   G1 screen->screen 64x64          0.208 ms     4811.210 ops/s (median of 3, spread 5.7%; passes 0.208/0.207/0.220 ms)
+  GDI   1024x768x8   G1 mem->screen 128x128           0.503 ms     1988.633 ops/s (median of 3, spread 13.2%; passes 0.572/0.498/0.503 ms)
+  GDI   1024x768x8   G1 screen->screen 128x128        0.531 ms     1881.987 ops/s (median of 3, spread 48.4%; passes 0.535/0.531/0.360 ms)
+  GDI   1024x768x8   G1 mem->screen 256x256           1.571 ms      636.702 ops/s (median of 3, spread 0.4%; passes 1.571/1.576/1.571 ms)
+  GDI   1024x768x8   G1 screen->screen 256x256        1.773 ms      563.885 ops/s (median of 3, spread 1.0%; passes 1.773/1.764/1.782 ms)
+  GDI   1024x768x8   G1 mem->screen 1024x768         18.184 ms       54.993 ops/s (median of 3, spread 3.2%; passes 18.184/17.713/18.286 ms)
+  GDI   1024x768x8   G1 screen->screen 1024x768      18.088 ms       55.286 ops/s (median of 3, spread 0.0%; passes 18.091/18.088/18.084 ms)
+  GDI   1024x768x8   G2 PatBlt 64x64                  0.127 ms     7849.868 ops/s (median of 3, spread 2.0%; passes 0.127/0.126/0.128 ms)
+  GDI   1024x768x8   G2 BitBlt 64x64                  0.223 ms     4485.639 ops/s (median of 3, spread 3.9%; passes 0.223/0.215/0.224 ms)
+  GDI   1024x768x8   G2 PatBlt 256x256                0.721 ms     1387.419 ops/s (median of 3, spread 66.4%; passes 0.723/0.434/0.721 ms)
+  GDI   1024x768x8   G2 BitBlt 256x256                1.519 ms      658.488 ops/s (median of 3, spread 3.3%; passes 1.525/1.477/1.519 ms)
+  GDI   1024x768x8   G2 PatBlt 1024x768               6.861 ms      145.741 ops/s (median of 3, spread 10.3%; passes 6.861/7.649/6.861 ms)
+  GDI   1024x768x8   G2 BitBlt 1024x768              17.966 ms       55.660 ops/s (median of 3, spread 1.4%; passes 18.065/17.966/17.815 ms)
+  GDI   1024x768x8   G3 SetPixel new colour           0.099 ms    10111.695 ops/s (median of 3, spread 0.9%; passes 0.098/0.099/0.099 ms)
+  GDI   1024x768x8   G4 Rectangle new brush           0.334 ms     2997.940 ops/s (median of 3, spread 1.3%; passes 0.334/0.336/0.332 ms)
+  GDI   1024x768x8   G4 FillRect new brush            0.284 ms     3519.705 ops/s (median of 3, spread 2.1%; passes 0.284/0.285/0.279 ms)
+  GDI   1024x768x8   G5 filled ellipse                1.198 ms      834.976 ops/s (median of 3, spread 1.3%; passes 1.212/1.196/1.198 ms)
+  GDI   1024x768x8   G6 random line new pen           0.139 ms     7187.831 ops/s (median of 3, spread 9.0%; passes 0.139/0.129/0.141 ms)
+  GDI   1024x768x8   G7 copy round trip              18.615 ms       53.720 ops/s (median of 3, spread 1.9%; passes 18.617/18.615/18.271 ms)
+  GDI   1024x768x8   8x8 pattern brush                7.628 ms      131.090 ops/s (median of 3, spread 1.3%; passes 7.632/7.628/7.530 ms)
+
+Run time: 482.4 s charged to the budget, 0.0 s owner visual time excluded
+Unstable readbacks (clean on re-read, not counted in ERRORS): 0
+
+Score (raw frames/s, no baseline geometric mean): GDI 251.00  DDRAW 201.15  ERRORS 1

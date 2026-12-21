@@ -483,6 +483,42 @@ The other modes: 16- and 32-bit writes in 04h-06h, 0Dh-12h, 102h and 104h 15 % t
 (SRA bit 7, #467); reads equal. Text: 32-bit writes 12 % below in 40x25, 16-bit writes +18 % in
 80x25 and 80x50, 132-column writes +19 % to +98 %, reads equal.
 
+## Windows: WRENCH
+
+WRENCH ([tools.md](tools.md), "WRENCH") times GDI and DirectDraw drawing under Windows 98 SE
+through the display driver. Its score is the geometric mean of the median rates of its timed steps
+in the four score modes (640x480x8, 800x600x8, 800x600x16, 1024x768x8), raw frames/s with no
+baseline; higher is faster. The logs, with the rate of every step, are in
+[bench/wrench](bench/wrench/), each with its board, ROM and run.
+
+Runs of 21 December 2026, WRENCH 1.3.0 with no switches (GDI and DirectDraw, 3 passes), on the test
+machine (AMD K6-2 400 MHz, VIA MVP3, Windows 98 SE, its S3 driver):
+
+| Board | ROM | MCLK | Log | GDI | DirectDraw | ERRORS |
+| --- | --- | --- | --- | --- | --- | --- |
+| Hercules Terminator 64 (86C765, 2 MB EDO) | 1.0.8 | 50.11 MHz | `765_1` | 318.28 | 255.37 | 0 |
+| STB Powergraph 64 (86C765, 1 MB EDO) | 1.0.11, `/D` | 50.11 MHz | `765_5` | - | 272.05 | 0 |
+| STB Powergraph 64 | 1.0.13 | 50.11 MHz | `765_7` | 278.89 | 238.16 | 2 |
+| STB Powergraph 64 | 1.0.13, CR66 = 88h | 50.11 MHz | `765_8` | 290.19 | 279.03 | 0 |
+| STB Powergraph 64 | 1.0.13, CR66 = 88h | 50.11 MHz | `765_12` | 278.36 | 238.80 | 0 |
+| STB Powergraph 64 | 1.0.13 | 50.11 MHz | `765_13` | 293.63 | 239.06 | 0 |
+| ECS VI-941B (86C764-P, 2 MB fast page) | 1.0.13 | 51.90 MHz | `764_1` | 251.00 | 201.15 | 1 |
+| ExpertColor DSP-3364P (86C764-X, 2 MB fast page) | 1.0.13 | 69.80 MHz | `764_2` | 291.81 | 237.76 | 0 |
+
+- The STB's GDI runs on 1.0.11 locked the machine at the 800x600x16 ExtTextOut step and have no
+  score (#532); 1.0.13 ended that. Its four 1.0.13 runs spread 278-294 GDI and 238-279
+  DirectDraw. The step rates of `765_8` and `765_7` agree to 1 % at the median: the scores move
+  with a few outliers, the vsync-bound DirectDraw COLORFILL steps and 800x600x16 SetPixel (#532).
+  So between single runs a score difference of up to about 6 % GDI or 17 % DirectDraw is noise.
+- ERRORS: the lost screen-to-screen copies of #539, one run in four on the STB and one in two on
+  the Trio64 boards so far.
+- Over the 207 timed steps both 764 runs share, the DSP-3364P is 7 % faster than the VI-941B at the
+  median (GDI 5 %, DirectDraw 16 %) at a memory clock 34 % higher.
+- The Hercules' own BIOS, by the dirty side's run of WRENCH 0.7.0 with a desktop of 800x600x8 (decision WR-2,
+  [STOCK.txt](fact-base/s3/results/490-WRENCH/765-HERC-STOCK/STOCK.txt)): GDI 323.40, DirectDraw
+  249.84. Our 1.0.8 on the same board, `765_1`: GDI 318.28 (2 % lower), DirectDraw 255.37 (2 %
+  higher, desktop 800x600x16), within the noise.
+
 ## DRAM timing: no headroom on any test card (issues #186, #294)
 
 The DRAM timing is the board's: POST keeps the strap (spec A POST-18), and nothing in the ROM writes
