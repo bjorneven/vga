@@ -32,6 +32,8 @@
                                 ;   written once at POST, and in no mode set (POST-49, MODE-153;
                                 ;   decision VP-FIFO-5, issue #372)
 %define HAS_FIFO_M_MCLK  1      ; the display FIFO M in MCLKs, one value in every mode (MODE-153)
+%define HAS_FC_LPB       1      ; SRD bits 1-0 = 11b after POST, on a Trio64V+ alone (ext_chip_match;
+                                ;   POST-36e, decision SRD-LPB, issue #504)
 
 ; CR54 in the VGA modes (s3-trio64/mode/s3regs.inc): 30h, M = 6 MCLKs, the value of every mode on the
 ; Trio64V+ (CR54 bit 2 the sixth bit, V+ CR54, 7.5; MODE-153, decision VP-FIFO-2; issue #364), as

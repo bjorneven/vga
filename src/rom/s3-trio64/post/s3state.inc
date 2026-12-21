@@ -8,7 +8,8 @@
 ; Trio64V+, V+ 21 (MM81EC) and 7.5 (the streams FIFO).
 ;
 ; Routines: post_engine_wait and post_mmio_off (before the memory clock), post_engine,
-; post_s3_state, post_streams (HAS_STREAMS), chip_lock (a hook, after the sign-on).
+; post_s3_state, post_streams (HAS_STREAMS), post_fc_lpb (HAS_FC_LPB), chip_lock (a hook, after
+; the sign-on).
 
 ; ---------------------------------------------------------------------------
 ; post_engine_wait: let a command the graphics engine may still be running end before the memory
@@ -125,6 +126,35 @@ post_streams:
 .done:  ret
 %endif
 
+%if HAS_FC_LPB
+; ---------------------------------------------------------------------------
+; post_fc_lpb: the Trio64V+ feature connector left on, SRD bits 1-0 = 11b, as the boards' own BIOSes
+; leave it (owner, 21 December 2026, issue #504). POST-36e allows it on the Trio64V+ in LPB mode
+; (decision SRD-LPB, the answer to Q-2026-12-17-1; spec A open question 21: five of the project's
+; eight V+ BIOS images leave 11b after POST and in every mode, three 10b). Bit 1 = 1 selects the LPB
+; feature connector, bit 0 = 1 turns feature connector operation on and drives ENFEAT (pin 151)
+; low with SR1C bits 1-0 = 00b, as POST leaves them (V+ SRD; 12.5, table 12-3). With bit 1 = 1 the
+; 32-bit PD bus of the Trio64-compatible connector does not apply (V+ 12.5), nor does the OE1 rule of
+; VP-MEM-4 (bit 1 = 0 only), so 2 and 4 MB keep their 64-bit bus (POST-48 forbids bit 0 only for the
+; Trio64-compatible connector). V+ 12.5 asks for LPB operation off (MMFF00 bit 0 = 0, its power-on
+; value; POST never turns it on and does not read it, decision MMIO-OLD) and the Streams Processor
+; off (CR67 bits 3-2 = 00b, post_s3_state's CR67 = 00h) before the connector is turned on: so here,
+; after post_s3_state. The image is taken to be on a V+ in LPB mode without a CR6F read (765.inc;
+; VBE-110, decision DDC-LPB-1). Takes POST-50 (g)'s place: SRD bit 1 = 1, not 0. While SRD bit 1 = 1
+; the DDC clock pin may not follow MMFF20 (VP-DDC-2, open question 21), so 4F15h clears bits 1-0 for
+; its transfer and puts them back (VBE-131, s3-trio64/765/ddcserial.inc); no mode set writes SRD
+; (MODE-150), and 4F10h keeps bits 3-0 (s3-trio64/vbe/pm.inc). On a chip that is not a Trio64V+
+; (ext_chip_match, s3-trio64/post/chip.inc; the image may boot on a Trio64, which shares its PCI ID)
+; SRD stays 00h: there bit 0 = 1 would force the 32-bit PD bus (POST-36e, T32/64 10.2).
+; In: the S3 registers unlocked (SR08 = 06h). Clobbers: AX, BL.
+; ---------------------------------------------------------------------------
+post_fc_lpb:
+        call ext_chip_match
+        jnz .done
+        MOD_SR 0x0D, 0x03, 0x03 ; SRD bit 1 = 1 (LPB connector), bit 0 = 1 (connector on)
+.done:  ret
+%endif
+
 ; ---------------------------------------------------------------------------
 ; post_s3_state: the S3 registers after POST that no step above set (POST-36, rows b to z: the data
 ; book's power-on values, T32/64 sections 14-18). The mode set (vga/mode/modeset.inc) writes the
@@ -178,7 +208,8 @@ post_sr:
                                 ;   s3-trio64/mode/s3regs.inc says why), here since the mode set
                                 ;   writes no SRA (#365)
         db 0x0B, 0xFF, 0x00     ; SRB = 00h (36d)
-        db 0x0D, 0xFF, 0x00     ; SRD = 00h: syncs normal, feature connector off (36e)
+        db 0x0D, 0xFF, 0x00     ; SRD = 00h: syncs normal, feature connector off (36e);
+                                ;   post_fc_lpb then turns it on (HAS_FC_LPB)
         db 0x14, 0xFF, 0x00     ; SR14 = 00h: both PLLs on (36g)
         db 0x18, 0xFF, 0x00     ; SR18 = 00h (36h)
         db 0xFF

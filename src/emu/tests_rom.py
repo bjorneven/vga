@@ -103,7 +103,9 @@ Tests
       word (never the status word), 0003h and an empty slot not written (POST-9)
   rom.post.warm_boot_state
       POST after a warm boot left the POST-36 registers dirty and the locks open:
-      each row of spec A after it (POST-36b to y), the locks (POST-8), CR58 bits
+      each row of spec A after it (POST-36b to y; SRD = 03h from 86c765_*.vbi on a
+      Trio64V+, the LPB feature connector on, POST-36e, decision SRD-LPB, #504),
+      the locks (POST-8), CR58 bits
       7, 4, 3 = 0 (POST-13; bit 7 POST-18), 4AE8h = 0 (POST-31), MISC bit 3 = 0
       during the MCLK load (POST-26), no write to CR36 bits 4-0, CR37, CR68, CR6D
       and above (POST-36z, POST-18, CONV-11), INT 42h = the system BIOS's INT 10h, INT 6Dh = ours (TAB-30)
@@ -155,7 +157,8 @@ Tests
       channel 2, 4.01 s) before it returns
   rom.post.second_init
       a second init call (INT 10h ours) runs the whole POST again: the
-      MCLK, SRD = 00h, mode 03h, the sign-on (POST-27, POST-34), but
+      MCLK, SRD = 00h (03h from 86c765_*.vbi on a Trio64V+, POST-36e,
+      decision SRD-LPB), mode 03h, the sign-on (POST-27, POST-34), but
       no second INT 10h hook and no second hold; after a warm reset
       (INT 10h the system BIOS's again) the init runs as a first call
 """
@@ -884,12 +887,19 @@ DIRTY_CR = {0x31: 0x7A, 0x32: 0x10, 0x33: 0x5A, 0x34: 0x17, 0x35: 0x3F, 0x38: 0x
             0x6A: 0x3F}
 
 
-# after POST: (register, index, mask, value, rule); a register reads value in the bits of mask. SRD = 00h is
-# our ROM's value: on the 765 image POST-36e would also allow bits 1-0 = 11b (Trio64V+ in LPB mode, decision
-# SRD-LPB), which we do not use, since SRD bit 1 = 1 takes MMFF20's DDC clock pin away (issue #504)
+def srd_after_post() -> int:
+    """SRD after POST: 03h from an image with HAS_FC_LPB on a Trio64V+ (CR30 E1h, CR2E 11h, CR2F bit 6,
+    ext_chip_match), the LPB feature connector on (POST-36e's Trio64V+ exception, decision SRD-LPB, issue
+    #504); 00h otherwise (POST-36e)."""
+    _, cr2e, cr2f, cr30 = chip_ids()
+    return 0x03 if rom_has('HAS_FC_LPB') and (cr30, cr2e, cr2f & 0x40) == (0xE1, 0x11, 0x40) else 0x00
+
+
+# after POST: (register, index, mask, value, rule); a register reads value in the bits of mask. SRD is
+# srd_after_post's, checked apart from the table
 POST_STATE = [('SR', 0x08, 0xFF, 0x00, 'POST-8'), ('CR', 0x38, 0xFF, 0x00, 'POST-8'), ('CR', 0x39, 0xFF, 0x00, 'POST-8'),
               ('SR', 0x09, 0xFF, 0x00, 'POST-36b'), ('SR', 0x0A, 0x3F, 0x00, 'POST-36c, POST-20'),
-              ('SR', 0x0B, 0xFF, 0x00, 'POST-36d'), ('SR', 0x0D, 0xFF, 0x00, 'POST-36e'),
+              ('SR', 0x0B, 0xFF, 0x00, 'POST-36d'),
               ('SR', 0x14, 0xFF, 0x00, 'POST-36g, POST-28'), ('SR', 0x15, 0xFF, 0x02, 'POST-36g, POST-25'),
               ('SR', 0x18, 0xBF, 0x00, 'POST-36h'), ('CR', 0x31, 0x7A, 0x00, 'POST-36i'),
               ('CR', 0x32, 0x10, 0x00, 'POST-36j'), ('CR', 0x33, 0xFF, 0x00, 'POST-36k'),
@@ -929,6 +939,9 @@ def t_post_state(c: RomCtx) -> None:
         got = (m.r['seq'] if reg == 'SR' else m.r['crtc']).get(i, 0)
         if got & mask != want:
             bad.append('%s%02X = %02Xh (bits %02Xh should be %02Xh, %s)' % (reg, i, got, mask, want, rule))
+    srd = srd_after_post()
+    if m.r['seq'].get(0x0D, 0) != srd:
+        bad.append('SR0D = %02Xh, expected %02Xh (POST-36e, decision SRD-LPB)' % (m.r['seq'].get(0x0D, 0), srd))
     sra6 = 0x40 if Machine.vram == 4 else 0      # SRA bit 6 = 1 only with 4 MB (POST-17)
     if m.r['seq'].get(0x0A, 0) & 0x40 != sra6:
         bad.append('SRA bit 6 = %d with %d MB (POST-17)' % (not sra6, Machine.vram))
@@ -1319,8 +1332,8 @@ def t_hold(c: RomCtx) -> None:
 
 def t_once(c: RomCtx) -> None:
     """A second init call while INT 10h is ours runs the whole POST again (POST-27, POST-34): the
-    MCLK loaded, SRD = 00h, mode 03h, the sign-on; but INT 10h is not hooked a second time (INT 42h
-    stays the system BIOS's) and there is no second hold. After a warm reset (INT 10h the
+    MCLK loaded, SRD as after the first (00h; 03h from the 765 image on a Trio64V+, decision SRD-LPB),
+    mode 03h, the sign-on; but INT 10h is not hooked a second time (INT 42h stays the system BIOS's) and there is no second hold. After a warm reset (INT 10h the
     system BIOS's again) the init runs as a first call, with the hold."""
     m = Recorder(c.rom)                          # a machine of its own: the shared one stays as POST left it
     m.post()
@@ -1335,9 +1348,9 @@ def t_once(c: RomCtx) -> None:
     got = (m.r['seq'].get(0x10), m.r['seq'].get(0x11))
     check(got == mclk, 'a second init call: SR10/SR11 %s, expected the MCLK of POST %s (POST-27)'
           % ('/'.join('%02Xh' % (v or 0) for v in got), '/'.join('%02Xh' % (v or 0) for v in mclk)))
-    # 00h is our value; on the 765 image POST-36e would also allow bits 1-0 = 11b (decision SRD-LPB, issue #504)
-    check(m.r['seq'].get(0x0D, 0) == 0, 'a second init call: SRD %02Xh, expected 00h (POST-36e)'
-          % m.r['seq'].get(0x0D, 0))
+    srd = srd_after_post()                       # 03h from the 765 image on a Trio64V+ (decision SRD-LPB, #504)
+    check(m.r['seq'].get(0x0D, 0) == srd, 'a second init call: SRD %02Xh, expected %02Xh (POST-36e)'
+          % (m.r['seq'].get(0x0D, 0), srd))
     check(m.mem(0x449, 1) == b'\x03', 'a second init call: mode %02Xh, expected 03h (POST-34)' % m.mem(0x449, 1)[0])
     check(len(m.tty) > tty, 'a second init call did not print the sign-on (POST-39)')
     check((m.mem(0x40, 4), m.mem(0x42 * 4, 4)) == vecs, 'a second init call changed INT 10h/42h: %r, before %r'

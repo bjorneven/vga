@@ -24,7 +24,9 @@
 ;   post_s3_state  the S3 registers after POST                      (POST-36)
 ;   post_streams   the Trio64V+ streams FIFO (HAS_STREAMS)          (POST-49, MODE-153; decision
 ;                  VP-FIFO-5, issue #372)
-;                  the last three: s3-trio64/post/s3state.inc
+;   post_fc_lpb    the Trio64V+ LPB feature connector on (HAS_FC_LPB) (POST-36e, decision SRD-LPB,
+;                  issue #504)
+;                  the last four: s3-trio64/post/s3state.inc
 ; Then init fills the BIOS data (post_bda, POST-37), sets mode 03h and signs on
 ; (vga/post/signon.inc, with chip_signon_name and chip_signon below); chip_lock
 ; (s3-trio64/post/s3state.inc) locks the S3 registers again (POST-8) before init leaves the index
@@ -73,6 +75,9 @@ chip_post:
 %if HAS_STREAMS
         call post_streams       ; MM81EC = 00003000h, at POST only (POST-49, VP-FIFO-5)
 %endif
+%if HAS_FC_LPB
+        call post_fc_lpb        ; SRD bits 1-0 = 11b (POST-36e, decision SRD-LPB)
+%endif
         ret
 
 ; ---------------------------------------------------------------------------
@@ -111,13 +116,13 @@ post_wake:
 ; a Trio64V+, the two boards read 41h and 54h). The image may boot on another chip of the family,
 ; which shares its PCI IDs (POST-43), so a chip-only feature asks first and acts as if its
 ; capability were 0 when the chip is not the profile's (src/rom/CLAUDE.md, "Layers"): 4F15h
-; (vga/vbe/ddc.inc) and post_streams (s3-trio64/post/s3state.inc). CR38 = 48h is enough. POST does not ask: the
+; (vga/vbe/ddc.inc), post_streams and post_fc_lpb (s3-trio64/post/s3state.inc). CR38 = 48h is enough. POST does not ask: the
 ; Trio64V+ rows of spec A are built into the 86c765.vbi image (its profile's HAS_x), which never
 ; reads CR6F for LPB mode either (on both of our V+ boards a CR6F read leaves CR38 = CR39 = 10h
 ; until the next POST, issue #267). Only in an image with a capability that asks (HAS_DDC_SERIAL,
-; HAS_STREAMS). Clobbers: AX.
+; HAS_STREAMS, HAS_FC_LPB). Clobbers: AX.
 ; ---------------------------------------------------------------------------
-%if HAS_DDC_SERIAL || HAS_STREAMS
+%if HAS_DDC_SERIAL || HAS_STREAMS || HAS_FC_LPB
 ext_chip_match:
         mov al, 0x30
         call cr_get

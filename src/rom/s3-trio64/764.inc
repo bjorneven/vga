@@ -26,6 +26,7 @@
 %define HAS_4MB_EDO      0      ; 4 MB tried on fast page memory only (T64-MEM-3)
 %define HAS_STREAMS      0      ; no streams processor: no MM81EC at POST
 %define HAS_FIFO_M_MCLK  0      ; the display FIFO M by MODE-137's bound per mode (CR54 bits 7-3)
+%define HAS_FC_LPB       0      ; SRD = 00h after POST: the feature connector off (POST-36e)
 
 ; CR54 in the VGA modes (s3-trio64/mode/s3regs.inc): F8h, the display FIFO M = 31 (MODE-148).
 %define VGA_CR54         0xF8

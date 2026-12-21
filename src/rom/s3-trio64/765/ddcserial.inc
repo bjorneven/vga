@@ -13,8 +13,9 @@
 ; board switch (VBE-115); both read the Dell 2001FP's EDID through MMFF20 (DDCREAD, runs 765_003
 ; and 765_004) with CR5C bits 1-0 at every value, so the switch needs no General Output Port
 ; setting there. VBE-114 asks for a board's switch setting only as a board input, and for our
-; boards there is none: the Hercules needs none while SR1C bits 1-0 = 00b and SRD bit 0 = 0, as
-; POST leaves them, so CR5C and SR1C are not touched (VBE-114, decision DDC-BOARD-1).
+; boards there is none: the Hercules needs none while SR1C bits 1-0 = 00b, as POST leaves them, and
+; SRD bit 0 = 0, as chip_ddc_open makes it for the transfer (POST leaves 11b in bits 1-0,
+; post_fc_lpb), so CR5C and SR1C are not touched (VBE-114, decision DDC-BOARD-1).
 ;
 ; The Trio64V+ is told by ext_chip_match (s3-trio64/post/chip.inc: CR30, CR2E, CR2F bit 6) and taken to be in
 ; LPB mode without a read of CR6F (VBE-110, decision DDC-LPB-1): on both of our boards a CR6F
