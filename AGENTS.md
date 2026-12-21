@@ -65,7 +65,9 @@ the vendor ROM in the card, stays dirty-side material as above.
 - Layout: `src/tools/` holds the DOS tools (VBESHOW, VGASHOW, EGASHOW, CGASHOW, VALIDATE, S3TESTS, VGALOG, VGAREGS, VGAREGSW, DACDUMP, NEXTNAME, DDCREAD, S3MCLK, PROFILER) and shared includes (`src/tools/common/`); 
   `src/rom/` holds the video bios (the PCI option rom)
   `src/emu/` holds the emulator 
-- Test machine: plain DOS on a 386 or later. Monitors: an Eizo EIZO FlexScan S2134 LCD (native 1600x1200) and a Dell
+- Test machine: plain DOS on a 386 or later. Monitors: an Eizo EIZO FlexScan S2134 LCD (native 1600x1200), a Hansol 720E
+  (EDID manufacturer ID 226Ch, "HSL", on VALIDATE's `4F15 DDC EDID` line; first in runs 765_039 and
+  765_040, 21 December 2026) and a Dell
   2001FP LCD (EDID over DDC2 is supported by this monitor under Windows 98). The Dell sometimes shows a
   slightly shaky, unstable picture during screen updates that is the monitor, not the card (likely
   ageing capacitors in the monitor, owner): power-cycle
