@@ -11,7 +11,7 @@ E (MULT_MISC), 42E8h (subsystem control, the reset); CR40 bit 0 (the registers o
 engine's screen width and pixel length), CR31 bit 1 (1024 read as 2048), 4AE8h bits 0 and 2
 (T32/64 11.4.2: the engine draws with 4AE8h bit 0 = 1). Chip rules (fact-base/s3/chip-rules.md):
 T64-ENG-1 (9AE8h bit 0 always 1), ENG-1 (BEE8h D and E undefined at power-on on the V+ family),
-ENG-3 (the busy flag, 9AE8h bit 9).
+ENG-3 (the busy flag, 9AE8h bit 9), ENG-5 (bit 10, all FIFO slots empty).
 
 What is modelled
   - The registers above, written as words (OUT DX, AX) while CR40 bit 0 = 1; with CR40 bit 0 = 0 a
@@ -51,6 +51,10 @@ What is modelled
   - GP_STAT: bit 9 (busy) is 1 from a command until the virtual clock has passed its run time;
     stuck = True keeps it 1 for ever and runs no command (a board whose engine hangs, for the
     timeout path). 42E8h bits 15-14 = 10b (reset) ends a command at once.
+  - queue_read = True: the first GP_STAT read after each command reads 0000h, the command written
+    but not yet started (bits 10-9 = 00b, ENG-5), then as above. Whatever the option, unseen is True
+    from a command until a GP_STAT read gives bits 10-9 = 10b (idle, nothing queued; POST-64), and an
+    engine register write or a CR40 bit 0 = 0 (vgaemu.py) before that is listed in early.
 Card observations and model defaults (no data book gives them)
   - In colour expansion a byte's bit 7 is its leftmost pixel. T32/64 13.3.3.5 does not say which
     bit comes first; a 764 card showed it (ENGXP, 25 November 2026: bit order, byte swap on and off,
@@ -125,6 +129,10 @@ class Engine:
         self.busy_until = 0                     # the virtual clock (Machine.t) the last command ends at
         self.stuck = False                      # never idle, runs no command (module docstring)
         self.queued = 0                         # register writes since the busy command started
+        self.queue_read = False                 # the first GP_STAT read after a command reads 0000h
+        self.first_read = False                 # that read is still to come
+        self.unseen = False                     # a command not yet read idle with nothing queued
+        self.early: list[str] = []              # what came before that read (module docstring)
         self.last_cmd = 0                       # the last word written to CMD (9AE8h), for READ_SEL 7
         self.done: list[tuple[str, int]] = []   # the commands run: (name, bytes written)
         self.xfer: dict[str, Any] | None = None   # the colour expansion waiting for PIX_TRANS data
@@ -145,9 +153,13 @@ class Engine:
         return self.gp_stat(m)
 
     def gp_stat(self, m: Any) -> int:
+        if self.first_read:
+            self.first_read = False
+            return 0x0000                       # written, not started (ENG-5)
         if self.busy(m.t):
             return 0xFAFF                       # busy, FIFO status all 1 (module docstring)
         self.queued = 0
+        self.unseen = False
         return 0x0400                           # idle, all FIFO slots empty
 
     def read_reg(self, m: Any) -> int:
@@ -184,7 +196,10 @@ class Engine:
                 self.busy_until = m.t
                 self.stuck = False
                 self.xfer = None
+                self.unseen = self.first_read = False
             return
+        if self.unseen:
+            self.early.append('a write to %04Xh' % port)
         if self.busy(m.t):
             self.queued += 1
             if self.queued > FIFO_SLOTS:
@@ -196,6 +211,8 @@ class Engine:
             self.bee8[val >> 12] = val & 0xFFF
         elif port == CMD:
             self.last_cmd = val
+            self.unseen = True
+            self.first_read = self.queue_read
             self.command(m, val)
         else:
             self.regs[REGS[port]] = val

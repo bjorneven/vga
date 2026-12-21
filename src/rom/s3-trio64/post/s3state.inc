@@ -63,9 +63,9 @@ post_mmio_off:
 ; Hercules in DOS ran (black-box observation, findings.md POST-63). The Trio64 gets it too, where D
 ; and E have defined power-on values: it changes nothing there and keeps the code shared (project
 ; choice). It waits for an idle engine first (ENG-3) and is left out if the engine never is
-; (POST-33). CR40 bit 0 goes back to 0 only once the engine reports idle (9AE8h bit 9 = 0) within
-; a bounded number of reads (POST-8); if it never does, CR40 bit 0 stays 1 rather than hang
-; (POST-33). Clobbers: AX, BX, ECX, DX, SI.
+; (POST-33). CR40 bit 0 goes back to 0 only once the engine reports idle with nothing queued
+; (9AE8h bits 10-9 = 10b, POST-64, ENG-5) within a bounded number of reads (POST-8); if it never
+; does, CR40 bit 0 stays 1 rather than hang (POST-33). Clobbers: AX, BX, ECX, DX, SI.
 ; ---------------------------------------------------------------------------
 post_engine:
         call engine_open

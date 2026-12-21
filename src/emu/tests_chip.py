@@ -25,6 +25,12 @@ Tests
       last engine reset and its last BEE8h index D or E write, and reads GP_STAT after it (spec A
       POST-63, chip-rules ENG-6; fails when POST issues no command at all; issue #502, from the
       cleanroom export 9e824e4); passes since #503 (post_engine's draw-off fill)
+  chip.engine_queued_wait
+      (emulator only) the engine waits end on 9AE8h bits 10-9 = 10b, not on bit 9 alone (spec A
+      POST-64, chip-rules ENG-5; issue #499): with the first GP_STAT read after each command
+      reading 0000h (written, not started), POST, AH=00h 03h, 4F02h 101h and 102h (the engine
+      clear) and AX=0601h in 117h (the engine scroll) read GP_STAT idle after every command
+      before the next engine write, CR40 bit 0 = 0 or the return
   chip.streams_kept
       (emulator only, Trio64V+/V2/UV+ models) the Streams Processor registers (#314, #364,
       #372): POST writes MM81EC = 00003000h by one 32-bit write through the A8000h window
@@ -200,6 +206,51 @@ def t_engine_two_step(c: Ctx) -> str:
         after, '' if after == 1 else 's', what, m.gp_reads, '' if m.gp_reads == 1 else 's')
 
 
+def t_engine_queued(c: Ctx) -> str:
+    """Spec A POST-64, chip-rules ENG-5: 9AE8h bit 9 (HDW BSY) is 1 while a command runs and bit 10
+    (AE) is 1 when every FIFO slot is empty, so a command written but not yet started reads bits 10-9
+    = 00b, and a wait on bit 9 alone ends before it has run. The model reads 0000h at the first GP_STAT
+    read after each command (Engine.queue_read), then 0400h once the command is done. After each
+    command the ROM has to read bits 10-9 = 10b before it writes an engine register, clears CR40 bit 0
+    or returns: in POST (post_engine's draw-off fill, POST-63), the mode sets AH=00h 03h and 4F02h
+    101h and 102h (the engine clear, MODE-151), and AX=0601h in 117h (the engine scroll), 2 MB. Every
+    model; issue #499, from the cleanroom export 9e824e4."""
+    saved = Machine.vram
+    try:
+        Machine.vram = 2
+        m = Machine(c.rom)
+        m.engine.queue_read = True
+        steps: list[str] = []
+        bad: list[str] = []
+
+        def step(what: str, n: int) -> None:
+            e = m.engine
+            if e.early or e.unseen:
+                first = e.early[0] if e.early else 'the return'
+                more = ' (and %d more)' % (len(e.early) - 1) if len(e.early) > 1 else ''
+                bad.append('%s: %s%s before 9AE8h read bits 10-9 = 10b after a command' % (what, first, more))
+            e.early, e.unseen = [], False
+            steps.append('%s %d' % (what, m.ge_all - n))
+
+        n = m.ge_all
+        m.post()
+        step('POST', n)
+        for name, ax, bx in (('AH=00h 03h', 0x0003, 0), ('4F02h 101h', 0x4F02, 0x101),
+                             ('4F02h 102h', 0x4F02, 0x102), ('4F02h 117h', 0x4F02, 0x117)):
+            n = m.ge_all
+            m.int10(ax, bx=bx)
+            step(name, n)
+        n = m.ge_all
+        m.int10(0x0601, bx=0x0700, cx=0, dx=47 << 8 | 127)
+        step('AX=0601h in 117h', n)
+        cmds = m.ge_all
+    finally:
+        Machine.vram = saved
+    check(not bad, '; '.join(bad))
+    check(cmds > 0, 'no engine command at all')
+    return 'engine commands: ' + ', '.join(steps)
+
+
 def t_streams_kept(c: Ctx) -> str:
     """(emulator only) The Trio64V+ Streams Processor registers MM8180-MM81FC after POST and after the
     mode sets of DOS and of a display driver (issues #314, #364, #372). POST writes MM81EC = 00003000h,
@@ -261,5 +312,6 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('chip.v2_subsystem_id', t_v2_subsys, 's3 emu'),
     ('chip.engine_init', t_engine_init, 's3 emu cleanroom clean'),
     ('chip.engine_two_step', t_engine_two_step, 's3 emu cleanroom clean'),
+    ('chip.engine_queued_wait', t_engine_queued, 's3 emu cleanroom clean'),
     ('chip.streams_kept', t_streams_kept, 'rom s3 emu cleanroom clean'),
 ]

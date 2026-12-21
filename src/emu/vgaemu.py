@@ -1002,6 +1002,8 @@ class Machine:
             elif p in (0x3D4, 0x3B4): r['ci'] = v
             elif p in (0x3D5, 0x3B5):
                 r['crtc'][self._ci()] = v
+                if self._ci() == 0x40 and not v & 1 and self.engine.unseen:
+                    self.engine.early.append('CR40 bit 0 = 0')  # closed before the command was seen idle
                 if self._ci() == 0x66 and v & 2 and CHIPS[Machine.chip]['mmff20']:
                     self.ge_reset_at = self.ge_all      # CR66 bit 1 (SW RST) on the V+ family: engine reset
                 if self._ci() in self.WINDOW_CR:

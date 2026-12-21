@@ -13,8 +13,8 @@ S3_SETUP_OPTION  equ 0x0102     ; setup option select: the chip responds when bi
 S3_SUBSYS_CTRL   equ 0x42E8     ; graphics engine reset/enable, interrupt control (section 18)
 S3_ADV_FUNC      equ 0x4AE8     ; advanced function control: VGA or enhanced mode (section 18)
 S3_MULTIFUNC     equ 0xBEE8     ; multifunction control, indexed by bits 15-12 (section 18)
-S3_GP_STAT       equ 0x9AE8     ; graphics processor status, bit 9 = busy (section 18); a write
-                                ;   is the drawing command (CMD)
+S3_GP_STAT       equ 0x9AE8     ; graphics processor status, bit 9 = busy, bit 10 = FIFO empty
+                                ;   (section 18, ENG-5); a write is the drawing command (CMD)
 S3_CUR_Y         equ 0x82E8     ; the engine's current Y position (section 18)
 S3_CUR_X         equ 0x86E8     ; the engine's current X position (section 18)
 S3_DESTY         equ 0x8AE8     ; the BitBLT destination Y (DESTY_AXSTP, section 18)
