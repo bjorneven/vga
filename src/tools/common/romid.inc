@@ -1,5 +1,5 @@
 ; romid.inc - which video ROM is at C000h: its CRC-32 and its identification text (vdebug.inc's
-; D:ENV CRC= and VROMID= records, PROFILER's rom.ours= line). Include it once, in the
+; D:ENV CRC= and VROMID= records, PROFILER's rom.ours= line, NEXTNAME /R's gate). Include it once, in the
 ; code part of a tool; it needs no other include.
 ;
 ; romcrc   DS = C000h -> EAX = the CRC-32 (IEEE 802.3, reflected, as zip and Python's zlib.crc32) of

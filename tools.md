@@ -831,9 +831,17 @@ names of exactly that form count. An old `ZIPNAME.BAT` is deleted first. When `R
 holds the code's `_999.ZIP`, NEXTNAME writes no `ZIPNAME.BAT` and ends with exit code 1, as it
 does when the file cannot be written; else exit code 0. It does not make `RESULTS` (RUNTESTS does).
 
+`/R` is RUNTESTS' gate (issue #502), as WRENCH's: the test run is only for our ROM, so with `/R`
+NEXTNAME names nothing and ends with exit code 2 unless the video ROM at C000h is ours: AA55h at
+C000:0000 and the build line of our sign-on, `Build reinVGA-<version>-<sha>`, in the image (`romidtx`,
+[src/tools/common/romid.inc](src/tools/common/romid.inc), as PROFILER's `rom.ours`). It prints
+nothing of any other ROM. Without `/R` the ROM is not looked at, so a run with a board's own BIOS
+can still name its archive.
+
 | Option | Meaning |
 | --- | --- |
 | (none) | find the name, write `ZIPNAME.BAT` |
+| `/R` | the same, only when the video ROM is ours; exit code 2 and no `ZIPNAME.BAT` otherwise |
 | `/H`, `/?` | the help |
 
 ### RUNTESTS.BAT
@@ -858,6 +866,8 @@ run number, `RESULTS\764X_001.ZIP` for the first run, then `764X_002.ZIP` and so
 overwrites an earlier one. The name is printed at the end. The label goes to `CARD.TXT`, so every
 results archive says which card it came from. Without a label `CARD.TXT` says `no label` and the
 run goes on. RUNTESTS stops before any test when NEXTNAME finds no name (999 reached).
+Its first line is the gate (issue #502): `NEXTNAME /R` ends with exit code 2 when the video ROM is
+not ours, and RUNTESTS then stops with a message, before it makes `RESULTS` or runs anything else.
 The archive holds `VALIDATE.LOG`, `S3TESTS.LOG`, `VBESHOW.LOG`, `VGASHOW.LOG`, `EGASHOW.LOG`,
 `CGASHOW.LOG`, their `.DBG` files, `VGAREGS.TXT`, `VGALOG.BIN`, `VGALOG1.BIN` (VALIDATE),
 `VGALOG2.BIN` (VBESHOW), `VGALOG3.BIN` (VGASHOW), `VGALOG4.BIN` (EGASHOW), `VGALOG5.BIN` (CGASHOW),

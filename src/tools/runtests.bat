@@ -33,16 +33,20 @@
 @rem "no label" and the run goes on (the chip code in the archive's name and the logs still say
 @rem which chip ran). RUNTESTS stops before any test when NEXTNAME finds no name (RESULTS holds
 @rem the chip's 999).
+@rem The gate, the first thing it runs (issue #502, as WRENCH's): NEXTNAME /R names nothing and ends
+@rem with exit code 2 unless the video ROM at C000h is ours (the "Build reinVGA-" line of our
+@rem sign-on), and then RUNTESTS stops: no test, no file, no RESULTS folder. The run is for our ROM.
 @rem Echo stays on, so the screen shows each tool as it runs (VGALOG, VGAREGS, the tests, ZIP). The
 @rem rest (the IF, CALL, GOTO and SET lines, the file shuffling) starts with @ and is not shown,
 @rem and the messages are @echo lines, so each is printed once without its echo command.
 @rem CARD.TXT is written behind a GOTO, not by two IF lines: COMMAND.COM opens the file of a
 @rem redirection on an IF line even when the condition is false, so a second IF line emptied it
 @rem (seen in FreeDOS in 86Box, 27 November 2026).
-@if not exist results\nul md results
-@nextname
+@nextname /R
+@if errorlevel 2 goto notours
 @if errorlevel 1 goto noname
 @if not exist zipname.bat goto noname
+@if not exist results\nul md results
 @call zipname
 @if "%1"=="" goto nolabel
 @echo %1 %2 %3 %4 %5 %6 %7 %8 %9 > card.txt
@@ -129,6 +133,11 @@ vgalog /U
 zip -q -@ %ZIPNAME% < ziplist.txt
 @echo RUNTESTS: the results are in %ZIPNAME%
 @echo 
+@goto end
+
+:notours
+@echo RUNTESTS: the video ROM is not the reinVGA ROM; the test run is only for it.
+@echo No test was run.
 @goto end
 
 :noname

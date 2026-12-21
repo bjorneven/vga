@@ -17,7 +17,8 @@ Tests
   tool.nextname.run
       NEXTNAME.COM names RUNTESTS' next archive, RESULTS\\<code>_<nnn>.ZIP, in ZIPNAME.BAT: the
       modelled chip's code, 001 first, the highest nnn + 1 (other names ignored), a stale
-      ZIPNAME.BAT deleted and 999 refused with exit 1, the file committed
+      ZIPNAME.BAT deleted and 999 refused with exit 1, the file committed; /R (RUNTESTS' gate,
+      #502) names the same with our ROM, exit 2 and no ZIPNAME.BAT without our build line or AA55
   tool.ddcread.run
       DDCREAD.COM (issue #282) with the emulator's MMFF20 and DDC2 monitor model (vgaemu
       attach_ddc, DdcMonitor) on the Trio64V+, V2 and UV+: every pass reads the monitor's
@@ -52,7 +53,8 @@ Tests
       RUNTESTS.BAT read as text: every file it writes zipped (named in ZIPLIST.TXT, one ZIP -@
       call) and nothing else, the header names them, every DOS tool runs (RUNTESTS_NOT_RUN apart), VGALOG /M, /D, /U in turn,
       S3_MCLK with no switch (the report, which changes nothing) before the first VGALOG /M,
-      PROFILER /N with the label into PROFILE.TXT before it too (issue #431)
+      PROFILER /N with the label into PROFILE.TXT before it too (issue #431); the gate first:
+      NEXTNAME /R, exit code 2 to a label that runs nothing (#502)
   tool.common.summary
       every VALIDATE and S3TESTS run of every test (Machine.on_exit, tool_summary): the exit
       code is 1 exactly when a line FAILs (2 when the environment check failed), the summary
@@ -163,15 +165,20 @@ def t_nextname(c: Ctx) -> str:
     <code>_<three digits>.ZIP in RESULTS (001 when there is none); other names do not count. With 999 there it
     ends with exit 1 and leaves no ZIPNAME.BAT, not even a stale one. The file is committed before the exit.
     On the Trio64V2 model with PCI device 8900h (the 86C755) chipfind names the Trio64V2/DX and the code
-    is 755."""
+    is 755. /R, RUNTESTS' gate (#502), names the same with our ROM; with our build line gone or no AA55
+    at C000:0000 it ends with exit 2 and no ZIPNAME.BAT, where NEXTNAME without /R names the archive."""
     com = c.tool('NEXTNAME.COM')
     code = chip_code()
     other = '775' if code != '775' else '765'
-    def run(names: list[str], stale: bool = False) -> tuple[ComResult, str | None]:
+    def run(names: list[str], stale: bool = False, args: str = '',
+            patch: tuple[int, bytes] | None = None) -> tuple[ComResult, str | None]:
         files = {'RESULTS\\' + n: b'PK' for n in names}
         if stale:
             files['ZIPNAME.BAT'] = b'set ZIPNAME=RESULTS\\OLD.ZIP\r\n'
-        r = c.machine().run_com(com, '', name='NEXTNAME.COM', files=files)
+        m = c.machine()
+        if patch is not None:
+            m.mu.mem_write(0xC0000 + patch[0], patch[1])
+        r = m.run_com(com, args, name='NEXTNAME.COM', files=files)
         bat = r.files.get('ZIPNAME.BAT')
         return r, None if bat is None else bytes(bat).decode('latin1')
     r, bat = run([])
@@ -188,6 +195,16 @@ def t_nextname(c: Ctx) -> str:
     r, bat = run(['%s_999.ZIP' % code], stale=True)
     check(r.exit == ('exit', 1) and bat is None, 'with 999: exit %s, ZIPNAME.BAT %r, expected exit 1 and none'
           % (r.exit, bat))
+    r, bat = run(['%s_003.ZIP' % code], args='/R')
+    want = 'set ZIPNAME=RESULTS\\%s_004.ZIP\r\n' % code
+    check(r.exit == ('exit', 0) and bat == want, '/R, our ROM: exit %s, ZIPNAME.BAT %r, expected %r' % (r.exit, bat, want))
+    for what, patch in (('no build line', (c.rom.find(b'Build reinVGA-'), b'Built')), ('no AA55', (0, b'\0\0'))):
+        r, bat = run([], stale=True, args='/R', patch=patch)
+        out = bytes(r.stdout).decode('latin1')
+        check(r.exit == ('exit', 2) and bat is None and 'not the reinVGA ROM' in out,
+              '/R, %s: exit %s, ZIPNAME.BAT %r, stdout %r; expected exit 2 and none' % (what, r.exit, bat, out))
+        r, bat = run([], patch=patch)
+        check(r.exit == ('exit', 0) and bat is not None, 'no /R, %s: exit %s, ZIPNAME.BAT %r' % (what, r.exit, bat))
     h = c.machine().run_com(com, '/H', name='NEXTNAME.COM')
     check(h.exit == ('exit', 0) and bytes(h.stdout).startswith(b'NEXTNAME '), '/H ended with %s' % (h.exit,))
     if Machine.chip == 'v2':
@@ -201,7 +218,7 @@ def t_nextname(c: Ctx) -> str:
         out = bytes(r.stdout).decode('latin1')
         check('chip: Trio64V2/DX' in out, 'device 8900h: stdout %r does not name the Trio64V2/DX' % out)
         code += ', 755 on 8900h'
-    return 'code %s: 001, 100 after 099, 999 refused' % code
+    return 'code %s: 001, 100 after 099, 999 refused, /R gate' % code
 
 
 def ddcread_board(c: Ctx, com: bytes, name: str, mon: bool, gate: bool, edids: tuple[int, ...]) -> str:
@@ -563,7 +580,9 @@ def t_runtests_bat(c: Ctx) -> str:
     Makefile's TOOLS runs (RUNTESTS_NOT_RUN apart), every VGALOG /M is followed by /D and /U, and S3_MCLK
     runs as a report only (no /S or /T: the memory clock stays the one POST loaded for every test after
     it) before the first VGALOG /M, so its 4F00h call is in no VGALOG file; PROFILER runs once, as
-    "PROFILER /N %1 ... > PROFILE.TXT" (no questions, the label as the card name), before it too (#431)."""
+    "PROFILER /N %1 ... > PROFILE.TXT" (no questions, the label as the card name), before it too (#431).
+    The gate comes first (#502): NEXTNAME /R, and its exit code 2 jumps to a label that only prints and
+    ends, before RESULTS is made or anything else runs."""
     lines = [l.strip() for l in open(RUNTESTS, encoding='latin1') if l.strip()]
     head = ' '.join(l[4:] for l in lines if l.lower().startswith('@rem'))
     body = [l.lstrip('@') for l in lines if not l.lower().startswith('@rem')]
@@ -602,6 +621,13 @@ def t_runtests_bat(c: Ctx) -> str:
           and prof[0] < first_log,
           'PROFILER in RUNTESTS.BAT not once as "PROFILER /N %%1 ... > PROFILE.TXT" before the first VGALOG /M: %s'
           % [body[i] for i in prof])
+    gate = re.fullmatch(r'if errorlevel 2 goto (\w+)', body[1], re.I)
+    check(body[0].upper() == 'NEXTNAME /R' and gate is not None,
+          'RUNTESTS.BAT does not start with the gate "NEXTNAME /R", "IF ERRORLEVEL 2 GOTO ...": %s' % body[:2])
+    assert gate is not None
+    at = [l.lower() for l in body].index(':' + gate.group(1).lower())
+    tail = next(l for l in body[at + 1:] if not l.lower().startswith('echo '))
+    check(tail.lower() == 'goto end', 'RUNTESTS.BAT gate label :%s runs %r, not only messages' % (gate.group(1), tail))
     return '%d files zipped, %d tools run, %d VGALOG runs' % (len(zipped), len(dos & ran), order.count('M'))
 
 
