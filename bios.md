@@ -63,6 +63,9 @@ origin is the x2ftp mirror
 `VGA-ROM.F08`, `VGA-ROM.F14`, `VGA-ROM.F16` and `COPYLEFT.TXT` against the SHA-256 hashes in the
 allowlist entry
 ([allowlist.md](fact-base/common/cleanroom/allowlist.md), "Public sources cleared to cross") and writes them to `build/fonts/` (`src/rom/gilfonts.py`).
+The download is kept in the download cache, `cache/FNTCOL16.ZIP` (ignored by git, left alone by
+`make clean`): a copy there with the archive's pinned SHA-256 (`ZIP_SHA256` in gilfonts.py, the
+`ci_files` release's `FNTCOL16.ZIP_SHA256.txt`) is used without a download.
 `FONTZIP=path/to/fntcol16.zip` uses a local copy instead of the download, either one, as the files
 are checked by their hashes, not by the archive's.
 

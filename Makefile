@@ -36,7 +36,8 @@
 #                 is return/dirty-side-questions.md unless QUESTIONS names another; ALLOW_MODIFIED=1
 #                 makes a trial export of a modified tree, not to be handed over)
 #   make fonts   (fetch Gil's FNTCOL16 fonts into build/fonts/ and build the 9x14 and 9x16
-#                 alternate tables; FONTZIP=path uses a local copy of the archive)
+#                 alternate tables; FONTZIP=path uses a local copy of the archive; the download is
+#                 kept in the download cache cache/ and used again while its SHA-256 is the pinned one)
 # NASM 3.02 is needed (nasm 3.01 assembles "jmp near" as a short jump and shifts the ROM header).
 # the bundled NASM 3.02 (nasm/, or unpacked from the tarball if that is here) if present, else nasm
 # from PATH; the tarball is not in git (the ci_files release asset)
@@ -52,7 +53,7 @@ INCS = $(wildcard $(COMMON)/*.inc $(COMMON)/*.mac)
 VTINCS = src/tools/validate/vtshared.inc src/tools/validate/vgaref.inc
 # the tools this distribution can build: each needs all of its source and includes, and a file held
 # by a leak review is not in the distribution (MANIFEST.txt), so neither is a tool that needs it
-TOOLS = build/VALIDATE.COM build/S3TESTS.COM build/VBESHOW.COM build/VGASHOW.COM build/EGASHOW.COM build/CGASHOW.COM build/DACDUMP.COM build/VGALOG.COM build/VGAREGS.COM build/VGAREGSW.EXE build/NEXTNAME.COM build/DDCREAD.COM build/S3_MCLK.COM build/PROFILER.COM build/WRSOAK.COM build/RUNTESTS.BAT build/ZIP.EXE
+TOOLS = build/VALIDATE.COM build/S3TESTS.COM build/VBESHOW.COM build/VGASHOW.COM build/EGASHOW.COM build/CGASHOW.COM build/DACDUMP.COM build/VGALOG.COM build/VGAREGS.COM build/VGAREGSW.EXE build/NEXTNAME.COM build/DDCREAD.COM build/S3_MCLK.COM build/S3ALIAS.COM build/PROFILER.COM build/WRSOAK.COM build/RUNTESTS.BAT build/ZIP.EXE
 # six images: each chip's at three memory clocks (build.py MCLK_SPEEDS), 50.11 MHz (_m50), 54.89 MHz
 # (_m55) and 59.96 MHz (_m60); make check, vbios-test and CI test the _m55 images (owner, 15 December
 # 2026)
@@ -151,6 +152,11 @@ build/DDCREAD.COM: src/tools/ddcread/ddcread.asm $(INCS) build/toolsha.txt | bui
 build/S3_MCLK.COM: src/tools/s3_mclk/s3_mclk.asm $(INCS) build/toolsha.txt | build
 	"$(NASMBIN)" -f bin $(TOOLDEFS) -i$(COMMON)/ -o $@ $<
 
+# S3ALIAS, a TSR for Pinball Illusions' S3 driver: INT 10h AH=00h 49h and 4Bh set through VBE 4F02h
+# 101h and 103h (spec C S3M-2; issue #502, ported from the cleanroom export 9e824e4); not run by RUNTESTS.BAT
+build/S3ALIAS.COM: src/tools/s3alias/s3alias.asm $(INCS) build/toolsha.txt | build
+	"$(NASMBIN)" -f bin $(TOOLDEFS) -i$(COMMON)/ -o $@ $<
+
 # PROFILER, the board profile as key=value lines (chip, PCI IDs, CR36/CR37/CR68, memory, MCLK, video
 # ROM; issue #413): PROFILER > CARD.TXT; RUNTESTS.BAT runs PROFILER /N <label> > PROFILE.TXT (#431)
 build/PROFILER.COM: src/tools/profiler/profiler.asm $(INCS) build/toolsha.txt | build
@@ -169,10 +175,43 @@ build/RUNTESTS.BAT: src/tools/runtests.bat | build
 build/ZIP.EXE: src/tools/ZIP.EXE | build
 	cp $< $@
 
+# WRENCH.EXE, the GDI and DirectDraw test for Windows 98 SE (src/tools/wrench/README.md; issue #502,
+# ported from the cleanroom export 9e824e4, where it is src/w9xbench): C11, cross-compiled with the
+# pinned mingw-lite toolchain (i486, msvcrt.dll), which the first build installs into $(WRENCH_TC)
+# from the download cache cache/ (the 103 MB archive, SHA-256 checked, downloaded only when the cache
+# has no good copy; WRENCH_TC=dir names another copy). The EXE must pass the CPU and import
+# gates of gates.sh, or it is not kept. Not in TOOLS: make check and make coverage need no toolchain;
+# make (all) and TOOLS.ZIP build it. Its version is the tools' (version.inc) with the same SHA.
+#   make wrench           build/WRENCH.EXE
+#   make wrench-toolchain only the toolchain
+WRENCH_SRC = src/tools/wrench
+WRENCH_TC ?= cache/mingw-lite-16.2.0-r1
+WRENCH_GCC = $(WRENCH_TC)/bin/i686-w64-mingw32-gcc
+WRENCH_CROSS = $(abspath $(WRENCH_TC))/bin/i686-w64-mingw32-
+WRENCH_VERSION = $(shell sed -n "s/^%define VERSION '\(.*\)'.*/\1/p" $(COMMON)/version.inc)$(if $(TOOLSHA),-$(TOOLSHA))
+WRENCH_CFLAGS = -std=c11 -O2 -Wall -Wextra -pedantic -mwindows -DBENCH_VERSION=\"$(WRENCH_VERSION)\"
+WRENCH_LDLIBS = -lm -ladvapi32 -lversion
+WRENCH = build/WRENCH.EXE
+
+$(WRENCH_GCC): $(WRENCH_SRC)/toolchain.sh
+	@if [ -x "$@" ]; then touch "$@"; else bash $(WRENCH_SRC)/toolchain.sh "$(WRENCH_TC)" cache; fi
+
+wrench-toolchain: $(WRENCH_GCC)
+
+build/wrench-rc.o: $(WRENCH_SRC)/wrench.rc $(WRENCH_SRC)/wrench.ico | $(WRENCH_GCC) build
+	"$(WRENCH_CROSS)windres" -I $(WRENCH_SRC) -O coff -o $@ $<
+
+$(WRENCH): $(WRENCH_SRC)/bench.c build/wrench-rc.o $(WRENCH_SRC)/gates.sh $(wildcard $(WRENCH_SRC)/exports/*.txt) build/toolsha.txt | $(WRENCH_GCC) build
+	"$(WRENCH_CROSS)gcc" $(WRENCH_CFLAGS) -o $@.part $< build/wrench-rc.o $(WRENCH_LDLIBS)
+	bash $(WRENCH_SRC)/gates.sh "$(WRENCH_CROSS)objdump" $@.part $(WRENCH_SRC)/exports
+	mv $@.part $@
+
+wrench: $(WRENCH)
+
 tools: $(TOOLS)
 
 # the tools in one flat archive, to copy to the DOS machine
-build/TOOLS.ZIP: $(TOOLS)
+build/TOOLS.ZIP: $(TOOLS) $(WRENCH)
 	rm -f $@
 	zip -j -q $@ $^
 
@@ -329,4 +368,4 @@ clean:
 
 FORCE:
 
-.PHONY: bench-roms profile-rom coverage all tools nasm-check clean FORCE fonts return-export return-export-test typecheck layers rom-bump rom-compare vbios vbios-test check
+.PHONY: wrench wrench-toolchain bench-roms profile-rom coverage all tools nasm-check clean FORCE fonts return-export return-export-test typecheck layers rom-bump rom-compare vbios vbios-test check

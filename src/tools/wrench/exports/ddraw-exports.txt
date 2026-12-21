@@ -1,0 +1,37 @@
+# DDRAW.DLL FileVersion 4.06.03.0518
+[Ordinal/Name Pointer] Table -- Ordinal Base 1
+	          Ordinal   Hint Name
+	[   0] +base[   1]  0000 AcquireDDThreadLock
+	[   1] +base[   2]  0001 D3DParseUnknownCommand
+	[   2] +base[   3]  0002 DDHAL32_VidMemAlloc
+	[   3] +base[   4]  0003 DDHAL32_VidMemFree
+	[   4] +base[   5]  0004 DDInternalLock
+	[   5] +base[   6]  0005 DDInternalUnlock
+	[   6] +base[   7]  0006 DSoundHelp
+	[   7] +base[   8]  0007 DirectDrawCreate
+	[   8] +base[   9]  0008 DirectDrawCreateClipper
+	[   9] +base[  10]  0009 DirectDrawEnumerateA
+	[  10] +base[  11]  000a DirectDrawEnumerateExA
+	[  11] +base[  12]  000b DirectDrawEnumerateExW
+	[  12] +base[  13]  000c DirectDrawEnumerateW
+	[  13] +base[  14]  000d DllCanUnloadNow
+	[  14] +base[  15]  000e DllGetClassObject
+	[  15] +base[  16]  000f GetAliasedVidMem
+	[  16] +base[  17]  0010 GetNextMipMap
+	[  17] +base[  18]  0011 GetOLEThunkData
+	[  18] +base[  19]  0012 GetSurfaceFromDC
+	[  19] +base[  20]  0013 HeapVidMemAllocAligned
+	[  20] +base[  21]  0014 InternalLock
+	[  21] +base[  22]  0015 InternalUnlock
+	[  22] +base[  23]  0016 LateAllocateSurfaceMem
+	[  23] +base[  24]  0017 RegisterSpecialCase
+	[  24] +base[  25]  0018 ReleaseDDThreadLock
+	[  25] +base[  26]  0019 VidMemAlloc
+	[  26] +base[  27]  001a VidMemAmountFree
+	[  27] +base[  28]  001b VidMemFini
+	[  28] +base[  29]  001c VidMemFree
+	[  29] +base[  30]  001d VidMemInit
+	[  30] +base[  31]  001e VidMemLargestFree
+	[  31] +base[  32]  001f thk1632_ThunkData32
+	[  32] +base[  33]  0020 thk3216_ThunkData32
+

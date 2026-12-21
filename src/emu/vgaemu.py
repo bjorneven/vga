@@ -94,7 +94,12 @@ What is not emulated (results that depend on it are meaningless here)
     through PIX_TRANS and GP_STAT, see there): a
     ROM that uses more of it stops with EngineError, or with Machine.engine_strict = False has the
     command dropped and listed in engine.skipped. Commands written to 9AE8h are also counted
-    (ge_cmds). A word written to 4AE8h (advanced function control) while CR40 bit 0 is 1 is kept in
+    (ge_cmds). ge_all counts them too, and also each command written to 9AE8h in the Trio64-type MMIO
+    window (CR53, _mmio_base; counted, not executed, and a GP_STAT read there is counted but its value
+    not modelled); an engine reset (42E8h bits 15-14 = 10b, or CR66 bit 1 on the V+ family) sets
+    ge_reset_at, and a BEE8h index D or E write by OUT ge_de_at, to ge_all at that moment; gp_reads
+    counts the GP_STAT reads since the last command. So a test sees a command after the last reset and
+    the last D/E write, and a wait after it (spec A POST-63; from the cleanroom export 9e824e4, #502). A word written to 4AE8h (advanced function control) while CR40 bit 0 is 1 is kept in
     advfunc; a read is not modelled.
   - Real timing: CPU speed and bus waits. Durations come from the virtual clock.
   - The monitor's SENSE line (3C2h bit 4). Its DDC lines only after Machine.attach_ddc() (the
@@ -382,6 +387,9 @@ class Machine:
         mu.mem_protect(0xC0000, len(rom), UC_PROT_READ | UC_PROT_EXEC)
         mu.hook_add(UC_HOOK_MEM_WRITE_PROT, self._romwrite, None, 0xC0000, 0xC0000 + len(rom) - 1)
         self.rom_writes = 0                     # CPU writes to the ROM window, all dropped
+        for b in (0xA9AE8, 0xB9AE8):            # 9AE8h in the Trio64-type MMIO window (_mmio_cmd)
+            mu.hook_add(UC_HOOK_MEM_WRITE, self._mmio_cmd_w, None, b - 3, b + 1)
+            mu.hook_add(UC_HOOK_MEM_READ, self._mmio_cmd_r, None, b - 3, b + 1)
         mu.mem_write(IRET_SEG * 16, b'\xCF')
         mu.mem_write(0xFF065, b'\xCF')                 # system BIOS video entry F000:F065 (INT 42h)
         for v in range(256):
@@ -447,6 +455,10 @@ class Machine:
         self._advfunc = 0                               # the last word written to 4AE8h with CR40 bit 0 = 1
         self.bee8: set[int] = set()                     # BEE8h indexes written (bits 15-12 of the word)
         self.ge_first: set[int] | None = None           # the BEE8h indexes written before the first command
+        self.ge_all = 0                                 # engine commands by OUT and through the MMIO window
+        self.ge_reset_at: int | None = None             # ge_all at the last engine reset, None: none
+        self.ge_de_at: int | None = None                # ge_all at the last BEE8h index D or E write, None: none
+        self.gp_reads = 0                               # GP_STAT reads since the last engine command
         # write log for the datasheet rules that concern writes (docs/chip-rules.md): None = off, else a
         # list of (reg, index, value, old value, SR01, in vertical retrace, CR39), reg 'SR' or 'CR'
         self.wlog: list[Any] | None = None
@@ -546,6 +558,21 @@ class Machine:
             self.mu.hook_add(UC_HOOK_MEM_WRITE, wr, None, b - 3, b + 0x7F)
             self.mu.hook_add(UC_HOOK_MEM_READ, rd, None, b - 3, b + 0x7F)
         return st
+
+    def _mmio_cmd(self, addr: int, size: int) -> bool:
+        """Does an access at addr of size bytes reach 9AE8h (CMD, GP_STAT) in the Trio64-type MMIO
+        window (CR53, _mmio_base)?"""
+        base = self._mmio_base()
+        return base is not None and addr <= base + 0x9AE8 < addr + size
+
+    def _mmio_cmd_w(self, uc: Any, acc: int, addr: int, size: int, val: int, ud: Any) -> None:
+        if self._mmio_cmd(addr, size):
+            self.ge_all += 1                            # counted in ge_all only: ge_cmds and ge_first stay
+            self.gp_reads = 0                           # the OUT commands, as the tests that use them know
+
+    def _mmio_cmd_r(self, uc: Any, acc: int, addr: int, size: int, val: int, ud: Any) -> None:
+        if self._mmio_cmd(addr, size):
+            self.gp_reads += 1
 
     def _mmio_base(self) -> int | None:
         """The base of the Trio64-type MMIO window (CR53): A0000h or B0000h (the registers at base +
@@ -807,6 +834,8 @@ class Machine:
             r['p61'] ^= 0x30
             return r['p61']
         if port in ENGINE_PORTS or port - 1 in ENGINE_PORTS:
+            if port in (0x9AE8, 0x9AE9):
+                self.gp_reads += 1                      # a GP_STAT read: a wait after the last command
             if not r['crtc'].get(0x40, 0) & 1 or self._mmio_only():  # CR40 bit 0 = 0: the engine registers
                 return 0xFF if size == 1 else 0xFFFF    # are closed (T32/64 CR40, A.5)
             return self.engine.read(self, port, size)
@@ -907,21 +936,32 @@ class Machine:
             return True                                 # then only 102h answers (T32/64 14.6, issue #143)
         return bool(r.get('asleep')) and 0x3B0 <= port <= 0x3DF
 
+    def _ge_count(self, port: int, size: int, val: int) -> None:
+        """The engine counters of an OUT (see the module docstring): ge_cmds, ge_first and ge_all for a
+        command (9AE8h), ge_reset_at for a reset (42E8h bits 15-14 = 10b), bee8 and ge_de_at for a
+        BEE8h index written."""
+        if port == 0x9AE8:                              # a graphics engine command: not modelled (a BIOS
+            if self.ge_cmds == 0:                       # that clears memory with it leaves it as it was)
+                self.ge_first = set(self.bee8)
+            self.ge_cmds += 1
+            self.ge_all += 1
+            self.gp_reads = 0
+        if port == 0x42E8 and size >= 2 and val >> 14 & 3 == 2:
+            self.ge_reset_at = self.ge_all              # 42E8h bits 15-14 = 10b: the engine reset
+        index = val >> 12 & 0xF if port == 0xBEE8 and size >= 2 else val >> 4 & 0xF if port == 0xBEE9 and size == 1 else None
+        if index is not None:
+            self.bee8.add(index)
+            if index in (0xD, 0xE):
+                self.ge_de_at = self.ge_all             # BEE8h index D or E written
+
     def _out(self, uc: Any, port: int, size: int, val: int, ud: Any) -> None:
         """An OUT from the CPU: the port model takes the value."""
         r = self.r
         if self._out_first(port, size, val):
             return
-        if port == 0x9AE8:                              # a graphics engine command: not modelled (a BIOS
-            if self.ge_cmds == 0:                       # that clears memory with it leaves it as it was)
-                self.ge_first = set(self.bee8)
-            self.ge_cmds += 1
+        self._ge_count(port, size, val)
         if port == 0x4AE8 and size == 2 and r['crtc'].get(0x40, 0) & 1:
             self.advfunc = val                          # advanced function control, behind CR40 bit 0 (T32/64 18)
-        if port == 0xBEE8 and size >= 2:
-            self.bee8.add((val >> 12) & 0xF)
-        elif port == 0xBEE9 and size == 1:
-            self.bee8.add((val >> 4) & 0xF)
         if (port in ENGINE_PORTS or port - 1 in ENGINE_PORTS) and r['crtc'].get(0x40, 0) & 1 \
                 and not self._mmio_only():
             self.engine.write(self, port, size, val)
@@ -962,6 +1002,8 @@ class Machine:
             elif p in (0x3D4, 0x3B4): r['ci'] = v
             elif p in (0x3D5, 0x3B5):
                 r['crtc'][self._ci()] = v
+                if self._ci() == 0x66 and v & 2 and CHIPS[Machine.chip]['mmff20']:
+                    self.ge_reset_at = self.ge_all      # CR66 bit 1 (SW RST) on the V+ family: engine reset
                 if self._ci() in self.WINDOW_CR:
                     self._wcfg_cache = None             # CR31 sets the plane size
                     self._remap()
@@ -1408,7 +1450,7 @@ class Machine:
         if reg == 0x2C:                                 # no subsystem ID register before the Trio64V2
             return 0
         if reg == 0x08:
-            return 0x03000000 | c['ids'][2]
+            return 0x03000000 | (c['ids'][2] if Machine.pci_rev is None else Machine.pci_rev)
         if reg == 0x04:                                 # the status word as read, the command word as written
             return PCI_CONFIG[0x04] & 0xFFFF0000 | self.r['pci_cmd']
         return PCI_CONFIG.get(reg, 0)
@@ -1923,6 +1965,10 @@ class Machine:
             'ge_cmds': self.ge_cmds,
             'bee8': set(self.bee8),
             'ge_first': self.ge_first,
+            'ge_all': self.ge_all,
+            'ge_reset_at': self.ge_reset_at,
+            'ge_de_at': self.ge_de_at,
+            'gp_reads': self.gp_reads,
             'engine': copy.deepcopy(self.engine),
             'entry': getattr(self, 'post_entry', None),
         }
@@ -1947,6 +1993,10 @@ class Machine:
         self.ge_cmds = s['ge_cmds']
         self.bee8 = set(s['bee8'])
         self.ge_first = s['ge_first']
+        self.ge_all = s['ge_all']
+        self.ge_reset_at = s['ge_reset_at']
+        self.ge_de_at = s['ge_de_at']
+        self.gp_reads = s['gp_reads']
         self.engine = copy.deepcopy(s['engine'])
         self.post_entry = s['entry']
         self._wcfg_cache = None
@@ -1979,6 +2029,7 @@ class Machine:
                                                         # some power-ons, issue #182): 3DAh stands at 01h,
                                                         # AR00-AR0F and the DAC take no write, the DAC reads 3Fh
     cr2f: int | None = None                                         # CR2F when it is not the PCI revision (CHIP_CR2F)
+    pci_rev: int | None = None                                      # PCI revision (08h bits 7-0) when not CHIPS' CR2F
     engine_strict = True                                            # an engine use engine.py does not model raises EngineError
     # after each program run (run_com, run_exe), with its ComResult: the tests' checks that hold for
     # every run of a tool (testkit.py tool_summary), wherever a test runs it

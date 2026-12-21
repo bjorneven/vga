@@ -6,7 +6,8 @@ collection, FNTCOL16.ZIP version 1.6, from its public origin, the x2ftp
 mirror (docs: fact-base/common/cleanroom/allowlist.md, "Public sources
 cleared to cross", owner decision 18 November 2026). This script downloads
 the copy of the archive in this repository's ci_files release (or reads a
-copy given with --zip, or the origin's with --url), checks the files
+copy given with --zip, or the origin's with --url; a copy in the download cache,
+cache/FNTCOL16.ZIP, with the archive's pinned SHA-256 is used without a download), checks the files
 against the SHA-256 hashes of that entry and writes them to the output
 folder, where vga/rom.asm includes them:
 
@@ -58,7 +59,7 @@ A mirror may repackage the archive, so the file hashes are the check, not
 the hash of the zip. The downloaded zip is kept in the output folder and
 used again while its files pass the check.
 
-Usage: gilfonts.py -o OUTDIR [--zip PATH] [--url URL]
+Usage: gilfonts.py -o OUTDIR [--zip PATH] [--url URL] [--cache DIR]
 The --zip copy may be named in any case (the ci_files release has FNTCOL16.ZIP).
 """
 from __future__ import annotations
@@ -76,7 +77,11 @@ import zipfile
 # origin, ORIGIN_URL, and are checked against the allowlist hashes below wherever they come from
 URL = "https://github.com/reinvga/vga/releases/download/ci_files/FNTCOL16.ZIP"
 ORIGIN_URL = "http://ftp.lanet.lv/ftp/mirror/x2ftp/msdos/programming/misc/fntcol16.zip"
-ZIPNAME = "fntcol16.zip"
+ZIPNAME = "FNTCOL16.ZIP"
+# the archive itself, as the ci_files release has it (its FNTCOL16.ZIP_SHA256.txt): a copy in the cache
+# folder with this hash is used without a download
+ZIP_SHA256 = "10204dec39122dc6aea8493b32dc0e93a0335456fd4f4246146537a6eadb587f"
+CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "cache")
 
 # name in the archive: (bytes, SHA-256), from the allowlist entry
 FILES = {
@@ -174,34 +179,46 @@ def alternates(own: list[bytes], other: list[bytes]) -> bytes:
     return bytes(table) + b"\x00"
 
 
+def archive(local: str | None, url: str, cache: str) -> bytes:
+    """The archive's bytes: the --zip copy when given; else the cache's FNTCOL16.ZIP when its SHA-256 is
+    ZIP_SHA256; else downloaded from url and, when it has that hash, kept in the cache for the next build.
+    extract() checks the files in it whichever way it came."""
+    if local:
+        with open(local, "rb") as f:
+            return f.read()
+    cached = os.path.join(cache, ZIPNAME)
+    if os.path.exists(cached):
+        with open(cached, "rb") as f:
+            data = f.read()
+        if hashlib.sha256(data).hexdigest() == ZIP_SHA256:
+            return data
+        print("gilfonts.py: %s has another SHA-256, downloading it again" % cached)
+    print("gilfonts.py: downloading %s" % url)
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r:
+            data = r.read()
+    except OSError as e:
+        die("download failed: %s (fetch the archive by hand and pass --zip,"
+            " or FONTZIP= to make)" % e)
+    if hashlib.sha256(data).hexdigest() == ZIP_SHA256:
+        os.makedirs(cache, exist_ok=True)
+        with open(cached, "wb") as f:
+            f.write(data)
+    else:
+        print("gilfonts.py: the download is not the pinned archive (SHA-256), so it is not cached")
+    return data
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("-o", "--out", required=True, help="output folder")
     ap.add_argument("--zip", help="a local copy of fntcol16.zip (no download)")
+    ap.add_argument("--cache", default=CACHE, help="the download cache: FNTCOL16.ZIP there with the pinned SHA-256 "
+                    "is used without a download, and a download with it is kept there (default: cache/ of the checkout)")
     ap.add_argument("--url", default=URL, help="where to download the archive (default the ci_files copy; the public origin is " + ORIGIN_URL + ")")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
-    cached = os.path.join(args.out, ZIPNAME)
-
-    if args.zip:
-        with open(args.zip, "rb") as f:
-            data = f.read()
-    elif os.path.exists(cached):
-        with open(cached, "rb") as f:
-            data = f.read()
-    else:
-        print("gilfonts.py: downloading %s" % args.url)
-        try:
-            with urllib.request.urlopen(args.url, timeout=60) as r:
-                data = r.read()
-        except OSError as e:
-            die("download failed: %s (fetch the archive by hand and pass --zip,"
-                " or FONTZIP= to make)" % e)
-    files = extract(data)
-    if not args.zip and not os.path.exists(cached):
-        with open(cached, "wb") as f:
-            f.write(data)
-
+    files = extract(archive(args.zip, args.url, args.cache))
     f14 = glyphs(files["VGA-ROM.F14"], 14)
     f16 = glyphs(files["VGA-ROM.F16"], 16)
     files["ALT9X14.BIN"] = alternates(f14, f16)

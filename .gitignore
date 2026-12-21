@@ -9,3 +9,4 @@ src/emu/__pycache__/
 /results/
 nasm-3*
 /books/
+/cache/

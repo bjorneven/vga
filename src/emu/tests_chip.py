@@ -20,6 +20,11 @@ Tests
   chip.engine_init
       (emulator only, Trio64V+/UV+/V2 models) a BIOS that uses the graphics engine writes
       BEE8h index D and E before its first command (ENG-1); skipped when it uses none
+  chip.engine_two_step
+      (emulator only, Trio64V+/UV+/V2 models) POST issues a graphics engine command after its
+      last engine reset and its last BEE8h index D or E write, and reads GP_STAT after it (spec A
+      POST-63, chip-rules ENG-6; fails when POST issues no command at all; issue #502, from the
+      cleanroom export 9e824e4); EXPECTED_FAIL until #503
   chip.streams_kept
       (emulator only, Trio64V+/V2/UV+ models) the Streams Processor registers (#314, #364,
       #372): POST writes MM81EC = 00003000h by one 32-bit write through the A8000h window
@@ -169,6 +174,32 @@ def t_engine_init(c: Ctx) -> str:
     return '%d engine commands, BEE8h D and E written first' % m.ge_cmds
 
 
+def t_engine_two_step(c: Ctx) -> str:
+    """Spec A POST-63, chip-rules ENG-6: on the Trio64V+, Trio64UV+ and Trio64V2 the power-on values of
+    BEE8h index D and E are undefined, and a written value reaches the engine's "working" copy only with
+    a graphics engine command issued after the write, so POST initialises them in two steps (data book
+    update ER010-B item 4, about the Trio64V+ book: "Software must use this two step method"). After
+    POST: at least one engine command (9AE8h, by OUT or through the Trio64-type MMIO window) after the
+    last engine reset (42E8h bits 15-14 = 10b, or CR66 bit 1) and after the last write of BEE8h index D
+    or E, and at least one GP_STAT read after the last command (the wait of POST-33). A POST that issues
+    no command at all fails too: POST-63 asks for the command whether or not POST resets the engine.
+    The fault behind the rule (ENG-6, findings.md POST-63): on the Hercules Terminator 64 (CR2F = 54h)
+    the Windows 98 S3 display driver's fills failed on most boots after a BIOS that reset the engine and
+    wrote D and E without a command. Trio64V+, Trio64UV+ and Trio64V2 models; from the cleanroom export
+    9e824e4 (issue #502)."""
+    if Machine.chip not in ('vplus', 'uvplus', 'v2'):
+        raise Skip('Trio64V+ family rule (--chip 765, 767 or 775)')
+    m = c.machine()
+    last = max(a for a in (m.ge_reset_at, m.ge_de_at, 0) if a is not None)
+    after = m.ge_all - last
+    what = ' and '.join(w for w, a in (('engine reset', m.ge_reset_at), ('BEE8h index D/E write', m.ge_de_at))
+                        if a is not None) or 'start of POST'
+    check(after >= 1, 'no graphics engine command after the last %s (POST-63)' % what)
+    check(m.gp_reads >= 1, 'no GP_STAT read after the last engine command: no wait for idle (POST-63, POST-33)')
+    return '%d engine command%s after the last %s, %d GP_STAT read%s after the last command' % (
+        after, '' if after == 1 else 's', what, m.gp_reads, '' if m.gp_reads == 1 else 's')
+
+
 def t_streams_kept(c: Ctx) -> str:
     """(emulator only) The Trio64V+ Streams Processor registers MM8180-MM81FC after POST and after the
     mode sets of DOS and of a display driver (issues #314, #364, #372). POST writes MM81EC = 00003000h,
@@ -229,5 +260,6 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('chip.v2_write_rules', t_v2_writes, 's3 emu vram cleanroom clean'),
     ('chip.v2_subsystem_id', t_v2_subsys, 's3 emu'),
     ('chip.engine_init', t_engine_init, 's3 emu cleanroom clean'),
+    ('chip.engine_two_step', t_engine_two_step, 's3 emu cleanroom clean'),
     ('chip.streams_kept', t_streams_kept, 'rom s3 emu cleanroom clean'),
 ]

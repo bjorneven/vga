@@ -1,0 +1,18 @@
+# VERSION.DLL FileVersion 4.10.1998
+# Source SHA-256: 1173f38b6efe4339a68206d53fe59381f6514c0b453c49799df2f19cd0483230
+[Ordinal/Name Pointer] Table -- Ordinal Base 1
+	          Ordinal   Hint Name
+	[   0] +base[   1]  0000 GetFileVersionInfoA
+	[   1] +base[   2]  0001 GetFileVersionInfoSizeA
+	[   2] +base[   3]  0002 GetFileVersionInfoSizeW
+	[   3] +base[   4]  0003 GetFileVersionInfoW
+	[   4] +base[   5]  0004 VerFThk_ThunkData32
+	[   5] +base[   6]  0005 VerFindFileA
+	[   6] +base[   7]  0006 VerFindFileW
+	[   7] +base[   8]  0007 VerInstallFileA
+	[   8] +base[   9]  0008 VerInstallFileW
+	[   9] +base[  10]  0009 VerLanguageNameA
+	[  10] +base[  11]  000a VerLanguageNameW
+	[  11] +base[  12]  000b VerQueryValueA
+	[  12] +base[  13]  000c VerQueryValueW
+	[  13] +base[  14]  000d VerThkSL_ThunkData32

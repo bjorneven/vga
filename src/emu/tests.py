@@ -129,6 +129,7 @@ assert len(TAGS) == len(TESTS), 'a test name used twice'
 # patterns, with what they need: a FAIL they name is XFAIL, a PASS XPASS. An XPASS fails the run
 # like a FAIL, so a fixed failure has its entry removed and cannot come back unseen.
 EXPECTED_FAIL: dict[str, str] = {
+    'chip.engine_two_step': 'POST-63: an engine command after the BEE8h index D/E writes at POST (issue #503)',
 }
 
 
@@ -160,6 +161,7 @@ EXPECTED_SKIP = {
     'chip.v2_write_rules: Trio64V2 rules (--chip 775)': 'the Trio64V2 rules',
     'chip.v2_subsystem_id: Trio64V2 PCI rule V2-PCI-1 (--chip 775)': 'the Trio64V2 rules',
     'chip.engine_init: Trio64V+ family rule (--chip 765, 767 or 775)': 'the Trio64V+ family rules',
+    'chip.engine_two_step: Trio64V+ family rule (--chip 765, 767 or 775)': 'the Trio64V+ family rules',
     'model.sr8_readback: Trio64 SR8 readback (--chip 764, 764x or 764p)': 'the Trio64 rules',
     'tool.s3tests.mclk_board: the board policy is for the Trio64 (--chip 764, 764x or 764p)': 'the Trio64 rules',
     'tool.s3tests.cr54_reserved: group 764 is the Trio64 FIFO M (--chip 764, 764x or 764p)': 'the Trio64 rules',
@@ -390,6 +392,14 @@ def summary(counts: dict[str, int], logs: str) -> None:
           % (counts['PASS'], counts['FAIL'], counts['XFAIL'], counts['XPASS'], counts['SKIP'], logs))
 
 
+def hexbyte(t: str) -> int:
+    """An argparse type: a byte in hex, 00 to FF."""
+    v = int(t, 16)
+    if not 0 <= v <= 0xFF:
+        raise argparse.ArgumentTypeError('%s is not a byte in hex (00 to FF)' % t)
+    return v
+
+
 def make_parser() -> argparse.ArgumentParser:
     """The command line of main()."""
     ap = argparse.ArgumentParser(description='emulator tests for the S3 Trio64-family VBIOS and the DOS tools')
@@ -441,6 +451,14 @@ def make_parser() -> argparse.ArgumentParser:
                          'CI stop at 2 MB there) '
                          'or 1 (the smallest configuration of every chip); seen through the banked A0000 '
                          'window (no LFB)')
+    ap.add_argument('--cr2f', type=hexbyte, metavar='HH',
+                    help="CR2F (chip revision) of the model in hex, in place of the chip's value (40h on the "
+                         "Trio64V+, the data book's); the PCI revision follows it unless --pci-rev is given. "
+                         'suite.py runs the tests of REV_GROUPS again with 54 and with 41 --pci-rev 40, the '
+                         "project's two Trio64V+ boards (spec A POST-44)")
+    ap.add_argument('--pci-rev', type=hexbyte, metavar='HH',
+                    help='PCI revision ID (configuration 08h) of the model in hex; default: --cr2f when given, '
+                         "else the chip's CR2F")
     return ap
 
 
@@ -523,7 +541,8 @@ def main() -> None:
         ap.error('--vram 4: the Trio32 takes at most 2 MB (CR36 bits 7-5 = 000b is reserved on it)')
     Machine.vram = a.vram
     Machine.chip = CHIP_CODES[a.chip]
-    Machine.cr2f = CHIP_CR2F.get(a.chip)
+    Machine.cr2f = CHIP_CR2F.get(a.chip) if a.cr2f is None else a.cr2f
+    Machine.pci_rev = a.pci_rev if a.pci_rev is not None else a.cr2f
     testkit.ROM_PROFILE = testkit.chips.load(testkit.rom_chip(a.rom_chip, a.rom, a.chip))
     EXPECTED_FAIL.update(CHIP_EXPECTED_FAIL.get(Machine.chip, {}))
     assert set(TAGS) == {n for n, _ in TESTS}, 'TAGS and TESTS differ'

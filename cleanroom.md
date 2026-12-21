@@ -21,9 +21,12 @@ Available from the [cleanroom-export repo](https://github.com/reinvga/cleanroom-
   - VGAREGSW (`src/tools/vgaregs/vgaregsw.asm`): the same snapshot from the Windows 9x desktop (a Win32 console .EXE);
   - NEXTNAME (`src/tools/nextname/`): the name of the next results archive, for RUNTESTS.BAT;
   - PROFILER (`src/tools/profiler/profiler.asm`): the board profile (card name, DRAM part, chip, strapping, memory, memory clock) as key=value lines;
+  - S3ALIAS (`src/tools/s3alias/s3alias.asm`): TSR: INT 10h AH=00h 49h and 4Bh set through VBE 4F02h 101h and 103h (/U unloads it);
   - WRSOAK (`src/tools/wrsoak/wrsoak.asm`): a soak test of CPU writes to video memory in 13h, Mode X and 12h, each byte checked;
   - RUNTESTS.BAT (`src/tools/runtests.bat`): the test run for a card: VALIDATE, S3TESTS and the viewers under VGALOG, with VGAREGS snapshots, packed into a numbered archive in `RESULTS`;
   - the shared includes in `src/tools/common/`.
+- WRENCH (`src/tools/wrench/`, described in its README.md): the GDI and DirectDraw test for Windows 98 SE,
+  a C11 Win32 program, built by `make` with a pinned cross toolchain it installs; it runs only with our own ROM.
 - The emulator tests (`src/emu/`): the ROM runs its POST and INT 10h calls under unicorn with a
   VGA register model, and the DOS tools run on top of it. `tests.py --list` lists the tests.
 - The specifications and the cleared rules (`fact-base/`: the general ones in `common/`, those

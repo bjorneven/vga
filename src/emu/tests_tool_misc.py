@@ -1,6 +1,6 @@
-"""tests_tool_misc.py - tool.dacdump, tool.wrsoak, tool.nextname, tool.ddcread, tool.s3_mclk, tool.profiler, tool.runtests_bat, tool.common: the other tools and what all tools share.
+"""tests_tool_misc.py - tool.dacdump, tool.wrsoak, tool.nextname, tool.ddcread, tool.s3_mclk, tool.s3alias, tool.profiler, tool.runtests_bat, tool.common: the other tools and what all tools share.
 
-DACDUMP, WRSOAK, NEXTNAME, DDCREAD, S3_MCLK, PROFILER and RUNTESTS.BAT; tool.common: rules every tool keeps
+DACDUMP, WRSOAK, NEXTNAME, DDCREAD, S3_MCLK, S3ALIAS, PROFILER and RUNTESTS.BAT; tool.common: rules every tool keeps
 (the summary line and exit code, the S3 locks, no CR6F read).
 
 tests.py runs these tests (its header: every group, the options, how CI splits them).
@@ -33,6 +33,14 @@ Tests
       by /Y; /T /I 71 /Y steps up to the cap with every step PASS on the model, across pll.inc's
       gaps over 0.5 MHz (71039 to 71590 to 72186 kHz, #437) to the highest pair at or below the
       cap as its last step, names a recommended maximum and puts the clock found at the start back. SR08, CR38 and CR39 as found after each
+  tool.s3alias.run
+      S3ALIAS.COM (issue #502, from the cleanroom export 9e824e4): AH=00h AL=49h and 4Bh become VBE
+      4F02h 101h and 103h (4F03h names them), AL bit 7 becomes BX bit 15 (the first byte of video
+      memory as after 4F02h 8101h and 8103h), the caller's AX comes back, mode 03h is the BIOS's own;
+      /H, /U without a copy refused, a second install refused, /U puts the INT 10h vector back.
+      Where it installs: on the model's own PCI 5333:8811h it ends at once (exit 0, nothing hooked),
+      with another vendor's ID it is refused (exit 1); the install runs with the ID read as
+      5333:8901h
   tool.profiler.run
       PROFILER.COM (issue #413): every line key=value, first profiler=, then format=3 and bios=,
       last end=1, the two questions on stderr; exactly the format 3 keys (the S3 one s3.trio64.cr68), each value against the
@@ -395,6 +403,81 @@ def profile_want(c: Ctx, m: Machine) -> dict[str, str]:
             'mem.type': types[(cr36 >> 2) & 3], 'mclk.khz': str(mclk_khz(sr10, sr11)), 'rom.ours': '1', 'end': '1'}
 
 
+def t_s3alias(c: Ctx) -> str:
+    """S3ALIAS.COM: AH=00h AL=49h and 4Bh become VBE 4F02h 101h and 103h (VESA mode numbers, RBIL table
+    00083), AL bit 7 becomes BX bit 15 (preserve display memory, RBIL table 04082), the caller's AX comes
+    back; every other AH=00h call goes to the BIOS unchanged; a second install is refused; /U restores
+    INT 10h. Expectations from VBE and the tool's own interface only, no BIOS mode numbering (spec C
+    S3M-2; ported from the cleanroom export 9e824e4, issue #502). It installs only on an S3 card that
+    is not PCI 5333:8811h (our ROM gives 49h and 4Bh there itself): the model's 8811h ends it at once,
+    another vendor's ID is refused, and the rest of the test reads the ID as 5333:8901h (the PCI BIOS
+    model's configuration dword 0, _pci_cfg, replaced on this machine)."""
+    com = c.tool('S3ALIAS.COM')
+    m = c.machine()
+    runs: list[bytes] = []
+    model_cfg = m._pci_cfg
+
+    def pci_id(dword: int) -> None:
+        m._pci_cfg = lambda reg: dword if reg == 0 else model_cfg(reg)     # type: ignore[method-assign]
+
+    def logged(tail: str, seg: int) -> ComResult:
+        r = m.run_com(com, tail, seg=seg, name='S3ALIAS.COM')
+        runs.append(('S3ALIAS %s' % tail).encode() + b' -> ' + repr(r.exit).encode() + b'\r\n' + bytes(r.stdout))
+        with open(os.path.join(c.logs, 'S3ALIAS.LOG'), 'wb') as f:
+            f.write(b'\r\n'.join(runs))
+        return r
+    r = logged('/H', 0x3000)
+    check(r.exit == ('exit', 0) and bytes(r.stdout).startswith(b'S3ALIAS ') and b'/U' in bytes(r.stdout),
+          '/H: %s %r' % (r.exit, bytes(r.stdout)[:60]))
+    r = logged('/U', 0x3000)
+    check(r.exit == ('exit', 1), '/U without an installed copy: %s' % (r.exit,))
+    vec = m.mem(0x40, 4)
+    r = logged('', 0x2000)
+    check(r.exit == ('exit', 0) and b'not needed' in bytes(r.stdout) and m.mem(0x40, 4) == vec,
+          'PCI 5333:8811h: %s %r, expected exit 0, "not needed" and INT 10h not hooked' % (r.exit, bytes(r.stdout)[:80]))
+    pci_id(0x47521002)
+    r = logged('', 0x2000)
+    check(r.exit == ('exit', 1) and b'not an S3 card' in bytes(r.stdout) and m.mem(0x40, 4) == vec,
+          'PCI 1002:4752: %s %r, expected exit 1, "not an S3 card" and INT 10h not hooked' % (r.exit, bytes(r.stdout)[:80]))
+    pci_id(0x89015333)
+    r = logged('', 0x2000)
+    check(r.exit is not None and r.exit[0] == 'tsr', 'install: %s' % (r.exit,))
+    check(m.mem(0x40, 4) != vec, 'install: INT 10h not hooked')
+
+    def vbe_mode() -> int | None:
+        q = m.int10(0x4F03)
+        return q['bx'] & 0x3FFF if q['ax'] == 0x004F else None
+    for al, want in ((0x49, 0x101), (0x4B, 0x103)):
+        q = m.int10(al)
+        check(q['ax'] == al, "AH=00h AL=%02Xh: AX=%04Xh back, expected the caller's %04Xh" % (al, q['ax'], al))
+        got = vbe_mode()
+        check(got == want, 'AH=00h AL=%02Xh: 4F03h gives %s, expected VBE %03Xh'
+              % (al, '%03Xh' % got if got is not None else None, want))
+
+    # bit 7 (keep video memory) must reach the BIOS as BX bit 15: AL=C9h and 49h leave the first byte of
+    # video memory as 4F02h 8101h and 0101h do (what the BIOS does with bit 15 is the BIOS's matter); the
+    # marker goes through the A0000 window, as a program writes it (Machine.sync)
+    def after(ax: int, bx: int) -> tuple[int, int | None]:
+        m.int10(0x4F02, bx=0x0101)
+        m.sync()
+        m.mu.mem_write(0xA0000, b'\x5a')
+        m.int10(ax, bx=bx)
+        m.sync()
+        return m.vram[0], vbe_mode()
+    for al, bx in ((0xC9, 0x8101), (0x49, 0x0101), (0xCB, 0x8103), (0x4B, 0x0103)):
+        seen, ref = after(al, 0), after(0x4F02, bx)
+        check(seen == ref, 'AH=00h AL=%02Xh: first byte %02Xh and mode %s, 4F02h %04Xh gives %02Xh and %s'
+              % (al, seen[0], seen[1], bx, ref[0], ref[1]))
+    m.int10(0x03)
+    check(m.mem(0x449, 1)[0] == 0x03 and vbe_mode() == 0x03, 'mode 03h changed by S3ALIAS')
+    r = logged('', 0x4000)
+    check(r.exit == ('exit', 1), 'second install not refused: %s' % (r.exit,))
+    r = logged('/U', 0x4000)
+    check(r.exit == ('exit', 0), '/U failed: %s %r' % (r.exit, bytes(r.stdout)))
+    check(m.mem(0x40, 4) == vec, '/U: INT 10h vector %s, expected %s' % (m.mem(0x40, 4).hex(), vec.hex()))
+    return '8811h not needed, another vendor refused; 49h -> 101h, 4Bh -> 103h, bit 7 -> bit 15, AX kept, /U restores INT 10h'
+
+
 def t_profiler(c: Ctx) -> str:
     """PROFILER.COM (issue #413): every line key=value (profile_run), each value against the model
     (profile_want), exactly the keys of format 3 (owner, 17 December 2026: only what a build or a board
@@ -459,7 +542,8 @@ def t_profiler(c: Ctx) -> str:
 # the DOS tools of TOOLS.ZIP that RUNTESTS.BAT does not run, with why (t_runtests_bat)
 RUNTESTS_NOT_RUN = {'DACDUMP': 'a bench dump of the DAC by hand; VALIDATE and S3TESTS read the DAC themselves',
                     'WRSOAK': 'a soak run of minutes to hours, started by hand (WRSOAK > SOAK.LOG)',
-                    'VGAREGSW': 'the Win32 build of VGAREGS, for a DOS box under Windows'}
+                    'VGAREGSW': 'the Win32 build of VGAREGS, for a DOS box under Windows',
+                    'S3ALIAS': "a TSR for Pinball Illusions' S3 driver, loaded by hand before the game (not on 8811h)"}
 
 
 PLL_INC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'common', 'pll.inc')
@@ -620,6 +704,7 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('tool.nextname.run', t_nextname, 'tools s3 card cleanroom clean'),
     ('tool.ddcread.run', t_ddcread, 'vbe s3 tools card cleanroom clean'),
     ('tool.s3_mclk.run', t_mclk, 's3 tools card cleanroom clean'),
+    ('tool.s3alias.run', t_s3alias, 'vbe tools card cleanroom clean'),
     ('tool.profiler.run', t_profiler, 's3 tools card cleanroom clean'),
     ('tool.runtests_bat', t_runtests_bat, 'tools card cleanroom clean'),
     ('tool.common.summary', t_tool_summary, 'tools cleanroom clean'),

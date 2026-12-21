@@ -2,8 +2,8 @@
 # Four jobs (emu-suite runs as four: one per domain, vga in two parts). typecheck runs make typecheck: mypy on our
 # Python code (every signature typed, pyproject.toml [tool.mypy]) and src/funclen.py (no function
 # over 120 lines),
-# python-conventions.md; an error fails the build. tools builds the DOS tools
-# (make build/TOOLS.ZIP) and publishes them as
+# python-conventions.md; an error fails the build. tools builds the DOS tools and WRENCH.EXE
+# (make build/TOOLS.ZIP; WRENCH's toolchain from the Actions cache, else downloaded by make) and publishes them as
 # tools-<version>-<shortsha>.zip; rom builds the VBIOS (make vbios: build/video/rein/86c764_m50.vbi,
 # _m55 and _m60 for the Trio64, 86c765_m50.vbi, _m55 and _m60, with VBE/DDC, for the Trio64V+;
 # _m50, _m55 and _m60 the memory clock, 50.11, 54.89 and 59.96 MHz) and publishes
@@ -88,7 +88,15 @@ jobs:
           tar xzmf "$NASM_TGZ"   # -m: unpacked now, so make sees nasm/ as newer than the tarball
           nasm/nasm-3.02/nasm -v | grep -q 'version 3\.02'
 
-      - name: Build the DOS tools
+      # WRENCH.EXE's pinned mingw-lite toolchain (src/tools/wrench/toolchain.sh, 103 MB, SHA-256
+      # checked): make installs it into the download cache cache/ on the first build; the Actions
+      # cache keeps cache/ between runs
+      - uses: actions/cache@v6
+        with:
+          path: cache
+          key: wrench-toolchain-${{ hashFiles('src/tools/wrench/toolchain.sh') }}
+
+      - name: Build the DOS tools and WRENCH
         run: make build/TOOLS.ZIP
 
       - name: Name the tools archive

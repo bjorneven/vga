@@ -23,7 +23,9 @@ the 764 group, and only the 765 groups run on the Trio64V+ model, with the --rom
 (else --rom): 765, the tests whose result depends on the chip; 765_rom and 765_tools, the tests that
 run the ROM's code (POST, INT 10h, VBE, the modes) alone and through VALIDATE and S3TESTS, since the
 86c765_*.vbi code is at other addresses than 86c764_*.vbi's. Each group of VRAM_GROUPS (764_1mb, 765_1mb, 764_4mb, 765_4mb)
-runs the tests whose result depends on the memory size once more, with --vram 1 or 4, on its chip. At most --at-once processes run at a time (default: the number of
+runs the tests whose result depends on the memory size once more, with --vram 1 or 4, on its chip. Each group of REV_GROUPS
+(765_cr2f54, 765_cr2f41) runs the tests whose result may depend on the Trio64V+'s revision once more,
+with --cr2f (and --pci-rev) of one of the project's two boards. At most --at-once processes run at a time (default: the number of
 cores, 4 on a four-core machine), each with tests.py -j 1; a process that ends lets the next one start
 at once. They start the slowest first (SECONDS), so that a long one does not start last and hold up
 the end. Each process writes its own output, <out>/<name>.txt (stdout and stderr), and its tool
@@ -86,7 +88,7 @@ REST_PARTS = {
 # Trio64V+ FIFO M, negctl.s3tests.765, and VALIDATE's 4F15h line, negctl.validate.vesafn).
 CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # group: (chip, only, also)
     '764': ('764p', ('model.sr8_readback', 'tool.s3tests.mclk_board', 'tool.s3tests.cr54_reserved'), ()),
-    '765': ('765', ('chip.engine_init', 'bios.vbe.ddc_faults'),
+    '765': ('765', ('chip.engine_init', 'chip.engine_two_step', 'bios.vbe.ddc_faults'),
             ('tool.nextname.run', 'model.sr8_lock', 'tool.common.locks_kept', 'tool.common.no_cr6f_read', 'tool.ddcread.run', 'tool.s3_mclk.run', 'tool.profiler.run', 'bios.vbe.ddc', 'tool.s3tests.ddc_probe', 'tool.vgaregs.pci_devices', 'validate.vesamodes', 's3tests.vesamodes',
              'rom.post.signon', 'rom.post.memsize', 'bios.vbe.fifo_m', 's3tests.765', 's3tests.765_1mb', 'chip.streams_kept', 'tool.s3tests.streams_drift',
              'tool.s3tests.streams_none', 'tool.s3tests.lpb_on', 'tool.vgaregs.streams', 'tool.vgaregs.streams_as_found', 'negctl.s3tests.765', 'negctl.validate.vesafn', 's3tests.whole', 'rom.post.memsize_bank')),
@@ -126,7 +128,7 @@ CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # g
                     'bios.vbe.functions', 'bios.vbe.fifo_m', 's3tests.post', 'validate.vesafn')),
 }
 # the groups that run 86c765_*.vbi (--rom765) whatever chip model they are on
-ROM765_GROUPS = ('765', '765_signon_timing', '765_rom', '765_tools', '765_on_764', '765_1mb', '765_4mb')
+ROM765_GROUPS = ('765', '765_signon_timing', '765_rom', '765_tools', '765_on_764', '765_1mb', '765_4mb', '765_cr2f54', '765_cr2f41')
 # The tests whose result depends on the video memory size, run once more at 1 MB (tests.py --vram 1),
 # and at 4 MB (the groups at the end),
 # on each image, besides their run at the size the suite is given (issue #331: the whole suite at 1 MB
@@ -148,6 +150,17 @@ VRAM_GROUPS: dict[str, tuple[str, int, tuple[str, ...]]] = {     # group: (chip,
     '765_4mb': ('765', 4, ('bios.vbe.functions', 'bios.mode.cr31_memory_path', 'rom.post.signon', 'rom.post.trio64vplus', 'rom.post.dclk_load', 'rom.post.warm_boot_state',
                            'model.engine', 'bios.vbe.output', 'tool.validate.vesa_text', 'tool.s3tests.override',
                            's3tests.post', 'validate.vesafn')),
+}
+# The tests whose result may depend on the Trio64V+'s revision, CR2F and the PCI revision (the
+# identification of spec A POST-44, the engine start of POST-63, which ENG-6 observed on a board
+# reading CR2F = 54h), run once more on 86c765_*.vbi with the project's two boards' values: the
+# Hercules Terminator 64 (CR2F and PCI revision 54h) and the STB Powergraph 64 (CR2F 41h, PCI
+# revision 40h); the 765 group runs them with the data book's 40h. From the cleanroom export 9e824e4,
+# where they are the tests tagged rev (issue #502).
+REV_TESTS = ('chip.engine_init', 'chip.engine_two_step', 'rom.post.signon', 'tool.vgaregs.snapshot', 'validate.post', 's3tests.post')
+REV_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # group: (chip, tests.py args, tests)
+    '765_cr2f54': ('765', ('--cr2f', '54'), REV_TESTS),
+    '765_cr2f41': ('765', ('--cr2f', '41', '--pci-rev', '40'), REV_TESTS),
 }
 # tests a group's prefixes (765_rom) leave out: rom.post.signon_chips runs every chip model on the one
 # image (its own loop), so a second run on 86c765_*.vbi adds nothing; rom.image.mclk_build builds images of
@@ -327,6 +340,11 @@ def main() -> None:
         if have:
             rom = ['--rom', a.rom765] if group in ROM765_GROUPS and a.rom765 else []
             jobs.append((group, ['--tests', ','.join(have), '--chip', chip, '--vram', str(mb)] + rom))
+    for group, (chip, args, tests) in REV_GROUPS.items():
+        have = pick(tests, names)
+        if have:
+            rom = ['--rom', a.rom765] if a.rom765 else []
+            jobs.append((group, ['--tests', ','.join(have), '--chip', chip] + list(args) + rom))
     if a.domain:
         jobs.append(('rest', ['--tests', ','.join(t for t in names if t not in named)]))
         jobs = in_domain(jobs, tags, a.domain)

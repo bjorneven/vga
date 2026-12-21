@@ -27,17 +27,25 @@ in `cleanroom/`) and [fact-base/s3/](fact-base/s3/) (`chip-rules.md` and the S3 
 - `DDCREAD.COM`: reads a DDC2 monitor's EDID through the serial port register MMFF20 (Trio64V+,
   Trio64V2, Trio64UV+), without a BIOS call;
 - `S3_MCLK.COM`: shows, sets (/S) or tests (/T) the memory clock (SR10/SR11), with the memory size and type;
+- `S3ALIAS.COM`: a TSR for Pinball Illusions' S3 driver: INT 10h AH=00h 49h and 4Bh set through VBE
+  4F02h 101h and 103h;
 - `PROFILER.COM`: the board profile (card name, DRAM part, chip, CR68, memory, memory clock) as
   `key=value` lines, for a user or tester to attach to an issue;
 - `WRSOAK.COM`: a soak test of CPU writes to video memory (13h, Mode X, 12h), each byte checked;
 - `RUNTESTS.BAT`: runs `PROFILER /N` and the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and
   CGASHOW /R under VGALOG, with VGAREGS snapshots, then DDCREAD, and packs the logs into a new archive in `RESULTS`, named by NEXTNAME;
+- `WRENCH.EXE`: the GDI and DirectDraw test for Windows 98 SE (a Win32 program, C11, cross-compiled;
+  runs only with our own ROM);
 - `ZIP.EXE`: Info-ZIP Zip 3.0 for DOS (the 32-bit `BIN/ZIP.EXE` of FreeDOS's ZIP package), which
   `RUNTESTS.BAT` packs the results with;
 - `TOOLS.ZIP`: all of the above in one flat archive, to copy to the DOS machine.
 
-The .COM programs are 16-bit DOS programs for a 386 or later. `make tools` builds the programs
-without `TOOLS.ZIP`; `make clean` removes `build/`.
+The .COM programs are 16-bit DOS programs for a 386 or later. `make tools` builds the DOS programs
+without `TOOLS.ZIP` and WRENCH; `make wrench` builds WRENCH alone; `make clean` removes `build/`.
+The first WRENCH build installs its cross toolchain into `cache/` (103 MB, see
+[src/tools/wrench/README.md](src/tools/wrench/README.md)). `cache/` is the download cache, ignored
+by git and left alone by `make clean`: a download there with its pinned SHA-256 (the toolchain, Gil's
+fonts) is used again without downloading it.
 
 ## Running the tools
 
@@ -530,6 +538,52 @@ at; never `/S` or `/T` (they change the clock, and `/T` is slow on purpose).
 
 Example: `S3_MCLK /T > MCLKT.LOG`, then `S3_MCLK /S 59.96` and the card run at that clock.
 
+### S3ALIAS
+
+A TSR that lets Pinball Illusions' S3 driver run on an S3 card whose BIOS gives those mode numbers
+other modes or none (milestone 8, DOS games). The game sets its 640x480 table in 256 colours with INT 10h AH=00h AL=49h and its 800x600
+table with AL=4Bh, numbers an S3 BIOS of its day gave those modes (spec C S3M-2, a black-box
+observation of the game; RBIL table 00010). S3ALIAS turns them into VBE 4F02h 101h and 103h, whose
+numbers the VBE standard fixes: AL bit 7 (keep video memory) becomes BX bit 15, the caller gets its
+registers back, and when 4F02h fails the original call goes to the BIOS unchanged. Every other call
+goes to the BIOS unchanged. Our own ROM gives 49h and 4Bh these modes itself (spec C S3M-2). Ported from the cleanroom export 9e824e4 (issue #502).
+
+| Option | Meaning |
+| --- | --- |
+| (none) | install; stays resident (about 300 bytes); a second install is refused; only on an S3 card other than PCI 5333:8811h (below) |
+| `/U` | unload (only while S3ALIAS is the last program that hooked INT 10h) |
+| `/H`, `/?`, `/HELP` | the help |
+
+It installs only where it does something (owner, 21 December 2026). It reads the PCI ID of the
+display card (the first VGA-class device of the PCI BIOS, INT 1Ah AX=B103h, then its configuration
+dword 0): another vendor than S3 (5333h), or no PCI BIOS, is refused; on PCI 5333:8811h, the Trio32,
+Trio64 and Trio64V+, it ends without installing, as our ROM for them sets 49h and 4Bh as VESA 101h
+and 103h itself (S3M-2). So it is for the other S3 cards, the Trio64V2 among them.
+
+Exit code 0 when installed, unloaded or not needed (8811h), 1 when refused or on a bad argument. Run
+VALIDATE without it: VALIDATE checks the BIOS's own AH=00h modes. Not run by RUNTESTS.BAT.
+
+### WRENCH
+
+The GDI and DirectDraw test for Windows 98 SE: function checks with exact pixel comparisons, timed
+workloads with the median of several passes, scores against a baseline, and a log in
+`wroutput\<chip>_<nnn>.log` next to the EXE. It tests the ROM through the display driver, where our
+DOS tools cannot look: the desktop fills and blits of the POST-63 fault (#503) showed there
+([fact-base/s3/results/490-WRENCH](fact-base/s3/results/490-WRENCH/)). From the dirty side
+(cleanroom export 9e824e4, issue #502); its switches, checks and log are in
+[src/tools/wrench/README.md](src/tools/wrench/README.md).
+
+`WRENCH [/G] [/D] [/V] [/B] [/P 1..10]`: `/G` GDI only, `/D` DirectDraw only, `/V` the owner-guided
+pictures, `/B` record a baseline (`BASE.TXT`), `/P` the passes of each timed step (3 by default). Esc
+or Alt+F4 stops it with the log kept.
+
+It runs only with our own ROM (decision WR-3): before any test it looks for our sign-on's build line,
+`Build reinVGA-`, in the ROM at C0000h, and refuses any other ROM with no log written. Needs
+`msvcrt.dll` 6.00.9782.0 or newer (the Visual C++ 6.0 SP6 `vcredist.exe`) and DirectX 5 or later.
+For a run that judges a ROM, start Windows straight after a cold boot with nothing before it that
+uses the graphics engine or sets a VESA mode (#503: one engine command in DOS hides that fault).
+WRENCH logs go back to the dirty side as card logs, as WRENCH writes them.
+
 ### PROFILER
 
 Writes the board profile to stdout as `key=value` lines: what the card is and how its BIOS left it,
@@ -827,7 +881,7 @@ that wrote it, as the build line of the ROM's sign-on (`Build reinVGA-0.9.19-<sh
 
 ## Tests
 
-The emulator suite (`src/emu/tests.py`, `make check`) runs DACDUMP, WRSOAK, DDCREAD, S3_MCLK, PROFILER, NEXTNAME, VGAREGS, VGAREGSW,
+The emulator suite (`src/emu/tests.py`, `make check`) runs DACDUMP, WRSOAK, DDCREAD, S3_MCLK, S3ALIAS, PROFILER, NEXTNAME, VGAREGS, VGAREGSW,
 VGASHOW, EGASHOW, CGASHOW, VBESHOW, VGALOG, VALIDATE (`validate.*`) and S3TESTS (`s3tests.*`, one
 result per check) against the ROM, with the tools built in `build/` (`--build`).
 DDCREAD and the 4F15h test `bios.vbe.ddc` run on the model's DDC lines (`Machine.attach_ddc` with a

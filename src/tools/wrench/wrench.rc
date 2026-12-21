@@ -1,0 +1,3 @@
+// wrench.rc - WRENCH.EXE's resources: the icon wrench.ico (make wrench). ID 1 is the first icon,
+// the one Explorer shows; bench.c loads it for the window class.
+1 ICON "wrench.ico"
