@@ -1429,3 +1429,32 @@ no TOFF PADT); T32/64 CR66 (bit 7 PCI DE and bit 6 TOFF PADT only, bits 5-0 rese
 **Wanted:** chip rules saying, per chip (and per revision where it differs), whether CR66 bit 0
 acts as one bit with 4AE8h bit 0, and what CR66 bits 7 and 3 a BIOS leaves after POST and after
 VGA and packed mode sets, or that this cannot be answered for a chip without a board.
+
+## Q-2026-12-21-3
+
+**Milestone:** later
+
+**Rules:** MODE-150, POST-36e, VBE-131, VBE-135
+
+**Question:** On a Trio64V+ in LPB mode with SRD bits 1-0 = 11b after POST (POST-36e's exception,
+decision SRD-LPB), the feature connector clock is limited to 37.5 MHz (V+ table 4-15 note 2). Many
+VESA modes run a faster dot clock: 102h-105h, 107h, 109h-10Ch and 113h-117h. Must, should or may a
+mode set on the Trio64V+ clear SRD bits 1-0 in a mode whose dot clock is above 37.5 MHz, and set
+them to 11b again in a mode at or below it? If so, does MODE-150 (must; SRD among the registers a
+mode set never writes) get an exception for SRD bits 1-0 on the Trio64V+, with bits 7-2 (the 4F10h
+power state, VBE-135) still kept? If not, is a connector left on above 37.5 MHz the rule, as the
+BIOS images of spec A open question 21 leave it?
+
+**Observed:** The clean ROM leaves SRD bits 1-0 = 11b after POST on a Trio64V+ and writes no SRD in
+any mode set, so the bits read 11b in every mode, below and above 37.5 MHz. On both Trio64V+ boards
+of the project, with SRD = 03h, modes 03h, 12h, 13h and every VESA mode showed the same picture
+and measured timing on the VGA connector as with SRD = 00h; DDC through 4F15h read the EDID. No device
+or scope has been on the feature connector.
+
+**Tried:** V+ 12.5 (the LPB feature connector), table 12-3, table 4-15 note 2, 9.3 (SR15 bit 4, the
+DCLK halved), SRD; spec A POST-36e and open question 21 (the eight images keep SRD bits 1-0 the same
+in every mode); spec B MODE-150; spec C VBE-131, VBE-135.
+
+**Wanted:** a rule for SRD bits 1-0 in a Trio64V+ mode set: kept in every mode (MODE-150 as it
+stands), or cleared above 37.5 MHz dot clock and set again at or below it, with MODE-150 amended to
+name the exception.

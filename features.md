@@ -42,13 +42,20 @@ chip are noted below.
 - 2-MCLK CPU writes (SRA bit 7) at every memory clock, which cures pixel errors at 57 MHz and above;
   a build option turns them off for a card that shows glitches with them on.
 
+- The VESA Advanced Feature Connector (VAFC) on the Trio64V+, 765 image only. Untested: no device has
+  been on the connector yet. POST turns the LPB feature connector on (SRD bits 1-0 = 11b) and every
+  mode keeps it on, so the connector should carry the picture of every mode with a pixel clock of
+  37.5 MHz or less, the VAFC maximum: 100h, 101h, 108h, 10Dh-112h and all the standard modes. The
+  faster modes (102h-105h, 107h, 109h-10Ch, 113h-117h) are out of the connector's range, though it
+  stays on there too ([bios.md](bios.md), "POST"; issue #387).
+
 
 No support for: 
 
 - Monochrome monitors (not planned)
 - Vbe2 
 - Vbe3 (not feasible)
-- The VESA Advanced Feature Connector
+- The VESA Advanced Feature Connector on the Trio64 (764 image)
 
 
 ### Standard VGA modes
