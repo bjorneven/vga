@@ -19,7 +19,7 @@
 ;   post_mclk      program the memory clock, then a pause           (POST-21 to POST-27, POST-29)
 ;   mem_size       DRAM power-up, find the memory size              (POST-41, POST-14 to POST-17)
 ;                  s3-trio64/post/memsize.inc
-;   post_engine    reset and idle the graphics engine, then close   (POST-30 to POST-33)
+;   post_engine    reset the graphics engine, one command, then close (POST-30 to POST-33, POST-63)
 ;                  its registers (engine_close, s3-trio64/hw/engine.inc)
 ;   post_s3_state  the S3 registers after POST                      (POST-36)
 ;   post_streams   the Trio64V+ streams FIFO (HAS_STREAMS)          (POST-49, MODE-153; decision
@@ -68,7 +68,7 @@ chip_post:
         call post_mmio_off      ; POST-40, POST-31, POST-36r: A0000h is video memory (#330)
         call post_mclk          ; POST-21 to POST-27, POST-29
         call mem_size           ; POST-41, POST-14 to POST-17
-        call post_engine        ; POST-30 to POST-33
+        call post_engine        ; POST-30 to POST-33, POST-63
         call post_s3_state      ; POST-36
 %if HAS_STREAMS
         call post_streams       ; MM81EC = 00003000h, at POST only (POST-49, VP-FIFO-5)

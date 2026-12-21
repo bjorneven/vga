@@ -1,6 +1,6 @@
-; s3-trio64/post/s3state.inc - the last POST steps of the chip: the graphics engine reset and
-; closed, the S3 registers after POST, and the registers locked again (POST-30 to POST-33,
-; POST-36, POST-8). The order of all the steps is chip_post's (s3-trio64/post/chip.inc).
+; s3-trio64/post/s3state.inc - the last POST steps of the chip: the graphics engine reset, given
+; one command and closed, the S3 registers after POST, and the registers locked again (POST-30 to
+; POST-33, POST-63, POST-36, POST-8). The order of all the steps is chip_post's (s3-trio64/post/chip.inc).
 ; Layer: S3 Trio64 family
 ;
 ; For a reader new to the chip: T32/64 sections 14-18 (the registers with their power-on
@@ -46,23 +46,47 @@ post_mmio_off:
         ret
 
 ; ---------------------------------------------------------------------------
-; post_engine:the graphics engine (POST-30 to POST-33; T32/64 section 13 and the command
-; registers of section 18; primary extract trio32-64-enhanced-mode-graphics-engine.md).
+; post_engine: the graphics engine (POST-30 to POST-33, POST-63; T32/64 section 13 and the
+; command registers of section 18; primary extract trio32-64-enhanced-mode-graphics-engine.md).
 ; CR40 bit 0 = 1 opens the engine registers. The engine is reset (42E8h bits 15-14 = 10b), then
 ; enabled (01b), with its interrupts off (bits 11-8 = 0) and their status cleared (bits 3-0 = 1);
-; 4AE8h = 0 (VGA, no linear addressing, no MMIO); BEE8h index Dh and Eh at their power-on
-; values. CR40 bit 0 goes back to 0 only once the engine reports idle (9AE8h bit 9 = 0) within a
-; bounded number of reads (POST-8); if it never does, CR40 bit 0 stays 1 rather than hang
-; (POST-33). Clobbers: AX, BL, CX, DX.
+; 4AE8h = 0 (VGA, no linear addressing, no MMIO); BEE8h index Dh and Eh at their power-on values
+; (POST-32), with the rest of a fill's registers (engine_fill_regs, s3-trio64/hw/engine.inc).
+; Then the second step: one command, so that the D and E values reach the engine. On the Trio64V+
+; family their power-on values are undefined and a written value takes effect only with a command
+; issued after the write (POST-63, ENG-6; the update ER010-B item 4, "two step method"). Without
+; it the Windows 98 S3 display driver's fills and blits did not land on the Hercules Terminator 64
+; (CR2F = 54h) on most boots, and that driver sets its modes with 4F02h BX bit 15 = 1, so no mode
+; set clear issues a command for it (findings.md POST-63; issues #342, #503). The command is a 1x1
+; rectangle fill at 0,0 with draw off (9AE8h bit 4 = 0; T32/64 18: bit 4 = 0 only moves the
+; current position), so it writes no pixel, and with 4AE8h = 0 as the command that fixed the
+; Hercules in DOS ran (black-box observation, findings.md POST-63). The Trio64 gets it too, where D
+; and E have defined power-on values: it changes nothing there and keeps the code shared (project
+; choice). It waits for an idle engine first (ENG-3) and is left out if the engine never is
+; (POST-33). CR40 bit 0 goes back to 0 only once the engine reports idle (9AE8h bit 9 = 0) within
+; a bounded number of reads (POST-8); if it never does, CR40 bit 0 stays 1 rather than hang
+; (POST-33). Clobbers: AX, BX, ECX, DX, SI.
 ; ---------------------------------------------------------------------------
 post_engine:
         call engine_open
         OUTW S3_SUBSYS_CTRL, 0x800F     ; reset
         OUTW S3_SUBSYS_CTRL, 0x400F     ; enable
         OUTW S3_ADV_FUNC, 0x0000
-        OUTW S3_MULTIFUNC, 0xD000
-        OUTW S3_MULTIFUNC, 0xE000
-        jmp engine_close        ; CR40 bit 0 = 0 once idle (s3-trio64/hw/engine.inc)
+        mov si, engine_fill_regs        ; BEE8h D and E = 000h among them (POST-32)
+        call port_words
+        call engine_idle        ; the FIFO empty again before the command (8 slots on the Trio32)
+        jc .close
+        mov si, post_engine_cmd
+        call port_words         ; the second step (POST-63, ENG-6)
+.close: jmp engine_close        ; CR40 bit 0 = 0 once idle (POST-33; s3-trio64/hw/engine.inc)
+
+; The command of the second step (T32/64 18): 1 line (MIN_AXIS_PCNT, BEE8h index 0, = 0) of 1
+; pixel (MAJ_AXIS_PCNT = 0) at 0,0, then 40A1h: rectangle fill (bits 15-13 = 010b), +Y +X (bits
+; 7-5 = 101b), draw off (bit 4 = 0), bit 0 = 1 (T64-ENG-1).
+section modedata
+post_engine_cmd:
+        dw S3_MULTIFUNC, 0x0000, S3_CUR_X, 0, S3_CUR_Y, 0, S3_MAJ_AXIS, 0, S3_GP_STAT, 0x40A1, 0
+section .text
 
 %if HAS_STREAMS
 ; ---------------------------------------------------------------------------

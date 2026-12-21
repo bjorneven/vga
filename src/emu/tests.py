@@ -129,7 +129,6 @@ assert len(TAGS) == len(TESTS), 'a test name used twice'
 # patterns, with what they need: a FAIL they name is XFAIL, a PASS XPASS. An XPASS fails the run
 # like a FAIL, so a fixed failure has its entry removed and cannot come back unseen.
 EXPECTED_FAIL: dict[str, str] = {
-    'chip.engine_two_step': 'POST-63: an engine command after the BEE8h index D/E writes at POST (issue #503)',
 }
 
 

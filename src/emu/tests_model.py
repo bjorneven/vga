@@ -11,7 +11,8 @@ Tests
       would: one rectangle fill of all lines clears every MB of video memory and the
       packed window shows it, GP_STAT busy then idle, scissors, the -X/-Y directions, XOR
       through the write mask, 16 bits a pixel, CR40 bit 0 closing the ports, a stuck engine
-      and its reset, and an EngineError for what the model does not cover; BitBLT in
+      and its reset, a fill with draw off (no pixel, with 4AE8h bit 0 = 1 or 0; POST-63),
+      and an EngineError for what the model does not cover; BitBLT in
       the four directions over overlapping rectangles (a direction against the overlap
       smears, as on the chip), with XOR through the write mask; colour expansion through
       PIX_TRANS in 8 and 16-bit transfers, byte swap on and off, a transparent background,
@@ -134,6 +135,25 @@ def engine_stuck(m: Machine) -> None:
     check(m.vram[:4] == bytes(4), 'stuck engine: the fill wrote memory')
     st = engine_io(m, [(0x42E8, 0x800F), (0x42E8, 0x400F)], reads=1)
     check(st == [0x0400] and not m.engine.stuck, 'after the 42E8h reset: GP_STAT %04Xh' % st[0])
+
+
+def engine_draw_off(m: Machine) -> None:
+    """A rectangle fill with draw off (CMD bit 4 = 0, 40A1h; POST's second step, POST-63) writes no
+    pixel, with 4AE8h bit 0 = 1 and with 0 (as POST leaves it), runs as a command and leaves GP_STAT
+    idle. A BitBLT with draw off is an EngineError."""
+    engine_io(m, [(0x3D4, 0x0050)] + engine_setup(colour=0x77), reads=3000)
+    n = len(m.engine.done)
+    for adv in (1, 0):
+        st = engine_io(m, [(0x4AE8, adv)] + engine_rect(0, 0, 8, 2, cmd=0x40A1), reads=3000)
+        check(st[-1] == 0x0400, 'draw off, 4AE8h = %d: GP_STAT %04Xh, not idle' % (adv, st[-1]))
+    check(m.vram[:2048] == bytes(2048), 'a fill with draw off wrote video memory')
+    check(m.engine.done[n:] == [('rectangle fill', 0)] * 2, 'draw off: %s' % m.engine.done[n:])
+    engine_io(m, [(0x4AE8, 1)])
+    try:
+        engine_io(m, [(0xBAE8, 0x0067), (0x8EE8, 8), (0x8AE8, 0)] + engine_rect(0, 0, 4, 1, cmd=0xC0A1))
+        check(False, 'a BitBLT with draw off: no EngineError')
+    except EngineError:
+        pass
 
 
 def engine_errors(m: Machine) -> None:
@@ -272,6 +292,7 @@ def t_engine_model(c: Ctx) -> str:
     engine_shapes(m)
     engine_16bpp(m)
     engine_stuck(m)
+    engine_draw_off(m)
     engine_errors(m)
     engine_bitblt(m)
     engine_expand(m)

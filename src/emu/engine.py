@@ -27,6 +27,11 @@ What is modelled
     (86C764X) (ENGMB, 25 November 2026, the same lines on both), a fill at 0,0 with either set to 1
     landed at offset 0, not in the 2nd MB, while a fill at y = 1024 with both 0 landed at 100000h
     and one 1024 x 2048 fill cleared both MBs. A fill with either field not 0 is an EngineError.
+  - CMD 0010b with bit 4 = 0 (draw off; T32/64 18: the command only moves the current position): a
+    rectangle fill that writes no pixel, the second step of the BEE8h index D and E initialisation
+    (POST-63, ENG-6). It is checked as a fill but runs with any 4AE8h bit 0, since it draws
+    nothing: the command that fixed the Hercules Terminator 64 ran in DOS with 4AE8h = 0000h
+    (findings.md POST-63).
   - CMD 0110b, BitBLT through the plane (T32/64 13.3.3.6): the rectangle at CUR_X, CUR_Y copied to
     DESTX, DESTY, MAJ_AXIS_PCNT + 1 by MIN_AXIS_PCNT + 1 pixels, with FRGD_MIX's colour source the
     display memory and any mix type, through WRT_MASK, clipped to the scissors at the destination.
@@ -70,8 +75,8 @@ in skipped and drops the command): a byte or doubleword
 access but a PIX_TRANS byte in an 8-bit transfer, a read of any engine port but 9AE8h, 42E8h and BEE8h, the ports
 92E8h, 9EE8h, B2E8h, E2EAh, a PIX_TRANS write with no transfer waiting, every command but the three
 above, CMD bit 0 = 0 (T64-ENG-1), bit 3 (radial), bit 8 without bit 1 (an image through the plane) or
-bit 1 without bit 8, 32-bit transfers (CMD bits 10-9 = 1xb), a command with 4AE8h bit 0 = 0 or bit
-2 = 1, 32 bits a pixel, a PIX_CNTL or a colour source other than the ones above (CPU data as a
+bit 1 without bit 8, draw off (CMD bit 4 = 0) but in a fill, 32-bit transfers (CMD bits 10-9 = 1xb),
+a command that draws with 4AE8h bit 0 = 0, any with bit 2 = 1, 32 bits a pixel, a PIX_CNTL or a colour source other than the ones above (CPU data as a
 colour, display memory in a fill, a colour in a BitBLT, BitBLT across the plane), the colour
 compare, external clipping, 32-bit registers (MULT_MISC bits 8, 5, 9), a register used while unset,
 a pixel outside video memory, and memory-mapped I/O.
@@ -226,7 +231,12 @@ class Engine:
         if kind == 'colour expansion':
             self.expand_start(m, cmd)
             return
-        n = self.rect_fill(m, cmd) if kind == 'rectangle fill' else self.bitblt(m, cmd)
+        if not cmd & 0x10:
+            n = 0                               # draw off: no pixel written
+        elif kind == 'rectangle fill':
+            n = self.rect_fill(m, cmd)
+        else:
+            n = self.bitblt(m, cmd)
         self.done.append((kind, n))
         self.busy_until = m.t + max(4, n // BYTES_PER_COUNT)
 
@@ -248,7 +258,9 @@ class Engine:
         elif cmd & 0x0102:
             why.append('CMD bits 8, 1 = %d, %d (CPU data across the plane takes both; only a fill)'
                        % ((cmd >> 8) & 1, (cmd >> 1) & 1))
-        if not m.advfunc & 1 or m.advfunc & 4:
+        if not cmd & 0x10 and name != 'rectangle fill':
+            why.append('CMD bit 4 = 0 (draw off): only in a rectangle fill')
+        if cmd & 0x10 and not m.advfunc & 1 or m.advfunc & 4:
             why.append('4AE8h = %04Xh: the engine draws with bit 0 = 1, bit 2 (4 bits a pixel) is '
                        'not modelled' % m.advfunc)
         if self.pixel_bytes(m) == 4:

@@ -24,7 +24,7 @@ Tests
       (emulator only, Trio64V+/UV+/V2 models) POST issues a graphics engine command after its
       last engine reset and its last BEE8h index D or E write, and reads GP_STAT after it (spec A
       POST-63, chip-rules ENG-6; fails when POST issues no command at all; issue #502, from the
-      cleanroom export 9e824e4); EXPECTED_FAIL until #503
+      cleanroom export 9e824e4); passes since #503 (post_engine's draw-off fill)
   chip.streams_kept
       (emulator only, Trio64V+/V2/UV+ models) the Streams Processor registers (#314, #364,
       #372): POST writes MM81EC = 00003000h by one 32-bit write through the A8000h window
