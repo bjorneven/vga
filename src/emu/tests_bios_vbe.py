@@ -497,14 +497,15 @@ def _vbe_line_start(m: Machine) -> None:
 def _vbe_dac(m: Machine) -> None:
     """4F08h for t_vbe (VBE12 6.10): the Trio64's DAC is 6 bits wide (T32/64 8), so a set of any
     width and a get give BH = 6 with AX = 004Fh, in a standard, an 8-bit and a direct colour mode
-    (VBE 2.0's AH = 03h there is past VBE 1.2); BL above 01h is 014Fh with BH kept (VBE-2); every
+    (VBE 2.0's AH = 03h there is past VBE 1.2): BH = 7 and 8 (VBE-80 must), BH = 0 to 5 (VBE-80
+    should, a project design choice; issue #514); BL above 01h is 014Fh with BH kept (VBE-2); every
     other register comes back as given and nothing in the video state changes."""
+    sets = [(bh << 8, 0x0600) for bh in (8, 7, 6, 5, 4, 0)]
     for ax, bx in ((0x0003, 0), (0x4F02, 0x0101), (0x4F02, 0x010E)):
         m.int10(ax, bx=bx)
         mode = bx or ax
         before = vga_state(m)
-        for bx, want in ((0x0800, 0x0600), (0x0600, 0x0600), (0x0400, 0x0600), (0x0001, 0x0601), (0xFF01, 0x0601),
-                         (0x0802, None), (0x0880, None), (0x08FF, None)):
+        for bx, want in sets + [(0x0001, 0x0601), (0xFF01, 0x0601), (0x0802, None), (0x0880, None), (0x08FF, None)]:
             r = int10x(m, 0x4F08, bx=bx, cx=0x1234, dx=0x5678, si=0x1111, di=0x2222, bp=0x3333)
             ax = 0x014F if want is None else 0x004F
             want = bx if want is None else want

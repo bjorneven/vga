@@ -56,6 +56,10 @@ Tests
       once per outermost call (not inside a nested mode set), never after a standard or
       refused one; the override line, the INT 10h vector back at the end; '+' on AR
       refused
+  tool.s3tests.dac_width
+      S3TESTS's line '4F08 DAC 6 bit only' (VBE-80, VBE-81; #514) under fixtures on
+      4F08h BL = 00h: the ROM intact PASS (BH = 0, 5, 7 each 06h), BH = 7 accepted as 7
+      FAIL 0001, BH = 0 and 5 refused WARN 01, every BH but 6 refused WARN 01
   tool.s3tests.quick
       S3TESTS /Q /G vesafn: the VRAM test one SKIP line, every other line as without /Q
   tool.s3tests.streams_drift
@@ -584,6 +588,41 @@ def t_s3tests_override(c: Ctx) -> str:
     return '%d mode sets overridden (%d through AH=00h), %d not' % (done, s3, len(ev['na']) - done)
 
 
+def t_s3tests_dac(c: Ctx) -> str:
+    """S3TESTS's line '4F08 DAC 6 bit only' (VBE-80, VBE-81; issue #514) with /S /Q /G vesafn, under
+    fixtures on the INT 10h entry for 4F08h BL = 00h:
+    - the ROM intact: PASS, every BH asked (0, 5, 7) answered with 06h;
+    - BH = 7 accepted as 7 bits: FAIL 0001 (the DAC of the family is 6 bits);
+    - BH = 0 and 5 refused: WARN 01 (VBE-80's should), FF on the line for each;
+    - every BH but 6 refused, as 3 of 30 vendor BIOSes do: WARN 01, not FAIL (8 and 7 may be refused)."""
+    com = c.tool('S3TESTS.COM')
+    res = []
+    cases: tuple[tuple[str, dict[int, int | None] | None, str, str], ...]
+    cases = (('intact', None, 'PASS', '0>06 5>06 7>06'),
+             ('bh7', {7: 0x0700}, 'FAIL 0001', '0>06 5>06 7>07'),
+             ('low', {0: None, 5: None}, 'WARN 01', '0>FF 5>FF 7>06'),
+             ('six', {0: None, 5: None, 7: None, 8: None}, 'WARN 01', '0>FF 5>FF 7>FF'))
+    for name, refuse, want, shown in cases:
+        def fix(m: Machine, regs: dict[str, int], refuse: dict[int, int | None] | None = refuse
+                ) -> dict[str, int] | None:
+            if refuse is None or regs['ax'] != 0x4F08 or regs['bx'] & 0xFF or regs['bx'] >> 8 not in refuse:
+                return None
+            bx = refuse[regs['bx'] >> 8]
+            return {'ax': 0x014F} if bx is None else {'ax': 0x004F, 'bx': bx}
+        m = c.machine()
+        if Machine.chip == 'vplus':
+            m.attach_streams(STREAMS_STB_POWER_ON)
+        vbe_fixture(m, fix)
+        r = m.run_com(com, '/S /Q /G vesafn', max_insn=12_000_000_000)
+        c.save('S3DAC-' + name, r)
+        check(r.exit and r.exit[0] == 'exit', 'S3TESTS did not end: %s' % (r.exit,))
+        lines = [l.strip() for _, l in tagged(r.stdout.decode('latin1'), 'S3TESTS') if l.startswith('4F08 DAC')]
+        check(len(lines) == 1 and lines[0].endswith(' ' + shown + '  ' + want),
+              '%s: expected one line ending %s  %s: %s' % (name, shown, want, lines))
+        res.append('%s %s' % (name, want))
+    return ', '.join(res)
+
+
 def t_s3tests_q(c: Ctx) -> str:
     """S3TESTS /Q (issue #331: not run anywhere): with /G vesafn the VRAM test is one SKIP line,
     'VRAM test ... SKIP: option /Q', instead of its PASS line, and every other result line is as in
@@ -699,6 +738,7 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('tool.s3tests.s3_mode_numbers', t_s3tests_s3numbers, 's3 vbe card cleanroom clean'),
     ('tool.s3tests.ddc_probe', t_s3tests_ddcprobe, 's3 tools card cleanroom clean'),
     ('tool.s3tests.override', t_s3tests_override, 'vbe s3 tools card cleanroom clean'),
+    ('tool.s3tests.dac_width', t_s3tests_dac, 's3 vbe card cleanroom clean'),
     ('tool.s3tests.quick', t_s3tests_q, 's3 vbe tools card cleanroom clean'),
     ('tool.s3tests.streams_drift', t_s3tests_streams_drift, 's3 tools card cleanroom clean'),
     ('tool.s3tests.streams_none', t_s3tests_streams_none, 's3 tools card cleanroom clean'),

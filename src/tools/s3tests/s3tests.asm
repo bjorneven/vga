@@ -2280,8 +2280,14 @@ s3_vesa_lfb:
 
 ; ======================================================================
 ; The VESA functions against the S3 registers, in 101h. Fail bits per line:
-;   4F08 DAC 6 bit only     1 BL=00h BH=08h set 8 bits (status 004Fh, BH = 8) or BL=01h reports
-;                           other than 6 bits: the DAC of the family is 6 bits (data books)
+;   4F08 DAC 6 bit only     1 BL=00h BH=08h set 8 bits (status 004Fh, BH = 8), BL=01h reports
+;                           other than 6 bits, or BL=00h BH=07h is accepted with BH other than 6:
+;                           the DAC of the family is 6 bits (data books; VBE-80, VBE-81)
+;                           warn 1 BL=00h BH=00h or 05h is refused or answers BH other than 6 (VBE-80
+;                           should, a project design choice: VBE12 6.10 names no value below the
+;                           lowest width; 4 of 30 vendor BIOSes refuse every BH, 3 all but BH = 6).
+;                           The line shows AX of the BH = 8 set, BH of the get, then " 0>06 5>06
+;                           7>06": each BH asked and the BH answered, FF when refused
 ;   4F06 1024 pitch         1 after 4F06h BL=00h CX=1024 the pitch of CR13, CR51 bits 5-4 (or CR43
 ;                           bit 2), in the unit of CR31 bit 3 (dwords, else words) is not 1024 bytes;
 ;                           INFO when 4F06h refuses (VALIDATE's line fails it)
@@ -2307,6 +2313,20 @@ s3_vesa_func:
         mov bx,0x0001
         int 0x10
         mov [tmpw3],bx
+        mov si,dacbh                    ; BH = 0, 5 and 7 (VBE-80): BH = 06h back, 0FFh if refused
+.bh:    mov ax,0x4F08
+        mov bh,[si]
+        xor bl,bl
+        push si
+        int 0x10
+        pop si
+        cmp ax,0x004F
+        je .bs
+        mov bh,0xFF
+.bs:    mov [si+3],bh
+        inc si
+        cmp si,dacbh+3
+        jb .bh
         mov ax,0x4F08                   ; back to 6 bits
         mov bx,0x0600
         int 0x10
@@ -2315,13 +2335,33 @@ s3_vesa_func:
         call sp1
         mov al,[tmpw3+1]
         call phex2
+        mov si,dacbh
+.bp:    call sp1                        ; " 0>06": BH asked > BH answered (FF refused)
+        mov al,[si]
+        add al,'0'
+        call putc
+        mov al,'>'
+        call putc
+        mov al,[si+3]
+        call phex2
+        inc si
+        cmp si,dacbh+3
+        jb .bp
         cmp byte [tmpw3+1],6
         jne .f8
         cmp word [tmpw],0x004F
-        jne .r8
+        jne .b7
         cmp byte [tmpw2+1],8
-        jne .r8
+        je .f8
+.b7:    mov al,[dacbh+5]                ; BH = 7: 6, or refused as 8 may be
+        cmp al,6
+        je .b0
+        cmp al,0xFF
+        je .b0
 .f8:    FAILB 1
+.b0:    cmp word [dacbh+3],0x0606       ; BH = 0 and 5: 6 (should)
+        je .r8
+        WARNB 1
 .r8:    call tend
         ; 4F06: the pitch in the CRTC
         TB C_S3,'4F06 1024 pitch in CR13/CR51/CR43'
@@ -5624,6 +5664,7 @@ tmpb    db 0
 tmpw    dw 0
 tmpw2   dw 0
 tmpw3   dw 0
+dacbh   db 0,5,7,0,0,0                  ; s3_vesa_func: BH asked, then BH answered (0FFh refused)
 istext  db 0
 lfbav   db 0
 lfbmode db 0

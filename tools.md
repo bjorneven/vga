@@ -224,6 +224,18 @@ every chip but the Trio64V2:
   0040:0049h changed by it. Expected on the current ROM: PASS. The emulator test
   `tool.s3tests.s3_mode_numbers` checks each bit with faults on the INT 10h entry.
 
+DAC width, the first line of the `vesafn` group, `4F08 DAC 6 bit only` (spec C VBE-80, VBE-81; issue
+#514): in 101h, 4F08h BL = 00h with BH = 8, then BL = 01h, then BL = 00h with BH = 0, 5 and 7, and the
+width put back to 6. The line shows AX of the BH = 8 set, BH of the get, then each BH asked and the
+BH answered (`0>06 5>06 7>06`; FF when refused). FAIL 01: BH = 8 set 8 bits, the get reports other
+than 6, or BH = 7 is accepted with BH other than 6 (the DAC of the family is 6 bits, data books;
+VBE 1.2 6.10 gives the next lower width the BIOS can select). WARN 01: BH = 0 or 5 refused or
+answered with BH other than 6. That answer is VBE-80's should, a project design choice: VBE 1.2
+names no value below the lowest width, and 4 of 30 vendor BIOSes refuse every BH and 3 accept BH = 6
+only (cleanroom export 9e824e4), so a refusal is a WARN, not a FAIL. Refusing BH = 7 or 8 is allowed.
+Expected on the current ROM: PASS. The emulator test `tool.s3tests.dac_width` checks each bit with
+faults on the INT 10h entry; `bios.vbe.functions` checks the ROM's answer for BH = 0 and 4 to 8.
+
 Memory above TotalMemory (issue #331): the first line of the `post` group's second phase, `Memory
 above TotalMemory (POST sizing)`. The VRAM test stops at 4F00h's TotalMemory, so a ROM that sized a
 2 MB card as 1 MB passed every line. In mode 101h S3TESTS sets the next larger size in CR36 bits 7-5
