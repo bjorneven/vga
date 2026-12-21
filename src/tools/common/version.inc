@@ -8,7 +8,7 @@
 ;          clone prints e.g. 1.0.0-33154bb1; without it (a build outside a clone, or nasm by hand)
 ;          VERSION stands alone. The ROM's sign-on names its commit the same way (src/rom/build.py).
 %ifndef VERSION
-%define VERSION '1.3.0'
+%define VERSION '1.3.1'
 %endif
 %ifdef GITSHA
 %strcat VERSION VERSION, '-', GITSHA
