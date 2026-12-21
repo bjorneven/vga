@@ -1,8 +1,9 @@
-; S3_MCLK.COM - show, set or test the memory clock (DOS, 386+)
+; S3MCLK.COM - show, set or test the memory clock (DOS, 386+)
 ;
 ; Ported from the cleanroom export 89e28ec (17 December 2026, issue #413), where it is MCLK.COM,
 ; the clean variant of the dirty side's tool: no CHIPVAR, no chippart, so it builds with our
-; chip.inc. Renamed S3_MCLK (owner, 17 December 2026): it programs the S3 chips' MCLK PLL.
+; chip.inc. Renamed S3_MCLK (owner, 17 December 2026): it programs the S3 chips' MCLK PLL; S3MCLK,
+; without the underscore, since 21 December 2026 (owner).
 ; The chip is identified by its PCI ID (5333:[chipdev], public PCI ID database) with the
 ; match groups below: 5333:8811 is one match, Trio64/Trio64V+; 5333:8901 is the Trio64V2,
 ; DX and GX as its matches; 5333:8814 the Trio64UV+.
@@ -28,7 +29,7 @@
 ;   83.333 MHz. Trio3D and Trio3D/2X have no datasheet maximum in this tree: /S and /T refuse.
 ;
 ; Output without a switch (also the start of /S and /T)
-;   S3_MCLK 1.0.0
+;   S3MCLK 1.0.0
 ;   Chip:         5333:8811 Trio64/Trio64V+     PCI ID match ([chipdev]); no CHIPVAR, no part number
 ;   Memory:       2 MB 1-cycle EDO            VBE 4F00 total memory (CR36 bits 7-5 when 4F00
 ;                                             fails), type from CR36 bits 3-2
@@ -60,7 +61,7 @@
 ;   low (one step passed, or the run started too close to the highest) the line says "none"
 ;   instead of naming an untested clock: run again with a lower /I. Reaching the cap with every
 ;   step clean is handled the same way, from the last step under the cap. A recommendation is
-;   followed by the /S command that sets it ("To use it: S3_MCLK /S 73.737").
+;   followed by the /S command that sets it ("To use it: S3MCLK /S 73.737").
 ;
 ; The Y question
 ;   /T always, and /S above the datasheet maximum, ask once on stderr before the first PLL write:
@@ -74,23 +75,23 @@
 ;   "Confirmed: /Y given" where a pressed Y gives "Confirmed: Y pressed".
 ;
 ; Usage
-;   S3_MCLK              report only, changes nothing
-;   S3_MCLK /S 57.5      set the pair at or below 57.5 MHz (below the lowest pair or above the
+;   S3MCLK              report only, changes nothing
+;   S3MCLK /S 57.5       set the pair at or below 57.5 MHz (below the lowest pair or above the
 ;                        cap the request is clamped to that limit)
-;   S3_MCLK /T           test 0.5 MHz steps from the lowest pair up to the cap
-;   S3_MCLK /T /P        finer steps: the next PLL pair at least 0.1 MHz up, instead of 0.5 MHz
+;   S3MCLK /T            test 0.5 MHz steps from the lowest pair up to the cap
+;   S3MCLK /T /P         finer steps: the next PLL pair at least 0.1 MHz up, instead of 0.5 MHz
 ;                        (the table has pairs 46 kHz apart; finer than 0.1 MHz is not needed)
-;   S3_MCLK /T /I 52.5   start at 52.5 MHz (a pair at or below the request, not below the lowest)
-;   S3_MCLK /S 70 /Y     /Y: yes to every question, no key is read (with /S or /T)
-;   S3_MCLK /S 59.96 /A 1 /A 0|1: also set or clear SRA bit 7 (the 2-MCLK write cycles, spec-a Q5 of
+;   S3MCLK /T /I 52.5    start at 52.5 MHz (a pair at or below the request, not below the lowest)
+;   S3MCLK /S 70 /Y      /Y: yes to every question, no key is read (with /S or /T)
+;   S3MCLK /S 59.96 /A 1 /A 0|1: also set or clear SRA bit 7 (the 2-MCLK write cycles, spec-a Q5 of
 ;                        #200) for the run. With /S the bit is left set for what follows (the
 ;                        VALIDATE VRAM test at that clock); with /T finish puts it back as found
-;   S3_MCLK /T /D 5      /D ms: wait this long after each PLL load before the memory is touched
+;   S3MCLK /T /D 5       /D ms: wait this long after each PLL load before the memory is touched
 ;                        (the PLL settling time, spec-a Q6 of #200), timed with PIT channel 2,
 ;                        instead of the default two BIOS ticks. 0 = no wait at all; at most 3000.
 ;                        A sweep per delay (0, 1, 2, 5, ...) shows how long the memory takes to
 ;                        become reliable
-;   S3_MCLK /H           the help
+;   S3MCLK /H            the help
 ;   /P and /I go only with /T, /Y, /A and /D only with /S or /T, /S not with /T: otherwise "bad
 ;   argument".
 ;   Esc during a test pass stops the sweep and puts the clock found at the start back.
@@ -98,7 +99,7 @@
 ;   when at least one step passed and the sweep was not stopped, 1 otherwise (a later step that
 ;   fails is the result, not a failed run). A key other than Y at the question is exit 1.
 ;   Not part of RUNALL: /S and /T change the memory clock and the memory test is slow on purpose.
-;   RUNTESTS.BAT runs the report alone (no switch), first, into S3_MCLK.LOG: the clock the card ran at.
+;   RUNTESTS.BAT runs the report alone (no switch), first, into S3MCLK.LOG: the clock the card ran at.
 ;
 ; Each /T step, before the test: a line ending in "testing", flushed, so a hang names that clock.
 ; The memory test writes a pattern across the whole aperture and reads it back (address XOR
@@ -1719,7 +1720,7 @@ summary:
         push bx
         call show_pair                  ; lend clobbers BX
         pop bx
-        call lbegin                     ; "To use it: S3_MCLK /S 73.737"
+        call lbegin                     ; "To use it: S3MCLK /S 73.737"
         mov si,s_use1
         call lstr                       ; clobbers AL: the entry after it
         call entry
@@ -2080,7 +2081,7 @@ reclim  dd 0
 llen    dw 0
 passi   times 256 dw 0
 
-s_title db 'S3_MCLK ',VERSION,0
+s_title db 'S3MCLK ',VERSION,0
 s_chip  db 'Chip:         ',0
 s_pci   db '5333:',0
 ; match groups by [chip] (CHIP_*), keyed by the PCI device ID chipfind searched: 8811h one
@@ -2135,7 +2136,7 @@ s_got   db ' got ',0
 s_high  db 'Highest ',0
 s_pub   db 'Recommended max ',0
 s_pub1  db 'none: no tested step 1% or more below the highest (run again with a lower /I)',0
-s_use1  db 'To use it: S3_MCLK /S ',0
+s_use1  db 'To use it: S3MCLK /S ',0
 s_none  db 'No step passed',0
 s_rest  db 'Restored ',0
 s_set   db 'Memory clock set to ',0
@@ -2155,13 +2156,13 @@ s_setbd1 db ': SR10/SR11 read back as SR10=',0
 s_setbd2 db '; the clock found at the start was put back',0
 s_nomode db 'Mode 101h was not set; the clock was not changed',0
 s_nomem db 'No video memory to test',0
-s_nodata db 'No datasheet MCLK maximum for this chip in S3_MCLK',0
+s_nodata db 'No datasheet MCLK maximum for this chip in S3MCLK',0
 s_nodat2 db 'ERROR: /S and /T need the datasheet maximum; the clock was not changed',0
-s_warn1 db 'S3_MCLK /T changes the memory clock of this card. It programs the PLL from',13,10,0
+s_warn1 db 'S3MCLK /T changes the memory clock of this card. It programs the PLL from',13,10,0
 s_warn2 db ' up to ',0
 s_warn3 db ' (the datasheet maximum plus 25 percent).',13,10
         db 'The clock found at the start is put back at the end.',13,10,0
-s_sw1   db 'S3_MCLK /S sets the memory clock to ',0
+s_sw1   db 'S3MCLK /S sets the memory clock to ',0
 s_sw2   db ', above the datasheet maximum',13,10
         db 'of ',0
 s_sw3   db '.',13,10,0
@@ -2194,22 +2195,22 @@ typetab dw s_edo1, s_sgram, s_edo2, s_fpm
 typevp  dw s_edo1, s_res, s_edo2, s_fpm
 type64  dw s_res, s_res, s_edo, s_fpm
 
-s_bad   db 'S3_MCLK ',VERSION,': bad argument. S3_MCLK /H for help.',13,10,'$'
-s_use   db 'S3_MCLK ',VERSION,' - show, set or test the memory clock (MCLK)',13,10
+s_bad   db 'S3MCLK ',VERSION,': bad argument. S3MCLK /H for help.',13,10,'$'
+s_use   db 'S3MCLK ',VERSION,' - show, set or test the memory clock (MCLK)',13,10
         db 13,10
-        db '  S3_MCLK         show the chip, the memory and the memory clock',13,10
-        db '  S3_MCLK /S 57.5 set the memory clock to 57.5 MHz (or the step just below;',13,10
+        db '  S3MCLK         show the chip, the memory and the memory clock',13,10
+        db '  S3MCLK /S 57.5  set the memory clock to 57.5 MHz (or the step just below;',13,10
         db '                  below the lowest pair or above the cap it is clamped)',13,10
-        db '  S3_MCLK /T      test the memory in 0.5 MHz steps from 50.113 MHz up to the',13,10
+        db '  S3MCLK /T       test the memory in 0.5 MHz steps from 50.113 MHz up to the',13,10
         db '                  datasheet maximum + 25%, and recommend a clock',13,10
-        db '  S3_MCLK /T /P   test in steps of 0.1 MHz or more',13,10
-        db '  S3_MCLK /T /I 55 start the test at 55 MHz',13,10
-        db '  S3_MCLK /S 70 /Y /Y answers yes to every question (no key is read)',13,10
-        db '  S3_MCLK /S 59.96 /A 1 also set SRA bit 7 (2-MCLK writes) and leave it set;',13,10
+        db '  S3MCLK /T /P    test in steps of 0.1 MHz or more',13,10
+        db '  S3MCLK /T /I 55 start the test at 55 MHz',13,10
+        db '  S3MCLK /S 70 /Y /Y answers yes to every question (no key is read)',13,10
+        db '  S3MCLK /S 59.96 /A 1 also set SRA bit 7 (2-MCLK writes) and leave it set;',13,10
         db '                  /A 0 clears it; with /T it is restored at the end',13,10
-        db '  S3_MCLK /T /D 5 wait 5 ms after each PLL load before testing (the settling',13,10
+        db '  S3MCLK /T /D 5  wait 5 ms after each PLL load before testing (the settling',13,10
         db '                  time; 0 = none, at most 3000), instead of the two-tick wait',13,10
-        db '  S3_MCLK /H      this help',13,10
+        db '  S3MCLK /H       this help',13,10
         db 13,10
         db '/S asks for Y above the datasheet maximum, /T always. The BIOS sets its own',13,10
         db 'clock again at the next boot. Esc stops a test; the old clock is put back.',13,10,'$'

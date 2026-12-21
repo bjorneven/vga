@@ -44,7 +44,7 @@ are read from the --fonts folder, build/fonts by default.
 --board FILE builds a board's image from its profile, PROFILER's key=value output (tools.md
 "PROFILER"; a bench board's bench/boards/<board>.prf, make bench-roms, or any profile, make
 profile-rom PROFILE=FILE): the chip from `chip` (764P and 764X take the 764 image), the MCLK from
-`build.mclk` (MHz, a key PROFILER never writes: the builder's own choice, such as S3_MCLK /T's
+`build.mclk` (MHz, a key PROFILER never writes: the builder's own choice, such as S3MCLK /T's
 recommended maximum) or else `mclk.khz`, and `build.overclock=1` for a clock above 60 MHz (POST-22,
 T64-MEM-7). --mclk (and --overclock) given as well replace both. A profile taken with the card's own
 BIOS (bios= not ours) needs build.mclk or --mclk: its mclk.khz is that BIOS's choice, observed, never
@@ -109,7 +109,7 @@ IMAGE_SIZE = 32 * 1024
 # that changes src/rom (build.py --bump, make rom-bump; src/rom/CLAUDE.md). The sign-on shows
 # "Version <VERSION>" and "Build reinVGA-<VERSION>-<short SHA of the last src/rom commit>", both
 # padded (ABC_FIELD, VERSION_FIELD); VALIDATE (VROMID) and VGALOG read the second.
-VERSION = "1.0.9"
+VERSION = "1.0.10"
 # the sign-on's version field, padded with trailing spaces to this many characters, so the banner
 # is as long, and POST makes as many INT 10h calls, whatever the version, the SHA and the "+"
 # (project choice: a NUL would end the string early and change the count again)

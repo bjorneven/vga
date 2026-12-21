@@ -26,13 +26,13 @@ in `cleanroom/`) and [fact-base/s3/](fact-base/s3/) (`chip-rules.md` and the S3 
   (`RESULTS\764P_004.ZIP`), for RUNTESTS.BAT;
 - `DDCREAD.COM`: reads a DDC2 monitor's EDID through the serial port register MMFF20 (Trio64V+,
   Trio64V2, Trio64UV+), without a BIOS call;
-- `S3_MCLK.COM`: shows, sets (/S) or tests (/T) the memory clock (SR10/SR11), with the memory size and type;
+- `S3MCLK.COM`: shows, sets (/S) or tests (/T) the memory clock (SR10/SR11), with the memory size and type;
 - `S3ALIAS.COM`: a TSR for Pinball Illusions' S3 driver: INT 10h AH=00h 49h and 4Bh set through VBE
   4F02h 101h and 103h;
 - `PROFILER.COM`: the board profile (card name, DRAM part, chip, CR68, memory, memory clock) as
   `key=value` lines, for a user or tester to attach to an issue;
 - `WRSOAK.COM`: a soak test of CPU writes to video memory (13h, Mode X, 12h), each byte checked;
-- `RUNTESTS.BAT`: runs `PROFILER /N` and the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and
+- `RUNTESTS.BAT`: runs `PROFILER /N` and the S3MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R and
   CGASHOW /R under VGALOG, with VGAREGS snapshots, then DDCREAD, and packs the logs into a new archive in `RESULTS`, named by NEXTNAME;
 - `WRENCH.EXE`: the GDI and DirectDraw test for Windows 98 SE (a Win32 program, C11, cross-compiled;
   runs only with our own ROM);
@@ -520,14 +520,14 @@ the board's DDC wiring. RUNTESTS.BAT runs it once, last, into `DDCREAD.LOG`.
 
 Example: `DDCREAD > DDCREAD.LOG`
 
-### S3_MCLK
+### S3MCLK
 
 Shows, sets or tests the memory clock (MCLK, SR10/SR11). A bench utility, not a BIOS test: it
 measures what the card's memory takes, whatever ROM is on it. Ported from the cleanroom export
 89e28ec (issue #413), where it is MCLK.COM; renamed S3_MCLK, as it programs the S3 chips' MCLK PLL
-(owner, 17 December 2026). With MCLK-RANGE (spec A POST-22, POST-23) any clock in the chip's data
+(owner, 17 December 2026), and S3MCLK, without the underscore (owner, 21 December 2026). With MCLK-RANGE (spec A POST-22, POST-23) any clock in the chip's data
 book range is ours to choose per board, and the boards' own BIOSes run 50.11 to 69.80 MHz (spec A
-open question 4); S3_MCLK tries a board at another clock without a new ROM image, and `/T` shows how
+open question 4); S3MCLK tries a board at another clock without a new ROM image, and `/T` shows how
 far its memory goes.
 
 | Option | Meaning |
@@ -545,10 +545,10 @@ far its memory goes.
 The question goes to stderr and reads the BIOS keyboard (INT 16h), so a redirected stdin cannot
 answer it. Exit code 0 for a report, a clock set and read back, or a `/T` run with a step that
 passed; 1 otherwise. The BIOS loads its own clock again at the next boot. RUNTESTS.BAT runs the
-report alone, first, into `S3_MCLK.LOG`, so each results archive records the memory clock the card ran
+report alone, first, into `S3MCLK.LOG`, so each results archive records the memory clock the card ran
 at; never `/S` or `/T` (they change the clock, and `/T` is slow on purpose).
 
-Example: `S3_MCLK /T > MCLKT.LOG`, then `S3_MCLK /S 59.96` and the card run at that clock.
+Example: `S3MCLK /T > MCLKT.LOG`, then `S3MCLK /S 59.96` and the card run at that clock.
 
 ### S3ALIAS
 
@@ -622,7 +622,7 @@ vendor's strings and sets of choices may not):
 - CR68 is read whatever ROM ran, but a vendor BIOS may write it, so it is used only for a board known
   to leave its straps floating (`build.s3.trio64.hardcode_cr68`, issue #435);
 - `mclk.khz` is the memory clock that BIOS chose: one observation per board, weighed with the DRAM
-  part's data sheet and `S3_MCLK /T`;
+  part's data sheet and `S3MCLK /T`;
 - nothing of a vendor ROM's content is printed: no text, CRC or byte sum;
 - `bios=` on the third line says which ROM ran. The exception for PROFILER in
   [AGENTS.md](AGENTS.md) covers a profile with `bios=vendor` alone; a board's build input (issue #435)
@@ -659,7 +659,7 @@ the format 3 names. Format 1 (PROFILER 1.2.2 and before) also had `chip.name`, t
 | `s3.trio64.cr68` | CR68 as found: the strapping unless the BIOS wrote it; bits 3-0 the DRAM timing (our POST writes none of it; a board build may write bits 3-2, issue #435). With our standard ROM its strapped bits are as read at power-on, so the profile keeps no power-on copy (issue #436) |
 | `mem.kb` | video memory by VBE 4F00h, in KB; `none` when 4F00h fails |
 | `mem.type` | CR36 bits 3-2 by chip: `fpm` (fast page), `edo` (Trio32/64), `edo1` (1-cycle EDO), `edo2` (2-cycle EDO), `sgram`, `reserved` |
-| `mclk.khz` | the memory clock from the PLL as the BIOS loaded it (SR10/SR11), (14318 x (M + 2) / (N + 2)) >> R, as S3_MCLK and VALIDATE compute it |
+| `mclk.khz` | the memory clock from the PLL as the BIOS loaded it (SR10/SR11), (14318 x (M + 2) / (N + 2)) >> R, as S3MCLK and VALIDATE compute it |
 | `rom.ours` | `1` when the video ROM (`AA55` at C000:0000) holds our build line, else `0` |
 | `end` | `1` |
 
@@ -860,7 +860,7 @@ can still name its archive.
 
 ### RUNTESTS.BAT
 
-The test run for a real card. It runs `PROFILER /N` with the label into `PROFILE.TXT` and `S3_MCLK`
+The test run for a real card. It runs `PROFILER /N` with the label into `PROFILE.TXT` and `S3MCLK`
 (the report: the chip, the memory and the memory clock POST left), both before VGALOG is loaded, then VALIDATE, S3TESTS, `VBESHOW /R`, `VGASHOW /R`, `EGASHOW /R`
 and `CGASHOW /R`, each with `/V /S` and under `VGALOG /M /XL`, then DDCREAD (no BIOS call, so not
 under VGALOG), takes a VGAREGS snapshot before each tool and at the end,
@@ -886,7 +886,7 @@ The archive holds `VALIDATE.LOG`, `S3TESTS.LOG`, `VBESHOW.LOG`, `VGASHOW.LOG`, `
 `CGASHOW.LOG`, their `.DBG` files, `VGAREGS.TXT`, `VGALOG.BIN`, `VGALOG1.BIN` (VALIDATE),
 `VGALOG2.BIN` (VBESHOW), `VGALOG3.BIN` (VGASHOW), `VGALOG4.BIN` (EGASHOW), `VGALOG5.BIN` (CGASHOW),
 `VGALOG6.BIN` (S3TESTS, which runs right after VALIDATE; the number is the next free one),
-`DDCREAD.LOG`, `S3_MCLK.LOG`, `PROFILE.TXT` and `CARD.TXT`. `PROFILE.TXT` identifies the run in one
+`DDCREAD.LOG`, `S3MCLK.LOG`, `PROFILE.TXT` and `CARD.TXT`. `PROFILE.TXT` identifies the run in one
 file a program can read: the date, the label, the chip, CR68, the memory, the memory clock and whether
 the ROM was ours (issue #431). The `.DBG` files name the ROM that ran
 (`D:ENV VROMID=` and the `CRC=` of the `D:ENV ... VROM=` record,
@@ -905,7 +905,7 @@ that wrote it, as the build line of the ROM's sign-on (`Build reinVGA-0.9.19-<sh
 
 ## Tests
 
-The emulator suite (`src/emu/tests.py`, `make check`) runs DACDUMP, WRSOAK, DDCREAD, S3_MCLK, S3ALIAS, PROFILER, NEXTNAME, VGAREGS, VGAREGSW,
+The emulator suite (`src/emu/tests.py`, `make check`) runs DACDUMP, WRSOAK, DDCREAD, S3MCLK, S3ALIAS, PROFILER, NEXTNAME, VGAREGS, VGAREGSW,
 VGASHOW, EGASHOW, CGASHOW, VBESHOW, VGALOG, VALIDATE (`validate.*`) and S3TESTS (`s3tests.*`, one
 result per check) against the ROM, with the tools built in `build/` (`--build`).
 DDCREAD and the 4F15h test `bios.vbe.ddc` run on the model's DDC lines (`Machine.attach_ddc` with a

@@ -1,5 +1,5 @@
 ; pll.inc - legal MCLK PLL pairs from the floor pair upward (src/tools/common/, shared by the tools
-; and the emulator tests). S3_MCLK.COM's clock pairs (src/tools/s3_mclk/s3_mclk.asm, issue #413;
+; and the emulator tests). S3MCLK.COM's clock pairs (src/tools/s3mclk/s3mclk.asm, issue #413;
 ; removed with nothing including it in dc7dd4a, back with the MCLK tool of the cleanroom export
 ; 89e28ec).
 ; Built by the integer formula the tools use (VALIDATE pllcalc):

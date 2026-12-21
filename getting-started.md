@@ -130,8 +130,8 @@ you need", above) and the profile:
 | `SRA7=off` | turns off the 2-MCLK CPU writes (SRA bit 7), a performance boost the ROM turns on at every memory clock. Turn it off if you see graphical glitches and the memory clock is above 55 MHz ("The 2-MCLK writes", below). `build.s3.trio64.sra7=off` in the profile does the same |
 
 **The memory clock.** A higher clock gives the display more memory bandwidth (fewer streaks in video
-playback at high resolutions), but your memory has to take it: its data sheet and `S3_MCLK /T` on
-the card ([tools.md](tools.md), "S3_MCLK") tell you how far it goes. 50.11 MHz is the safe default.
+playback at high resolutions), but your memory has to take it: its data sheet and `S3MCLK /T` on
+the card ([tools.md](tools.md), "S3MCLK") tell you how far it goes. 50.11 MHz is the safe default.
 
 **The 2-MCLK writes.** The ROM sets SRA bit 7 at every boot: the CPU writes to video memory in 2
 memory clocks instead of 3, a performance boost (16- and 32-bit writes about a third faster in the
@@ -150,14 +150,14 @@ the bit is not the cause: turn it back on and lower the memory clock instead.
 
 ### Find the highest memory clock
 
-S3_MCLK, in the tools zip, tests the card's whole video memory at one clock after another and tells
+S3MCLK, in the tools zip, tests the card's whole video memory at one clock after another and tells
 you the highest that passed. It runs with any ROM on the card, ours or the card's own, and changes
 nothing permanent: the next boot loads the ROM's clock again.
 
 1. Boot plain DOS (no Windows, no memory manager that maps the video memory) and run:
 
    ```
-   S3_MCLK /T /A 1 > MCLKT.LOG
+   S3MCLK /T /A 1 > MCLKT.LOG
    ```
 
    `/T` steps from 50.11 MHz upward in 0.5 MHz steps (`/P` for steps of about 0.1 MHz) and tests the

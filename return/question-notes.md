@@ -182,7 +182,7 @@ The findings row the ROM did not meet, B0B-8 (with BDA-10, BDA-11 and B00-19: bo
 Besides the findings, the new POST-22 and POST-23 text (decision MCLK-RANGE) asks for an overclock flag
 above the chip's 60 MHz, which the build now has (`--overclock`, #412, PR #428). The export also changes
 the tools: VALIDATE checks B0B-8 with a marker in 0040:0065h/0066h, and a new tool, MCLK.COM, shows,
-sets and tests the memory clock; both are ported, the tool as S3_MCLK.COM (issue #413, PR #426).
+sets and tests the memory clock; both are ported, the tool as S3_MCLK.COM (issue #413, PR #426), S3MCLK.COM since 21 December 2026.
 
 The last open point of Q-2026-11-25-4, MMFF00 after a warm boot that followed a driver session with
 the LPB on, is closed on the clean side, with no dirty-side answer (owner, 17 December 2026; issue

@@ -1,5 +1,5 @@
 ; chip.inc - which Trio64-family chip the card has, and that chip's limits (S3TESTS, VGAREGS,
-; NEXTNAME, DDCREAD, S3_MCLK, PROFILER). Include it once, in the code part of a tool; it needs no
+; NEXTNAME, DDCREAD, S3MCLK, PROFILER). Include it once, in the code part of a tool; it needs no
 ; other include.
 ;
 ; chipfind   finds the card through the PCI BIOS (INT 1Ah AX=B102h, vendor 5333h; the device IDs are

@@ -54,7 +54,7 @@ INCS = $(wildcard $(COMMON)/*.inc $(COMMON)/*.mac)
 VTINCS = src/tools/validate/vtshared.inc src/tools/validate/vgaref.inc
 # the tools this distribution can build: each needs all of its source and includes, and a file held
 # by a leak review is not in the distribution (MANIFEST.txt), so neither is a tool that needs it
-TOOLS = build/VALIDATE.COM build/S3TESTS.COM build/VBESHOW.COM build/VGASHOW.COM build/EGASHOW.COM build/CGASHOW.COM build/DACDUMP.COM build/VGALOG.COM build/VGAREGS.COM build/VGAREGSW.EXE build/NEXTNAME.COM build/DDCREAD.COM build/S3_MCLK.COM build/S3ALIAS.COM build/PROFILER.COM build/WRSOAK.COM build/RUNTESTS.BAT build/ZIP.EXE
+TOOLS = build/VALIDATE.COM build/S3TESTS.COM build/VBESHOW.COM build/VGASHOW.COM build/EGASHOW.COM build/CGASHOW.COM build/DACDUMP.COM build/VGALOG.COM build/VGAREGS.COM build/VGAREGSW.EXE build/NEXTNAME.COM build/DDCREAD.COM build/S3MCLK.COM build/S3ALIAS.COM build/PROFILER.COM build/WRSOAK.COM build/RUNTESTS.BAT build/ZIP.EXE
 # six images: each chip's at three memory clocks (build.py MCLK_SPEEDS), 50.11 MHz (_m50), 54.89 MHz
 # (_m55) and 59.96 MHz (_m60); make check, vbios-test and CI test the _m55 images (owner, 15 December
 # 2026)
@@ -148,9 +148,9 @@ build/NEXTNAME.COM: src/tools/nextname/nextname.asm $(INCS) build/toolsha.txt | 
 build/DDCREAD.COM: src/tools/ddcread/ddcread.asm $(INCS) build/toolsha.txt | build
 	"$(NASMBIN)" -f bin $(TOOLDEFS) -i$(COMMON)/ -o $@ $<
 
-# S3_MCLK, shows, sets (/S) or tests (/T) the memory clock (SR10/SR11), with the memory size and
+# S3MCLK, shows, sets (/S) or tests (/T) the memory clock (SR10/SR11), with the memory size and
 # type (issue #413, ported from the cleanroom export 89e28ec as MCLK); RUNTESTS.BAT runs the report
-build/S3_MCLK.COM: src/tools/s3_mclk/s3_mclk.asm $(INCS) build/toolsha.txt | build
+build/S3MCLK.COM: src/tools/s3mclk/s3mclk.asm $(INCS) build/toolsha.txt | build
 	"$(NASMBIN)" -f bin $(TOOLDEFS) -i$(COMMON)/ -o $@ $<
 
 # S3ALIAS, a TSR for Pinball Illusions' S3 driver: INT 10h AH=00h 49h and 4Bh set through VBE 4F02h
@@ -167,7 +167,7 @@ build/PROFILER.COM: src/tools/profiler/profiler.asm $(INCS) build/toolsha.txt | 
 build/WRSOAK.COM: src/tools/wrsoak/wrsoak.asm $(INCS) build/toolsha.txt | build
 	"$(NASMBIN)" -f bin $(TOOLDEFS) -i$(COMMON)/ -o $@ $<
 
-# RUNTESTS.BAT, the test run (PROFILER /N and the S3_MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R
+# RUNTESTS.BAT, the test run (PROFILER /N and the S3MCLK report, then VALIDATE, S3TESTS, VBESHOW /R, VGASHOW /R, EGASHOW /R
 # and CGASHOW /R under VGALOG, VGAREGS snapshots): copied next to the tools
 build/RUNTESTS.BAT: src/tools/runtests.bat | build
 	cp $< $@

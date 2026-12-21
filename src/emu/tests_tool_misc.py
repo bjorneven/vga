@@ -1,6 +1,6 @@
-"""tests_tool_misc.py - tool.dacdump, tool.wrsoak, tool.nextname, tool.ddcread, tool.s3_mclk, tool.s3alias, tool.profiler, tool.runtests_bat, tool.common: the other tools and what all tools share.
+"""tests_tool_misc.py - tool.dacdump, tool.wrsoak, tool.nextname, tool.ddcread, tool.s3mclk, tool.s3alias, tool.profiler, tool.runtests_bat, tool.common: the other tools and what all tools share.
 
-DACDUMP, WRSOAK, NEXTNAME, DDCREAD, S3_MCLK, S3ALIAS, PROFILER and RUNTESTS.BAT; tool.common: rules every tool keeps
+DACDUMP, WRSOAK, NEXTNAME, DDCREAD, S3MCLK, S3ALIAS, PROFILER and RUNTESTS.BAT; tool.common: rules every tool keeps
 (the summary line and exit code, the S3 locks, no CR6F read).
 
 tests.py runs these tests (its header: every group, the options, how CI splits them).
@@ -27,8 +27,8 @@ Tests
       9 and 10 (I/O port) only on the V2, a SKIP line on the V+ and UV+ (CR6F not read,
       #267); CR38/39/53/5C, SR0D/1C, the 3D4h index and MMFF20 left as found. On the
       Trio32 and Trio64: nothing probed, exit 1
-  tool.s3_mclk.run
-      S3_MCLK.COM (issue #413, from the cleanroom export 89e28ec, where it is MCLK.COM): /H; the
+  tool.s3mclk.run
+      S3MCLK.COM (issue #413, from the cleanroom export 89e28ec, where it is MCLK.COM): /H; the
       report gives the clock POST loaded (SR10/SR11 by the PLL formula) and writes nothing; /S 52 loads the highest pair at or
       below 52 MHz and reads it back (OK, exit 0); /S 70 /Y above the data book maximum, confirmed
       by /Y; /T /I 71 /Y steps up to the cap with every step PASS on the model, across pll.inc's
@@ -52,7 +52,7 @@ Tests
   tool.runtests_bat
       RUNTESTS.BAT read as text: every file it writes zipped (named in ZIPLIST.TXT, one ZIP -@
       call) and nothing else, the header names them, every DOS tool runs (RUNTESTS_NOT_RUN apart), VGALOG /M, /D, /U in turn,
-      S3_MCLK with no switch (the report, which changes nothing) before the first VGALOG /M,
+      S3MCLK with no switch (the report, which changes nothing) before the first VGALOG /M,
       PROFILER /N with the label into PROFILE.TXT before it too (issue #431); the gate first:
       NEXTNAME /R, exit code 2 to a label that runs nothing (#502)
   tool.common.summary
@@ -316,28 +316,28 @@ def pll_khz() -> list[int]:
 
 
 def mclk_run(c: Ctx, com: bytes, args: str) -> tuple[str, tuple[int, int], tuple[int, int]]:
-    """S3_MCLK with args on a fresh machine: (its output, SR10/SR11 before, after). Checks the exit
+    """S3MCLK with args on a fresh machine: (its output, SR10/SR11 before, after). Checks the exit
     code 0 and that SR08, CR38 and CR39 are as found."""
     m = c.machine()
     seq, crtc = m.r['seq'], m.r['crtc']
     locks = (seq.get(8, 0) & 0x0F, crtc.get(0x38, 0), crtc.get(0x39, 0))
     before = (seq.get(0x10, 0), seq.get(0x11, 0))
-    r = m.run_com(com, args, name='S3_MCLK.COM', max_insn=4_000_000_000)
+    r = m.run_com(com, args, name='S3MCLK.COM', max_insn=4_000_000_000)
     c.save('S3MCLK%d' % len(args), r)
     out = bytes(r.stdout).decode('latin1')
-    check(r.exit == ('exit', 0), 'S3_MCLK %s: exit %s, output %r' % (args, r.exit, out[-200:]))
+    check(r.exit == ('exit', 0), 'S3MCLK %s: exit %s, output %r' % (args, r.exit, out[-200:]))
     check((seq.get(8, 0) & 0x0F, crtc.get(0x38, 0), crtc.get(0x39, 0)) == locks,
-          'S3_MCLK %s: the S3 locks not as found' % args)
+          'S3MCLK %s: the S3 locks not as found' % args)
     return out, before, (seq.get(0x10, 0), seq.get(0x11, 0))
 
 
 def t_mclk(c: Ctx) -> str:
-    """S3_MCLK.COM: the report, /S and /T on the model (the tests in this module's header)."""
-    com = c.tool('S3_MCLK.COM')
-    h = c.machine().run_com(com, '/H', name='S3_MCLK.COM')
-    check(h.exit == ('exit', 0) and bytes(h.stdout).startswith(b'S3_MCLK '), '/H: %s' % (h.exit,))
+    """S3MCLK.COM: the report, /S and /T on the model (the tests in this module's header)."""
+    com = c.tool('S3MCLK.COM')
+    h = c.machine().run_com(com, '/H', name='S3MCLK.COM')
+    check(h.exit == ('exit', 0) and bytes(h.stdout).startswith(b'S3MCLK '), '/H: %s' % (h.exit,))
     out, before, after = mclk_run(c, com, '')
-    check(out.startswith('S3_MCLK '), 'first line %r, expected the version line' % out[:40])
+    check(out.startswith('S3MCLK '), 'first line %r, expected the version line' % out[:40])
     khz = mclk_khz(*before)
     check('Memory clock: %d.%03d MHz' % (khz // 1000, khz % 1000) in out,
           'report: %r, expected the POST clock %d kHz' % (out, khz))
@@ -577,7 +577,7 @@ def t_runtests_bat(c: Ctx) -> str:
     writes is named in ZIPLIST.TXT, which one ZIP -@ call packs (Zip 3.0 cannot add to an archive):
     the redirections, the REN targets, the .DBG of each tool run with /V, VGAREGS.TXT, VGALOG.BIN,
     CARD.TXT, and nothing else is; the header names the same files, every DOS tool of the
-    Makefile's TOOLS runs (RUNTESTS_NOT_RUN apart), every VGALOG /M is followed by /D and /U, and S3_MCLK
+    Makefile's TOOLS runs (RUNTESTS_NOT_RUN apart), every VGALOG /M is followed by /D and /U, and S3MCLK
     runs as a report only (no /S or /T: the memory clock stays the one POST loaded for every test after
     it) before the first VGALOG /M, so its 4F00h call is in no VGALOG file; PROFILER runs once, as
     "PROFILER /N %1 ... > PROFILE.TXT" (no questions, the label as the card name), before it too (#431).
@@ -612,10 +612,10 @@ def t_runtests_bat(c: Ctx) -> str:
     vl = [l.split()[1].upper() for l in body if l.lower().startswith('vgalog ')]
     order = ''.join({'/M': 'M', '/D': 'D', '/U': 'U'}.get(a, '?') for a in vl)
     check(re.fullmatch(r'(MDU)+', order) is not None, 'VGALOG /M, /D, /U order in RUNTESTS.BAT: %s' % order)
-    mclk = [i for i, l in enumerate(body) if l.split()[0].upper() == 'S3_MCLK']
+    mclk = [i for i, l in enumerate(body) if l.split()[0].upper() == 'S3MCLK']
     first_log = next(i for i, l in enumerate(body) if l.lower().startswith('vgalog /m'))
-    check(all([w.upper() for w in body[i].split()[1:]] == ['>', 'S3_MCLK.LOG'] and i < first_log for i in mclk),
-          'S3_MCLK in RUNTESTS.BAT not "S3_MCLK > S3_MCLK.LOG" before the first VGALOG /M: %s' % [body[i] for i in mclk])
+    check(all([w.upper() for w in body[i].split()[1:]] == ['>', 'S3MCLK.LOG'] and i < first_log for i in mclk),
+          'S3MCLK in RUNTESTS.BAT not "S3MCLK > S3MCLK.LOG" before the first VGALOG /M: %s' % [body[i] for i in mclk])
     prof = [i for i, l in enumerate(body) if l.split()[0].upper() == 'PROFILER']
     check(len(prof) == 1 and re.fullmatch(r'PROFILER /N( %[1-9])+ > PROFILE\.TXT', body[prof[0]], re.I) is not None
           and prof[0] < first_log,
@@ -729,7 +729,7 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('tool.wrsoak.run', t_wrsoak, 'tools card cleanroom clean'),
     ('tool.nextname.run', t_nextname, 'tools s3 card cleanroom clean'),
     ('tool.ddcread.run', t_ddcread, 'vbe s3 tools card cleanroom clean'),
-    ('tool.s3_mclk.run', t_mclk, 's3 tools card cleanroom clean'),
+    ('tool.s3mclk.run', t_mclk, 's3 tools card cleanroom clean'),
     ('tool.s3alias.run', t_s3alias, 'vbe tools card cleanroom clean'),
     ('tool.profiler.run', t_profiler, 's3 tools card cleanroom clean'),
     ('tool.runtests_bat', t_runtests_bat, 'tools card cleanroom clean'),

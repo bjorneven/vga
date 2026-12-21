@@ -80,11 +80,11 @@ separate power-ons show whether they move.
 
 ### Optional: how fast your card's memory goes (with our ROM)
 
-If you run our ROM on your card (the second way to test, above), `S3_MCLK /T` measures how fast the
+If you run our ROM on your card (the second way to test, above), `S3MCLK /T` measures how fast the
 card's video memory can run. It helps us choose the memory clock for your board:
 
 ```
-S3_MCLK /T > MCLKT.LOG
+S3MCLK /T > MCLKT.LOG
 ```
 
 It asks once whether to go on: press Y. The screen stays blank while it runs, which can take a

@@ -157,11 +157,11 @@ every chip in "Chips", and names the chip it finds. Details and options: [tools.
 | VGAREGS | Appends a snapshot of the sequencer, CRTC, graphics controller and PCI registers to `VGAREGS.TXT` |
 | VGAREGSW | The same snapshot from a Windows 9x console, and a watch of register changes over time |
 | DDCREAD | Reads a DDC2 monitor's EDID through the serial port register MMFF20 of a Trio64V+, V2 or UV+, without a BIOS call |
-| S3_MCLK | Shows, sets or tests the memory clock (SR10/SR11): the report, `/S` to load a clock, `/T` to find how far the card's memory goes |
+| S3MCLK | Shows, sets or tests the memory clock (SR10/SR11): the report, `/S` to load a clock, `/T` to find how far the card's memory goes |
 | S3ALIAS | Resident: INT 10h AH=00h 49h and 4Bh, the mode numbers of Pinball Illusions' S3 driver, set as VESA 101h and 103h through 4F02h, so the game runs on an S3 card whose BIOS does not give those numbers. Installs only on an S3 card other than PCI 5333:8811h (the Trio64 and Trio64V+, where our ROM gives them itself). `/U` unloads it. Not run by RUNTESTS.BAT |
 | PROFILER | Prints the board profile as `key=value` lines for a program to read: the card name and DRAM part as typed, the chip, CR68, the memory size and type, the memory clock and whether our ROM ran, from a card with any BIOS. A profile is the input of a ROM built for that card |
 | WRSOAK | Soak test of CPU writes to video memory for minutes to hours: copies and writes in 13h, Mode X and 12h (write modes 0, 2 and 3), each byte checked against the tool's own copy. Finds writes a card drops or garbles at its memory clock and timing; any VGA. Not run by RUNTESTS.BAT |
 | WRENCH | Windows 98 SE: tests the ROM through the display driver with GDI and DirectDraw: function checks with exact pixel comparisons, timed workloads and scores, in a log per run. Runs only with our own ROM. Not run by RUNTESTS.BAT |
 | NEXTNAME | Names the next results archive by the chip on the card (`764P`, `764X`, `765`, ...) and a run number |
-| RUNTESTS.BAT | The full card run: the S3_MCLK report, then VALIDATE, S3TESTS and every viewer under VGALOG, then DDCREAD, with VGAREGS snapshots, packed into a numbered archive in `RESULTS` |
+| RUNTESTS.BAT | The full card run: the S3MCLK report, then VALIDATE, S3TESTS and every viewer under VGALOG, then DDCREAD, with VGAREGS snapshots, packed into a numbered archive in `RESULTS` |
 

@@ -79,7 +79,7 @@ REST_PARTS = {
 # the MCLK board policy and the reserved CR54 bits of S3TESTS's group 764 (#311), which SKIP on another chip. 765: chip.engine_init (its first engine
 # commands are a Trio64V+ family rule, it SKIPs on a Trio64) and bios.vbe.ddc_faults (86c765_*.vbi's DDC paths) alone; also the code each tool reports
 # (NEXTNAME), the SR8 lock, the S3 locks a viewer leaves (tool.common.locks_kept) and the CR6F reads of the tools (tool.common.no_cr6f_read), the extra PCI devices (VGAREGS), the Trio64V+ CR66 rules of S3TESTS's
-# VESA modes (VALIDATE's VESA modes, chip-free, as a cross-check), S3_MCLK's report of the chip and memory type (tool.s3_mclk.run), PROFILER's board profile (tool.profiler.run), the sign-on and the memory sizing (1-cycle EDO, POST-44, POST-47),
+# VESA modes (VALIDATE's VESA modes, chip-free, as a cross-check), S3MCLK's report of the chip and memory type (tool.s3mclk.run), PROFILER's board profile (tool.profiler.run), the sign-on and the memory sizing (1-cycle EDO, POST-44, POST-47),
 # the display FIFO M of the Trio64V+ (bios.vbe.fifo_m, S3TESTS's group 765, issues #293, #364), and the
 # Streams Processor registers after POST and the mode sets (chip.streams_kept, issues #314, #364), and
 # S3TESTS's lines when one of them changes between reads (tool.s3tests.streams_drift, #325) or nothing
@@ -89,7 +89,7 @@ REST_PARTS = {
 CHIP_GROUPS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {     # group: (chip, only, also)
     '764': ('764p', ('model.sr8_readback', 'tool.s3tests.mclk_board', 'tool.s3tests.cr54_reserved'), ()),
     '765': ('765', ('chip.engine_init', 'chip.engine_two_step', 'bios.vbe.ddc_faults'),
-            ('tool.nextname.run', 'model.sr8_lock', 'tool.common.locks_kept', 'tool.common.no_cr6f_read', 'tool.ddcread.run', 'tool.s3_mclk.run', 'tool.profiler.run', 'bios.vbe.ddc', 'tool.s3tests.ddc_probe', 'tool.vgaregs.pci_devices', 'validate.vesamodes', 's3tests.vesamodes',
+            ('tool.nextname.run', 'model.sr8_lock', 'tool.common.locks_kept', 'tool.common.no_cr6f_read', 'tool.ddcread.run', 'tool.s3mclk.run', 'tool.profiler.run', 'bios.vbe.ddc', 'tool.s3tests.ddc_probe', 'tool.vgaregs.pci_devices', 'validate.vesamodes', 's3tests.vesamodes',
              'rom.post.signon', 'rom.post.memsize', 'bios.vbe.fifo_m', 's3tests.765', 's3tests.765_1mb', 'chip.streams_kept', 'tool.s3tests.streams_drift',
              'tool.s3tests.streams_none', 'tool.s3tests.lpb_on', 'tool.vgaregs.streams', 'tool.vgaregs.streams_as_found', 'negctl.s3tests.765', 'negctl.validate.vesafn', 's3tests.whole', 'rom.post.memsize_bank')),
     # the 86C764X (CR2F 20h, the DSP-3364P) on 86c764_*.vbi: the tests whose result depends on the chip

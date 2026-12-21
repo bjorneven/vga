@@ -19,7 +19,7 @@
 ;   - CR68 is read whatever ROM ran, but a vendor BIOS may write it: its value is used only for a
 ;     board known to leave its straps floating (build.s3.trio64.hardcode_cr68, issues #435, #505);
 ;   - the memory clock (mclk.khz) is the clock that BIOS chose: one observation per board, next to the
-;     DRAM part's data sheet and S3_MCLK /T; the PLL values themselves are not printed;
+;     DRAM part's data sheet and S3MCLK /T; the PLL values themselves are not printed;
 ;   - nothing of a vendor ROM's content is printed: no text, no CRC and no byte sum;
 ;   - bios= says on the third line which ROM ran: the exception for PROFILER in AGENTS.md covers a
 ;     profile with bios=vendor alone, and a board's build input is made only from one with bios=ours
@@ -69,7 +69,7 @@
 ;                             VP-MEM-3, V2-MEM-2)
 ;     mclk.khz=50113          the memory clock from SR10/SR11 (N, R, M):
 ;                             (14318 x (M + 2) / (N + 2)) >> R, the tools' integer formula (PLL-1,
-;                             VALIDATE pllcalc, S3_MCLK)
+;                             VALIDATE pllcalc, S3MCLK)
 ;     rom.ours=1              1 when the video ROM (AA55 at C000:0000) holds our build line
 ;                             (romidtx, romid.inc), else 0
 ;     end=1
