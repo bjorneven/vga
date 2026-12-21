@@ -175,6 +175,8 @@ EXPECTED_SKIP = {
     'bios.vbe.ddc_faults: the image has no VBE/DDC (its profile: HAS_DDC = 0)*': 'the DDC paths of an image '
                                                                                  'whose profile has HAS_DDC',
     'tool.vgaregs.pci_devices: no extra PCI device for the * model': 'the model has a second PCI function only on some chips',
+    'bios.mode.cr66_enh_off: the image does not clear CR66 bit 0 (its profile: HAS_CR66_ENH = 0*':
+        'CR66 bit 0 in a VGA mode set is the Trio64V+ image\'s (MODE-163)',
     # the tools' own SKIP lines for another chip (src/tools/CLAUDE.md: a SKIP, not a silent gap)
     's3tests.*.group_764_the_trio64_display_fifo_m: not a Trio64 (chip)': 'S3TESTS group 764 on another chip',
     's3tests.*.group_765_the_trio64v_display_fifo_m_streams_processor: not a Trio64V+ (chip)':

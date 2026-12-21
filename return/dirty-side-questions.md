@@ -1373,3 +1373,59 @@ set, keep and restore for the window, how it reconciles T64-REG-2 with VBE-85 an
 other VBE functions do while the window is in use, any chip, memory size or program where the
 window must not be used, and the name of the program the milestone's 32-bit write measurement uses.
 
+
+## Q-2026-12-21-1
+
+**Milestone:** later
+
+**Rules:** MODE-150, MODE-163, VP-REG-1, MODE-132
+
+**Question:** MODE-150 (must) lists CR66 among the registers a mode set never writes, VGA or
+packed. MODE-163 (should, added 20 December 2026) asks a VGA mode set on the Trio64V+ to leave CR66
+bit 0 = 0 by read-modify-write. Does MODE-163 take CR66 bit 0 out of MODE-150 on the Trio64V+, with
+CR66 bits 7-1 still never written by a mode set and CR66 never written on the Trio64?
+
+**Observed:** From ROM 1.0.13 the clean ROM's AH=00h and 4F02h mode sets of the VGA, planar and
+text modes on a Trio64V+ clear CR66 bit 0 right after writing 4AE8h = 0000h and keep CR66 bits 7-1
+as found; its packed and direct colour mode sets and every mode set on a Trio64 write no CR66.
+
+**Tried:** spec B MODE-150, MODE-163, MODE-132; chip rules VP-REG-1; V+ CR66, 4AE8h; T32/64 CR66
+(bits 5-0 reserved).
+
+**Wanted:** MODE-150 amended to name the exception (or MODE-163 to say which rule yields), so both
+rows can be met as written.
+
+## Q-2026-12-21-2
+
+**Milestone:** later
+
+**Rules:** VP-REG-1, VP-REG-2, MODE-163, MQ-20, V2-REG-6, REG-2, AV-ID-1, POST-36x
+
+**Question:** Do VP-REG-1 and VP-REG-2, and so MODE-163 and the open question MQ-20, hold on the
+other Trio64V+-class chips: the Trio64V2/DX and GX (86C775, 86C785), the Trio64UV+ (86C767) and the
+Aurora64V+ (86CM65)?
+1. CR66 bit 0 and 4AE8h bit 0: on each of these chips, after a packed mode set that wrote 4AE8h =
+   0001h, does CR66 bit 0 read 1 or 0? With CR66 bit 0 = 1 left by a display driver, does a VGA
+   mode set that writes 4AE8h = 0000h alone show the VGA mode right (as one bit), or must CR66 bit 0
+   be cleared too, as on the Trio64V+ board of VP-REG-1? V2-REG-6 keeps the V2 book's one bit.
+2. CR66 bits 7 and 3 (PCI disconnects): what does a program read in CR66 after POST, after a VGA
+   mode set and after 4F02h 101h, 111h and 114h on boards of these chips with their own BIOSes, and
+   does any of them set bits 7 and 3 in the packed modes as VP-REG-2 (a) saw on the Trio64V+ board
+   reading CR2F = 54h? Does the Trio64V+ board reading CR2F = 41h (STB Powergraph 64) do the same?
+3. If a BIOS sets them: is there a rule for which chips or revisions (CR2F) a BIOS should set bits 7
+   and then 3 in a packed mode set, and clear 3 before 7 in a VGA mode set?
+
+**Observed:** The project has Trio64V2/DX boards (Gainward GW503A, CR2F 06h; ST775C, CR2F 04h) and
+no Trio64UV+ or Aurora64V+ board. The clean ROM leaves CR66 bits 7 and 3 = 0 in every mode
+(POST-36x).
+
+**Tried:** the data books' CR66 descriptions: V+ CR66 and 6.1 (bit 0 "a duplicate of 4AE8_0", bit
+3 PCI DIS with bit 7 PCI DE, bits 5-4 reserved); V2 4.1 (one CR66 row only, bit 0 changed during
+screen off or vertical retrace; no change to bits 7 and 3); the UV+ book (no CR66 description of
+its own; its update item 1 is REG-2 against the V+ book); the Aurora64V+ book 6.2 and CR66 (the V+
+bits 0, 1, 3 and 7, bit 0 also "a duplicate of 4AE8_0", "This bit is paired", bits 6-4 reserved:
+no TOFF PADT); T32/64 CR66 (bit 7 PCI DE and bit 6 TOFF PADT only, bits 5-0 reserved).
+
+**Wanted:** chip rules saying, per chip (and per revision where it differs), whether CR66 bit 0
+acts as one bit with 4AE8h bit 0, and what CR66 bits 7 and 3 a BIOS leaves after POST and after
+VGA and packed mode sets, or that this cannot be answered for a chip without a board.

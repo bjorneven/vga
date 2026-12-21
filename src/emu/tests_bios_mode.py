@@ -66,7 +66,13 @@ Tests
   bios.mode.never_written
       no mode set (AH=00h 00h-13h and 4F02h every VESA mode, with and without the keep
       bit) writes a register of MODE-150: SR10/SR11, CR36, CR37, CR68, CR59/CR5A, CR41,
-      CR52, CR6B, CR6C, CR66, SRA, SRD (issue #365)
+      CR52, CR6B, CR6C, CR66, SRA, SRD (issue #365); on an image with HAS_CR66_ENH (86c765_*.vbi)
+      but CR66 bit 0 alone cleared in a VGA mode set (MODE-163, bios.mode.cr66_enh_off)
+  bios.mode.cr66_enh_off
+      on an image with HAS_CR66_ENH (86c765_*.vbi) a VGA mode set (AH=00h 03h, 12h, 13h, 4F02h
+      102h) leaves CR66 bit 0 = 0 and the other bits as found, and a packed or direct colour
+      mode set (4F02h 101h, 111h, 114h) writes no CR66 (MODE-163, VP-REG-1; issue #500); on the
+      86c764 images no mode set writes CR66 (bios.mode.never_written)
   bios.mode.cr31_memory_path
       every standard mode set leaves CR31 bit 2 = 1 (the 16-bit VGA memory path) and bit 3
       = 0, also right after 101h; 102h and 104h CR31 = 05h; the packed and direct colour
@@ -83,8 +89,8 @@ from typing import Any, Callable
 from unicorn.x86_const import UC_X86_REG_AX
 from vgaemu import Machine, REGNAMES
 import testkit  # IMAGE_MCLK, set when the image is loaded
-from testkit import (Ctx, FIFO_M, MODES, REPO, Recorder, RomCtx, RomTest, Skip, TOOLS, TestFn, bda, cga,
-                     check, read_vgaref, word)
+from testkit import (Ctx, FIFO_M, MODES, REPO, Recorder, RomCtx, RomTest, Skip, TOOLS, TTY_MODES, TestFn, bda,
+                     cga, check, read_vgaref, rom_has, word)
 
 
 # mode: columns, buffer, CRTC port, 0040:0065h, equipment bits 5-4, MISC at 400 and 350 lines
@@ -779,11 +785,15 @@ def t_int10_never_written(c: RomCtx) -> str:
     vesa = sorted(set(FIFO_M) | {0x109, 0x10A, 0x10B, 0x10C})
     calls = [('AH=00h %02Xh' % (n | b), n | b, 0) for n in std for b in (0, 0x80)]
     calls += [('4F02h %04Xh' % (n | b), 0x4F02, n | b) for n in vesa for b in (0, 0x8000)]
+    cr66_enh = rom_has('HAS_CR66_ENH')              # MODE-163 takes CR66 bit 0 out of MODE-150 (VGA modes)
     bad: dict[str, set[str]] = {}
     for name, ax, bx in calls:
         m.wlog = []
         m.int10(ax, bx=bx)
+        vga = ax != 0x4F02 or bx & 0x1FF not in TTY_MODES
         for w in m.wlog:
+            if cr66_enh and vga and (w[0], w[1]) == ('CR', 0x66) and w[2] == w[3] & 0xFE:
+                continue
             if (w[0], w[1]) in MODE150:
                 bad.setdefault('%s%02X' % (w[0], w[1]), set()).add(name)
         m.wlog = None
@@ -791,6 +801,39 @@ def t_int10_never_written(c: RomCtx) -> str:
     check(not bad, 'MODE-150 registers written: %s' % '; '.join(
         '%s by %s' % (r, ', '.join(sorted(n)[:3])) for r, n in sorted(bad.items())))
     return '%d mode sets, none of the %d registers written' % (len(calls), len(MODE150))
+
+
+def t_int10_cr66(c: RomCtx) -> str:
+    """On the Trio64V+ (an image with HAS_CR66_ENH) a VGA mode set leaves CR66 bit 0 (EN ENH) = 0
+    as well as 4AE8h bit 0, by read-modify-write, the other CR66 bits as found: on the Hercules
+    Terminator 64 a CR66 bit 0 = 1 left by a display driver kept acting in a VGA mode whose mode set
+    wrote 4AE8h = 0000h (MODE-163, VP-REG-1; issue #500). A packed or direct colour mode set writes
+    no CR66 (MODE-132 asks nothing of it; MQ-20, issue #501). The model keeps CR66 as plain storage.
+    CR66 bit 1 (the engine's software reset on the V+) is never put in."""
+    if not rom_has('HAS_CR66_ENH'):
+        raise Skip('the image does not clear CR66 bit 0 (its profile: HAS_CR66_ENH = 0; T32/64 CR66 bits '
+                   '5-0 reserved); bios.mode.never_written sees no CR66 write')
+    m, _ = c.hooked()
+    calls = [('AH=00h %02Xh' % n, n, 0) for n in (0x03, 0x12, 0x13)] + [('4F02h 102h', 0x4F02, 0x102)]
+    for put in (0x01, 0x89, 0xC9):
+        for name, ax, bx in calls:
+            m.r['crtc'][0x66] = put                 # a display driver's CR66
+            m.int10(ax, bx=bx)
+            cr66 = m.r['crtc'].get(0x66, 0)
+            check(cr66 == put & 0xFE, '%s with CR66 = %02Xh before: CR66 = %02Xh, expected %02Xh (MODE-163)'
+                  % (name, put, cr66, put & 0xFE))
+    for n in (0x101, 0x111, 0x114):
+        m.r['crtc'][0x66] = 0x89
+        m.wlog = []
+        m.int10(0x4F02, bx=n)
+        writes = [w for w in m.wlog if w[:2] == ('CR', 0x66)]
+        m.wlog = None
+        cr66 = m.r['crtc'].get(0x66, 0)
+        check(not writes and cr66 == 0x89, '4F02h %03Xh with CR66 = 89h before: CR66 = %02Xh, %d CR66 writes, '
+              'expected none' % (n, cr66, len(writes)))
+    m.r['crtc'][0x66] = 0
+    m.int10(0x0003)
+    return '%d VGA mode sets clear CR66 bit 0 alone; 101h, 111h, 114h write no CR66' % (3 * len(calls))
 
 
 def t_int10_cr31(c: RomCtx) -> None:
@@ -905,6 +948,7 @@ TESTS: list[tuple[str, TestFn, str]] = [
     ('bios.mode.cr53_mmio_off', RomTest(t_int10_cr53), 'rom emu cleanroom clean'),
     ('bios.mode.sra_2mclk_writes', RomTest(t_int10_sra), 'rom emu cleanroom clean'),
     ('bios.mode.never_written', RomTest(t_int10_never_written), 'rom s3 emu cleanroom clean'),
+    ('bios.mode.cr66_enh_off', RomTest(t_int10_cr66), 'rom s3 emu cleanroom clean'),
     ('bios.mode.cr31_memory_path', RomTest(t_int10_cr31), 'rom emu cleanroom clean'),
     ('bios.mode.driver_putback', t_driver_putback, 's3 emu cleanroom clean'),
 ]

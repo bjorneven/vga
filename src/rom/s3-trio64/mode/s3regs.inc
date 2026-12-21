@@ -6,7 +6,9 @@
 ;
 ; Routines: chip_mode_prepare (load_engine, load_dclk), chip_mode_ext (hooks of vga/hooks.inc);
 ; the tables mode_vga_cr, mode_vga_sr, mode_enh_cr, mode_enh_sr. No mode set writes the Trio64V+ streams FIFO register MM81EC: POST does
-; (post_streams in s3-trio64/post/s3state.inc; issue #372).
+; (post_streams in s3-trio64/post/s3state.inc; issue #372). CR66 is written by a VGA mode set on the
+; Trio64V+ alone, bit 0 (load_engine; MODE-163, VP-REG-1, issue #500): MODE-150 lists CR66 among the
+; registers no mode set writes, and MODE-163, the later and narrower rule, takes bit 0 out of it.
 
 ; chip_mode_prepare: the mode set's first chip steps, before MISC and the standard registers:
 ; the engine's mode (load_engine) and a VESA mode's pixel clock (load_dclk). In: DS = 0040h, the
@@ -28,7 +30,13 @@ chip_mode_prepare:
 ;   the other modes: 4AE8h = 0000h, then CR40 bit 0 = 0 again once the engine is idle (MODE-146,
 ;              MODE-149; MQ-7: a text mode set closes it), as POST leaves it (engine_close). The
 ;              planar VESA modes run on the VGA's 4-bit path: the graphics engine does not draw
-;              in them (T32/64 12.2)
+;              in them (T32/64 12.2). On the Trio64V+ (HAS_CR66_ENH) CR66 bit 0 = 0 too, the
+;              other CR66 bits kept: the V+ book calls it a duplicate of 4AE8h bit 0 (V+ CR66),
+;              but on the Hercules Terminator 64 a CR66 bit 0 = 1 that a display driver left
+;              kept acting after a 4AE8h = 0000h, and the VGA mode had wrong colours (MODE-163,
+;              VP-REG-1; issue #500). Here, in the engine step before MISC, so a driver's
+;              put-back at this step (issue #220) comes before the mode's registers. The packed
+;              modes leave CR66 as found (MODE-132 asks nothing of it there; MQ-20, issue #501)
 ; In: DS = 0040h, the S3 registers unlocked. Clobbers: AX, BL, CX, DX, DI.
 load_engine:
         call current_mode_row
@@ -43,6 +51,9 @@ load_engine:
         out dx, ax
         ret
 .vga:   out dx, ax              ; 0000h: VGA (MODE-146)
+%if HAS_CR66_ENH
+        MOD_CR 0x66, 0x01, 0x00 ; CR66 bit 0 = 0 as well (MODE-163, VP-REG-1)
+%endif
         jmp engine_close        ; MODE-149 (s3-trio64/hw/engine.inc)
 
 ; load_dclk: a VESA mode's pixel clock in SR12 and SR13 before MISC (MODE-121: SR12 and SR13 are

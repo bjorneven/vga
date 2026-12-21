@@ -266,6 +266,18 @@ Hercules Terminator 64 that stopped the PLL (no sync until the next POST) whenev
 ran slowly, single-stepped by `VGALOG /T` in DOS or under Windows 98 (issue #320). POST also puts
 a valid clock there (the POST table below). Checked by the emulator test `dclk_load`.
 
+Every mode set starts with the graphics engine's mode register 4AE8h: 0001h in the packed and
+direct colour modes, 0000h in the others (MODE-132, MODE-146). On the Trio64V+ (the 86c765 images,
+`HAS_CR66_ENH`) a VGA mode set clears CR66 bit 0 (EN ENH) right after it, by read-modify-write, the
+other CR66 bits kept (MODE-163, VP-REG-1). The V+ data book calls that bit a duplicate of 4AE8h
+bit 0, but on the Hercules Terminator 64 the two did not act as one bit: a CR66 bit 0 = 1 written on
+the Windows 98 desktop kept acting after a mode set that wrote 4AE8h = 0000h, and the VGA mode
+Windows set for its shut-down screen had wrong colours (issue #500). The packed modes leave CR66 as
+found (open question MQ-20, issue #501). MODE-150 lists CR66 among the registers no mode set
+writes; MODE-163 is the later, narrower rule (question Q-2026-12-21-1). The Trio64 images write no
+CR66 in a mode set: there bits 5-0 are reserved (T32/64 CR66). Checked by the emulator test
+`bios.mode.cr66_enh_off`.
+
 The 132-column text modes 109h-10Ch run at a pixel clock of 39.375 MHz, below the 40 MHz above
 which the data book wants CR31 bit 6 and CR3A bit 5 (high speed text font fetch and writing), so
 both stay 0 (spec C open question 18, Q-2026-11-24-5; issue #232; at a pixel clock above 40 MHz
