@@ -126,7 +126,7 @@ Bench boards: `make bench-roms` builds `build/bench/rom/<board>.vbi` from each t
 `bench/boards/<board>.prf` (8.3 names; PROFILER's `key=value` format, [tools.md](tools.md)
 "PROFILER"). Every profile has the board's `s3.trio64.cr68` as read (profile format 3); only the ECS VI-941B's
 has `build.s3.trio64.hardcode_cr68=0000`, the slowest CR68 timing (its straps float; the dirty side gave
-no value for it, and 0000 meets its TC514256AJ-70's tRP, tRAS and tRC at 59.96 MHz). Each profile's
+no value for it, and 0000 meets its TC514256AJ-70's tRP, tRAS and tRC at its 51.90 MHz and at 59.96 MHz). Each profile's
 `build.mclk` is the clock its board runs: the owner's choice of 17 December 2026, each board's own
 BIOS clock from issue #422 (decision MCLK-RANGE: any clock of the data book range is ours to choose
 per board). The 775 profiles hold their clocks for when a Trio64V2/DX image exists; `make
@@ -135,7 +135,7 @@ bench-roms` skips them until then.
 | Board | Chip, memory | MCLK | Why |
 | --- | --- | --- | --- |
 | ECS VI-940 | 86C764-P, 1 MB fast page | 55.48 MHz, `build.s3.trio64.mclk_skip=allow` | its own BIOS's clock. It lies in the 55-57 MHz range every other build refuses (POST-23, decision MCLK-SKIP); allowing it for this bench profile is a project decision (owner, 17 December 2026), for our bench tests only, never in a release image. POST still leaves SR15 bit 7 = 0 there, which the data book asks to be set with SRA bit 7 when linear addressing is used (T64-MEM-4). The 1 MB VI-940 streaked in video playback at 54.89 MHz before (#254, #284, #305) |
-| ECS VI-941B | 86C764-P, 2 MB fast page | 59.96 MHz, CR68 bits 3-2 = 00b | streaked in 117h at 50.11 MHz and played clean at 54.89; its own BIOS runs 59.96 MHz |
+| ECS VI-941B | 86C764-P, 2 MB fast page | 51.90 MHz, `build.s3.trio64.hardcode_cr68=0000` | owner, 20 December 2026: its own BIOS's 59.96 MHz is an overclock its 70 ns TC514256AJ-70 parts are not fit for. Its streaks in video playback at 59.96 MHz came from that overclock (owner, 21 December 2026) |
 | ExpertColor DSP-3364P | 86C764X, 2 MB fast page | 69.80 MHz, `build.overclock=1` | its own BIOS's clock, the board overclock of T64-MEM-7; `S3MCLK /T /A 0` passed every step up to 74.84 MHz |
 | STB Powergraph 64 | 86C765, 1 MB 1-cycle EDO | 50.11 MHz | a 1 MB board; streaked at 54.89 MHz (#378) |
 | Hercules Terminator 64 | 86C765, 2 MB 1-cycle EDO | 50.11 MHz | its own BIOS's clock |
@@ -152,9 +152,10 @@ data book's 60 MHz (MEM-1). POST sets SRA bit 7 (2-MCLK CPU writes) at every clo
 of spec A now make the rule: bit 7 = 1 at every MCLK): up to ROM 1.0.4 it left the bit 0 there, and the ECS VI-941B
 at 59.96 MHz showed cyan and magenta pixel errors under Windows 98 SE that setting the bit after POST
 cured (issue #463); on the DSP-3364P at 69.8 MHz the bit brings 13h and Mode X writes above its own
-BIOS (issue #467, [performance.md](performance.md)). A 1 MB card takes _m50; a 2 MB
-card that streaks in video playback at 1024x768 with 64K colours takes _m55 (the VI-941B played
-clean only at 54.89 MHz, not at 50.11 or 51.90); _m60 is for memory and boards that take it. Each
+BIOS (issue #467, [performance.md](performance.md)). A 1 MB card takes _m50, a 2 MB
+card _m55; _m60 is for memory and boards that take it. Video playback streaks are resolved on
+every test card (owner, 21 December 2026); the VI-941B's at 59.96 MHz came from that clock
+overclocking its 70 ns memory. Each
 DRAM's data sheet sets the limit: two MCLKs a page mode cycle (T32/64 7.4) against its tPC. make
 check and CI test the _m55 images. `build.py --mclk` builds any clock of 50 to 60 MHz but
 not 55 to 57. Above the data book's 60 MHz is an overclock: `--mclk` up to 70 MHz (the ExpertColor
@@ -329,8 +330,9 @@ question MQ-10 asked whether a 2 MB card's 64-bit bus counts in 8-byte units. Ch
 on 21 December 2026 with ROM 1.0.13 ([issue #511](https://github.com/reinvga/vga/issues/511)):
 `VBESHOW 101 /O CR0C=4B` (start 4B00h) moved the picture up 120 lines, a quarter of the screen,
 with the bottom quarter black. 8-byte units would have moved it 240 lines. Seen on the VI-940
-(Trio64, 1 MB, `764p_041`), the DSP-3364P (Trio64, 2 MB, `764x_014`) and the STB (Trio64V+, 1 MB,
-`765_042`).
+(Trio64, 1 MB, `764p_041`), the VI-941B (Trio64, 2 MB, `764p_043`), the DSP-3364P (Trio64, 2 MB,
+`764x_014`) and the STB (Trio64V+, 1 MB, `765_042`). A 2 MB Trio64V+ (the Hercules) is not yet
+checked.
 
 Every mode is checked in the emulator (`bios.vbe.modes` in [src/emu/tests_bios_vbe.py](src/emu/tests_bios_vbe.py), with
 1, 2 and 4 MB, and VALIDATE's line per mode), and on the test cards by VALIDATE, S3TESTS and
