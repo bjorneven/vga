@@ -173,9 +173,9 @@ signon_mclk:
 ; 1-0 00b 6.5, 01b 5, 10b 3.5, 11b 0 ns. POST leaves CR58 bit 7 = 0 (POST-13, POST-18), so this is
 ; the timing the memory runs at. POST-18 as changed by decision CR68-BOARD (20 December 2026, the
 ; answer to Q-2026-12-17-2) lets POST write bits 3-0 as a per-board build input on a board whose
-; strapping gives a timing its memory does not meet: a build with --cr68-timing N, or with
-; --hardcode-cr68 (bits 3-2 = 00b), does it (BOARD_CR68_MASK, post_linear; the ECS VI-941B's bench
-; image), so the line shows the board's timing whichever set it; the chip images never write CR68
+; strapping pins float or give a timing its memory does not meet: a build with --hardcode-cr68 BITS
+; does it (BOARD_CR68, post_linear; the ECS VI-941B's bench image, 0000), so the line shows the
+; board's timing whichever set it; the chip images never write CR68
 ; (the strapping stands); on the Trio64V+ also because POST leaves MM81EC bits 15-16 = 0 (VP-MEM-6). A project choice (owner, 14 December 2026): a board whose
 ; strapping pins float shows it on every boot (the ECS VI-941B).
 signon_timing:

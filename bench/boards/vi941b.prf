@@ -12,5 +12,5 @@ mclk.khz=50113
 rom.ours=1
 source=764p_029.zip
 build.mclk=51.90
-build.s3.trio64.hardcode_cr68=1
+build.s3.trio64.hardcode_cr68=0000
 end=1

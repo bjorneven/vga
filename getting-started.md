@@ -114,7 +114,7 @@ you need", above) and the profile:
 2. Copy the file to the build machine and run:
 
    ```
-   make profile-rom PROFILE=MYCARD.TXT [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1 | CR68_TIMING=<N>] [SRA7=off]
+   make profile-rom PROFILE=MYCARD.TXT [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=<bits>] [SRA7=off]
    ```
 
    The ROM is `build/profile/rom/mycard.vbi`. Burn it as any other image
@@ -126,8 +126,7 @@ you need", above) and the profile:
 | `MCLK=` | the memory clock in MHz, 50 to 60 but not 55 to 57; the nearest clock the chip can make is taken (`MCLK=54.9` gives 54.89 MHz, `MCLK=60` 59.96 MHz). Without it, the profile's `build.mclk=`, else the clock in the profile |
 | `OVERCLOCK=1` | allow a clock above 60 MHz, up to 70: beyond the data book, at your own risk (the same as `build.overclock=1` in the file) |
 | `NASM=` | the NASM 3.02 binary, if it is not `nasm/nasm-3.02/nasm` in the checkout ([bios.md](bios.md), "Requirements") |
-| `HARDCODE_CR68=1` | the workaround for floating DRAM timing straps ("Workaround for a rare hardware issue", below): POST sets the longest RAS precharge and RAS low time (CR68 bits 3-2 = 00b). Off by default; `build.s3.trio64.hardcode_cr68=1` in the profile does the same |
-| `CR68_TIMING=<N>` | the DRAM timing for a card whose straps give a timing its memory does not meet at the memory clock: POST writes CR68 bits 3-0 = N, a hex digit 0 to F (RAS precharge, RAS low time, CAS/OE stretch; the Trio64 data book's CR68 and table 5-2), chosen from the memory's data sheet at that clock. Off by default; `build.s3.trio64.cr68_timing=<N>` in the profile does the same; not together with `HARDCODE_CR68=1` ([bios.md](bios.md), "How to build") |
+| `HARDCODE_CR68=<bits>` | the fix for floating DRAM timing straps ("Workaround for a rare hardware issue", below): POST writes CR68 bits 3-0, the DRAM timing, as the four binary digits given; `0000` is the slowest timing. Off by default; `build.s3.trio64.hardcode_cr68=<bits>` in the profile does the same |
 | `SRA7=off` | turns off the 2-MCLK CPU writes (SRA bit 7), a performance boost the ROM turns on at every memory clock. Turn it off if you see graphical glitches and the memory clock is above 55 MHz ("The 2-MCLK writes", below). `build.s3.trio64.sra7=off` in the profile does the same |
 
 **The memory clock.** A higher clock gives the display more memory bandwidth (fewer streaks in video
@@ -208,8 +207,8 @@ nothing permanent: the next boot loads the ROM's clock again.
 ### Workaround for a rare hardware issue
 
 A few cards have a hardware fault: strapping pins on the board that should be tied high or low are
-left floating. The chip reads them at power-on into CR68, and bits 3-2 of it set the DRAM timing (the
-RAS precharge and RAS low time). On such a card the timing changes from one power-on to the next,
+left floating. The chip reads them at power-on into CR68, and bits 3-0 of it set the DRAM timing (the
+RAS precharge, the RAS low time and the CAS/OE stretch). On such a card the timing changes from one power-on to the next,
 and in some boots it is shorter than the memory needs. Of our test cards the ECS VI-941B does this:
 its CR68 timing reads Dh, 4h, 2h or 0h from boot to boot. Our ROM normally leaves CR68 as the board
 straps it, so it cannot fix this by itself; a ROM built for the card can.
@@ -219,23 +218,26 @@ straps it, so it cannot fix this by itself; a ROM built for the card can.
 reset) and watch that part of the sign-on, or run PROFILER after each power-on into a new file
 (CONTRIBUTING.md, "Optional: profile it after several power-ons") and compare the `s3.trio64.cr68` lines (`cr68` in a profile
 from a PROFILER built before 18 December 2026). If
-`RAS` changes, or bits 3-2 of that value differ between the files, the pins float. Random memory errors
+`RAS` or `CAS` changes, or bits 3-0 of that value differ between the files, the pins float. Random memory errors
 or picture faults that come and go between boots are what it looks like in use.
 
 **The workaround.** Add one line to the card's profile, before `end=1`:
 
 ```
-build.s3.trio64.hardcode_cr68=1
+build.s3.trio64.hardcode_cr68=0000
 ```
 
-and build the ROM again (`make profile-rom PROFILE=MYCARD.TXT`; `HARDCODE_CR68=1` on the command
-line does the same for one build). That ROM writes CR68 bits 3-2 = 00b at every boot, before the
-memory is used: the longest RAS precharge and RAS low time the data book gives. The sign-on then
-shows `RAS 3.5+4.5` on every boot.
+and build the ROM again (`make profile-rom PROFILE=MYCARD.TXT`; `HARDCODE_CR68=0000` on the command
+line does the same for one build). The value is CR68 bits 3-0, written out as four binary digits:
+bit 3 the RAS precharge (0 = 3.5, 1 = 2.5 memory clocks), bit 2 the RAS low time (0 = 4.5, 1 = 3.5),
+bits 1-0 the CAS/OE stretch (00 = 6.5, 01 = 5, 10 = 3.5, 11 = 0 ns). That ROM writes them at every
+boot, before the memory is used. `0000` is the slowest timing the data book gives, and the one to use
+unless the memory's data sheet shows a faster one is met at your memory clock. The sign-on then shows
+`RAS 3.5+4.5 CAS +6.5ns` on every boot.
 
-It is safe on any card: the memory can only get more time than the straps give, never less. It costs
-a little memory bandwidth. Only bits 3-2 are written; the other strapped bits, and CR37, stay as the
-board sets them. Leave it out on a card whose timing holds from boot to boot: there the straps are
+`0000` is safe on any card: the memory can only get more time than the straps give, never less. It
+costs a little memory bandwidth. Only bits 3-0 are written; the other strapped bits, and CR37, stay
+as the board sets them. Leave it out on a card whose timing holds from boot to boot: there the straps are
 the board maker's choice.
 
 **Example: the STB Powergraph 64** (Trio64V+, 1 MB 1-cycle EDO). Its straps hold, and with 1 MB it
@@ -249,7 +251,7 @@ This builds `build/profile/rom/stb.vbi`, the Trio64V+ image at 50.11 MHz with no
 sign-on shows `1MB 1-cycle EDO at 50.1MHz`.
 
 **Example: the ECS VI-941B** (Trio64, 2 MB fast page). Its CR68 timing straps float (they read Dh,
-4h, 2h or 0h from boot to boot), so its profile has `build.s3.trio64.hardcode_cr68=1`. It also needs more than
+4h, 2h or 0h from boot to boot), so its profile has `build.s3.trio64.hardcode_cr68=0000`. It also needs more than
 50.11 MHz for video at 1024x768 with 64K colours: it streaked at 50.11 MHz and played clean at 54.89
 MHz. Its profile holds `build.mclk=59.96`, the clock we chose for it (issue #422):
 
@@ -257,8 +259,8 @@ MHz. Its profile holds `build.mclk=59.96`, the clock we chose for it (issue #422
 make profile-rom PROFILE=bench/boards/vi941b.prf
 ```
 
-This builds `build/profile/rom/vi941b.vbi`, the Trio64 image at 59.96 MHz that writes CR68 bits 3-2 =
-00b at every boot; the sign-on shows `at 60.0MHz, RAS 3.5+4.5` whatever the straps say. `MCLK=54.9`
+This builds `build/profile/rom/vi941b.vbi`, the Trio64 image at 59.96 MHz that writes CR68 bits 3-0 =
+0000b at every boot; the sign-on shows `at 60.0MHz, RAS 3.5+4.5 CAS +6.5ns` whatever the straps say. `MCLK=54.9`
 on the same line builds it at 54.89 MHz instead.
 
 Both profiles are in [bench/boards/](bench/boards/), the profiles of our test cards. `make bench-roms`

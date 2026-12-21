@@ -17,7 +17,7 @@
 ;   nothing of the video ROM but whether it is ours:
 ;   - the chip, the memory type (CR36 bits 3-2) and size are facts of the board;
 ;   - CR68 is read whatever ROM ran, but a vendor BIOS may write it: its value is used only for a
-;     board known to leave its straps floating (build.s3.trio64.hardcode_cr68 or cr68_timing, issues #435, #505);
+;     board known to leave its straps floating (build.s3.trio64.hardcode_cr68, issues #435, #505);
 ;   - the memory clock (mclk.khz) is the clock that BIOS chose: one observation per board, next to the
 ;     DRAM part's data sheet and S3_MCLK /T; the PLL values themselves are not printed;
 ;   - nothing of a vendor ROM's content is printed: no text, no CRC and no byte sum;
