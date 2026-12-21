@@ -249,10 +249,10 @@ normal speed, 795 us on the slowed machine of 764p_036). This is the measurement
 nothing is judged. An engine that does not finish within about 27 ms gives `engine did not finish`.
 Routine block of `t_efill` in [src/tools/s3tests/s3tests.asm](src/tools/s3tests/s3tests.asm).
 The /V line `D:EFL` gives CR68, the DRAM timing, as found, not as the strapping. They are the same
-only while the BIOS writes none of it. POST-18 (decision CR68-MAY) lets POST write bits 3-2 = 00b on
-a board whose pins float, and 4 of the 17 Trio64 BIOSes the dirty side ran write one fixed value
-whatever the strapping (spec A POST-18's black-box observation). Our ROM writes none of CR68 today
-(#420). CR58 bit 7 and CR6B are BIOS-programmed, not straps (spec A open question 22, decision
+only while the BIOS writes none of it. POST-18 (decision CR68-BOARD) lets POST write bits 3-0 as a
+per-board build input, and 4 of the 17 Trio64 BIOSes the dirty side ran write one fixed value
+whatever the strapping (spec A POST-18's black-box observation). Our chip images write none of CR68
+(#420); a board build with `--cr68-timing` or `--hardcode-cr68` does (the ECS VI-941B's, #435, #505). CR58 bit 7 and CR6B are BIOS-programmed, not straps (spec A open question 22, decision
 STRAP-OBS): S3TESTS only compares them with their values at the start of the run.
 In the emulator (`tool.s3tests.engine_fill`) the values mean nothing: the model has no memory timing
 (every fill takes its bytes / 128 PIT counts).
@@ -630,7 +630,7 @@ number. A key of one chip family is named for it, `<maker>.<family>.<name>`: `s3
 `build.s3.trio64.` for such a build key, so a profile of another family's card can hold its own keys
 next to the shared ones (`cirrus.gd5446.` for example; owner, 18 December 2026). Format 2 (PROFILER
 1.2.3 builds before 18 December 2026) had the same keys with `cr68` for `s3.trio64.cr68`;
-`build.py --board` reads a format 2 profile's `cr68`, `build.hardcode_cr68` and `build.mclk_skip` as
+`build.py --board` reads a format 2 profile's `cr68`, `build.hardcode_cr68`, `build.cr68_timing` and `build.mclk_skip` as
 the format 3 names. Format 1 (PROFILER 1.2.2 and before) also had `chip.name`, the `pci.` keys, `cr2d`-`cr30`,
 `cr6f`, `cr36`, `cr37`, `mem.cr36.kb`, `sr10`, `sr11`, `mclk.n`/`.r`/`.m` and `rom.sig`, `rom.size`,
 `rom.sum`, `rom.crc` and `rom.id`; a format 1 profile still builds (`build.py --board` skips them).
@@ -665,7 +665,10 @@ PROFILE=<file>`. The keys PROFILER never writes are the build's: `build.mclk` (M
 `build.overclock=1` above 60 MHz, `build.s3.trio64.mclk_skip=allow` for a clock from 55 to 57 MHz, which only
 the ECS VI-940's bench profile has (a project decision, [bios.md](bios.md)), and
 `build.s3.trio64.hardcode_cr68=1`, the workaround for floating DRAM timing straps, which only the ECS VI-941B's
-has ([getting-started.md](getting-started.md), "Workaround for a rare hardware issue"), and
+has ([getting-started.md](getting-started.md), "Workaround for a rare hardware issue"),
+`build.s3.trio64.cr68_timing=N`, CR68 bits 3-0 = N (a hex nibble) written by POST, the per-board
+DRAM timing of POST-18 (decision CR68-BOARD; no bench profile has it; [bios.md](bios.md), "How to
+build"), and
 `build.s3.trio64.sra7=on|off`, SRA bit 7 on or off in place of the default (on, POST-20): off, a departure from POST-20, for a card with glitches above 55 MHz (no bench profile
 has it; [bios.md](bios.md), "How to build").
 

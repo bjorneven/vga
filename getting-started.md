@@ -114,7 +114,7 @@ you need", above) and the profile:
 2. Copy the file to the build machine and run:
 
    ```
-   make profile-rom PROFILE=MYCARD.TXT [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1] [SRA7=off]
+   make profile-rom PROFILE=MYCARD.TXT [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1 | CR68_TIMING=<N>] [SRA7=off]
    ```
 
    The ROM is `build/profile/rom/mycard.vbi`. Burn it as any other image
@@ -127,6 +127,7 @@ you need", above) and the profile:
 | `OVERCLOCK=1` | allow a clock above 60 MHz, up to 70: beyond the data book, at your own risk (the same as `build.overclock=1` in the file) |
 | `NASM=` | the NASM 3.02 binary, if it is not `nasm/nasm-3.02/nasm` in the checkout ([bios.md](bios.md), "Requirements") |
 | `HARDCODE_CR68=1` | the workaround for floating DRAM timing straps ("Workaround for a rare hardware issue", below): POST sets the longest RAS precharge and RAS low time (CR68 bits 3-2 = 00b). Off by default; `build.s3.trio64.hardcode_cr68=1` in the profile does the same |
+| `CR68_TIMING=<N>` | the DRAM timing for a card whose straps give a timing its memory does not meet at the memory clock: POST writes CR68 bits 3-0 = N, a hex digit 0 to F (RAS precharge, RAS low time, CAS/OE stretch; the Trio64 data book's CR68 and table 5-2), chosen from the memory's data sheet at that clock. Off by default; `build.s3.trio64.cr68_timing=<N>` in the profile does the same; not together with `HARDCODE_CR68=1` ([bios.md](bios.md), "How to build") |
 | `SRA7=off` | turns off the 2-MCLK CPU writes (SRA bit 7), a performance boost the ROM turns on at every memory clock. Turn it off if you see graphical glitches and the memory clock is above 55 MHz ("The 2-MCLK writes", below). `build.s3.trio64.sra7=off` in the profile does the same |
 
 **The memory clock.** A higher clock gives the display more memory bandwidth (fewer streaks in video

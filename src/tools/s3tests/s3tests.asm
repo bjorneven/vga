@@ -1092,8 +1092,8 @@ plst6a: dw 0x0601, 0x0E00, 0x0000, 0x2463, 0,  99, 0,  36, 1
 ; CR31, CR40, CR50 and SR01 are put back, then mode 03h.
 ; /V: D:EFL mclk= col= row= ok= (the PIT counts of the three runs each, decimal; 1 when all finished)
 ; and the registers as found (CR31, CR50, SR01) and CR68 as found, the DRAM timing. That is the
-; strapping only while the BIOS writes none of it. POST-18 (decision CR68-MAY) lets POST write bits
-; 3-2 = 00b on a board whose pins float. 4 of the 17 Trio64 BIOSes the dirty side ran write one fixed
+; strapping only while the BIOS writes none of it. POST-18 (decision CR68-BOARD) lets POST write bits
+; 3-0 as a per-board build input. 4 of the 17 Trio64 BIOSes the dirty side ran write one fixed
 ; value whatever the strapping (POST-18's black-box observation). So the line names no strap.
 
 EF_CMDS  equ 32                         ; column fills a run

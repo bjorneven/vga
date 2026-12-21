@@ -30,13 +30,16 @@ Tests
       56 and 57 MHz (POST-23, MCLK-SKIP).
       Needs NASM and build/fonts (make fonts): without them a SKIP, a FAIL on our ROM
   rom.image.cr68_build
-      build.py --board without the CR68 write, with --hardcode-cr68 (make profile-rom
-      HARDCODE_CR68=1) and with the profile's build.s3.trio64.hardcode_cr68=1 (issue #435), or
-      a format 2 profile's build.hardcode_cr68=1, the 764 and the 765 image from a profile whose
-      s3.trio64.cr68 (format 2: cr68) line is a strap: with it POST's only CR68
-      writes clear bits 3-2 and keep bits 7-4 and 1-0 as strapped, for several straps; no
-      CR37 write; CR58 bit 7 = 0 (POST-18, decision CR68-MAY). Without it POST writes no
-      CR68. Needs NASM and build/fonts (make fonts): without them a SKIP
+      build.py --board without the CR68 write, with --cr68-timing N (make profile-rom
+      CR68_TIMING=N) and the profile's build.s3.trio64.cr68_timing=N (issue #505), with
+      --hardcode-cr68 (HARDCODE_CR68=1) and build.s3.trio64.hardcode_cr68=1 (issue #435), and
+      their format 2 keys build.cr68_timing and build.hardcode_cr68, the 764 and the 765 image
+      from a profile whose s3.trio64.cr68 (format 2: cr68) line is a strap: POST's only CR68
+      writes set bits 3-0 to N (--hardcode-cr68: bits 3-2 to 00b) and keep the other bits as
+      strapped, for several straps; no CR37 write; no CR68 write in modes 03h and 101h after
+      POST (MODE-150); CR58 bit 7 = 0 (POST-18, decision CR68-BOARD). Without them POST writes
+      no CR68. A timing that is not a hex nibble, and both inputs together, are refused. Needs
+      NASM and build/fonts (make fonts): without them a SKIP
   rom.image.sra7_build
       build.py --sra7 on|off and a --board profile's build.s3.trio64.sra7=on|off (make profile-rom
       SRA7=, issue #467): SRA bit 7 after POST and after modes 12h and 13h is as asked at
@@ -322,71 +325,103 @@ def t_mclk_build(c: Ctx) -> str:
 
 # t_cr68_build: the straps POST finds in CR68, bits 3-2 at each value, the other bits mixed
 CR68_STRAPS = (0x8D, 0xFF, 0x00, 0x74, 0xA8)
+# (how the build asks: a build.py option, a profile line or none; the format 2 profile; CR68 bits
+# POST sets, their value; the straps tried): --hardcode-cr68 and its profile keys (issue #435),
+# --cr68-timing and its (issue #505)
+CR68_BUILDS = (('', False, 0x00, 0x00, CR68_STRAPS), ('format=2', True, 0x00, 0x00, CR68_STRAPS[:2]),
+               ('--hardcode-cr68', False, 0x0C, 0x00, CR68_STRAPS),
+               ('build.s3.trio64.hardcode_cr68=1', False, 0x0C, 0x00, CR68_STRAPS),
+               ('build.hardcode_cr68=1', True, 0x0C, 0x00, CR68_STRAPS[:2]),
+               ('--cr68-timing=5', False, 0x0F, 0x05, CR68_STRAPS),
+               ('build.s3.trio64.cr68_timing=A', False, 0x0F, 0x0A, CR68_STRAPS[:3]),
+               ('build.cr68_timing=f', True, 0x0F, 0x0F, CR68_STRAPS[:2]))
+
+
+def _cr68_build(tmp: str, build: list[str], chip: str, how: str, v2: bool) -> subprocess.CompletedProcess[bytes]:
+    """build.py --board from a profile of chip with its s3.trio64.cr68 line (format 2: cr68), the strap
+    as read, and how: a build key in the profile or a build.py option; into tmp/card.vbi."""
+    prf = os.path.join(tmp, 'card.prf')
+    with open(prf, 'w') as f:
+        f.write('profiler=unknown\nformat=%s\nbios=ours\nchip=%s\n%s=8D\nmclk.khz=50113\n%send=1\n'
+                % ('2' if v2 else '3', chip, 'cr68' if v2 else 's3.trio64.cr68',
+                   how + '\n' if how.startswith('build.') else ''))
+    return subprocess.run(build + ['-o', os.path.join(tmp, 'card.vbi'), '--board', prf]
+                          + ([how] if how.startswith('--') else []), capture_output=True)
+
+
+def _cr68_post(rom: bytes, what: str, strap: int, mask: int, value: int, modeset: bool) -> None:
+    """POST on CR68 = strap: CR68 written only as (strap & ~mask) | value, none without a mask, never
+    CR37; CR58 bit 7 = 0. With modeset also modes 03h and 101h after it: no CR68 write (MODE-150)."""
+    m = Recorder(rom)
+    m.r['crtc'][0x68] = strap
+    m.wlog = []
+    m.post()
+    writes = [w[2] for w in m.wlog if (w[0], w[1]) == ('CR', 0x68)]
+    cr37 = [w[2] for w in m.wlog if (w[0], w[1]) == ('CR', 0x37)]
+    check(not cr37, '%s: POST wrote CR37 %s (POST-18)' % (what, ['%02Xh' % v for v in cr37]))
+    want = strap & ~mask & 0xFF | value
+    check(m.r['crtc'][0x68] == want, '%s: CR68 = %02Xh after POST, expected %02Xh' % (what, m.r['crtc'][0x68], want))
+    if mask:
+        check(writes and all(v == want for v in writes), '%s: CR68 writes %s, expected only %02Xh (the bits'
+              ' of the build input, the rest as strapped; POST-18)' % (what, ['%02Xh' % v for v in writes], want))
+    else:
+        check(not writes, '%s: POST wrote CR68 %s (POST-18: only a build with --hardcode-cr68 or'
+              ' --cr68-timing does)' % (what, ['%02Xh' % v for v in writes]))
+    check(not m.r['crtc'].get(0x58, 0) & 0x80, '%s: CR58 = %02Xh after POST, bit 7 must be 0 (POST-18, MEM-2)'
+          % (what, m.r['crtc'].get(0x58, 0)))
+    if modeset:
+        m.wlog = []
+        m.int10(0x0003)
+        m.int10(0x4F02, bx=0x0101)
+        writes = [w[2] for w in m.wlog if (w[0], w[1]) in (('CR', 0x68), ('CR', 0x37))]
+        m.wlog = None
+        check(not writes and m.r['crtc'][0x68] == want, '%s: modes 03h and 101h wrote CR68 or CR37 %s,'
+              ' CR68 = %02Xh (MODE-150: POST only)' % (what, ['%02Xh' % v for v in writes], m.r['crtc'][0x68]))
+    m.wlog = None
 
 
 def t_cr68_build(c: Ctx) -> str:
-    """build.py --hardcode-cr68: POST writes CR68 bits 3-2 = 00b, the longer RAS precharge and RAS
-    low time, by read-modify-write, and nothing else of CR68 or CR37; CR58 bit 7 = 0 after POST
-    (POST-18 as changed by decision CR68-MAY; post_linear in s3-trio64/post/chip.inc; issue #435).
-    The profile's build.s3.trio64.hardcode_cr68=1 does the same, as does a format 2 profile's
-    build.hardcode_cr68=1 (build.py PROFILE_V2); its s3.trio64.cr68 line (the strap as read) alone does
-    not, and without either POST writes no CR68. Both images, each on its chip's model, built through
-    --board from a profile (PROFILER's key=value lines, make profile-rom, make bench-roms)."""
+    """build.py --cr68-timing N: POST writes CR68 bits 3-0 = N, the per-board DRAM timing, by
+    read-modify-write, bits 7-4 as strapped, and nothing of CR37, once at POST and in no mode set;
+    CR58 bit 7 = 0 after POST (POST-18 as changed by decision CR68-BOARD; post_linear in
+    s3-trio64/post/chip.inc; issue #505). --hardcode-cr68 writes bits 3-2 = 00b only (issue #435). The
+    profile's build.s3.trio64.cr68_timing=N and build.s3.trio64.hardcode_cr68=1 do the same, as do a
+    format 2 profile's build.cr68_timing and build.hardcode_cr68 (build.py PROFILE_V2); its
+    s3.trio64.cr68 line (the strap as read) alone does not, and without them POST writes no CR68. Both
+    inputs together, and a timing that is not a hex nibble, are refused. Both images, each on its
+    chip's model, built through --board from a profile (PROFILER's key=value lines, make profile-rom,
+    make bench-roms)."""
     nasm = need_nasm()
     fonts = os.path.join(c.build, 'fonts')
     if not os.path.isdir(fonts):
         raise Skip('%s not found (make fonts)' % fonts)
-    build = os.path.join(REPO, 'src', 'rom', 'build.py')
+    build = [sys.executable, os.path.join(REPO, 'src', 'rom', 'build.py'), '--nasm', nasm, '--fonts', fonts,
+             '--sha', '00000000']
     saved = Machine.chip
     runs = 0
     try:
         with tempfile.TemporaryDirectory() as tmp:
+            for how, v2 in (('--cr68-timing=10', False), ('--cr68-timing=G', False),
+                            ('build.s3.trio64.cr68_timing=12', False)):
+                r = _cr68_build(tmp, build, '764P', how, v2)
+                check(r.returncode != 0, 'build.py %s built (a hex nibble, 0 to F, expected)' % how)
+            r = _cr68_build(tmp, build + ['--hardcode-cr68'], '764P', '--cr68-timing=3', False)
+            check(r.returncode != 0, 'build.py --hardcode-cr68 --cr68-timing 3 built (one of them expected)')
             for chip, model in (('764P', 'trio64'), ('765', 'vplus')):
-                prf = os.path.join(tmp, 'card.prf')
                 Machine.chip = model        # vgaemu.CHIPS: trio64 the 86C764, vplus the 86C765
-                # format 3 keys, and a format 2 profile's (build.py PROFILE_V2): the cr68 line the strap
-                # as read, and with build.hardcode_cr68=1 the CR68 write
-                for how in ('', '--hardcode-cr68', 'build.s3.trio64.hardcode_cr68=1', 'build.hardcode_cr68=1',
-                            'format=2'):
-                    hard = how not in ('', 'format=2')
-                    v2 = how in ('build.hardcode_cr68=1', 'format=2')
-                    with open(prf, 'w') as f:
-                        f.write('profiler=unknown\nformat=%s\nbios=ours\nchip=%s\n%s=8D\nmclk.khz=50113\n%send=1\n'
-                                % ('2' if v2 else '3', chip, 'cr68' if v2 else 's3.trio64.cr68',
-                                   how + '\n' if how.startswith('build.') else ''))
-                    out = os.path.join(tmp, 'card.vbi')
-                    subprocess.run([sys.executable, build, '--nasm', nasm, '--fonts', fonts, '-o', out,
-                                    '--sha', '00000000', '--board', prf] + ([how] if how.startswith('--') else []),
-                                   check=True, capture_output=True)
-                    rom = open(out, 'rb').read()
-                    for strap in CR68_STRAPS:
+                for how, v2, mask, value, straps in CR68_BUILDS:
+                    r = _cr68_build(tmp, build, chip, how, v2)
+                    check(r.returncode == 0, 'build.py %s: %s' % (how, r.stderr.decode(errors='replace').strip()))
+                    rom = open(os.path.join(tmp, 'card.vbi'), 'rb').read()
+                    for strap in straps:
                         what = '%s image%s, CR68 strapped %02Xh' % (chip, ' with ' + how if how else '', strap)
-                        m = Recorder(rom)
-                        m.r['crtc'][0x68] = strap
-                        m.wlog = []
-                        m.post()
-                        writes = [w[2] for w in m.wlog if (w[0], w[1]) == ('CR', 0x68)]
-                        cr37 = [w[2] for w in m.wlog if (w[0], w[1]) == ('CR', 0x37)]
-                        m.wlog = None
-                        check(not cr37, '%s: POST wrote CR37 %s (POST-18)' % (what, ['%02Xh' % v for v in cr37]))
-                        want = strap & 0xF3 if hard else strap
-                        check(m.r['crtc'][0x68] == want, '%s: CR68 = %02Xh after POST, expected %02Xh'
-                              % (what, m.r['crtc'][0x68], want))
-                        if hard:
-                            check(writes and all(v == strap & 0xF3 for v in writes),
-                                  '%s: CR68 writes %s, expected only %02Xh (bits 3-2 = 00b, the rest as'
-                                  ' strapped; POST-18)' % (what, ['%02Xh' % v for v in writes], strap & 0xF3))
-                        else:
-                            check(not writes, '%s: POST wrote CR68 %s (POST-18: only a build with'
-                                  ' --hardcode-cr68 does)' % (what, ['%02Xh' % v for v in writes]))
-                        check(not m.r['crtc'].get(0x58, 0) & 0x80, '%s: CR58 = %02Xh after POST, bit 7 must'
-                              ' be 0 (POST-18, MEM-2)' % (what, m.r['crtc'].get(0x58, 0)))
+                        _cr68_post(rom, what, strap, mask, value, strap == straps[0] and mask == 0x0F)
                         runs += 1
     finally:
         Machine.chip = saved
-    return ('%d POSTs: CR68 bits 3-2 written 00b only with --hardcode-cr68 or build.s3.trio64.hardcode_cr68=1'
-            ' (format 2: build.hardcode_cr68=1),'
-            ' no CR37 write' % runs)
+    return ('%d POSTs: CR68 bits 3-0 written as --cr68-timing (build.s3.trio64.cr68_timing, format 2'
+            ' build.cr68_timing), bits 3-2 00b as --hardcode-cr68, none without, no CR37 write, none in a'
+            ' mode set; a bad nibble and both inputs refused' % runs)
 
 
 # t_sra7_build: (the MCLK, --sra7 or None, build.s3.trio64.sra7 or None, SRA bit 7 expected); a None MCLK
@@ -889,8 +924,8 @@ def t_post_state(c: RomCtx) -> None:
     locked (POST-8), CR58 bits 7, 4, 3 = 0 (POST-13; bit 7 a must of POST-18), 4AE8h = 0000h
     (POST-31); MISC bit 3 = 0 at every SR10, SR11 and SR15 write of the MCLK load (POST-26); CR36
     bits 4-0 written only as read, and no write to CR37, CR68 or CR6D and above (POST-36z, CONV-11;
-    POST-18 as changed by decision CR68-MAY forbids CR37 and CR68 bits 7-4 and 1-0, and allows bits
-    3-2 = 00b, which our images never write); INT 42h = the system BIOS's
+    POST-18 as changed by decision CR68-BOARD forbids CR37 and CR68 bits 7-4, and allows bits 3-0 as a
+    per-board build input, which the chip images never write); INT 42h = the system BIOS's
     INT 10h handler before POST and INT 6Dh = the INT 10h entry (TAB-30)."""
     m = Recorder(c.rom)
     m.r['seq'].update(DIRTY_SR)

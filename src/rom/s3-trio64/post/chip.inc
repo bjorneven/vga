@@ -166,21 +166,26 @@ post_pci:
 ; post_linear: CR5A bits 6-0 = 0 (bit 7 mirrors BAR0 bit 23 and is kept; CR59 is not written);
 ; CR58 bits 7, 4, 3 = 0: no linear addressing, the strapped RAS timing, no VL-Bus delay
 ; (POST-11, POST-13; T32/64 CR58, CR59, CR5A). Bit 7 = 0, no shortened RAS precharge, is a must of
-; POST-18 as changed by decision CR68-MAY (15 December 2026, the answer to Q-2026-12-14-3; MEM-2). With CF = 1 from post_pci (AX did not address
+; POST-18 as changed by decision CR68-BOARD (20 December 2026, the answer to Q-2026-12-17-2; MEM-2). With CF = 1 from post_pci (AX did not address
 ; our device) the base is unknown and CR5A stays as found (POST-1).
-; A build with build.py --hardcode-cr68 or a profile's build.hardcode_cr68=1 (BOARD_CR68_RAS; make
-; bench-roms, make profile-rom; issue #435) also
-; writes CR68 bits 3-2 = 00b, the longer RAS precharge and RAS low time, by read-modify-write: bits
-; 7-4 and 1-0 and CR37 keep the strapping (POST-18 as changed by decision CR68-MAY, for a board
-; whose strapping pins float, the ECS VI-941B). It comes before post_mclk, so the memory runs the
-; MCLK POST loads with it (POST-23). Without the define nothing writes CR68. Clobbers: AX, BL.
+; A board build also writes CR68's DRAM timing, the per-board build input of POST-18 (decision
+; CR68-BOARD; T32/64 CR68 and table 5-2; issue #505), for a board whose strapping gives a timing
+; its memory does not meet at the MCLK POST loads: build.py --cr68-timing N or a profile's
+; build.cr68_timing=N writes bits 3-0 = N (RAS precharge bit 3, RAS low time bit 2, CAS/OE stretch
+; and WE delay bits 1-0), --hardcode-cr68 or build.hardcode_cr68=1 bits 3-2 = 00b only, the longer
+; RAS precharge and RAS low time (the ECS VI-941B, whose strapping pins float; issue #435). build.py
+; passes the bits as BOARD_CR68_MASK and their value as BOARD_CR68_TIMING (make bench-roms, make
+; profile-rom). By read-modify-write: bits 7-4 (monitor information, memory data bus size, T64-MEM-6)
+; and CR37 keep the strapping, as POST-18 must. It comes before post_mclk and mem_size, so the
+; memory runs the MCLK POST loads with it (POST-23) and is sized with it; no mode set writes CR68
+; (MODE-150). Without the defines nothing writes CR68. Clobbers: AX, BL.
 ; ---------------------------------------------------------------------------
 post_linear:
         jc .cr58
         MOD_CR 0x5A, 0x7F, 0x00
 .cr58:  MOD_CR 0x58, 0x98, 0x00
-%ifdef BOARD_CR68_RAS
-        MOD_CR 0x68, 0x0C, 0x00 ; POST-18, CR68-MAY: bits 3-2 = 00b
+%ifdef BOARD_CR68_MASK
+        MOD_CR 0x68, BOARD_CR68_MASK, BOARD_CR68_TIMING ; POST-18, CR68-BOARD: bits 3-0 a board input
 %endif
         ret
 

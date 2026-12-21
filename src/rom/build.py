@@ -55,15 +55,20 @@ VI-940 runs its own BIOS's 55.48 MHz in our bench tests; the release images neve
 leaves SR15 bit 7 = 0 there, which the data book asks to be set with SRA bit 7 when linear
 addressing is used (T64-MEM-4).
 
---hardcode-cr68, or `build.s3.trio64.hardcode_cr68=1` in the --board profile, makes POST write CR68 bits 3-2 =
-00b, the only value POST-18 allows, for a board whose strapping pins float (the ECS VI-941B): NASM
-gets BOARD_CR68_RAS (post_linear in s3-trio64/post/chip.inc; decision CR68-MAY, issue #435). Without
-either nothing writes CR68; a profile's `s3.trio64.cr68` line is the strap as read and never turns it
-on.
+--cr68-timing N (a hex nibble, 0 to F), or `build.s3.trio64.cr68_timing=N` in the --board profile, makes
+POST write CR68 bits 3-0 (RAS precharge bit 3, RAS low time bit 2, CAS/OE stretch and WE delay bits
+1-0; T32/64 CR68, table 5-2) = N by read-modify-write, bits 7-4 as strapped: the per-board build input
+of POST-18 (decision CR68-BOARD, the answer to Q-2026-12-17-2; issue #505), for a board whose strapping
+gives a timing its memory does not meet at the MCLK POST loads, N chosen within the DRAM's data sheet at
+that MCLK. --hardcode-cr68, or `build.s3.trio64.hardcode_cr68=1`, is the shorthand kept from decision
+CR68-MAY (issue #435): bits 3-2 = 00b, the longer RAS precharge and RAS low time, bits 1-0 as strapped
+(the ECS VI-941B). NASM gets BOARD_CR68_MASK and BOARD_CR68_TIMING (post_linear in
+s3-trio64/post/chip.inc). The two inputs together are an error. Without either nothing writes CR68; a
+profile's `s3.trio64.cr68` line is the strap as read and never turns it on.
 
 A key of one chip family is named for it, <maker>.<family>.<name> (profile format 3, PROFILER):
 `s3.trio64.cr68`, and `build.s3.trio64.` for such a build key. A format 2 profile (`format=2`, or
-none) names them without it, `cr68`, `build.hardcode_cr68` and `build.mclk_skip`: board() reads
+none) names them without it, `cr68`, `build.hardcode_cr68`, `build.cr68_timing` and `build.mclk_skip`: board() reads
 those names as the format 3 ones (PROFILE_V2).
 
 POST sets SRA bit 7 (2-MCLK CPU writes) at every MCLK (SRA7_DEFAULT). --sra7 on|off, or
@@ -74,7 +79,8 @@ the bit on the bench (issue #467); off departs from POST-20. The release images 
 
 Usage: build.py --nasm PATH -o OUT [--chip 764|765] [--vendor 0x8086] [--device 0x1229]
                 [--pad 64] [--fonts build/fonts] [--mclk 50] [--symbols FILE]
-                [--sra7 on|off] [--listing FILE --map FILE]   (for src/emu/codemap.py)
+                [--sra7 on|off] [--hardcode-cr68 | --cr68-timing N]
+                [--listing FILE --map FILE]   (for src/emu/codemap.py)
        build.py --nasm PATH -o OUT --board bench/boards/vi941b.prf
        build.py --bump      (the ROM version a.b.c becomes a.b.c+1, see VERSION)
 Out: a --pad KB file: the image in each 32 KB block, each copy with a valid checksum. It prints
@@ -103,7 +109,7 @@ IMAGE_SIZE = 32 * 1024
 # that changes src/rom (build.py --bump, make rom-bump; src/rom/CLAUDE.md). The sign-on shows
 # "Version <VERSION>" and "Build reinVGA-<VERSION>-<short SHA of the last src/rom commit>", both
 # padded (ABC_FIELD, VERSION_FIELD); VALIDATE (VROMID) and VGALOG read the second.
-VERSION = "1.0.7"
+VERSION = "1.0.8"
 # the sign-on's version field, padded with trailing spaces to this many characters, so the banner
 # is as long, and POST makes as many INT 10h calls, whatever the version, the SHA and the "+"
 # (project choice: a NUL would end the string early and change the count again)
@@ -299,8 +305,14 @@ def make_parser() -> argparse.ArgumentParser:
                     help="build a board's image from its PROFILER profile (bench/boards/<board>.prf): the"
                          " chip, and the MCLK unless --mclk is given (make bench-roms, make profile-rom)")
     ap.add_argument("--hardcode-cr68", action="store_true",
-                    help="POST writes CR68 bits 3-2 = 00b, for a board whose strapping pins float"
-                         " (POST-18, decision CR68-MAY); a --board profile's build.s3.trio64.hardcode_cr68=1 does too")
+                    help="POST writes CR68 bits 3-2 = 00b, bits 1-0 as strapped, for a board whose strapping pins"
+                         " float (POST-18, decision CR68-BOARD); a --board profile's build.s3.trio64.hardcode_cr68=1"
+                         " does too")
+    ap.add_argument("--cr68-timing", metavar="N", type=cr68_nibble,
+                    help="POST writes CR68 bits 3-0 (RAS precharge, RAS low time, CAS/OE stretch) = N, a hex"
+                         " nibble 0 to F chosen within the DRAM's data sheet at the MCLK, bits 7-4 as strapped"
+                         " (POST-18, decision CR68-BOARD); a --board profile's build.s3.trio64.cr68_timing=N"
+                         " does too")
     ap.add_argument("--sra7", choices=SRA7_CHOICES,
                     help="SRA bit 7 (2-MCLK CPU writes) on or off: off, a departure from POST-20, for a card with glitches"
                          " above 55 MHz (issue #467); auto"
@@ -378,7 +390,7 @@ def main() -> None:
                            + ["-DMCLK_SR10=0x%02X" % sr10, "-DMCLK_SR11=0x%02X" % sr11]
                            + ["-DMCLK_SRA=0x%02X" % sra_value(args.sra7)]
                            + ['-DPROFILE="%s"' % profile.path]
-                           + (["-DBOARD_CR68_RAS=1"] if args.hardcode_cr68 else [])
+                           + cr68_defines(args)
                            + ["--before", "[map sections symbols %s]" % mapfile] + [
                             "-i", os.path.abspath(args.fonts) + os.sep,
                             "-i", ROM + os.sep,     # the paths of the includes are from src/rom
@@ -427,19 +439,47 @@ def main() -> None:
     print("build.py: MCLK %.2f MHz (asked %g), SR10 = %02Xh, SR11 = %02Xh, SRA bit 7 = %d%s, FIFO M for it"
           % (mhz, args.mclk, sr10, sr11, sra_value(args.sra7) >> 7,
              " (--sra7 %s, not the default)" % args.sra7 if args.sra7 in ("on", "off") else ""))
+    if args.cr68_timing is not None:
+        print("build.py: POST writes CR68 bits 3-0 = %Xh, bits 7-4 as strapped (POST-18)" % args.cr68_timing)
+    elif args.hardcode_cr68:
+        print("build.py: POST writes CR68 bits 3-2 = 00b, the rest as strapped (POST-18)")
     print("build.py: free space %d bytes (%.2f KB) of the %d KB image, between the code and the"
           " mode data" % (free, free / 1024, IMAGE_SIZE // 1024))
 
 
+def cr68_nibble(text: str) -> int:
+    """--cr68-timing and build.s3.trio64.cr68_timing: one hex digit, CR68 bits 3-0."""
+    if not re.fullmatch(r"[0-9A-Fa-f]", text):
+        raise argparse.ArgumentTypeError("%r is not a hex nibble, 0 to F (CR68 bits 3-0)" % text)
+    return int(text, 16)
+
+
+def cr68_defines(args: argparse.Namespace) -> list[str]:
+    """NASM's CR68 write for POST (post_linear): the bits POST sets and their value; none without the
+    build input (POST-18, decision CR68-BOARD)."""
+    if args.hardcode_cr68 and args.cr68_timing is not None:
+        die("--hardcode-cr68 (build.s3.trio64.hardcode_cr68=1) and --cr68-timing"
+            " (build.s3.trio64.cr68_timing) both set CR68: give one")
+    if args.cr68_timing is not None:
+        mask, value = 0x0F, args.cr68_timing
+    elif args.hardcode_cr68:
+        mask, value = 0x0C, 0x00
+    else:
+        return []
+    return ["-DBOARD_CR68_MASK=0x%02X" % mask, "-DBOARD_CR68_TIMING=0x%02X" % value]
+
+
 def board_args(args: argparse.Namespace) -> bool:
-    """--board: the chip, the CR68 write (build.s3.trio64.hardcode_cr68=1, or --hardcode-cr68), SRA bit 7 (build.s3.trio64.sra7
+    """--board: the chip, the CR68 write (build.s3.trio64.hardcode_cr68=1 or cr68_timing unless --hardcode-cr68
+    or --cr68-timing is given), SRA bit 7 (build.s3.trio64.sra7
     unless --sra7 is given), and the MCLK and overclock flag unless --mclk is given, from the profile
     into args; whether the profile allows 55 to 57 MHz (build.s3.trio64.mclk_skip=allow)."""
     if args.chip or args.speed:
         die("--board takes the chip from %s: give no --chip or --speed with it" % args.board)
     prof = board(args.board)
     args.chip = prof.chip
-    args.hardcode_cr68 = args.hardcode_cr68 or prof.hardcode_cr68
+    if not args.hardcode_cr68 and args.cr68_timing is None:
+        args.hardcode_cr68, args.cr68_timing = prof.hardcode_cr68, prof.cr68_timing
     args.sra7 = args.sra7 or prof.sra7
     if args.mclk is None:
         if not prof.ours:
@@ -461,12 +501,14 @@ class Board(NamedTuple):
     ours: bool              # the clock may be used: build.mclk always, mclk.khz only with bios=ours
     skip_ok: bool           # build.s3.trio64.mclk_skip=allow: 55 to 57 MHz allowed (the bench, MCLK_SKIP)
     hardcode_cr68: bool     # build.s3.trio64.hardcode_cr68=1: POST writes CR68 bits 3-2 = 00b (POST-18)
+    cr68_timing: int | None     # build.s3.trio64.cr68_timing=N: POST writes CR68 bits 3-0 = N (POST-18)
     sra7: str | None        # build.s3.trio64.sra7=on|off: SRA bit 7 on or off in place of SRA7_DEFAULT (issue #467)
 
 
 # the keys of a format 2 profile (or one with no format line) and their format 3 names: the chip
 # family's prefix (PROFILER format 3)
 PROFILE_V2 = {"cr68": "s3.trio64.cr68", "build.hardcode_cr68": "build.s3.trio64.hardcode_cr68",
+              "build.cr68_timing": "build.s3.trio64.cr68_timing",
               "build.mclk_skip": "build.s3.trio64.mclk_skip"}
 
 
@@ -489,17 +531,23 @@ def board(path: str) -> Board:
     overclock = values.get("build.overclock") == "1"
     skip_ok = values.get("build.s3.trio64.mclk_skip") == "allow"
     hard = values.get("build.s3.trio64.hardcode_cr68") == "1"
+    timing = values.get("build.s3.trio64.cr68_timing")
+    try:
+        nibble = None if timing is None else cr68_nibble(timing)
+    except argparse.ArgumentTypeError as e:
+        die("%s: build.s3.trio64.cr68_timing=%s: %s" % (path, timing, e))
     sra7 = values.get("build.s3.trio64.sra7")
     if sra7 is not None and sra7 not in SRA7_CHOICES:
         die("%s: build.s3.trio64.sra7=%s, expected one of %s" % (path, sra7, ", ".join(SRA7_CHOICES)))
     if "build.mclk" in values:
         try:
-            return Board(chip, float(values["build.mclk"]), overclock, True, skip_ok, hard, sra7)
+            return Board(chip, float(values["build.mclk"]), overclock, True, skip_ok, hard, nibble, sra7)
         except ValueError:
             die("%s: build.mclk=%s is not a clock in MHz" % (path, values["build.mclk"]))
     khz = values.get("mclk.khz", "unknown")
     mclk = int(khz) / 1000 if khz.isdigit() else None
-    return Board(chip, mclk, overclock, values.get("bios") == "ours", skip_ok, hard, sra7)
+    return Board(chip, mclk, overclock, values.get("bios") == "ours", skip_ok, hard, nibble,
+                 sra7)
 
 
 def pcir(rom: bytearray) -> int:

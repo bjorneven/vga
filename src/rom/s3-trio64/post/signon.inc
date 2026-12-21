@@ -171,11 +171,12 @@ signon_mclk:
 ; table 5-1 and CR68, the same bits): ", RAS p+l CAS +s": p the RAS precharge, bit 3 0 = 3.5,
 ; 1 = 2.5 MCLKs; l the RAS low time, bit 2 0 = 4.5, 1 = 3.5 MCLKs; s the CAS/OE stretch, bits
 ; 1-0 00b 6.5, 01b 5, 10b 3.5, 11b 0 ns. POST leaves CR58 bit 7 = 0 (POST-13, POST-18), so this is
-; the timing the memory runs at. POST-18 as changed by decision CR68-MAY (15 December 2026, the
-; answer to Q-2026-12-14-3) lets POST write bits 3-2 = 00b on a board whose pins float or give too
-; short a timing: a build with --hardcode-cr68 or build.hardcode_cr68=1 does it (BOARD_CR68_RAS, post_linear; the ECS
-; VI-941B's bench image), the chip images never do (the strapping stands); on the Trio64V+ also because POST leaves
-; MM81EC bits 15-16 = 0 (VP-MEM-6). A project choice (owner, 14 December 2026): a board whose
+; the timing the memory runs at. POST-18 as changed by decision CR68-BOARD (20 December 2026, the
+; answer to Q-2026-12-17-2) lets POST write bits 3-0 as a per-board build input on a board whose
+; strapping gives a timing its memory does not meet: a build with --cr68-timing N, or with
+; --hardcode-cr68 (bits 3-2 = 00b), does it (BOARD_CR68_MASK, post_linear; the ECS VI-941B's bench
+; image), so the line shows the board's timing whichever set it; the chip images never write CR68
+; (the strapping stands); on the Trio64V+ also because POST leaves MM81EC bits 15-16 = 0 (VP-MEM-6). A project choice (owner, 14 December 2026): a board whose
 ; strapping pins float shows it on every boot (the ECS VI-941B).
 signon_timing:
         mov si, s_ras

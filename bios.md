@@ -88,7 +88,7 @@ governs the use of the fonts and is kept whole with them.
 Options: `VENDOR=0x.... DEVICE=0x....` write another card's PCI IDs into the image, and `PAD=32|64|128` sets the file size in KB, with the image in
 every 32 KB block (one, two or four copies; `make clean` after changing `PAD`).
 
-A ROM for one card: `make profile-rom PROFILE=<file> [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1] [SRA7=on|off]`
+A ROM for one card: `make profile-rom PROFILE=<file> [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1 | CR68_TIMING=<N>] [SRA7=on|off]`
 builds `build/profile/rom/<file>.vbi` from the card's PROFILER profile (`build.py --board`, issue
 #435): the chip from `chip` (764P and 764X take the 764 image, 765 the 765 image), the memory clock
 from `MCLK=`, else the file's `build.mclk=` (MHz, the builder's own choice, a key PROFILER never
@@ -99,8 +99,20 @@ CR68 workaround: `build.s3.trio64.hardcode_cr68=1` in the profile (or `HARDCODE_
 workaround for a hardware fault of a few cards, strapping pins left floating so the DRAM timing in
 CR68 bits 3-2 changes from boot to boot (the ECS VI-941B). POST then writes CR68 bits 3-2 = 00b, the
 longer RAS precharge and RAS low time, and nothing else of CR68 or CR37 (POST-18 as changed by
-decision CR68-MAY; `post_linear`). The profile's `s3.trio64.cr68` line is the strap as read and never turns it
+decisions CR68-MAY and CR68-BOARD; `post_linear`). The profile's `s3.trio64.cr68` line is the strap as read and never turns it
 on. Without it the image is the chip's image at that clock.
+
+CR68 timing: `build.s3.trio64.cr68_timing=<N>` in the profile (or `CR68_TIMING=<N>`, `build.py
+--cr68-timing N`), N a hex nibble 0 to F, off by default, has POST write CR68 bits 3-0 = N: RAS
+precharge (bit 3), RAS low time (bit 2), CAS/OE stretch and WE delay (bits 1-0), as the T32/64 CR68
+description and table 5-2 define them. It is the per-board build input of POST-18 (decision
+CR68-BOARD, 20 December 2026, the answer to Q-2026-12-17-2; issue #505), for a board whose strapping
+gives a timing its memory does not meet at the memory clock POST loads; N is chosen from the DRAM's
+data sheet at that clock (the RAS precharge, RAS low time and cycle time against tRP, tRAS and tRC).
+POST writes it by read-modify-write before it loads the memory clock and sizes the memory; bits 7-4
+(monitor information, memory data bus size) and CR37 keep the strapping, CR58 bit 7 stays 0, and no
+mode set writes CR68 again (MODE-150). `HARDCODE_CR68=1` is the shorthand for bits 3-2 = 00b with bits
+1-0 as strapped; giving both is an error. The command line's input replaces the profile's.
 
 SRA bit 7: `SRA7=on` or `SRA7=off` (`build.py --sra7`, or `build.s3.trio64.sra7=on|off` in the
 profile) sets SRA bit 7, 2-MCLK CPU writes, on or off in place of the build's default, on at every

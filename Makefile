@@ -9,9 +9,10 @@
 #   make vbios VENDOR=0x10B7 DEVICE=0x9055   (the same for another card's IDs)
 #   make bench-roms   (build/bench/rom/<board>.vbi, one for each bench board profile bench/boards/<board>.prf
 #                      with a chip that has an image: build.py --board)
-#   make profile-rom PROFILE=<file> [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1] [SRA7=on|off]
+#   make profile-rom PROFILE=<file> [MCLK=<MHz>] [OVERCLOCK=1] [HARDCODE_CR68=1 | CR68_TIMING=<N>] [SRA7=on|off]
 #                      (build/profile/rom/<file>.vbi, a ROM for one card from its PROFILER profile: its
 #                      chip, its MCLK or MCLK=; HARDCODE_CR68=1, off by default, writes CR68 bits 3-2 = 00b;
+#                      CR68_TIMING=<N>, a hex nibble, CR68 bits 3-0 = N (POST-18, decision CR68-BOARD);
 #                      SRA7=off turns SRA bit 7 off, for a card with glitches, issue #467)
 #   make vbios-test   (build the ROMs, then run the emulator tests in src/emu/rom_test.py: 86c764_m55.vbi
 #                      with the Trio64 model, 86c765_m55.vbi with the Trio64V+ model)
@@ -255,7 +256,8 @@ vbios: $(VBIOS) $(NOTICE)
 # the bench boards' images: one build/bench/rom/<board>.vbi for each bench/boards/<board>.prf whose
 # chip has an image (764P, 764X: the 764 image; 765), built from its profile by build.py --board: the
 # chip, the MCLK (build.mclk) and, with build.s3.trio64.hardcode_cr68=1 (only the ECS VI-941B, whose strapping
-# pins float), the CR68 write: POST writes CR68 bits 3-2 = 00b (POST-18, issue #435). A profile of a
+# pins float), the CR68 write: POST writes CR68 bits 3-2 = 00b (POST-18, issue #435); with
+# build.s3.trio64.cr68_timing=N, CR68 bits 3-0 = N (decision CR68-BOARD, issue #505). A profile of a
 # chip with no image is skipped.
 BENCH_CHIPS = $(patsubst src/rom/s3-trio64/%.inc,%,$(wildcard src/rom/s3-trio64/[0-9]*.inc))
 BENCH_PRF = $(shell grep -l -E '^chip=($(subst $(eval) ,|,$(strip $(BENCH_CHIPS))))[A-Z]*$$' bench/boards/*.prf)
@@ -270,13 +272,15 @@ build/bench/rom/%.vbi: bench/boards/%.prf src/rom/vga/rom.asm $(ROM_INCS) $(ROM_
 bench-roms: $(BENCH_ROMS)
 
 # a ROM for one card from its PROFILER profile (bios.md, "A ROM for your card"):
-# make profile-rom PROFILE=STB.TXT [MCLK=54.9] [OVERCLOCK=1] [HARDCODE_CR68=1] builds
+# make profile-rom PROFILE=STB.TXT [MCLK=54.9] [OVERCLOCK=1] [HARDCODE_CR68=1 | CR68_TIMING=<N>] builds
 # build/profile/rom/<name>.vbi (the file's name, lower case) with the profile's chip and its MCLK, or
 # MCLK= or the file's build.mclk= (one of them needed with a profile taken with the card's own BIOS;
 # OVERCLOCK=1 or build.overclock=1 above 60 MHz);
 # HARDCODE_CR68=1, or build.s3.trio64.hardcode_cr68=1 in the profile (off by default), has POST write CR68 bits
 # 3-2 = 00b, for a board whose strapping pins float (build.py --hardcode-cr68; the profile's s3.trio64.cr68 line
-# is the strap as read and never turns it on); SRA7=on or off, or build.s3.trio64.sra7= in the profile, sets SRA
+# is the strap as read and never turns it on); CR68_TIMING=<N>, or build.s3.trio64.cr68_timing=<N> in the
+# profile (off by default), has POST write CR68 bits 3-0 = N, a hex nibble chosen within the DRAM's data
+# sheet at the MCLK (build.py --cr68-timing; POST-18, decision CR68-BOARD, issue #505); SRA7=on or off, or build.s3.trio64.sra7= in the profile, sets SRA
 # bit 7 (2-MCLK CPU writes) on or off in place of the default (on at every MCLK): off for a card with glitches above 55 MHz (build.py
 # --sra7, issue #467)
 profile-rom: $(ROM_GEN) $(FONTS) build/sha.txt | nasm-check
@@ -284,7 +288,8 @@ profile-rom: $(ROM_GEN) $(FONTS) build/sha.txt | nasm-check
 	python3 src/rom/build.py --nasm "$(NASMBIN)" --fonts build/fonts \
 	  -o build/profile/rom/$(shell basename "$(PROFILE)" | sed 's/\.[^.]*$$//' | tr A-Z a-z).vbi \
 	  --board "$(PROFILE)" --pad $(PAD) $(if $(MCLK),--mclk $(MCLK)) $(if $(filter 1,$(OVERCLOCK)),--overclock) \
-	  $(if $(filter 1,$(HARDCODE_CR68)),--hardcode-cr68) $(if $(SRA7),--sra7 $(SRA7))
+	  $(if $(filter 1,$(HARDCODE_CR68)),--hardcode-cr68) $(if $(CR68_TIMING),--cr68-timing $(CR68_TIMING)) \
+	  $(if $(SRA7),--sra7 $(SRA7))
 
 # the ROM version a.b.c (src/rom/build.py VERSION): c up by one, once in each pull request that
 # changes src/rom; a and b are set by hand

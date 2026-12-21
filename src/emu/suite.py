@@ -175,7 +175,7 @@ CHIP_SKIP = ('rom.post.signon_chips', 'rom.image.mclk_build', 'rom.image.cr68_bu
 # these times are the vga domain's. Refresh from the "ended" lines of a CI run when they shift.
 SECONDS = {'ref.vgatest': 158, '765': 96, '765_rom': 257, '765_signon_timing': 156, '765_tools': 57, '765_on_764': 13, '764_on_765': 63,
            '764': 13, 'tool.validate.pass2_faults': 57, 'validate_runs': 47, 'tool.validate.dac_retry': 46, 'rest': 212,
-           'rom.post.signon_timing': 115, 'rom.image.cr68_build': 146,
+           'rom.post.signon_timing': 115, 'rom.image.cr68_build': 102,
            'tool.vgalog.program_trace': 32, 'vbe_rom': 97, 'tool.vbeshow.run': 26,
            'validate.pass2': 17, 'validate.vgamodes': 33, 'validate.core': 23, 'validate.vesamodes': 5,
            'validate.vesamodes_1mb': 4, 'validate.biosfn': 12, 'validate.vesafn': 3, 'validate.vesafn_1mb': 2,
