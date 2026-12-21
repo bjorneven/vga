@@ -124,7 +124,8 @@ Tests
   rom.post.mclk_pause
       POST waits at least 250 us after the MCLK load (SR15 bit 0 back to 0) before its
       next OUT that is not to the PIT, with PIT channel 0 in mode 3 and in mode 2
-      (POST-29; project choice, issue #182)
+      (POST-29; project choice, issue #182: open question 6 found no wait needed, so the
+      pause is our margin)
   rom.post.dclk_pll_dead
       a board whose pixel clock PLL does not run after power-on (Machine.dclk_dead, the
       Hercules Terminator 64, issue #182): POST powers the DCLK PLL down for at least 10 ms
@@ -860,7 +861,9 @@ DIRTY_CR = {0x31: 0x7A, 0x32: 0x10, 0x33: 0x5A, 0x34: 0x17, 0x35: 0x3F, 0x38: 0x
             0x6A: 0x3F}
 
 
-# after POST: (register, index, mask, value, rule); a register reads value in the bits of mask
+# after POST: (register, index, mask, value, rule); a register reads value in the bits of mask. SRD = 00h is
+# our ROM's value: on the 765 image POST-36e would also allow bits 1-0 = 11b (Trio64V+ in LPB mode, decision
+# SRD-LPB), which we do not use, since SRD bit 1 = 1 takes MMFF20's DDC clock pin away (issue #504)
 POST_STATE = [('SR', 0x08, 0xFF, 0x00, 'POST-8'), ('CR', 0x38, 0xFF, 0x00, 'POST-8'), ('CR', 0x39, 0xFF, 0x00, 'POST-8'),
               ('SR', 0x09, 0xFF, 0x00, 'POST-36b'), ('SR', 0x0A, 0x3F, 0x00, 'POST-36c, POST-20'),
               ('SR', 0x0B, 0xFF, 0x00, 'POST-36d'), ('SR', 0x0D, 0xFF, 0x00, 'POST-36e'),
@@ -1309,6 +1312,7 @@ def t_once(c: RomCtx) -> None:
     got = (m.r['seq'].get(0x10), m.r['seq'].get(0x11))
     check(got == mclk, 'a second init call: SR10/SR11 %s, expected the MCLK of POST %s (POST-27)'
           % ('/'.join('%02Xh' % (v or 0) for v in got), '/'.join('%02Xh' % (v or 0) for v in mclk)))
+    # 00h is our value; on the 765 image POST-36e would also allow bits 1-0 = 11b (decision SRD-LPB, issue #504)
     check(m.r['seq'].get(0x0D, 0) == 0, 'a second init call: SRD %02Xh, expected 00h (POST-36e)'
           % m.r['seq'].get(0x0D, 0))
     check(m.mem(0x449, 1) == b'\x03', 'a second init call: mode %02Xh, expected 03h (POST-34)' % m.mem(0x449, 1)[0])

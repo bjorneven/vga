@@ -149,9 +149,8 @@ post_cr:
 post_sr:
         db 0x09, 0xFF, 0x00     ; SR09 = 00h (36b)
         db 0x0A, 0xBF, MCLK_SRA ; SRA bits 5-0 = 0; bit 6 as mem_size left it, 1 for 4 MB (36c);
-                                ;   bit 7, open in POST-20 (its open questions 5, 17): 2-MCLK CPU
-                                ;   writes at every MCLK (T64-MEM-4; project choice, issue #186,
-                                ;   decision SRA7-ALL, issues #463 and #467;
+                                ;   bit 7 = 1, 2-MCLK CPU writes at every MCLK (POST-20 and 36c,
+                                ;   decision SRA7-ALL; T64-MEM-4; issues #186, #463 and #467;
                                 ;   s3-trio64/mode/s3regs.inc says why), here since the mode set
                                 ;   writes no SRA (#365)
         db 0x0B, 0xFF, 0x00     ; SRB = 00h (36d)

@@ -87,7 +87,8 @@ i10_get_mode:
 set_mode:
         mov bl, al
         and al, 0x7F
-        mov [BDA_MODE], al      ; the mode (BDA-2); from here on the row is found through it
+        mov [BDA_MODE], al      ; the mode (BDA-2; a VESA mode's 7-bit number, VBE-45, S3M-1); from
+                                ;   here on the row is found through it
         and byte [BDA_VIDEO_CTL], ~VIDEO_CTL_KEEP_MEM & 0xFF
         and bl, VIDEO_CTL_KEEP_MEM
         or [BDA_VIDEO_CTL], bl  ; 0087h bit 7 = this mode set keeps memory (B00-4)

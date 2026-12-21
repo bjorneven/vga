@@ -214,9 +214,10 @@ post_linear:
 ;   5. SR15 bit 0 written 1, then 0, loads them (POST-24);
 ;   6. a pause of MCLK_PAUSE, 600 counts of PIT channel 0: at least 250 us, 500 us when channel 0
 ;      counts by 1 (pit_delay, vga/hw/timer.inc), before the memory test uses the new clock (POST-29).
-; The pause is a project choice (owner, 28 November 2026, issue #182): no book gives a settling
-; time, and on the 764-P VI-940 none was needed (spec A, open question 6), but nobody has measured
-; one on a Trio64V+. ROMs before 0.7.4 had the same 600 counts at the start of mem_size.
+; The pause is a project choice (owner, 28 November 2026, issue #182), our margin: no book gives a
+; settling time, and open question 6 of spec A found no wait needed (on the 764-P VI-940), so POST-29
+; leaves any wait to us as long as it does not use the BIOS timer tick (CONV-6; pit_delay reads the
+; PIT). Nobody has measured one on a Trio64V+. ROMs before 0.7.4 had the same 600 counts at the start of mem_size.
 ; Clobbers: AX, BX, CX, DX, DI.
 ; ---------------------------------------------------------------------------
 MCLK_PAUSE equ 600              ; PIT counts: at least 250 us in mode 3, 500 us in mode 2
@@ -227,8 +228,8 @@ DCLK_POST_SR13 equ 0x28         ; SR13: M = 40: 25.057 MHz, VCO 200.5 MHz (MODE-
 %define MCLK_SR11 0x28
 %endif
 %ifndef MCLK_SRA
-%define MCLK_SRA 0x80           ; SRA bit 7, 2-MCLK CPU writes at every MCLK (T64-MEM-4; POST-20,
-                                ;   its open questions 5 and 17; decision SRA7-ALL, build.py
+%define MCLK_SRA 0x80           ; SRA bit 7, 2-MCLK CPU writes at every MCLK (T64-MEM-4; POST-20
+                                ;   and POST-36c, decision SRA7-ALL; build.py
                                 ;   SRA7_DEFAULT; POST writes it, post_sr in s3-trio64/post/s3state.inc)
 %endif
 post_mclk:

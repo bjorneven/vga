@@ -135,7 +135,7 @@ the card ([tools.md](tools.md), "S3_MCLK") tell you how far it goes. 50.11 MHz i
 
 **The 2-MCLK writes.** The ROM sets SRA bit 7 at every boot: the CPU writes to video memory in 2
 memory clocks instead of 3, a performance boost (16- and 32-bit writes about a third faster in the
-standard VGA modes). The data book promises it below 57 MHz; above that it is our choice, and our
+standard VGA modes). The data book promises it below 57 MHz; the project's rules ask for it above that too, and our
 test cards ran clean with it (on the ECS VI-941B at 59.96 MHz it cured pixel errors under Windows, and
 the DSP-3364P passed an hour of WRSOAK at 69.80 MHz). If your card shows graphical glitches, such
 as single pixels of a wrong colour or trails left behind windows, and its memory clock is above 55 MHz,

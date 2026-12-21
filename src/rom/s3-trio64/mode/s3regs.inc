@@ -160,8 +160,8 @@ ext_row:
 ;     MCLK less than 57 MHz" (T32/64 SRA; V+ SRA; spec A POST-20 and its open question 5: the
 ;     VRAM test passed with it on the VI-940 at 50.1, 60 and 69.8 MHz). It made 16- and 32-bit
 ;     writes 31-45 % faster in every mode, also on top of CR31 bit 2 (32-bit writes in text and
-;     13h +39-44 %). POST sets it (post_sr, s3-trio64/post/s3state.inc), at every MCLK: 57 MHz and
-;     above are a project choice (POST-20, its open question 17; decision SRA7-ALL, owner, 18 December
+;     13h +39-44 %). POST sets it (post_sr, s3-trio64/post/s3state.inc), at every MCLK, as POST-20
+;     and POST-36c ask (decision SRA7-ALL, owner, 18 December
 ;     2026: with the bit 0 at 59.96 MHz the VI-941B showed pixel errors under Windows that the bit
 ;     cured, issue #463; build.py SRA7_DEFAULT). A mode set never writes SRA (MODE-150, issue #365;
 ;     from ROM 0.8.9 to 0.9.17 both tables wrote bit 7), so a value a driver left there stays.

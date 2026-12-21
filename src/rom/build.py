@@ -69,7 +69,7 @@ those names as the format 3 ones (PROFILE_V2).
 POST sets SRA bit 7 (2-MCLK CPU writes) at every MCLK (SRA7_DEFAULT). --sra7 on|off, or
 `build.s3.trio64.sra7=on|off` in the --board profile, sets it on or off in its place: off for a card
 that shows graphical glitches above 55 MHz (getting-started.md, "The 2-MCLK writes"), or to measure
-the bit on the bench (issue #467); the release images keep the default. --sra7 given as well replaces the profile's key;
+the bit on the bench (issue #467); off departs from POST-20. The release images keep the default. --sra7 given as well replaces the profile's key;
 --sra7 auto is the default.
 
 Usage: build.py --nasm PATH -o OUT [--chip 764|765] [--vendor 0x8086] [--device 0x1229]
@@ -103,7 +103,7 @@ IMAGE_SIZE = 32 * 1024
 # that changes src/rom (build.py --bump, make rom-bump; src/rom/CLAUDE.md). The sign-on shows
 # "Version <VERSION>" and "Build reinVGA-<VERSION>-<short SHA of the last src/rom commit>", both
 # padded (ABC_FIELD, VERSION_FIELD); VALIDATE (VROMID) and VGALOG read the second.
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 # the sign-on's version field, padded with trailing spaces to this many characters, so the banner
 # is as long, and POST makes as many INT 10h calls, whatever the version, the SHA and the "+"
 # (project choice: a NUL would end the string early and change the count again)
@@ -142,7 +142,7 @@ MCLK_SPEEDS = {"m50": 50.0, "m55": 54.9, "m60": 59.96}
 SRA7_CHOICES = ("auto", "on", "off")                # build.py --sra7, a profile's build.s3.trio64.sra7
 # SRA bit 7 POST writes (post_sr; no mode set writes SRA, MODE-150): 2-MCLK CPU writes at every MCLK.
 # The data book says the bit "improves performance" below 57 MHz (T32/64 SRA; V+ SRA, T64-MEM-4); at
-# 57 MHz and above setting it is a project design choice (spec A POST-20, open questions 5 and 17).
+# 57 MHz and above spec A POST-20 and POST-36c ask for it as well (bit 7 = 1 at every MCLK).
 # Project decision SRA7-ALL (owner, 18 December 2026, issue #467): on at every MCLK. Up to then the
 # ROM left it 0 from 57 MHz on, and the ECS VI-941B at 59.96 MHz showed cyan and magenta pixel errors
 # under Windows 98 SE; SRA bit 7 set by a program after POST cured them (issue #463). The bit passed
@@ -302,7 +302,8 @@ def make_parser() -> argparse.ArgumentParser:
                     help="POST writes CR68 bits 3-2 = 00b, for a board whose strapping pins float"
                          " (POST-18, decision CR68-MAY); a --board profile's build.s3.trio64.hardcode_cr68=1 does too")
     ap.add_argument("--sra7", choices=SRA7_CHOICES,
-                    help="SRA bit 7 (2-MCLK CPU writes) on or off: off for a card with glitches above 55 MHz (issue #467); auto"
+                    help="SRA bit 7 (2-MCLK CPU writes) on or off: off, a departure from POST-20, for a card with glitches"
+                         " above 55 MHz (issue #467); auto"
                          " (the default) is on at every MCLK (SRA7_DEFAULT, decision SRA7-ALL);"
                          " a --board profile's build.s3.trio64.sra7=on|off does the same")
     ap.add_argument("--symbols", metavar="FILE",

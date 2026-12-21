@@ -106,7 +106,8 @@ SRA bit 7: `SRA7=on` or `SRA7=off` (`build.py --sra7`, or `build.s3.trio64.sra7=
 profile) sets SRA bit 7, 2-MCLK CPU writes, on or off in place of the build's default, on at every
 memory clock (`SRA7_DEFAULT`, decision SRA7-ALL below). Off is for a card that shows graphical
 glitches with a memory clock above 55 MHz ([getting-started.md](getting-started.md), "The 2-MCLK
-writes"), or to measure the bit on the bench (issue #467); the release images keep the default.
+writes"), or to measure the bit on the bench (issue #467); off departs from POST-20, and the release
+images keep the default.
 build.py says "not the default" on its MCLK line. `SRA7=` given as well replaces the profile's key.
 `--chip` or `--speed` with `--board` is an error. The guide, with the STB Powergraph 64 and the ECS
 VI-941B as examples, is [getting-started.md](getting-started.md), "A ROM for your card".
@@ -136,8 +137,8 @@ _m50 is 50.11 MHz (SR10/SR11 = 41h/28h, `MCLK_DEFAULT`, POST-23's default input 
 decision MCLK-50, the answer to Q-2026-12-13-2), _m55 is 54.89 MHz (41h/2Ch), the highest below
 the 55-57 MHz the build refuses, and _m60 is 59.96 MHz (42h/41h), the highest PLL setting below the
 data book's 60 MHz (MEM-1). POST sets SRA bit 7 (2-MCLK CPU writes) at every clock, so at
-57 MHz and above too (project decision SRA7-ALL, owner, 18 December 2026; POST-20, spec A open
-question 17 leaves it to the project): up to ROM 1.0.4 it left the bit 0 there, and the ECS VI-941B
+57 MHz and above too (project decision SRA7-ALL, owner, 18 December 2026, which POST-20 and POST-36c
+of spec A now make the rule: bit 7 = 1 at every MCLK): up to ROM 1.0.4 it left the bit 0 there, and the ECS VI-941B
 at 59.96 MHz showed cyan and magenta pixel errors under Windows 98 SE that setting the bit after POST
 cured (issue #463); on the DSP-3364P at 69.8 MHz the bit brings 13h and Mode X writes above its own
 BIOS (issue #467, [performance.md](performance.md)). A 1 MB card takes _m50; a 2 MB
