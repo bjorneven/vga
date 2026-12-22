@@ -134,6 +134,7 @@ from unicorn.x86_const import *
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # fastuc.py, engine.py when run standalone
 from fastuc import speed_up  # noqa: E402
 from engine import Engine, EngineError, PORTS as ENGINE_PORTS  # noqa: E402,F401
+from vgaplanar import PlanarConfig, decode_planar, read_planar, write_planar  # noqa: E402
 
 REGNAMES = ['MISC', 'FEAT', 'SR0', 'SR1', 'SR2', 'SR3', 'SR4'] + ['CR%02X' % i for i in range(25)] + \
            ['AR%02X' % i for i in range(21)] + ['GR%02X' % i for i in range(9)]
@@ -258,7 +259,6 @@ for _pat, (_op, _sz) in list(_REP_OPS.items()):
 # prefixes that can stand in front of the patterns (a pattern behind one starts mid-instruction)
 _REP_PREFIXES = frozenset((0x26, 0x2E, 0x36, 0x3E, 0x64, 0x65, 0x66, 0x67, 0xF0, 0xF2, 0xF3))
 _REP_SCAN: tuple[bytes | None, dict[int, tuple[bytes, int]]] = (None, {})                          # Machine._repscan's cache: (ROM image, its scan)
-_BYTES = [bytes((v,)) for v in range(256)]                                                     # one-byte objects, made once (_vread)
 
 
 class DdcMonitor:
@@ -462,8 +462,8 @@ class Machine:
         # write log for the datasheet rules that concern writes (docs/chip-rules.md): None = off, else a
         # list of (reg, index, value, old value, SR01, in vertical retrace, CR39), reg 'SR' or 'CR'
         self.wlog: list[Any] | None = None
-        self.latch = [0, 0, 0, 0]
-        self._wcfg_cache: Any = None                         # decoded GC/SR state of _vwrite, None when stale
+        self.latch: list[int] | bytearray = [0, 0, 0, 0]
+        self._wcfg_cache: PlanarConfig | None = None                         # decoded GC/SR state of _vwrite, None when stale
         self._frame_cache: Any = None                        # frame() of _retrace, None when registers changed
         self.ddc: DdcLines | None = None                     # the DDC lines, None until attach_ddc()
         self.streams: dict[int, int] | None = None           # MM8180-MM81FC, None until attach_streams()
@@ -1278,21 +1278,11 @@ class Machine:
             self.win = ('none', 0)
             self._remap()
 
-    def _wcfg(self) -> tuple[Any, ...]:
-        """The decoded graphics-controller/sequencer state the planar accesses use, cached until a GC or
-        SR register or a window CR is written (see _out): (write mode, bit mask, set/reset enable,
-        set/reset value, map mask, rotate count, rotate function, the planes the map mask enables,
-        write mode 0 plain (no rotate, function, set/reset, bit mask FFh), plane size (_plane_size),
-        read map, read mode 1, colour compare, colour don't care)."""
+    def _wcfg(self) -> PlanarConfig:
+        """Cache decoded VGA registers until a GC, SR or window CR write (see _out)."""
         c = self._wcfg_cache
         if c is None:
-            gc, sr = self.r['gc'], self.r['seq']
-            g3, g5, mask, sr_en, mapmask = gc.get(3, 0), gc.get(5, 0), gc.get(8, 0xFF), gc.get(1, 0), sr.get(2, 0x0F)
-            mode, rot, fn = g5 & 3, g3 & 7, (g3 >> 3) & 3
-            c = self._wcfg_cache = (mode, mask, sr_en, gc.get(0, 0), mapmask, rot, fn,
-                                    tuple(p for p in range(4) if mapmask & (1 << p)),
-                                    mode == 0 and fn == 0 and rot == 0 and mask == 0xFF and not sr_en,
-                                    self._plane_size(), gc.get(4, 0) & 3, g5 & 0x08, gc.get(2, 0), gc.get(7, 0x0F))
+            c = self._wcfg_cache = decode_planar(self.r['gc'], self.r['seq'], self._plane_size())
         return c
 
     def _vwrite(self, uc: Any, acc: int, addr: int, size: int, val: int, ud: Any) -> None:
@@ -1301,58 +1291,11 @@ class Machine:
         win = self.win
         if addr >= 0xB0000 or win[0] != 'planar':
             return
-        mode, mask, sr_en, sr_val, mapmask, rot, fn, on, plain, psize = (self._wcfg_cache or self._wcfg())[:10]
-        base, vm, lim = win[1], self.vram, self.vlim
-        if plain:
-            # the common case (the mode set clears, plane writes): every mapped plane gets the CPU byte
-            for k in range(size):
-                o = 4 * ((base + ((addr + k) & 0xFFFF)) % psize)
-                if o >= lim:
-                    continue                            # missing memory (Machine.fitted)
-                cpu = (val >> (8 * k)) & 0xFF
-                if mapmask == 0x0F:
-                    vm[o:o + 4] = bytes((cpu,) * 4)
-                else:
-                    for p in on:
-                        vm[o + p] = cpu
-            return
-        latch = self.latch
-        for k in range(size):
-            off = (base + ((addr + k) & 0xFFFF)) % psize
-            if 4 * off >= lim:
-                continue
-            cpu = (val >> (8 * k)) & 0xFF
-            if rot:
-                cpu = ((cpu >> rot) | (cpu << (8 - rot))) & 0xFF
-            for p in range(4):
-                if not mapmask & (1 << p):
-                    continue
-                if mode == 1:
-                    d = latch[p]
-                else:
-                    m = mask
-                    if mode == 2:
-                        d = 0xFF if cpu & (1 << p) else 0
-                    elif mode == 3:                     # set/reset as data, GR8 AND the rotated byte as mask (Ferraro 7.5.13)
-                        d = 0xFF if sr_val & (1 << p) else 0
-                        m = mask & cpu
-                    elif sr_en & (1 << p):
-                        d = 0xFF if sr_val & (1 << p) else 0
-                    else:
-                        d = cpu
-                    if fn == 1:
-                        d &= latch[p]
-                    elif fn == 2:
-                        d |= latch[p]
-                    elif fn == 3:
-                        d ^= latch[p]
-                    d = (d & m) | (latch[p] & ~m & 0xFF)
-                vm[4 * off + p] = d
+        write_planar(self.vram, self.latch, self._wcfg_cache or self._wcfg(), win[1], self.vlim,
+                     addr, size, val)
 
     def _vread(self, uc: Any, acc: int, addr: int, size: int, val: int, ud: Any) -> None:
-        """Before the CPU reads a planar address: load the latches and put the selected plane's bytes
-        (read mode 0) or the colour compare result (read mode 1: GR02 colour, GR07 colour don't care)
-        into RAM, so the read returns them."""
+        """Route a CPU read through the mapped window, including VGA planar reads."""
         win = self.win
         if self.ddc is not None and self._ddc_hit(addr, size):
             return                                      # MMFF20 in the MMIO window (attach_ddc)
@@ -1360,26 +1303,9 @@ class Machine:
             if win[0] == 'off':
                 uc.mem_write(addr, b'\xff' * size)
             return
-        psize, plane, cmode, ccol, cdc = (self._wcfg_cache or self._wcfg())[9:]
-        base, vm = win[1], self.vram
-        if size == 1 and not cmode:                     # the common case: one byte of the read map
-            o = 4 * ((base + (addr & 0xFFFF)) % psize)
-            self.latch = vm[o:o + 4]
-            uc.mem_write(addr, _BYTES[vm[o + plane]])
-            return
-        data = bytearray()
-        for k in range(size):
-            o = 4 * ((base + ((addr + k) & 0xFFFF)) % psize)
-            self.latch = latch = vm[o:o + 4]
-            if cmode:
-                v = 0xFF
-                for p in range(4):
-                    if cdc & (1 << p):
-                        v &= ~(latch[p] ^ (0xFF if ccol & (1 << p) else 0)) & 0xFF
-                data.append(v)
-            else:
-                data.append(latch[plane])
-        uc.mem_write(addr, bytes(data))
+        data, self.latch = read_planar(self.vram, self.latch, self._wcfg_cache or self._wcfg(),
+                                       win[1], addr, size)
+        uc.mem_write(addr, data)
 
     def _ticks(self) -> int:
         """BIOS ticks: one per channel 0 period (IRQ 0), in step with the channel 0 counter."""

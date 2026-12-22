@@ -911,6 +911,9 @@ that wrote it, as the build line of the ROM's sign-on (`Build reinVGA-0.9.19-<sh
 The emulator suite (`src/emu/tests.py`, `make check`) runs DACDUMP, WRSOAK, DDCREAD, S3MCLK, S3ALIAS, PROFILER, NEXTNAME, VGAREGS, VGAREGSW,
 VGASHOW, EGASHOW, CGASHOW, VBESHOW, VGALOG, VALIDATE (`validate.*`) and S3TESTS (`s3tests.*`, one
 result per check) against the ROM, with the tools built in `build/` (`--build`).
+The generic VGA planar memory operations live in [src/emu/vgaplanar.py](src/emu/vgaplanar.py);
+the chip model still owns the window mapping and timing. `model.planar_memory` checks the
+read and write modes, masks, latches, wrap and fitted memory limit without a ROM or S3 registers.
 DDCREAD and the 4F15h test `bios.vbe.ddc` run on the model's DDC lines (`Machine.attach_ddc` with a
 `DdcMonitor` in [src/emu/vgaemu.py](src/emu/vgaemu.py), on the Trio64V+, V2 and UV+ models only);
 `bios.vbe.ddc` passes on the Trio64V+ model and is an expected failure on the V2 and UV+ models, which this
