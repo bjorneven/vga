@@ -18,6 +18,10 @@ Tests
       AX=1110h BH=0 does nothing; AX=1120h-1124h set INT 1Fh/43h,
       0040:0085h and the rows of BL (or DL); undefined AL change
       nothing
+  bios.font.user_geometry
+      AX=1110h installs two 11-line glyphs and recalculates rows, page
+      length and the CRTC for 200, 350 and 400 lines, keeping the text.
+      AX=1130h reports the new geometry (B1110-3 to B1110-8).
   bios.font.tables
       INT 1Fh after POST = AX=1130h BH=04h; the 9x14 and 9x16 alternate tables
       (BH=05h, 07h: code, glyph, ..., 00h) loaded by the mode set in 03h, 07h at
@@ -27,7 +31,7 @@ Tests
 from __future__ import annotations
 import functools, struct
 
-from testkit import Recorder, RomCtx, RomTest, TestFn, check, font_call, fonts
+from testkit import Ctx, Recorder, RomCtx, RomTest, TestFn, bda, check, font_call, fonts
 
 
 def t_int10_fonts(c: RomCtx) -> None:
@@ -47,6 +51,41 @@ def t_int10_fonts(c: RomCtx) -> None:
         m.mu.mem_write(0x7C, vectors[0])
         m.mu.mem_write(0x10C, vectors[1])
         m.far_call(b'\xB8\x03\x00\xCD\x10\xF4')   # mode 03h again: font, rows and CRTC as POST left them
+
+
+def t_user_font_geometry(c: Ctx) -> str:
+    """AX=1110h with an 11-line user font in mode 03h (B1110-3 to B1110-8).
+    Keep the text and round the display down to whole rows, doubled at 200 lines."""
+    m = c.machine()
+    height = 11
+    glyphs = bytes(i * 7 + 1 for i in range(2 * height))
+    text = b'A\x1eB\x2f'
+    for scan, lines in ((0, 200), (1, 350), (2, 400)):
+        m.int10(0x1200 | scan, bx=0x30)
+        m.int10(0x0003)
+        m.mu.mem_write(0x20200, glyphs)
+        m.mu.mem_write(0xB8000, text)
+        m.int10(0x1110, bx=height << 8, cx=2, dx=0x41, es=0x2000, bp=0x200)
+        for glyph in range(2):
+            slot = (0x41 + glyph) * 32
+            check(bytes(m.planes[2][slot:slot + height]) == glyphs[glyph * height:(glyph + 1) * height],
+                  f'{lines} lines: AX=1110h did not load glyph {0x41 + glyph:02X}h')
+        check(m.mem(0xB8000, len(text)) == text, f'{lines} lines: AX=1110h changed the text')
+        rows = lines // height
+        sizes = bda(m, 0x85, 2), bda(m, 0x84) + 1, bda(m, 0x4C, 2)
+        expected_sizes = height, rows, rows * 160
+        check(sizes == expected_sizes, f'{lines} lines: height, rows and page length {sizes}, expected {expected_sizes}')
+        cr = m.r['crtc']
+        end = cr[0x12] | (cr[0x07] & 2) << 7 | (cr[0x07] & 0x40) << 3
+        expected_end = rows * height * (2 if lines == 200 else 1) - 1
+        check(end == expected_end, f'{lines} lines: display end {end}, expected {expected_end}')
+        cursor = cr[0x09] & 31, cr[0x0A] & 31, cr[0x0B] & 31
+        check(cursor == (height - 1, height - 2, height - 1),
+              f'{lines} lines: CR09/0A/0B low bits {cursor}, expected 10/9/10')
+        r = m.int10(0x1130, bx=0)
+        check((r['cx'], r['dx'] & 0xFF) == (height, rows - 1),
+              f'{lines} lines: AX=1130h did not report the new height and row count')
+    return '11-line user font at 200, 350 and 400 lines'
 
 
 def alt_table(m: Recorder, seg: int, off: int, h: int) -> dict[int, bytes]:
@@ -129,5 +168,6 @@ def t_int10_fonttabs(c: RomCtx) -> None:
 # the tests of this module: name, test, categories (tests.py TAGS)
 TESTS: list[tuple[str, TestFn, str]] = [
     ('bios.font.ah11', RomTest(t_int10_fonts), 'rom emu cleanroom clean'),
+    ('bios.font.user_geometry', t_user_font_geometry, 'vga emu cleanroom clean'),
     ('bios.font.tables', RomTest(t_int10_fonttabs), 'rom emu cleanroom clean'),
 ]

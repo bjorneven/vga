@@ -11,6 +11,9 @@ Tests
       rest of the state block is bios.mode.ibm_registers), BX other than 0, exactly 64 bytes, a buffer
       that wraps at FFFFh, the scan line code at 200/350/400 lines, the character blocks
       and the save pointer state, the sequencer and CRTC indexes as found
+  bios.state.blink
+      After AX=1003h toggles blink in modes 03h and 07h, AH=1Bh reports
+      the new setting in bit 5 of offset 2Dh (B1003-3).
   bios.state.ah1c
       AH=1Ch: the sizes per class, a save and a restore for every CX 1-7 (only the classes
       chosen come back; nothing written past BX x 64 bytes; the save changes nothing; video
@@ -437,9 +440,27 @@ def t_int10_alt(c: RomCtx) -> None:
         mode3()
 
 
+def t_state_blink(c: Ctx) -> str:
+    """AH=1Bh reports the live blink setting after AX=1003h (B1003-3)."""
+    m = c.machine()
+    for mode in (0x03, 0x07):
+        m.int10(mode)
+        for blink in (0, 1, 0):
+            m.int10(0x1003, bx=blink)
+            what = f'mode {mode:02X}h after AX=1003h BL={blink}'
+            check((m.r['atc'][0x10] >> 3 & 1, bda(m, 0x65) >> 5 & 1) == (blink, blink),
+                  f'{what}: AR10 and 0040:0065h did not record the setting')
+            r = m.int10(0x1B00, bx=0, es=0x2000, di=0x100)
+            check(r['ax'] & 0xFF == 0x1B, f'{what}: AH=1Bh did not return AL=1Bh')
+            flags = m.mem(0x2012D, 1)[0]
+            check(flags >> 5 & 1 == blink, f'{what}: AH=1Bh state flags {flags:02X}h, expected bit 5 = {blink}')
+    return 'AH=1Bh reports blink and intensity in 03h and 07h'
+
+
 # the tests of this module: name, test, categories (tests.py TAGS)
 TESTS: list[tuple[str, TestFn, str]] = [
     ('bios.state.ah1b', t_int10_state_cases, 'vga emu cleanroom clean'),
+    ('bios.state.blink', t_state_blink, 'vga emu cleanroom clean'),
     ('bios.state.ah1c', t_video_state, 'vga emu cleanroom clean'),
     ('bios.state.save_pointer_table', t_int10_save_tables, 'vga emu cleanroom clean'),
     ('bios.state.display_switch', t_display_switch, 'vga emu cleanroom clean'),

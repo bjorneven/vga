@@ -17,6 +17,12 @@ Tests
       weighted grey (30 R + 59 G + 11 B, within 1) and 10h with grey summing on; the
       dynamic save area gets AR00-0Fh and AR11; after every call SI, DI, BP and ES are as
       given and the attribute index has PAS = 1; an undefined AL changes nothing
+  bios.palette.page_from_registers
+      AX=101Ah reads the paging mode and page after AX=1000h writes AR10
+      and AR14. Four-page mode ignores AR14 bits 1-0 (B101A-1, B101A-2).
+  bios.palette.dac_high_byte
+      AX=1010h, 1012h, 1015h, 1017h and 101Bh use BL and preserve BX
+      with BH=01h and FFh, including a block across entries FFh and 00h (B10-14).
   bios.palette.cga_ah0b
       AH=0Bh: 0040:0066h, the border in mode 03h, background, border and palettes in
       mode 04h and the same in 05h (B0B-13), the foreground in 06h, mode 0Dh, BH=02h
@@ -450,10 +456,52 @@ def t_dac_mono_grey(c: Ctx) -> str:
     return '1010h and 1012h grey with bit 2; 1017h and 101Bh past FFh'
 
 
+def t_palette_page_from_registers(c: Ctx) -> str:
+    """AX=101Ah reads the live registers after AX=1000h changes them (B101A-1, B101A-2)."""
+    m = c.machine()
+    m.int10(0x0003)
+    mode = m.r['atc'][0x10] & 0x7F
+    for paging, expected in ((0, 0x0200), (0x80, 0x0B01), (0, 0x0200)):
+        m.int10(0x1000, bx=((mode | paging) << 8) | 0x10)
+        m.int10(0x1000, bx=0x0B14)
+        check(m.r['atc'][0x14] & 0x0F == 0x0B, 'AX=1000h did not set AR14 to 0Bh')
+        bx = m.int10(0x101A)['bx']
+        check(bx == expected, f'AX=101Ah with AR10 bit 7 = {paging >> 7}, AR14=0Bh: BX={bx:04X}h, expected {expected:04X}h')
+    return 'four and sixteen pages after AX=1000h'
+
+
+def t_dac_high_byte(c: Ctx) -> str:
+    """For each DAC call in B10-14, BH does not affect the operation and BX is preserved."""
+    m = c.machine()
+
+    def invoke(ax: int, bx: int) -> tuple[bytes, bytes, int, int]:
+        m.int10(0x0003)
+        m.mu.mem_write(0x20300, bytes((63, 0, 0, 1, 2, 3)) + b'\xEE')
+        m.dac[0xFF] = [63, 0, 0]
+        m.dac[0] = [6, 7, 8]
+        if ax in (0x1012, 0x1017):
+            r = m.int10(ax, bx=bx, cx=2, dx=0x300, es=0x2000)
+        elif ax == 0x101B:
+            r = m.int10(ax, bx=bx, cx=2)
+        else:
+            r = m.int10(ax, bx=bx, cx=0x0203, dx=0x0100)
+        check(r['bx'] == bx, f'AX={ax:04X}h changed BX={bx:04X}h to {r["bx"]:04X}h')
+        return m.dac_bytes(), m.mem(0x20300, 7), r['cx'], r['dx']
+
+    for ax in (0x1010, 0x1012, 0x1015, 0x1017, 0x101B):
+        expected = invoke(ax, 0x00FF)
+        for bh in (1, 0xFF):
+            check(invoke(ax, (bh << 8) | 0xFF) == expected,
+                  f'AX={ax:04X}h BH={bh:02X}h changed the DAC, buffer or returned CX/DX')
+    return 'five DAC calls ignore BH for addressing and preserve BX'
+
+
 # the tests of this module: name, test, categories (tests.py TAGS)
 TESTS: list[tuple[str, TestFn, str]] = [
     ('bios.palette.mode_defaults', t_vga_palettes, 'cga ega vga emu cleanroom clean'),
     ('bios.palette.ah10', RomTest(t_int10_palette), 'rom emu cleanroom clean'),
+    ('bios.palette.page_from_registers', t_palette_page_from_registers, 'vga emu cleanroom clean'),
+    ('bios.palette.dac_high_byte', t_dac_high_byte, 'vga emu cleanroom clean'),
     ('bios.palette.cga_ah0b', t_int10_cga_palette, 'vga emu cleanroom clean'),
     ('bios.palette.dac_block_wrap', t_dac_block_wrap, 'vga emu cleanroom clean'),
     ('bios.palette.dac_screen_off', t_dac_screen_off, 'vga emu cleanroom clean'),
