@@ -189,7 +189,12 @@ lines.
   ERROR. G1 screen->screen copies what G1 mem->screen left on the screen, so after a mem->screen
   ERROR WRENCH restores the screen from the reference and reads it back before the screen->screen
   step (logged as REPORT, not counted); when that restore does not match, screen->screen is a
-  SKIP for that pass. One failed blit counts once. Failed blit comparisons add a focused probe (keyed blit: source pixel, key, background
+  SKIP for that pass. After a confirmed G1 screen->screen pixel mismatch, WRENCH reports the
+  source-only, destination-only, overlapping and outside mismatch counts against the expected
+  frame after the copy. It reads the source rectangle separately, then reads the full frame
+  again after 50 ms without writing to the screen. These diagnostics are outside the timed step
+  and do not add to ERRORS (issue #539). One failed blit counts once.
+  Failed blit comparisons add a focused probe (keyed blit: source pixel, key, background
   and the expected skip/write; GDI overlap blit: the mapped source pixel from screen and
   reference).
 - **Mode X:** DG5 requires an enumerated 320x240x8 Mode X mode and acceptance of

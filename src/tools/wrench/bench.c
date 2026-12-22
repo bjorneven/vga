@@ -53,7 +53,9 @@
  * copies what G1 mem->screen left on the screen: after a mem->screen
  * ERROR the screen is restored from the reference and read back first
  * (REPORT), or the screen->screen step is a SKIP when that restore does
- * not match, so one failed blit is not counted twice.  The header names the
+ * not match, so one failed blit is not counted twice. Confirmed G1
+ * screen->screen mismatches report the affected regions, a separate
+ * source readback and a delayed readback (issue #539). The header names the
  * EXE by version (base plus short git hash), file size, CRC-32 and
  * build stamp.
  *
@@ -2066,9 +2068,11 @@ static int g_sp_last_gdi_readback_call_ok;
  * with one more synced re-read: a mismatch that vanishes is an unstable
  * readback (REPORT, not counted), a persistent one is an ERROR. */
 static int sp_gdi_readback_vs(SPGdi *g, const char *name, int exact,
-			      const SPDib *ref)
+			      const SPDib *ref, int *confirmed_mismatch)
 {
 	int n1, n2, b;
+	if (confirmed_mismatch)
+		*confirmed_mismatch = 0;
 	g_sp_last_gdi_readback_call_ok = 0;
 	if (!g->read.bits || !ref->bits || g->read.w != ref->w ||
 	    g->read.h != ref->h || g->read.bpp != ref->bpp) {
@@ -2112,12 +2116,14 @@ static int sp_gdi_readback_vs(SPGdi *g, const char *name, int exact,
 		return 1;
 	}
 	out("  REPORT: %s: %d mismatching pixel(s) confirmed on re-read\n", name, n2);
+	if (confirmed_mismatch)
+		*confirmed_mismatch = 1;
 	return sp_dib_compare(&g->read, ref, name, 1);
 }
 
 static int sp_gdi_readback(SPGdi *g, const char *name, int exact)
 {
-	return sp_gdi_readback_vs(g, name, exact, &g->ref);
+	return sp_gdi_readback_vs(g, name, exact, &g->ref, NULL);
 }
 
 /* After a failed exact readback, put the reference back on the screen so
@@ -2370,7 +2376,7 @@ static void sp_gdi_functions(const SPMode *m, int mode_index)
 		sp_probe_overlap(&g, 0, 0, 31, 27);
 	sp_bool(BitBlt(g.tmp.dc, 0, 0, g.w, g.h, g.ref.dc, 0, 0, SRCCOPY),
 		"BitBlt reference to memory");
-	sp_gdi_readback_vs(&g, "BitBlt screen to memory pixels", 1, &g.tmp);
+	sp_gdi_readback_vs(&g, "BitBlt screen to memory pixels", 1, &g.tmp, NULL);
 
 	/* ROP set, each as one separate test step. */
 	for (i = 0; i < (int)(sizeof rops / sizeof rops[0]); i++) {
@@ -3781,6 +3787,64 @@ static void sp_detail_result(const SPMode *m, const char *id, double ms)
 	sp_result_actual("GDI", m, -1, id, ms, 1, "ops/s", 0, 1);
 }
 
+/* Compare with the frame after the copy, including the changed overlap.
+ * Scan only visible pixels so the DIB clips the destination at the edges. */
+static void sp_gdi_copy_regions(const SPGdi *g, const char *name,
+				const char *stage, int w, int h, int dx, int dy)
+{
+	int x, y, b = sp_dib_bytes(&g->read);
+	int source = 0, destination = 0, overlap = 0, outside = 0;
+	for (y = 0; y < g->h; y++) {
+		const BYTE *got = g->read.bits + y * g->read.stride;
+		const BYTE *want = g->ref.bits + y * g->ref.stride;
+		for (x = 0; x < g->w; x++) {
+			int in_source = x < w && y < h;
+			int in_destination = x >= dx && x < dx + w && y >= dy && y < dy + h;
+			if (memcmp(got + x * b, want + x * b, b) == 0)
+				continue;
+			if (in_source && in_destination)
+				overlap++;
+			else if (in_source)
+				source++;
+			else if (in_destination)
+				destination++;
+			else
+				outside++;
+		}
+	}
+	out("  REPORT: %s %s: %s mismatches: source-only %d, destination-only %d, overlap %d, outside %d\n",
+	    g_sp_mode_tag, name, stage, source, destination, overlap, outside);
+}
+
+/* Do not draw to the screen or count another error during these probes. */
+static int sp_gdi_copy_readback(SPGdi *g, int w, int h)
+{
+	if (!GdiFlush())
+		return 0;
+	(void)GetPixel(g->screen, 0, 0);
+	return BitBlt(g->read.dc, 0, 0, w, h, g->screen, 0, 0, SRCCOPY) &&
+	       GdiFlush();
+}
+
+static void sp_gdi_copy_diagnostics(SPGdi *g, const char *name,
+				    int w, int h, int dx, int dy)
+{
+	sp_gdi_copy_regions(g, name, "confirmed", w, h, dx, dy);
+	if (sp_gdi_copy_readback(g, w, h)) {
+		int n = sp_scan_pixels(g->read.bits, g->read.stride, g->ref.bits,
+				       g->ref.stride, w, h, sp_dib_bytes(&g->read));
+		out("  REPORT: %s %s: separate source readback (including overlap): %d mismatching pixel(s)\n",
+		    g_sp_mode_tag, name, n);
+	} else {
+		out("  REPORT: %s %s: separate source readback failed\n", g_sp_mode_tag, name);
+	}
+	Sleep(50);
+	if (sp_gdi_copy_readback(g, g->w, g->h))
+		sp_gdi_copy_regions(g, name, "after 50 ms", w, h, dx, dy);
+	else
+		out("  REPORT: %s %s: readback after 50 ms failed\n", g_sp_mode_tag, name);
+}
+
 static void sp_gdi_details(const SPMode *m)
 {
 	SPGdi g;
@@ -3803,7 +3867,8 @@ static void sp_gdi_details(const SPMode *m)
 	for (i = 0; i < (int)(sizeof widths / sizeof widths[0]); i++) {
 		int w = widths[i] ? widths[i] : m->w;
 		int h = widths[i] ? widths[i] : m->h;
-		int mem_ok;
+		int mem_ok, confirmed_mismatch;
+		const int dx = 9, dy = 7;
 		double t0, ms;
 		if (w > m->w) w = m->w;
 		if (h > m->h) h = m->h;
@@ -3826,14 +3891,16 @@ static void sp_gdi_details(const SPMode *m)
 			out("  REPORT: %s: screen restored from the reference after the mem->screen mismatch\n",
 			    id);
 		}
-		BitBlt(g.ref.dc, 9, 7, w, h, g.ref.dc, 0, 0, SRCCOPY);
+		BitBlt(g.ref.dc, dx, dy, w, h, g.ref.dc, 0, 0, SRCCOPY);
 		t0 = now_ms();
-		sp_bool(BitBlt(g.screen, 9, 7, w, h, g.screen, 0, 0, SRCCOPY),
+		sp_bool(BitBlt(g.screen, dx, dy, w, h, g.screen, 0, 0, SRCCOPY),
 			"G1 screen-to-screen BitBlt");
 		sp_gdi_sync_pair(&g);
 		ms = now_ms() - t0;
-		sp_gdi_readback(&g, id, 1);
+		sp_gdi_readback_vs(&g, id, 1, &g.ref, &confirmed_mismatch);
 		sp_detail_result(m, id, ms);
+		if (confirmed_mismatch)
+			sp_gdi_copy_diagnostics(&g, id, w, h, dx, dy);
 	}
 	/* G2: fixed box sizes, one fill and one blit at each size. */
 	for (i = 0; i < 3; i++) {
