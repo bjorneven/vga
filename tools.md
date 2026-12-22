@@ -916,6 +916,11 @@ DDCREAD and the 4F15h test `bios.vbe.ddc` run on the model's DDC lines (`Machine
 `bios.vbe.ddc` passes on the Trio64V+ model and is an expected failure on the V2 and UV+ models, which this
 image does not serve (`CHIP_EXPECTED_FAIL`).
 
+[src/emu/vgaregs.py](src/emu/vgaregs.py) handles standard VGA port selection, CRTC write
+protection, simple register accesses, attribute index/data and DAC index advancement.
+The chip model retains the timing, extended registers and clock-dependent inhibitions.
+`model.vga_registers` checks these operations without a ROM or S3 registers.
+
 VALIDATE's tests are divided into eight groups, each with a tag (the header of
 [src/tools/validate/validate.asm](src/tools/validate/validate.asm)): `post` (ROM checksum), `core`
 (the phase 1 BIOS checks), `vgamodes` (the VGA modes and Mode X against the IBM tables), `biosfn`

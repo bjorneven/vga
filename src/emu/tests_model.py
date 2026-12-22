@@ -17,6 +17,9 @@ Tests
       smears, as on the chip), with XOR through the write mask; colour expansion through
       PIX_TRANS in 8 and 16-bit transfers, byte swap on and off, a transparent background,
       the scissors, GP_STAT busy until the last write, and the errors around a transfer
+  model.vga_registers
+      (emulator only, no ROM or S3 registers) colour/mono port selection, CR11
+      protection, standard indexed ports, attribute flip-flop and DAC index wrap
   model.clock_select_2
       (emulator only) clock select 2 (MISC bits 3-2 = 10b) has no defined clock source:
       frame() returns all None (VALIDATE's predict answers AX=0 "unknown" there) and the
@@ -37,9 +40,11 @@ Tests
       does not redefine SR8); bits 3-0 of SR8 are the key, bits 7-4 don't-care
 """
 from __future__ import annotations
+from typing import Any
 import os, struct, subprocess, tempfile
 
 from unicorn.x86_const import UC_X86_REG_AX, UC_X86_REG_CS, UC_X86_REG_EDI, UC_X86_REG_EFLAGS
+from vgaregs import advance_dac, crtc_write_protected, port_selected, read_register, seq_read, write_register
 from vgaemu import Engine, EngineError, Machine
 from testkit import Ctx, Skip, TestFn, check, need_nasm
 
@@ -299,6 +304,54 @@ def t_engine_model(c: Ctx) -> str:
     return '%d commands, %d MB' % (len(m.engine.done), Machine.vram)
 
 
+def t_vga_registers(c: Ctx) -> str:
+    """Exercise standard register operations independently of Machine and the ROM."""
+    for misc in (0, 1):
+        for port in (0x3B4, 0x3B5, 0x3BA):
+            check(port_selected(port, misc) == (misc == 0), 'mono I/O decode')
+        for port in (0x3D4, 0x3D5, 0x3DA):
+            check(port_selected(port, misc) == (misc == 1), 'colour I/O decode')
+        check(port_selected(0x3C0, misc), 'attribute I/O always selected')
+    crtc = {0x11: 0x80, 0: 0x12, 7: 0xA5}
+    for i in range(7):
+        check(crtc_write_protected(crtc, i, 0xFF), 'protected CR00-06')
+    check(crtc_write_protected(crtc, 7, 0xFF) and crtc[7] == 0xB5, 'CR07 bit 4 writable')
+    check(crtc_write_protected(crtc, 7, 0) and crtc[7] == 0xA5, 'CR07 bit 4 clears')
+    check(not crtc_write_protected(crtc, 8, 0xFF), 'CR08 not protected')
+    crtc[0x11] = 0
+    check(not crtc_write_protected(crtc, 0, 0xFF) and crtc[0] == 0x12, 'CR11 unlock')
+    check(seq_read({4: 0xFF}, 4) == 0xFE and seq_read({3: 0xFF}, 3) == 0xFF, 'SR04 read mask')
+    r: dict[str, Any] = {'gc': {6: 0x0C}, 'atc': {}, 'misc': 1, 'feat': 0, 'aff': 0}
+    for port, index in ((0x3C4, 4), (0x3D4, 7), (0x3B4, 8), (0x3CE, 6)):
+        write_register(r, port, index)
+        check(read_register(r, port) == index, 'index readback')
+    check(read_register(r, 0x3CF) == 0x0C, 'graphics controller data')
+    write_register(r, 0x3C0, 0x23)
+    check(read_register(r, 0x3C0) == 0x23 and r['aff'] == 1, 'attribute index')
+    write_register(r, 0x3C0, 0x2A)
+    check(read_register(r, 0x3C1) == 0x2A and r['aff'] == 0, 'attribute data')
+    write_register(r, 0x3C0, 3)
+    write_register(r, 0x3C0, 0x3F, palette_blocked=True)
+    check(read_register(r, 0x3C1) == 0x2A and r['aff'] == 0, 'inhibited palette data')
+    write_register(r, 0x3C0, 0x10)
+    write_register(r, 0x3C0, 8, palette_blocked=True)
+    check(read_register(r, 0x3C1) == 8, 'non-palette data never inhibited')
+    check(read_register(r, 0x3C6) == 0xFF, 'default pixel mask')
+    write_register(r, 0x3C6, 0x55)
+    check(read_register(r, 0x3C6) == 0x55, 'pixel mask')
+    write_register(r, 0x3C8, 255)
+    write_register(r, 0x3C7, 255)
+    check(read_register(r, 0x3C7) == 3 and read_register(r, 0x3C8) == 255, 'DAC read state')
+    for read, index_key, component in ((True, 'dac_r', 'dac_rc'), (False, 'dac_w', 'dac_c')):
+        for i in range(1, 4):
+            advance_dac(r, read)
+            check(r[index_key] == (255 if i < 3 else 0) and r[component] == i % 3, 'DAC RGB index wrap')
+    write_register(r, 0x3C8, 17)
+    check(read_register(r, 0x3C7) == 0 and read_register(r, 0x3C8) == 17, 'DAC write state')
+    check(read_register(r, 0x40) is None, 'non-VGA port left to caller')
+    return 'mono/colour decode, CR11 lock, indexed ports, attribute and DAC state'
+
+
 def t_csel2(c: Ctx) -> str:
     """Clock select 2 (MISC bits 3-2 = 10b) has no defined clock source: frame() returns all None for it
     (VALIDATE's predict answers AX=0 "unknown" there, src/tools/validate/validate.asm) and the retrace
@@ -471,6 +524,7 @@ def t_sr8_lock(c: Ctx) -> str:
 # the tests of this module: name, test, categories (tests.py TAGS)
 TESTS: list[tuple[str, TestFn, str]] = [
     ('model.engine', t_engine_model, 's3 emu vram cleanroom clean'),
+    ('model.vga_registers', t_vga_registers, 'vga emu cleanroom clean'),
     ('model.clock_select_2', t_csel2, 'vga emu'),
     ('model.a0000_window', t_window_map, 'vga emu cleanroom clean'),
     ('model.dos_exe', t_dos_exe, 'tools emu cleanroom clean'),

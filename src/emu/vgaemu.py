@@ -133,6 +133,7 @@ from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR, UC_HOOK_
 from unicorn.x86_const import *
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # fastuc.py, engine.py when run standalone
 from fastuc import speed_up  # noqa: E402
+from vgaregs import advance_dac, crtc_write_protected, port_selected, read_register, seq_read, write_register  # noqa: E402
 from engine import Engine, EngineError, PORTS as ENGINE_PORTS  # noqa: E402,F401
 
 REGNAMES = ['MISC', 'FEAT', 'SR0', 'SR1', 'SR2', 'SR3', 'SR4'] + ['CR%02X' % i for i in range(25)] + \
@@ -755,17 +756,14 @@ class Machine:
             if r['si'] == 0x17:  # SR17 is the clock synthesizer test counter.
                 r['sr17'] = (r.get('sr17', 0) + 1) & 0xFF
                 return r['sr17']
-            v = r['seq'].get(r['si'], 0)
             if r['si'] == 8 and Machine.chip == 'trio64':
                 # SR8 bits 7-4 are reserved and read 0000b on the Trio64 cards whatever was written
                 # (654 of 661 VGAREGS dumps; T64-REG-1, #455); bits 3-0, the lock key, read back as
                 # written. Bit 6 reads 1 for a while after S3TESTS (the 46h of #237), a passing chip
                 # state that is not modelled. Only bits 3-0 are used for the lock check in _out.
-                return v & 0x0F
-            return v & 0xFE if r['si'] == 4 else v      # SR04 bit 0 is reserved and reads 0
-        if port in (0x3B4, 0x3B5, 0x3BA) and r['misc'] & 1:
-            return 0xFF                                 # colour I/O: the mono ports are not decoded
-        if port in (0x3D4, 0x3D5, 0x3DA) and not r['misc'] & 1:
+                return r['seq'].get(8, 0) & 0x0F
+            return seq_read(r['seq'], r['si'])
+        if not port_selected(port, r['misc']):
             return 0xFF
         if port in (0x3D5, 0x3B5):
             i = self._ci()
@@ -788,13 +786,6 @@ class Machine:
                      0x22: self.latch[r['gc'].get(4, 0) & 3]}
             v = fixed.get(i, r['crtc'].get(i, 0))
             return v | self.cr_shown[i](r) if i in self.cr_shown else v
-        if port == 0x3CF: return r['gc'].get(r['gi'], 0)
-        if port == 0x3C1: return r['atc'].get(r['ai'] & 0x1F, 0)
-        if port == 0x3C0: return r['ai']
-        if port == 0x3CC: return r['misc']
-        if port == 0x3CA: return r['feat']
-        if port == 0x3C2:
-            return 0x10
         if port in (0x3DA, 0x3BA):
             self.t += 22                                # polling loops: keep the run time short
             r['aff'] = 0
@@ -808,17 +799,11 @@ class Machine:
             v = self.dac[r['dac_r']][r['dac_rc']]
             if self._dac_hit('r', r['dac_r'], r['dac_rc'], v):
                 v ^= self.dac_fault['xor']
-            r['dac_rc'] += 1
-            if r['dac_rc'] == 3:
-                r['dac_rc'] = 0
-                r['dac_r'] = (r['dac_r'] + 1) & 255
+            advance_dac(r, read=True)
             return v
-        if port == 0x3C6: return r.get('pel', 0xFF)        # DAC pixel mask (AX=1018h/1019h)
-        if port == 0x3C7: return r.get('dac_st', 0)     # DAC state: 3 after a read index, 0 after a write index
-        if port == 0x3C8: return r['dac_w']             # DAC write index, readable (T32/64 DAC_WR_AD)
-        if port == 0x3C4: return r['si']
-        if port in (0x3D4, 0x3B4): return r['ci']
-        if port == 0x3CE: return r['gi']
+        vga_value = read_register(r, port)
+        if vga_value is not None:
+            return vga_value
         if port in (0x40, 0x42):
             p = self.pit[port]
             if p['latch'] is None:
@@ -880,10 +865,7 @@ class Machine:
             return
         if not self._dac_hit('w', r['dac_w'], r['dac_c'], v & 0x3F):
             self.dac[r['dac_w']][r['dac_c']] = v & 0x3F
-        r['dac_c'] += 1
-        if r['dac_c'] == 3:
-            r['dac_c'] = 0
-            r['dac_w'] = (r['dac_w'] + 1) & 255
+        advance_dac(r, read=False)
 
     def _sr14(self, v: int) -> None:
         """An SR14 write: record a change of bit 0 (the DCLK PLL powered down, 1, or up, 0, in r['dpll']
@@ -971,20 +953,15 @@ class Machine:
 
         def w8(p: int, v: int) -> None:
             self._frame_cache = None                    # a VGA register write: retrace timing may change
-            if p in (0x3B4, 0x3B5, 0x3BA) and r['misc'] & 1:
-                return                                  # colour I/O: the mono ports are not decoded
-            if p in (0x3D4, 0x3D5, 0x3DA) and not r['misc'] & 1:
+            if not port_selected(p, r['misc']):
                 return
-            if p in (0x3D5, 0x3B5) and self._ci() <= 7 and r['crtc'].get(0x11, 0) & 0x80:
-                if self._ci() == 7:                        # CR11 bit 7 protects CR00-07 except CR07 bit 4
-                    r['crtc'][7] = (r['crtc'].get(7, 0) & ~0x10) | (v & 0x10)
+            if p in (0x3D5, 0x3B5) and crtc_write_protected(r['crtc'], self._ci(), v):
                 return
             if self.wlog is not None and p in (0x3C5, 0x3D5, 0x3B5):
                 reg, i, regs = ('SR', r['si'], r['seq']) if p == 0x3C5 else ('CR', self._ci(), r['crtc'])
                 self.wlog.append((reg, i, v, regs.get(i, 0), r['seq'].get(1, 0), self._retrace(),
                                   r['crtc'].get(0x39, 0)))
-            if p == 0x3C4: r['si'] = v
-            elif p == 0x3C5:
+            if p == 0x3C5:
                 if r['si'] >= 0x09 and (r['seq'].get(0x08, 0) & 0x0F) != 0x06:
                     pass        # the SR8 lock on every chip (REG-4: all; CLK-3 includes the V2, and the
                                 # V2 data book does not redefine SR8, so the inherited rule stands,
@@ -999,7 +976,6 @@ class Machine:
                     self._wcfg_cache = None
                     if r['si'] == 4:
                         self._remap()
-            elif p in (0x3D4, 0x3B4): r['ci'] = v
             elif p in (0x3D5, 0x3B5):
                 r['crtc'][self._ci()] = v
                 if self._ci() == 0x40 and not v & 1 and self.engine.unseen:
@@ -1009,33 +985,21 @@ class Machine:
                 if self._ci() in self.WINDOW_CR:
                     self._wcfg_cache = None             # CR31 sets the plane size
                     self._remap()
-            elif p == 0x3CE: r['gi'] = v
             elif p == 0x3CF:
                 r['gc'][r['gi']] = v
                 self._wcfg_cache = None
                 if r['gi'] == 6:
                     self._remap()
-            elif p == 0x3C0:
-                if r['aff'] == 0: r['ai'] = v
-                elif not (r['ai'] & 0x1F < 0x10 and self._dclk_stopped()):
-                    r['atc'][r['ai'] & 0x1F] = v        # no DCLK: AR00-AR0F take no write (765_007)
-                r['aff'] ^= 1
             elif p == 0x3C2:
                 r['misc'] = v
                 if v & 0x0C == 0x0C and r['seq'].get(0x15, 0) & 0x02:
                     self._dclk_load('MISC %02Xh with SR15 bit 1' % v)
-            elif p == 0x3C6: r['pel'] = v
-            elif p in (0x3DA, 0x3BA): r['feat'] = v
-            elif p == 0x3C8:
-                r['dac_w'] = v
-                r['dac_st'] = 0
-                r['dac_c'] = 0
-            elif p == 0x3C7:
-                r['dac_r'] = v
-                r['dac_st'] = 3
-                r['dac_rc'] = 0
             elif p == 0x3C9:
                 self._dac_write(v)
+            else:
+                # S3's stopped DCLK inhibits only AR00-AR0F data writes (765_007).
+                blocked = p == 0x3C0 and bool(r['aff']) and r['ai'] & 0x1F < 0x10 and self._dclk_stopped()
+                write_register(r, p, v, palette_blocked=blocked)
         self.t += 2
         if port == 0xCF8:
             r['pci'] = val
