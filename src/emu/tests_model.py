@@ -26,7 +26,8 @@ Tests
       read gives FFh after a write, as on the card), on in mode 13h
   model.planar_memory
       (emulator only, no ROM or S3 registers) independent VGA planar read/write modes,
-      map mask, address wrap, fitted memory limit, rotation, logical function and latches
+      map mask, address wrap, fitted memory limit, rotation, logical functions, set/reset,
+      read map, colour compare mask and latches
   model.dos_exe
       the emulated DOS runs an MZ program built with nasm: relocation, memory blocks
       (62h/4Ah/48h), and an INT 21h hook that turns the program's own AH=4Ch into AH=31h
@@ -476,26 +477,43 @@ def t_planar_memory(c: Ctx) -> str:
     """Exercise the chip-independent VGA plane path without a Machine or a ROM."""
     vm = bytearray([0xAA] * 32)
     latch = [0xA0, 0xB0, 0xC0, 0xD0]
-    cfg = decode_planar({4: 2}, {2: 5}, 8)
+    cfg = decode_planar({4: 2}, {2: 6}, 8)
     write_planar(vm, latch, cfg, 1, len(vm), 0xFFFF, 2, 0x1234)
-    check(vm[:8] == bytes.fromhex('34 AA 34 AA 12 AA 12 AA'), 'write mode 0, map mask and wrap')
+    check(vm[:8] == bytes.fromhex('AA 34 34 AA AA 12 12 AA'), 'write mode 0, map mask and wrap')
     data, loaded = read_planar(vm, latch, cfg, 1, 0xFFFF, 2)
-    check(data == b'\x34\x12' and list(loaded) == [0x12, 0xAA, 0x12, 0xAA], 'read map and last latches')
+    check(data == b'\x34\x12' and list(loaded) == [0xAA, 0x12, 0x12, 0xAA], 'read map and last latches')
     write_planar(vm, latch, cfg, 1, 4, 0xFFFF, 2, 0x5678)
-    check(vm[:8] == bytes.fromhex('78 AA 78 AA 12 AA 12 AA'), 'write past fitted end')
+    check(vm[:8] == bytes.fromhex('AA 78 78 AA AA 12 12 AA'), 'write past fitted end')
     for gc, value, expected in (
+        ({0: 1, 1: 3}, 0x33, 'FF 00 33 33'),  # set/reset on planes 0 and 1 only
         ({5: 1}, 0, 'A0 B0 C0 D0'),
         ({5: 2, 8: 0x0F}, 5, 'AF B0 CF D0'),
         ({5: 3, 0: 5, 3: 1, 8: 0x0F}, 0x33, 'A9 B0 C9 D0'),
-        ({3: 0x19, 8: 0x0F}, 0x33, 'A9 B9 C9 D9'),
+        ({3: 0x08}, 0x33, '20 30 00 10'),  # AND
+        ({3: 0x10}, 0x33, 'B3 B3 F3 F3'),  # OR
+        ({3: 0x19, 8: 0x3F}, 0x33, 'B9 A9 D9 C9'),  # rotate right to 99h, XOR low six bits
     ):
         write_planar(vm, latch, decode_planar(gc, {}, 8), 0, len(vm), 2, 1, value)
-        check(vm[8:12] == bytes.fromhex(expected), 'VGA write mode %d / logical function' % gc.get(5, 0))
+        check(vm[8:12] == bytes.fromhex(expected), 'VGA write with GC %s, expected %s' % (gc, expected))
     vm[8:12] = bytes.fromhex('AA 55 F0 0F')
+    data, _ = read_planar(vm, latch, decode_planar({4: 2}, {}, 8), 0, 2, 1)
+    check(data == b'\xF0', 'single-byte read from plane 2')
     cfg = decode_planar({5: 8, 2: 5}, {}, 8)
     data, loaded = read_planar(vm, latch, cfg, 0, 2, 1)
     check(data == b'\xA0' and list(loaded) == [0xAA, 0x55, 0xF0, 0x0F], 'read mode 1 colour compare')
+    cfg = decode_planar({5: 8, 2: 5, 7: 4}, {}, 8)
+    data, _ = read_planar(vm, latch, cfg, 0, 2, 1)
+    check(data == b'\xF0', 'GR07 selects only plane 2 for colour compare')
+
+    # A plane larger than the CPU window distinguishes 64 KB wrap from plane wrap.
+    vm = bytearray(4 * 0x20000)
+    cfg = decode_planar({}, {}, 0x20000)
+    write_planar(vm, latch, cfg, 0, len(vm), 0xFFFF, 2, 0x1234)
+    check(vm[0] == 0x12 and vm[4 * 0x10000] == 0, '64 KB write wrap')
+    data, _ = read_planar(vm, latch, cfg, 0, 0xFFFF, 2)
+    check(data == b'\x34\x12', '64 KB read wrap')
     return 'VGA write modes 0-3, read modes 0-1, masks, wrap and latches'
+
 
 # the tests of this module: name, test, categories (tests.py TAGS)
 TESTS: list[tuple[str, TestFn, str]] = [
